@@ -2,11 +2,11 @@
 
 Arabian SouQ runs its own PostgreSQL catalogue, orders and operations studio in the Next.js application. Stripe is the payment adapter; it does not own the catalogue, brands, content or admin. A public deployment can be ready for review while real sales remain disabled. The separate checkout and indexing gates keep those states explicit.
 
-The deployment record in `VERIFICATION.md` identifies the earlier successful ReZ preview release. Native-backend source changes require a new verified release; do not infer deployment or payment activation from this checklist.
+The production application is deployed in the ReZ project, and its native Neon database connection has been verified from the live health route. `VERIFICATION.md` records the deployment, database, public HTTP and desktop browser evidence. Owner setup is available; payment acceptance and search indexing still require merchant activation.
 
 ## 1. Database and owner access
 
-The dedicated Neon PostgreSQL 18 project is connected under Rejaul in AWS `us-east-1`, with separate production and development branches. Both have passed the three exact migrations and founding-brand seed: four brands, no products, no orders and no owner credentials. Restricted production grants, a sensitive pooled Vercel connection and one-time owner setup are configured; Preview authentication, checkout and indexing remain off. The previous READY deployment predates the environment change, so new-deployment health and setup checks are release validation. See [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
+The dedicated Neon PostgreSQL 18 project is connected under Rejaul in AWS `us-east-1`, with separate production and development branches. Both passed the three exact migrations and founding-brand seed: four brands, no products, no orders and no owner credentials at the recorded baseline. Restricted production grants, a sensitive pooled Vercel connection and one-time owner setup are configured. The deployed health route confirms the production database is configured and reachable; the owner-status route confirms first-owner setup remains available. Preview authentication, checkout and indexing remain off. See [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
 
 Apply schema changes with the controlled migration identity, first in development and then production. Configure the private runtime `DATABASE_URL` with the restricted `arabian_app` pooled connection for that environment. Do not put migration-owner credentials into the ordinary Vercel runtime. Remote database connections require certificate verification; use `DATABASE_SSL_CA` only when the database service requires its own trusted CA. The migration runner uses a transaction, an advisory lock and recorded checksums. Add a new migration for a change to an already migrated database.
 
@@ -63,6 +63,8 @@ The AEO/GEO foundation is visible, clearly structured bilingual content with con
 ## 6. Release and operations
 
 Run `npm ci`, `npm test`, `npm run typecheck`, `npm run build` and `npm run format:check` for the exact release. Repeat meaningful mobile and desktop checks in both directions: navigation, search, filters, dynamic new brands, saved items, bag quantities, exact variants, guest tracking, admin authentication and bilingual policy publication. Include loading, empty and failure states.
+
+The repository's `.github/workflows/ci.yml` runs formatting, generated Next.js route types, the test/typecheck verification command and a production build for pull requests and pushes to `main`. It uses Node.js 24, read-only repository permission and explicitly empty merchant/service credentials. The integration tests use disposable embedded databases. The workflow neither deploys nor migrates either Neon branch, and all launch gates remain disabled in its environment. Require the CI job in the repository's branch rules if mandatory merge protection is desired; a workflow file alone does not configure those rules.
 
 Verify the exact Git commit and Vercel production deployment record. Record live health/API behavior separately from unit tests and local database tests. Enable the intended monitoring, retain a known-good deployment for rollback and verify database backup/restore with the chosen provider. The application does not itself prove that backups, payment alerts or external schedules were provisioned.
 

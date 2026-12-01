@@ -71,9 +71,11 @@ npm run format:check
 
 The tests cover input validation, private origin checks, exact monetary calculations, signed payment messages, quote verification, authentication boundaries, native SQL constraints and order transitions, preview isolation, and bilingual metadata. `npm test` uses an environment allowlist, excludes merchant credentials and `NODE_OPTIONS`, and forces activation gates off. Embedded PostgreSQL tests use temporary PGlite databases; they do not contact the merchant's database or payment account. They do not replace a test-mode purchase on the deployed site.
 
+The [GitHub CI workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It installs the locked dependencies on Node.js 24, checks formatting, generates Next.js route types, runs `npm run verify`, and builds the production application. It uses read-only repository permission and no merchant or deployment credentials, with checkout, owner authentication, and indexing disabled. GitHub checks and automatic Vercel deployment are separate integrations; this workflow does not deploy or change production data.
+
 ## Merchant activation
 
-1. Production deployment, restricted database access and public health/setup HTTP checks are complete for the recorded release. Browser interaction and authenticated owner operations remain separate verification steps.
+1. Production deployment, restricted database access, public health/setup HTTP checks, and the desktop bilingual storefront review are complete for the recorded release. Owner password creation and authenticated owner operations remain separate verification steps.
 2. Receive the private one-time owner setup handoff. Open `/en/admin` or `/ar/admin` and choose the owner password yourself. The release does not generate a default password. See [Admin security](docs/ADMIN.md).
 3. Add real bilingual products, approved images, SKU variants, prices, and stock. Publish the contact, delivery, returns, privacy, and terms pages with the seller's actual information.
 4. Set the supported delivery countries, fees, and applicable tax settings in the admin. The code does not choose a seller location or tax registration.

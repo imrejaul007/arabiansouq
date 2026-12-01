@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Format, tests, types and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # CI uses disposable test fixtures and an unconfigured production build.
+    # Never attach a Vercel environment or merchant secrets to this job.
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_URL: http://localhost:3000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      ADMIN_AUTH_ENABLED: "false"
+      COMMERCE_CHECKOUT_ENABLED: "false"
+      LAUNCH_READY: "false"
+      DATABASE_URL: ""
+      DATABASE_SSL_CA: ""
+      ADMIN_PASSWORD_HASH: ""
+      ADMIN_SESSION_SECRET: ""
+      ADMIN_SETUP_TOKEN_HASH: ""
+      CHECKOUT_ACCESS_SECRET: ""
+      STRIPE_SECRET_KEY: ""
+      STRIPE_WEBHOOK_SECRET: ""
+      BLOB_READ_WRITE_TOKEN: ""
+      CRON_SECRET: ""
+      SUPPORT_EMAIL: ""
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Generate route types
+        run: npm exec -- next typegen
+
+      - name: Run isolated tests and TypeScript checks
+        run: npm run verify
+
+      - name: Build production application
+        run: npm run build
