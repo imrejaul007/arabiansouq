@@ -42,7 +42,11 @@ export default async function JournalPage({ params }: Props) {
         </p>
         <p>
           <Link href={`/${locale}/research`} className="text-link">
-            {text(locale, "Explore our 105 research guides", "اكتشف ١٠٥ أدلة بحثية")}
+            {text(
+              locale,
+              "Explore our 105 research guides",
+              "اكتشف ١٠٥ أدلة بحثية",
+            )}
           </Link>
         </p>
       </div>

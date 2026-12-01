@@ -12,7 +12,10 @@ test("research plan includes exactly 105 distinct guides across seven groups", (
   assert.equal(researchGuides.length, 105);
   assert.equal(new Set(researchGuides.map((guide) => guide.slug)).size, 105);
   for (const group of researchGroups) {
-    assert.equal(researchGuides.filter((guide) => guide.topic === group.id).length, 15);
+    assert.equal(
+      researchGuides.filter((guide) => guide.topic === group.id).length,
+      15,
+    );
   }
 });
 
@@ -35,7 +38,11 @@ test("every guide contains bilingual advice, references and related links", () =
     assert.ok(en.join(" ").split(/\s+/).length >= 300);
     assert.ok(ar.join(" ").length >= 500);
     assert.equal(en.length, ar.length);
-    assert.ok(guide.sources.every((source) => new URL(source.url).protocol === "https:"));
+    assert.ok(
+      guide.sources.every(
+        (source) => new URL(source.url).protocol === "https:",
+      ),
+    );
     for (const related of guide.relatedGuides) {
       assert.notEqual(related, guide.slug);
       assert.ok(getResearchGuide(related));
