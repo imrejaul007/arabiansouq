@@ -1,6 +1,6 @@
 # Ramadan implementation handoff
 
-This document describes the implemented application and the owner/developer workflow. It is not a production deployment record. The release owner must add the final commit, full-suite results, deployment verification and current merchant-data findings to [VERIFICATION.md](VERIFICATION.md). Production products and owner credentials can change independently of this release; preserve them and recheck their current state instead of relying on the earlier empty-store audit baseline.
+This document describes the implemented application and the owner/developer workflow. The released commit, full-suite results, production deployment, live checks and current merchant-data findings are recorded in [VERIFICATION.md](VERIFICATION.md). Production products and owner credentials can change independently of this release; preserve them and recheck their current state instead of relying on the earlier empty-store audit baseline.
 
 The application keeps its catalogue, content, gift composition, stock, orders and audit history in native PostgreSQL/Neon. It does not use Shopify. This implementation creates no merchant products, stock quantities, seller policies, payment accounts or owner passwords. Existing owner credentials and catalogue records remain the starting point for activation.
 

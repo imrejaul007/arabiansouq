@@ -1,0 +1,968 @@
+{
+  "base": "https://arabiansouq.vercel.app",
+  "checks": 46,
+  "failures": [],
+  "results": [
+    {
+      "path": "/ar/journal",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "المجلّة | Arabian SouQ",
+      "h1": "هدايا رمضان، باختيار مدروس.",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal",
+        "en": "https://arabiansouq.vercel.app/en/journal",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/arabic-ramadan-gift-messages",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "عبارات عربية لبطاقات الهدايا الرمضانية | Arabian SouQ",
+      "h1": "عبارات عربية لبطاقات الهدايا الرمضانية",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages",
+        "en": "https://arabiansouq.vercel.app/en/journal/arabic-ramadan-gift-messages",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/attar-and-dehn-al-oud",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "العطر الزيتي ودهن العود: كيف تختار هدية عطرية؟ | Arabian SouQ",
+      "h1": "العطر الزيتي ودهن العود: كيف تختار هدية عطرية؟",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud",
+        "en": "https://arabiansouq.vercel.app/en/journal/attar-and-dehn-al-oud",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 1
+    },
+    {
+      "path": "/ar/journal/choosing-abaya-gift-size",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "اختيار العباية هدية: المقاس والطول والقصّة | Arabian SouQ",
+      "h1": "اختيار العباية هدية: المقاس والطول والقصّة",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size",
+        "en": "https://arabiansouq.vercel.app/en/journal/choosing-abaya-gift-size",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/choosing-jewellery-gift",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "كيف تختار هدية من الحلي بثقة؟ | Arabian SouQ",
+      "h1": "كيف تختار هدية من الحلي بثقة؟",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift",
+        "en": "https://arabiansouq.vercel.app/en/journal/choosing-jewellery-gift",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/choosing-tasbih-gift",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "اختيار المسبحة هدية: الخرز والملمس والتفاصيل الشخصية | Arabian SouQ",
+      "h1": "اختيار المسبحة هدية: الخرز والملمس والتفاصيل الشخصية",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift",
+        "en": "https://arabiansouq.vercel.app/en/journal/choosing-tasbih-gift",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/corporate-ramadan-gift-planning",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "التخطيط لهدايا الشركات الرمضانية في أبوظبي | Arabian SouQ",
+      "h1": "التخطيط لهدايا الشركات الرمضانية في أبوظبي",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning",
+        "en": "https://arabiansouq.vercel.app/en/journal/corporate-ramadan-gift-planning",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/jalabiya-fabrics-and-fit",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "اختيار الجلابية: القماش والبطانة والقصّة المريحة | Arabian SouQ",
+      "h1": "اختيار الجلابية: القماش والبطانة والقصّة المريحة",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit",
+        "en": "https://arabiansouq.vercel.app/en/journal/jalabiya-fabrics-and-fit",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/oud-chips-and-bakhoor",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "العود والبخور: اختيار هدية للبيت | Arabian SouQ",
+      "h1": "العود والبخور: اختيار هدية للبيت",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor",
+        "en": "https://arabiansouq.vercel.app/en/journal/oud-chips-and-bakhoor",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 1
+    },
+    {
+      "path": "/ar/journal/packing-fragrance-clothes-jewellery",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "كيف تغلّف العطر والملابس والحلي في هدية واحدة؟ | Arabian SouQ",
+      "h1": "كيف تغلّف العطر والملابس والحلي في هدية واحدة؟",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery",
+        "en": "https://arabiansouq.vercel.app/en/journal/packing-fragrance-clothes-jewellery",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/journal/ramadan-gifts-abu-dhabi-guide",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "كيف تختار هدية رمضانية في أبوظبي؟ | Arabian SouQ",
+      "h1": "كيف تختار هدية رمضانية في أبوظبي؟",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide",
+        "en": "https://arabiansouq.vercel.app/en/journal/ramadan-gifts-abu-dhabi-guide",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/ramadan-gifts",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "أفكار هدايا رمضان في أبوظبي | Arabian SouQ",
+      "h1": "هدايا رمضانية تُختار بعناية.",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+        "en": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+        "x-default": "https://arabiansouq.vercel.app/ar/ramadan-gifts"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "The journal | Arabian SouQ",
+      "h1": "Ramadan gifts, thoughtfully chosen.",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal",
+        "en": "https://arabiansouq.vercel.app/en/journal",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/arabic-ramadan-gift-messages",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/arabic-ramadan-gift-messages",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Arabic Ramadan gift messages, with English meanings | Arabian SouQ",
+      "h1": "Arabic Ramadan gift messages, with English meanings",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/arabic-ramadan-gift-messages",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages",
+        "en": "https://arabiansouq.vercel.app/en/journal/arabic-ramadan-gift-messages",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/attar-and-dehn-al-oud",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/attar-and-dehn-al-oud",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Attar and dehn al oud: how to choose a fragrance gift | Arabian SouQ",
+      "h1": "Attar and dehn al oud: how to choose a fragrance gift",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/attar-and-dehn-al-oud",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud",
+        "en": "https://arabiansouq.vercel.app/en/journal/attar-and-dehn-al-oud",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 1
+    },
+    {
+      "path": "/en/journal/choosing-abaya-gift-size",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/choosing-abaya-gift-size",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "How to choose an abaya gift: size, length and fit | Arabian SouQ",
+      "h1": "How to choose an abaya gift: size, length and fit",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/choosing-abaya-gift-size",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size",
+        "en": "https://arabiansouq.vercel.app/en/journal/choosing-abaya-gift-size",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/choosing-jewellery-gift",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/choosing-jewellery-gift",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "How to choose a jewellery gift with confidence | Arabian SouQ",
+      "h1": "How to choose a jewellery gift with confidence",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/choosing-jewellery-gift",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift",
+        "en": "https://arabiansouq.vercel.app/en/journal/choosing-jewellery-gift",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/choosing-tasbih-gift",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/choosing-tasbih-gift",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Choosing a tasbih gift: beads, feel and personal details | Arabian SouQ",
+      "h1": "Choosing a tasbih gift: beads, feel and personal details",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/choosing-tasbih-gift",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift",
+        "en": "https://arabiansouq.vercel.app/en/journal/choosing-tasbih-gift",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/corporate-ramadan-gift-planning",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/corporate-ramadan-gift-planning",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Planning corporate Ramadan gifts in Abu Dhabi | Arabian SouQ",
+      "h1": "Planning corporate Ramadan gifts in Abu Dhabi",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/corporate-ramadan-gift-planning",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning",
+        "en": "https://arabiansouq.vercel.app/en/journal/corporate-ramadan-gift-planning",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/jalabiya-fabrics-and-fit",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/jalabiya-fabrics-and-fit",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Choosing a jalabiya: fabric, lining and comfortable fit | Arabian SouQ",
+      "h1": "Choosing a jalabiya: fabric, lining and comfortable fit",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/jalabiya-fabrics-and-fit",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit",
+        "en": "https://arabiansouq.vercel.app/en/journal/jalabiya-fabrics-and-fit",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/oud-chips-and-bakhoor",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/oud-chips-and-bakhoor",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Oud chips and bakhoor: choosing a gift for the home | Arabian SouQ",
+      "h1": "Oud chips and bakhoor: choosing a gift for the home",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/oud-chips-and-bakhoor",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor",
+        "en": "https://arabiansouq.vercel.app/en/journal/oud-chips-and-bakhoor",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 1
+    },
+    {
+      "path": "/en/journal/packing-fragrance-clothes-jewellery",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/packing-fragrance-clothes-jewellery",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "How to pack fragrance, clothing and jewellery in one gift | Arabian SouQ",
+      "h1": "How to pack fragrance, clothing and jewellery in one gift",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/packing-fragrance-clothes-jewellery",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery",
+        "en": "https://arabiansouq.vercel.app/en/journal/packing-fragrance-clothes-jewellery",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/journal/ramadan-gifts-abu-dhabi-guide",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/journal/ramadan-gifts-abu-dhabi-guide",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "How to choose a Ramadan gift in Abu Dhabi | Arabian SouQ",
+      "h1": "How to choose a Ramadan gift in Abu Dhabi",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/journal/ramadan-gifts-abu-dhabi-guide",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide",
+        "en": "https://arabiansouq.vercel.app/en/journal/ramadan-gifts-abu-dhabi-guide",
+        "x-default": "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide"
+      },
+      "schema_types": ["Organization", "WebSite", "Article", "BreadcrumbList"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/ramadan-gifts",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Ramadan gift ideas in Abu Dhabi | Arabian SouQ",
+      "h1": "Ramadan gifts, chosen with care.",
+      "robots": "index, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+        "en": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+        "x-default": "https://arabiansouq.vercel.app/ar/ramadan-gifts"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "The art of Arabian living | Arabian SouQ",
+      "h1": "Rooted in tradition.Chosen for you.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar",
+        "en": "https://arabiansouq.vercel.app/en",
+        "x-default": "https://arabiansouq.vercel.app/ar"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 4
+    },
+    {
+      "path": "/ar",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "فنّ الحياة العربية | Arabian SouQ",
+      "h1": "من عبق الأصالة.اخترناها لك.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar",
+        "en": "https://arabiansouq.vercel.app/en",
+        "x-default": "https://arabiansouq.vercel.app/ar"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 4
+    },
+    {
+      "path": "/en/shop",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/shop",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "The collection | Arabian SouQ",
+      "h1": "Beautiful things. Thoughtfully chosen.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/shop",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/shop",
+        "en": "https://arabiansouq.vercel.app/en/shop",
+        "x-default": "https://arabiansouq.vercel.app/ar/shop"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 24
+    },
+    {
+      "path": "/ar/shop",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/shop",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "المجموعة | Arabian SouQ",
+      "h1": "أشياء جميلة. اختيرت بعناية.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/shop",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/shop",
+        "en": "https://arabiansouq.vercel.app/en/shop",
+        "x-default": "https://arabiansouq.vercel.app/ar/shop"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 24
+    },
+    {
+      "path": "/en/gifts",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/gifts",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "The gift edit | Arabian SouQ",
+      "h1": "A gift.A little of your heart.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/gifts",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/gifts",
+        "en": "https://arabiansouq.vercel.app/en/gifts",
+        "x-default": "https://arabiansouq.vercel.app/ar/gifts"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 6
+    },
+    {
+      "path": "/en/gift-builder",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/gift-builder",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Create your gift | Arabian SouQ",
+      "h1": "Only you could choose this.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/gift-builder",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/gift-builder",
+        "en": "https://arabiansouq.vercel.app/en/gift-builder",
+        "x-default": "https://arabiansouq.vercel.app/ar/gift-builder"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/research",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/research",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Research library | Arabian SouQ",
+      "h1": "The Arabian SouQ research library",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/research",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/research",
+        "en": "https://arabiansouq.vercel.app/en/research",
+        "x-default": "https://arabiansouq.vercel.app/ar/research"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/research",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/research",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "المكتبة البحثية | Arabian SouQ",
+      "h1": "المكتبة البحثية للسوق العربي",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/research",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/research",
+        "en": "https://arabiansouq.vercel.app/en/research",
+        "x-default": "https://arabiansouq.vercel.app/ar/research"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/research/abaya-fit-and-length-guide",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/research/abaya-fit-and-length-guide",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Abaya Fit and Length: Measurements Worth Asking For | Arabian SouQ",
+      "h1": "Abaya Fit and Length: Measurements Worth Asking For",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/research/abaya-fit-and-length-guide",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/research/abaya-fit-and-length-guide",
+        "en": "https://arabiansouq.vercel.app/en/research/abaya-fit-and-length-guide",
+        "x-default": "https://arabiansouq.vercel.app/ar/research/abaya-fit-and-length-guide"
+      },
+      "schema_types": ["Organization", "WebSite", "Article"],
+      "product_links": 0
+    },
+    {
+      "path": "/ar/research/abaya-fit-and-length-guide",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/ar/research/abaya-fit-and-length-guide",
+      "lang": "ar",
+      "direction": "rtl",
+      "title": "مقاس العباية وطولها: قياسات يجب معرفتها | Arabian SouQ",
+      "h1": "مقاس العباية وطولها: قياسات يجب معرفتها",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/ar/research/abaya-fit-and-length-guide",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/research/abaya-fit-and-length-guide",
+        "en": "https://arabiansouq.vercel.app/en/research/abaya-fit-and-length-guide",
+        "x-default": "https://arabiansouq.vercel.app/ar/research/abaya-fit-and-length-guide"
+      },
+      "schema_types": ["Organization", "WebSite", "Article"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/ramadan-gifts?recipient=for-her",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/ramadan-gifts?recipient=for-her",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Ramadan gift ideas in Abu Dhabi | Arabian SouQ",
+      "h1": "Ramadan gifts, chosen with care.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+        "en": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+        "x-default": "https://arabiansouq.vercel.app/ar/ramadan-gifts"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/ramadan-gifts?after=invalid",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/ramadan-gifts?after=invalid",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Ramadan gift ideas in Abu Dhabi | Arabian SouQ",
+      "h1": "Ramadan gifts, chosen with care.",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+        "en": "https://arabiansouq.vercel.app/en/ramadan-gifts",
+        "x-default": "https://arabiansouq.vercel.app/ar/ramadan-gifts"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/ramadan-gifts/for-her",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/ramadan-gifts/for-her",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "Arabian SouQ | The art of Arabian living",
+      "h1": "",
+      "robots": "noindex, nofollow",
+      "canonical": null,
+      "alternates": {},
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/en/shop?after=invalid",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/en/shop?after=invalid",
+      "lang": "en",
+      "direction": "ltr",
+      "title": "The collection | Arabian SouQ",
+      "h1": "",
+      "robots": "noindex, follow",
+      "canonical": "https://arabiansouq.vercel.app/en/shop",
+      "alternates": {
+        "ar": "https://arabiansouq.vercel.app/ar/shop",
+        "en": "https://arabiansouq.vercel.app/en/shop",
+        "x-default": "https://arabiansouq.vercel.app/ar/shop"
+      },
+      "schema_types": ["Organization", "WebSite"],
+      "product_links": 0
+    },
+    {
+      "path": "/feeds/google/en",
+      "status": 503,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "text/plain; charset=utf-8",
+        "retry-after": "300",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "url": "https://arabiansouq.vercel.app/feeds/google/en"
+    },
+    {
+      "path": "/feeds/google/ar",
+      "status": 503,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "text/plain; charset=utf-8",
+        "retry-after": "300",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "url": "https://arabiansouq.vercel.app/feeds/google/ar"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/xml; charset=utf-8"
+      },
+      "url": "https://arabiansouq.vercel.app/sitemap.xml",
+      "url_count": 24,
+      "urls": [
+        "https://arabiansouq.vercel.app/ar/journal",
+        "https://arabiansouq.vercel.app/ar/journal/arabic-ramadan-gift-messages",
+        "https://arabiansouq.vercel.app/ar/journal/attar-and-dehn-al-oud",
+        "https://arabiansouq.vercel.app/ar/journal/choosing-abaya-gift-size",
+        "https://arabiansouq.vercel.app/ar/journal/choosing-jewellery-gift",
+        "https://arabiansouq.vercel.app/ar/journal/choosing-tasbih-gift",
+        "https://arabiansouq.vercel.app/ar/journal/corporate-ramadan-gift-planning",
+        "https://arabiansouq.vercel.app/ar/journal/jalabiya-fabrics-and-fit",
+        "https://arabiansouq.vercel.app/ar/journal/oud-chips-and-bakhoor",
+        "https://arabiansouq.vercel.app/ar/journal/packing-fragrance-clothes-jewellery",
+        "https://arabiansouq.vercel.app/ar/journal/ramadan-gifts-abu-dhabi-guide",
+        "https://arabiansouq.vercel.app/ar/ramadan-gifts",
+        "https://arabiansouq.vercel.app/en/journal",
+        "https://arabiansouq.vercel.app/en/journal/arabic-ramadan-gift-messages",
+        "https://arabiansouq.vercel.app/en/journal/attar-and-dehn-al-oud",
+        "https://arabiansouq.vercel.app/en/journal/choosing-abaya-gift-size",
+        "https://arabiansouq.vercel.app/en/journal/choosing-jewellery-gift",
+        "https://arabiansouq.vercel.app/en/journal/choosing-tasbih-gift",
+        "https://arabiansouq.vercel.app/en/journal/corporate-ramadan-gift-planning",
+        "https://arabiansouq.vercel.app/en/journal/jalabiya-fabrics-and-fit",
+        "https://arabiansouq.vercel.app/en/journal/oud-chips-and-bakhoor",
+        "https://arabiansouq.vercel.app/en/journal/packing-fragrance-clothes-jewellery",
+        "https://arabiansouq.vercel.app/en/journal/ramadan-gifts-abu-dhabi-guide",
+        "https://arabiansouq.vercel.app/en/ramadan-gifts"
+      ]
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/plain"
+      },
+      "url": "https://arabiansouq.vercel.app/robots.txt",
+      "body": "User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /ar/admin\nDisallow: /en/admin\n\nSitemap: https://arabiansouq.vercel.app/sitemap.xml\n"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json"
+      },
+      "url": "https://arabiansouq.vercel.app/api/health",
+      "data": {
+        "ok": true,
+        "commerce": {
+          "configured": true,
+          "checkoutEnabled": false,
+          "provider": "native"
+        },
+        "database": {
+          "configured": true,
+          "reachable": true
+        }
+      }
+    },
+    {
+      "path": "/api/commerce/status",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json"
+      },
+      "url": "https://arabiansouq.vercel.app/api/commerce/status",
+      "data": {
+        "configured": true,
+        "checkoutEnabled": false,
+        "provider": "native",
+        "currency": "AED",
+        "countries": []
+      }
+    },
+    {
+      "path": "/api/admin/editorial",
+      "status": 401,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json"
+      },
+      "url": "https://arabiansouq.vercel.app/api/admin/editorial"
+    },
+    {
+      "path": "/api/admin/status",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json"
+      },
+      "url": "https://arabiansouq.vercel.app/api/admin/status",
+      "data": {
+        "authConfigured": true,
+        "setupAvailable": false,
+        "databaseConfigured": true,
+        "authenticated": false
+      }
+    }
+  ]
+}

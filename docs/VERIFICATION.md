@@ -1,8 +1,12 @@
 # Arabian SouQ verification record — updated 2 December 2026
 
-This record separates the previously observed public preview release from the native-commerce source changes. A source test, an embedded PostgreSQL test and a live merchant transaction are different kinds of evidence.
+## Current release summary
 
-## Current owner activation and researched demo catalogue
+The current production release is **`644e7f3ae5f0d19c6a99eb617db0b67ee7f4ec72`**, served by READY Vercel deployment **`dpl_GjcUJjg2Kojd9brezetPFpzTWETQ`**. It publishes **10 bilingual guides across 24 indexable URLs**, including the English/Arabic journal and Ramadan hub. Production retains **32 sample products, 99 zero-stock variants and the existing owner**; checkout remains disabled. The combined release passed **166 tests and 46 live HTTP checks**, followed by the English/Arabic desktop checks recorded below. These facts supersede the earlier deployment, catalogue and indexing checkpoints in this record. See [current deployment and HTTP acceptance](#ramadan-production-deployment-and-http-acceptance) and [desktop browser verification](#ramadan-desktop-browser-verification).
+
+The sections below preserve historical checkpoints before the final Ramadan release evidence. A source test, an embedded PostgreSQL test, a browser interaction and a live merchant transaction are different kinds of evidence.
+
+## Historical checkpoint: owner activation and first demo catalogue
 
 On **2 December 2026 (Asia/Kolkata)**, production owner activation completed through the existing setup API using the owner's chosen password. The database stores only the salted scrypt credential. Fresh password sign-in, all seven authenticated admin read APIs and sign-out succeeded. Session cookies were verified as Secure and HttpOnly. Public status now reports `authConfigured=true`, `setupAvailable=false` and no authenticated session after logout; signed-out admin reads return 401. No plaintext password or setup token was written to files or Git.
 
@@ -24,9 +28,9 @@ Observed public checks:
 
 The live desktop browser review showed 16 English and 16 Arabic product cards with sample badges and preview prices. Selecting Zura Yaumi 60 g displayed AED 500; adding quantity two produced an AED 1,000 preview-bag line. The checkout button remained disabled. That test line was removed afterward, preserving the pre-existing bag entry. The Arabic Royal Trat page displayed the correct RTL copy and changed to AED 250 when 3 ml was selected. This was desktop interaction verification, not a new physical-device or mobile-viewport test.
 
-The current runtime deployment remains **`dpl_Gr9H4NBhTvUfPwnNGpaWC8NeYGMa`**, READY from **`120b99d4fe45137c3c10dcfcb821243665ba1ca3`**, on the existing ReZ project. The new catalogue appears through live database reads; this update changes data and documentation and does not require an application rebuild. The preceding repository commit **`6503af3`** passed GitHub CI run **46717610950**, including formatting, route generation, 93 tests, TypeScript and production build. These source gates are separate from the live import checks above.
+At this checkpoint, the runtime deployment was **`dpl_Gr9H4NBhTvUfPwnNGpaWC8NeYGMa`**, READY from **`120b99d4fe45137c3c10dcfcb821243665ba1ca3`**, on the existing ReZ project. The new catalogue appeared through live database reads; that update changed data and documentation and did not require an application rebuild. The preceding repository commit **`6503af3`** passed GitHub CI run **46717610950**, including formatting, route generation, 93 tests, TypeScript and production build. These source gates are separate from the live import checks above.
 
-The used setup digest remains configured pending environment cleanup; the singleton owner already prevents its reuse. Checkout and indexing remain disabled. Real merchant products, approved policies, shipping/tax settings and processor verification are still required before accepting orders. Earlier sections below describe historical checkpoints and are superseded by this section for owner and catalogue status.
+At this checkpoint, the used setup digest remained configured pending environment cleanup; the singleton owner already prevented its reuse. Checkout and indexing were disabled. Real merchant products, approved policies, shipping/tax settings and processor verification remained required before accepting orders. The current release summary and final Ramadan evidence supersede this historical catalogue and indexing state.
 
 ## Successful GitHub and ReZ preview release
 
@@ -178,3 +182,43 @@ Automatic approval review rejected a request to add an isolated test database cr
 The PostgreSQL integration tests validate real SQL and transaction invariants but serialize their embedded connection. The foreign-key lock correction also received independent code review; this is not a production multi-instance load test. Payment-provider transport and Blob compatibility checks use mocks. Live payment acceptance, owner editing, actual image uploads, notifications, courier operations and backup restoration remain distinct acceptance tasks.
 
 Final deployment identifiers, live HTTP/indexing checks and English/Arabic visual observations are recorded after deployment. Source checks alone do not claim that Google has crawled or indexed a page, that Search Console or Merchant Center is configured, or that a search position has been achieved.
+
+### Ramadan production deployment and HTTP acceptance
+
+Vercel deployment **`dpl_GjcUJjg2Kojd9brezetPFpzTWETQ`** reached **READY** and serves the production alias [arabiansouq.vercel.app](https://arabiansouq.vercel.app). Its application source is commit **`644e7f3ae5f0d19c6a99eb617db0b67ee7f4ec72`**. The Vercel build completed in **50 seconds** with the verification and production-build commands enabled.
+
+The provider's direct Git lookup failed with `git_info_fail`. The successful deployment used a three-file bootstrap that downloads the public archive for that exact commit, checks its SHA-256 before extracting it, and then runs the repository's normal install, verification and build commands. The pinned archive checksum is **`76e31e13fcd89f7a7e830e05f0480770e1708d2fec724a11f603c105e22dfece`**. All **425 archive files** were compared with the Git source before deployment and matched exactly. This records the actual source-delivery method; it does not claim that the provider's Git integration was repaired.
+
+The release HTTP script completed **46 checks with zero reported failures** against the production alias. An additional review of its saved metadata confirmed the exact sitemap composition, all reciprocal language alternatives and every guide's Article markup.
+
+| Deployed check                                                       | Observed result                                                                                                                                                                 |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Twenty guide URLs: ten guides in English and Arabic                  | HTTP 200; `index, follow`; correct canonical, non-empty title and H1; valid Article JSON-LD                                                                                     |
+| English and Arabic journal and Ramadan hub                           | Four further HTTP 200 pages with `index, follow`, correct canonicals, titles and H1s                                                                                            |
+| Languages and alternatives across the 24 published pages             | English `lang="en" dir="ltr"`; Arabic `lang="ar" dir="rtl"`; exact reciprocal `en`, `ar` and Arabic `x-default` URLs                                                            |
+| `/sitemap.xml`                                                       | HTTP 200, XML and `no-store`; exactly **24 distinct URLs**: 20 guide URLs, two journal URLs and two Ramadan hub URLs; no merchandise, recipient drafts or research drafts       |
+| `/robots.txt`                                                        | HTTP 200; advertises the production sitemap; allows public crawling and disallows API and Arabic/English admin paths                                                            |
+| English/Arabic home and shop, English gifts and gift builder         | HTTP 200 and `noindex, follow`; sample browsing remains visible in both shop languages, while the individual gift builder contains no available merchandise                     |
+| English/Arabic research index and the checked abaya research article | HTTP 200 and `noindex, follow`; neither the research index nor the checked draft article enters the sitemap                                                                     |
+| Filtered Ramadan hub and invalid Ramadan cursor                      | HTTP 200, `noindex, follow`, canonical to the unfiltered hub and no product links                                                                                               |
+| Draft `/en/ramadan-gifts/for-her`                                    | Streamed HTTP 200 with `noindex, nofollow`, no canonical and no recipient-page H1; it is absent from the sitemap                                                                |
+| Invalid shop cursor                                                  | Streamed HTTP 200 with `noindex, follow` and the clean `/en/shop` canonical; the subsequent desktop browser check completed the redirect and rendered the first 24 sample cards |
+| `/feeds/google/en` and `/feeds/google/ar`                            | HTTP 503, `Retry-After: 300`, `no-store` and `X-Robots-Tag: noindex, nofollow`; incomplete commerce is not exported as a valid empty merchant feed                              |
+| `/api/health`                                                        | HTTP 200; `ok=true`, native commerce configured, database configured and reachable, checkout disabled                                                                           |
+| `/api/commerce/status`                                               | HTTP 200; checkout disabled, currency AED and no configured delivery countries                                                                                                  |
+| Signed-out `/api/admin/editorial`                                    | HTTP 401 with `private, no-store, max-age=0`; the private editorial API remains protected                                                                                       |
+| `/api/admin/status`                                                  | HTTP 200; authentication configured, existing owner setup closed (`setupAvailable=false`), database configured and visitor unauthenticated                                      |
+
+The streamed draft and cursor responses must not be reported as literal HTTP 404 or 307 responses. The installed Next.js documentation explains that a not-found result or redirect after streaming begins can retain HTTP 200, with noindex metadata or a client redirect respectively. The deployed draft response's noindex state and absence from the sitemap were observed; its visible not-found presentation was not reviewed. The invalid shop cursor's client redirect was subsequently verified in the desktop browser, as recorded below.
+
+This acceptance block records HTTP responses and parsed document metadata, not a visual review of desktop/mobile layout, native Arabic typography or an authenticated owner workflow. The ten bilingual CMS guides are the initial searchable content. The 105 research drafts, 210 separate manuscripts and 40 planning concepts remain preserved in their existing roles; this deployment does not publish them as stocked offers or additional indexed CMS guides. The [saved HTTP report](evidence/2026-12-02/live-release-checks.json) and [verification script](evidence/2026-12-02/verify_release.py) preserve the public evidence. The script describes this dated release snapshot, including its expected 24 URLs; update those expectations before using it for a later expanded catalogue or editorial release.
+
+### Ramadan desktop browser verification
+
+The production English and Arabic Ramadan hubs were opened and their desktop screenshots reviewed. In both languages, the finder was submitted with **for her**, **jewellery**, **AED 300** and **size unknown**. Those choices persisted in the resulting URL and form, and the result accurately stated that no available products matched. No sample merchandise was presented as an available Ramadan recommendation.
+
+The Arabic hub had `lang="ar"` and `dir="rtl"`. Its document `clientWidth` and `scrollWidth` were both **1348 pixels**, with no horizontal document overflow at that desktop size. The Arabic Abu Dhabi gift-selection guide was opened through the hub; its title, table of contents, sections, sources and related links were observed. The guide's header and body screenshots were reviewed, and it also had no horizontal document overflow at the tested desktop size.
+
+Opening `/en/shop?after=invalid` completed the client redirect to `/en/shop` and rendered the first **24 sample product cards**. This completes the cursor-navigation check that the HTTP-only response could not establish. The browser returned to the clean English Ramadan hub, which was marked as the review deliverable.
+
+These observations cover the tested desktop pages and interactions. Mobile viewport controls were not available in the browser tool, so no mobile viewport verification is claimed. No authenticated owner workflow or live payment transaction was performed in this pass, and screenshot review does not establish an independent native-Arabic editorial review.
