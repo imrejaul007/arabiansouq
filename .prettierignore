@@ -3,3 +3,7 @@ node_modules
 .vercel
 package-lock.json
 public/images
+# Research-corpus data is machine-serialized and validated by tests.
+src/lib/research/*.json
+# The archived second demo import is preserved as a machine-readable source snapshot.
+data/demo-catalogue-batch-02.json
