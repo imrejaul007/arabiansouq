@@ -63,7 +63,13 @@ export default async function ResearchLibraryPage({
         <p className="eyebrow">
           {text(locale, "RESEARCH & BUYING GUIDES", "الأبحاث وأدلة الشراء")}
         </p>
-        <h1>{text(locale, "The Arabian SouQ research library", "المكتبة البحثية للسوق العربي")}</h1>
+        <h1>
+          {text(
+            locale,
+            "The Arabian SouQ research library",
+            "المكتبة البحثية للسوق العربي",
+          )}
+        </h1>
         <p>
           {text(
             locale,
@@ -77,7 +83,10 @@ export default async function ResearchLibraryPage({
           </Link>
         </p>
       </div>
-      <nav className="search-suggestions" aria-label={text(locale, "Research subjects", "موضوعات البحث")}>
+      <nav
+        className="search-suggestions"
+        aria-label={text(locale, "Research subjects", "موضوعات البحث")}
+      >
         <Link href={hrefFor("all", 1)}>
           {text(locale, "All subjects", "جميع الموضوعات")}
         </Link>
@@ -110,7 +119,9 @@ export default async function ResearchLibraryPage({
               {getResearchGroup(guide.topic)?.title[locale]}
             </p>
             <h2>
-              <Link href={`/${locale}/research/${encodeURIComponent(guide.slug)}`}>
+              <Link
+                href={`/${locale}/research/${encodeURIComponent(guide.slug)}`}
+              >
                 {guide.title[locale]}
               </Link>
             </h2>
@@ -124,7 +135,10 @@ export default async function ResearchLibraryPage({
           </article>
         ))}
       </div>
-      <nav className="search-suggestions" aria-label={text(locale, "Research pages", "صفحات البحث")}>
+      <nav
+        className="search-suggestions"
+        aria-label={text(locale, "Research pages", "صفحات البحث")}
+      >
         {page > 1 && (
           <Link href={hrefFor(selected, page - 1)}>
             {text(locale, "Previous page", "الصفحة السابقة")}

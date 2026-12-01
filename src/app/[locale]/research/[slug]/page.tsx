@@ -51,7 +51,10 @@ export default async function ResearchArticlePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
-      <nav className="breadcrumbs" aria-label={text(locale, "Breadcrumb", "مسار التصفّح")}>
+      <nav
+        className="breadcrumbs"
+        aria-label={text(locale, "Breadcrumb", "مسار التصفّح")}
+      >
         <Link href={`/${locale}`}>{text(locale, "Home", "الرئيسية")}</Link>
         <span>/</span>
         <Link href={`/${locale}/research`}>
@@ -69,16 +72,18 @@ export default async function ResearchArticlePage({ params }: Props) {
       <div className="article-cover">
         <Image
           src={guide.image}
-          alt={text(locale, "Editorial category illustration", "صورة توضيحية للمقال")}
+          alt={text(
+            locale,
+            "Editorial category illustration",
+            "صورة توضيحية للمقال",
+          )}
           fill
           sizes="(max-width: 850px) 100vw, 800px"
         />
       </div>
       {guide.sections.map((section, index) => (
         <section key={index} aria-labelledby={`research-section-${index}`}>
-          <h2 id={`research-section-${index}`}>
-            {section.heading[locale]}
-          </h2>
+          <h2 id={`research-section-${index}`}>{section.heading[locale]}</h2>
           {section.paragraphs.map((paragraph, paragraphIndex) => (
             <p key={paragraphIndex}>{paragraph[locale]}</p>
           ))}
@@ -112,14 +117,20 @@ export default async function ResearchArticlePage({ params }: Props) {
         <ul>
           {related.map((item) => (
             <li key={item.slug}>
-              <Link className="text-link" href={`/${locale}/research/${item.slug}`}>
+              <Link
+                className="text-link"
+                href={`/${locale}/research/${item.slug}`}
+              >
                 {item.title[locale]}
               </Link>
             </li>
           ))}
         </ul>
         <p>
-          <Link className="text-link" href={`/${locale}/collections/${guide.category}`}>
+          <Link
+            className="text-link"
+            href={`/${locale}/collections/${guide.category}`}
+          >
             {text(locale, "Explore the collection", "اكتشف المجموعة")}
           </Link>
         </p>
