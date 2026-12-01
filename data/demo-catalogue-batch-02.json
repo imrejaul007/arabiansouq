@@ -1,0 +1,1942 @@
+{
+  "batch": "arabian-souq-demo-batch-02-2026-12-02",
+  "createdOn": "2026-12-02",
+  "environment": "production",
+  "mode": "PREVIEW_ONLY",
+  "sourcePriceCaution": "Starting prices and size-price pairs are source storefront references, not merchant-approved live prices. Some individual source pages were not accessible; no missing option sizes have been inferred.",
+  "imageCaution": "Existing site illustrations only; no source photos copied.",
+  "safety": {
+    "allProductsSample": true,
+    "stockPerVariant": 0,
+    "checkoutUnchanged": true,
+    "indexingUnchanged": true
+  },
+  "products": [
+    {
+      "payload": {
+        "slug": "demo2-visa-muri",
+        "name": {
+          "en": "Visa Muri",
+          "ar": "فيزا موري"
+        },
+        "description": {
+          "en": "Visa Muri is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر فيزا موري في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: RAEES AL OUD. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: RAEES AL OUD. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "oud",
+        "status": "ACTIVE",
+        "image": "/images/oud.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Oud wood reference",
+              "ar": "مرجع لقطع العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "RAEES AL OUD",
+              "ar": "RAEES AL OUD"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": true,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-VISA-01",
+            "label": {
+              "en": "12 g",
+              "ar": "١٢ غ"
+            },
+            "priceMinor": 35000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-VISA-02",
+            "label": {
+              "en": "60 g",
+              "ar": "٦٠ غ"
+            },
+            "priceMinor": 150000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-VISA-03",
+            "label": {
+              "en": "120 g",
+              "ar": "١٢٠ غ"
+            },
+            "priceMinor": 280000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-VISA-04",
+            "label": {
+              "en": "250 g",
+              "ar": "٢٥٠ غ"
+            },
+            "priceMinor": 450000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/visa-muri",
+        "source_vendor": "RAEES AL OUD",
+        "verified_basis": "Product linked and all 4 weights/prices displayed on Al Mutalib homepage.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": []
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-zura-malaki-imphal",
+        "name": {
+          "en": "Zura Malaki (Imphal)",
+          "ar": "زورا ملكي (إمفال)"
+        },
+        "description": {
+          "en": "Zura Malaki (Imphal) is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر زورا ملكي (إمفال) في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: RAEES AL OUD. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: RAEES AL OUD. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "oud",
+        "status": "ACTIVE",
+        "image": "/images/oud.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Oud wood reference",
+              "ar": "مرجع لقطع العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "RAEES AL OUD",
+              "ar": "RAEES AL OUD"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": true,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-ZURAIMPHAL-01",
+            "label": {
+              "en": "12 g",
+              "ar": "١٢ غ"
+            },
+            "priceMinor": 45000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-ZURAIMPHAL-02",
+            "label": {
+              "en": "60 g",
+              "ar": "٦٠ غ"
+            },
+            "priceMinor": 225000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-ZURAIMPHAL-03",
+            "label": {
+              "en": "120 g",
+              "ar": "١٢٠ غ"
+            },
+            "priceMinor": 400000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-ZURAIMPHAL-04",
+            "label": {
+              "en": "250 g",
+              "ar": "٢٥٠ غ"
+            },
+            "priceMinor": 750000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/manipur-zura-triple-super",
+        "source_vendor": "RAEES AL OUD",
+        "verified_basis": "Homepage title and linked destination differ; copied homepage size-price pairs only.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": [
+          "Homepage title and destination slug differ; product identity requires review."
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-trat-dugga-malaki",
+        "name": {
+          "en": "Trat Dugga Malaki",
+          "ar": "ترات دقة ملكي"
+        },
+        "description": {
+          "en": "Trat Dugga Malaki is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر ترات دقة ملكي في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: antiqueoud. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: antiqueoud. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "oud",
+        "status": "ACTIVE",
+        "image": "/images/oud.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Oud wood reference",
+              "ar": "مرجع لقطع العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "antiqueoud",
+              "ar": "antiqueoud"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-TRATDUGGA-01",
+            "label": {
+              "en": "1 tola",
+              "ar": "تولة واحدة"
+            },
+            "priceMinor": 13000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-TRATDUGGA-02",
+            "label": {
+              "en": "3 tola",
+              "ar": "٣ تولات"
+            },
+            "priceMinor": 39000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-TRATDUGGA-03",
+            "label": {
+              "en": "10 tola",
+              "ar": "١٠ تولات"
+            },
+            "priceMinor": 130000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/trat-dugga-malaki",
+        "source_vendor": "antiqueoud",
+        "verified_basis": "Homepage displays 1/3/10 tola options and reference AED prices; gram conversion not assumed.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": []
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-oud-vietnam-malaki",
+        "name": {
+          "en": "Oud Vietnam Malaki",
+          "ar": "عود فيتنام ملكي"
+        },
+        "description": {
+          "en": "Oud Vietnam Malaki is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر عود فيتنام ملكي في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: not verified. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: غير مؤكد. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "oud",
+        "status": "ACTIVE",
+        "image": "/images/oud.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Oud wood reference",
+              "ar": "مرجع لقطع العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "Not confirmed",
+              "ar": "غير مؤكد"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-VIETMALAKI-01",
+            "label": {
+              "en": "Reference option — size unverified",
+              "ar": "خيار مرجعي — الحجم غير مؤكد"
+            },
+            "priceMinor": 25000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/oud-vietnam-malaki",
+        "source_vendor": null,
+        "verified_basis": "Homepage reference price AED 250 observed; exact pack size unverified.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": []
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-hindi-gadim",
+        "name": {
+          "en": "Hindi Gadim",
+          "ar": "هندي قديم"
+        },
+        "description": {
+          "en": "Hindi Gadim is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر هندي قديم في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: not verified. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: غير مؤكد. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "fragrance",
+        "status": "ACTIVE",
+        "image": "/images/fragrance.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Dehnal oud oil reference",
+              "ar": "مرجع لدهن العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "Not confirmed",
+              "ar": "غير مؤكد"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-HINDIGADIM-01",
+            "label": {
+              "en": "Reference option — volume unverified",
+              "ar": "خيار مرجعي — الحجم غير مؤكد"
+            },
+            "priceMinor": 50000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/hindi-gadim",
+        "source_vendor": null,
+        "verified_basis": "Homepage dehnal oud category lists starting price AED 500; size unverified.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": []
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-hindi-khaas-al-khaas",
+        "name": {
+          "en": "Dehnal Oud Hindi Khaas Al Khaas",
+          "ar": "دهن عود هندي خاص الخاص"
+        },
+        "description": {
+          "en": "Dehnal Oud Hindi Khaas Al Khaas is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر دهن عود هندي خاص الخاص في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: RAEES AL OUD. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: RAEES AL OUD. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "fragrance",
+        "status": "ACTIVE",
+        "image": "/images/fragrance.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Dehnal oud oil reference",
+              "ar": "مرجع لدهن العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "RAEES AL OUD",
+              "ar": "RAEES AL OUD"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": true,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-HINDIKHAAS-01",
+            "label": {
+              "en": "3 ml",
+              "ar": "٣ مل"
+            },
+            "priceMinor": 30000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-HINDIKHAAS-02",
+            "label": {
+              "en": "6 ml",
+              "ar": "٦ مل"
+            },
+            "priceMinor": 60000,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AM-HINDIKHAAS-03",
+            "label": {
+              "en": "12 ml",
+              "ar": "١٢ مل"
+            },
+            "priceMinor": 120000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/dehnal-oud-hindi-khaas-al-khaas",
+        "source_vendor": "RAEES AL OUD",
+        "verified_basis": "Exact accessible product page shows 3/6/12 ml and AED 300/600/1200.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": [
+          "Source product page mixes oil and raw-wood product claims; no purity/age/origin assertions imported."
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-dehn-oud-tarat-gaddim",
+        "name": {
+          "en": "Dehn Oud Tarat Gaddim",
+          "ar": "دهن عود ترات قديم"
+        },
+        "description": {
+          "en": "Dehn Oud Tarat Gaddim is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر دهن عود ترات قديم في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: not verified. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: غير مؤكد. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "fragrance",
+        "status": "ACTIVE",
+        "image": "/images/fragrance.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Dehnal oud oil reference",
+              "ar": "مرجع لدهن العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "Not confirmed",
+              "ar": "غير مؤكد"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-TARATGADDIM-01",
+            "label": {
+              "en": "Reference option — volume unverified",
+              "ar": "خيار مرجعي — الحجم غير مؤكد"
+            },
+            "priceMinor": 35000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/dehn-oud-tarat-gaddim",
+        "source_vendor": null,
+        "verified_basis": "Homepage dehnal oud category displays starting price AED 350; volume unverified.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": []
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-dehen-oud-trat-elite",
+        "name": {
+          "en": "Dehen Oud Trat Elite",
+          "ar": "دهن عود ترات إيليت"
+        },
+        "description": {
+          "en": "Dehen Oud Trat Elite is listed in the Al Mutalib UAE storefront. This demonstration entry shows referenced options and does not certify a specific batch, origin, age or composition.",
+          "ar": "يظهر دهن عود ترات إيليت في متجر المطالب الإماراتي. تعرض هذه الصفحة التجريبية الخيارات المرجعية ولا تثبت منشأ الدفعة أو عمرها أو تركيبتها."
+        },
+        "story": {
+          "en": "Source-linked catalogue sample, not a confirmed Al Mutalib-made product. Vendor shown by the source: not verified. Only the explicitly observed reference prices are represented; no stock or commercial terms have been transferred.",
+          "ar": "منتج تجريبي مستند إلى المتجر المصدر، ولا يُثبت أنه من تصنيع المطالب. اسم البائع بالمصدر: غير مؤكد. الأسعار المرجعية المعروضة هي ما أمكن التحقق منه، ولم يُنقل أي مخزون أو شروط بيع."
+        },
+        "brandId": "al-mutalib",
+        "category": "fragrance",
+        "status": "ACTIVE",
+        "image": "/images/fragrance.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Dehnal oud oil reference",
+              "ar": "مرجع لدهن العود"
+            }
+          },
+          {
+            "label": {
+              "en": "Source-listed vendor",
+              "ar": "اسم البائع في المصدر"
+            },
+            "value": {
+              "en": "Not confirmed",
+              "ar": "غير مؤكد"
+            }
+          },
+          {
+            "label": {
+              "en": "Grade, age and origin",
+              "ar": "الدرجة والعمر والمنشأ"
+            },
+            "value": {
+              "en": "Unverified for this demo batch",
+              "ar": "غير متحقق منها لهذه الدفعة التجريبية"
+            }
+          },
+          {
+            "label": {
+              "en": "Price provenance",
+              "ar": "مصدر السعر"
+            },
+            "value": {
+              "en": "Observed source-store reference; not an approved offer",
+              "ar": "سعر مرجعي من المتجر المصدر وليس عرض بيع معتمداً"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Demo catalogue item, zero inventory and unavailable for purchase.",
+            "ar": "منتج تجريبي بمخزون صفر وغير متاح للشراء."
+          },
+          {
+            "en": "Generic oud-category illustration; not a photograph of this exact SKU.",
+            "ar": "صورة توضيحية لفئة العود، وليست صورة حقيقية لهذه السلعة المحددة."
+          },
+          {
+            "en": "The source listing may include other vendors. Brand grouping is for shop layout only.",
+            "ar": "قد يتضمن المصدر أسماء بائعين آخرين. تصنيف العلامة لأغراض عرض المتجر فقط."
+          }
+        ],
+        "badge": {
+          "en": "Demo only",
+          "ar": "تجريبي فقط"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AM-TRATELITE-01",
+            "label": {
+              "en": "Reference option — volume unverified",
+              "ar": "خيار مرجعي — الحجم غير مؤكد"
+            },
+            "priceMinor": 25000,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "source_listing_reference",
+        "source_url": "https://ae.almutalib.com/products/dehen-oud-trat-elite",
+        "source_vendor": null,
+        "verified_basis": "Homepage dehnal oud category displays starting price AED 250; volume unverified.",
+        "price_note": "Source reference price, not merchant-approved",
+        "cautions": []
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-al-rida-emirati-kandura",
+        "name": {
+          "en": "Everyday Emirati Kandura — Concept",
+          "ar": "كندورة إماراتية يومية — تصور"
+        },
+        "description": {
+          "en": "A proposal for a classic men's kandura with length-based options. The final cloth composition, cut, measurements and colour need approval.",
+          "ar": "تصور لكندورة رجالية بقصة كلاسيكية وخيارات طول متعددة. القماش والقصّة والقياسات واللون النهائي بانتظار الاعتماد."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "al-rida",
+        "category": "fashion",
+        "status": "ACTIVE",
+        "image": "/images/fashion.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Men's kandura",
+              "ar": "كندورة رجالية"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AR-KANDURA-01",
+            "label": {
+              "en": "52 in length",
+              "ar": "طول ٥٢ بوصة"
+            },
+            "priceMinor": 21900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KANDURA-02",
+            "label": {
+              "en": "54 in length",
+              "ar": "طول ٥٤ بوصة"
+            },
+            "priceMinor": 21900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KANDURA-03",
+            "label": {
+              "en": "56 in length",
+              "ar": "طول ٥٦ بوصة"
+            },
+            "priceMinor": 21900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KANDURA-04",
+            "label": {
+              "en": "58 in length",
+              "ar": "طول ٥٨ بوصة"
+            },
+            "priceMinor": 21900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KANDURA-05",
+            "label": {
+              "en": "60 in length",
+              "ar": "طول ٦٠ بوصة"
+            },
+            "priceMinor": 21900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KANDURA-06",
+            "label": {
+              "en": "62 in length",
+              "ar": "طول ٦٢ بوصة"
+            },
+            "priceMinor": 21900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://khunjiyas.com/",
+          "https://baytalghutar.com/products/pure-white-arabic-mens-kandura"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-al-rida-festive-embroidered-kaftan",
+        "name": {
+          "en": "Festive Embroidered Kaftan — Concept",
+          "ar": "قفطان مطرز للمناسبات — تصور"
+        },
+        "description": {
+          "en": "A proposed festive modestwear style in two colours and four sizes. Embroidery, lining, fabric and garment measurements are not confirmed.",
+          "ar": "تصور لزي محتشم للمناسبات بلونين وأربعة مقاسات. التطريز والبطانة والقماش وأبعاد القطعة غير مؤكدة."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "al-rida",
+        "category": "fashion",
+        "status": "ACTIVE",
+        "image": "/images/fashion.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Festive kaftan",
+              "ar": "قفطان للمناسبات"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": true,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AR-KAFTAN-01",
+            "label": {
+              "en": "Sage / S",
+              "ar": "أخضر هادئ / S"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-02",
+            "label": {
+              "en": "Ivory / S",
+              "ar": "عاجي / S"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-03",
+            "label": {
+              "en": "Sage / M",
+              "ar": "أخضر هادئ / M"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-04",
+            "label": {
+              "en": "Ivory / M",
+              "ar": "عاجي / M"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-05",
+            "label": {
+              "en": "Sage / L",
+              "ar": "أخضر هادئ / L"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-06",
+            "label": {
+              "en": "Ivory / L",
+              "ar": "عاجي / L"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-07",
+            "label": {
+              "en": "Sage / XL",
+              "ar": "أخضر هادئ / XL"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AR-KAFTAN-08",
+            "label": {
+              "en": "Ivory / XL",
+              "ar": "عاجي / XL"
+            },
+            "priceMinor": 32900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://oliveiii.ae/products/o-281-cream-luxury-embroidered-kaftan",
+          "https://muhdanwaremb.com/pages/shop.html?category=jalabiya"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-10-stone-crescent-earrings",
+        "name": {
+          "en": "Crescent-Shape Earrings — Concept",
+          "ar": "أقراط بشكل الهلال — تصور"
+        },
+        "description": {
+          "en": "A coordinated earring concept with a subtle crescent silhouette. Metal, coating, dimensions and any stones remain unconfirmed.",
+          "ar": "تصور لأقراط بهيئة هلال رقيقة. نوع المعدن والطلاء والأبعاد والأحجار إن وجدت غير مؤكدة."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "10-stone",
+        "category": "jewellery",
+        "status": "ACTIVE",
+        "image": "/images/jewellery.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Earrings",
+              "ar": "أقراط"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-TS-EARRING-01",
+            "label": {
+              "en": "Gold-tone",
+              "ar": "بلون ذهبي"
+            },
+            "priceMinor": 12900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-TS-EARRING-02",
+            "label": {
+              "en": "Silver-tone",
+              "ar": "بلون فضي"
+            },
+            "priceMinor": 12900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://www.damasjewellery.com/brands/kanzi"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-10-stone-adjustable-statement-ring",
+        "name": {
+          "en": "Minimal Statement Ring — Concept",
+          "ar": "خاتم بتصميم بسيط بارز — تصور"
+        },
+        "description": {
+          "en": "A minimal ring concept for coordinated gifting with sample sizes. Final sizing system, metal specification and finish are to be verified.",
+          "ar": "تصور لخاتم بسيط يصلح لتنسيق هدية، مع مقاسات توضيحية. نظام المقاسات والمعدن والتشطيب النهائي بانتظار التحقق."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "10-stone",
+        "category": "jewellery",
+        "status": "ACTIVE",
+        "image": "/images/jewellery.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Ring",
+              "ar": "خاتم"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-TS-RING-01",
+            "label": {
+              "en": "Size 6",
+              "ar": "مقاس ٦"
+            },
+            "priceMinor": 14900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-TS-RING-02",
+            "label": {
+              "en": "Size 7",
+              "ar": "مقاس ٧"
+            },
+            "priceMinor": 14900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-TS-RING-03",
+            "label": {
+              "en": "Size 8",
+              "ar": "مقاس ٨"
+            },
+            "priceMinor": 14900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://www.damasjewellery.com/brands/kanzi"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-arabian-souq-oud-burner-hospitality-set",
+        "name": {
+          "en": "Majlis Oud & Burner Gift Concept",
+          "ar": "طقم عود ومبخرة للمجلس — تصور"
+        },
+        "description": {
+          "en": "Proposed hospitality set pairing oud wood and a suitable burner. The burner type, safety instructions, material and actual contents require approval.",
+          "ar": "تصور لطقم ضيافة يجمع قطع العود مع مبخرة مناسبة. نوع المبخرة وإرشادات السلامة والخامات والمحتويات الفعلية بانتظار الاعتماد."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "arabian-souq",
+        "category": "gifts",
+        "status": "ACTIVE",
+        "image": "/images/gifting.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Oud and burner gift",
+              "ar": "هدية عود ومبخرة"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": true,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AS-HOST-01",
+            "label": {
+              "en": "Concept gift set",
+              "ar": "طقم هدية توضيحي"
+            },
+            "priceMinor": 27900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://nohaselections.com/collections/ramadan-eid-gifts",
+          "https://indusdubai.com/product-categories/ramadan-gifts"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-arabian-souq-prayer-mat-tasbih-set",
+        "name": {
+          "en": "Prayer Mat & Tasbih Gift Concept",
+          "ar": "هدية سجادة صلاة ومسبحة — تصور"
+        },
+        "description": {
+          "en": "A proposed prayer-mat and tasbih presentation set with two sample colourways. Fabric, bead material, contents and packaging are not yet specified.",
+          "ar": "تصور لطقم سجادة صلاة ومسبحة بلونين تجريبيين. خامة السجادة وحبات المسبحة والمحتويات والتغليف غير محددة بعد."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "arabian-souq",
+        "category": "gifts",
+        "status": "ACTIVE",
+        "image": "/images/gifting.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Prayer gift set",
+              "ar": "طقم هدايا للصلاة"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AS-PRAYER-01",
+            "label": {
+              "en": "Sand colourway",
+              "ar": "لون رملي"
+            },
+            "priceMinor": 9900,
+            "stockOnHand": 0,
+            "active": true
+          },
+          {
+            "sku": "DEMO2-AS-PRAYER-02",
+            "label": {
+              "en": "Forest green colourway",
+              "ar": "أخضر داكن"
+            },
+            "priceMinor": 9900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://www.tellurian-uae.com/products/prayer-mats-with-tasbih",
+          "https://giftcenter.ae/gifts/ramadan-quran-prayer-gift-box-love-duas/"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-arabian-souq-eid-jewellery-attar-set",
+        "name": {
+          "en": "Eid Jewellery & Attar Gift Concept",
+          "ar": "طقم هدايا العيد للمجوهرات والعطر — تصور"
+        },
+        "description": {
+          "en": "An original cross-brand Eid gift idea pairing a jewellery piece with an attar. No named component SKU, packaging or bundle stock relationship has been approved.",
+          "ar": "فكرة أصلية لهدية عيد تجمع قطعة مجوهرات مع عطر زيتي. لم تُعتمد بعد سلع المكونات أو التغليف أو آلية مخزون الطقم."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "arabian-souq",
+        "category": "gifts",
+        "status": "ACTIVE",
+        "image": "/images/gifting.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Jewellery and attar set",
+              "ar": "طقم مجوهرات وعطر زيتي"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": true,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AS-EID-01",
+            "label": {
+              "en": "Concept presentation set",
+              "ar": "طقم عرض تجريبي"
+            },
+            "priceMinor": 38900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://nohaselections.com/collections/ramadan-eid-gifts",
+          "https://www.damasjewellery.com/brands/kanzi"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    },
+    {
+      "payload": {
+        "slug": "demo2-arabian-souq-corporate-ramadan-box",
+        "name": {
+          "en": "Corporate Ramadan Appreciation Box — Concept",
+          "ar": "صندوق هدايا رمضانية للشركات — تصور"
+        },
+        "description": {
+          "en": "Proposed corporate Ramadan presentation combining fragrance accessories and a personalized message. Contents, order lead time, minimum quantity and box artwork are not finalized.",
+          "ar": "تصور لصندوق رمضاني للشركات يجمع ملحقات عطرية ورسالة إهداء. المحتويات ووقت التجهيز والحد الأدنى للطلب وتصميم العلبة غير معتمدة."
+        },
+        "story": {
+          "en": "Original Arabian SouQ demonstration concept based on UAE category research, not a manufactured or approved product. Every size, colour, price and pack detail is illustrative until the owner supplies verified specifications.",
+          "ar": "تصور أصلي تجريبي للسوق العربي مستند إلى البحث في فئات السوق الإماراتي، وليس منتجاً مصنّعاً أو معتمداً. جميع المقاسات والألوان والأسعار وتفاصيل العبوة توضيحية لحين اعتماد المواصفات."
+        },
+        "brandId": "arabian-souq",
+        "category": "gifts",
+        "status": "ACTIVE",
+        "image": "/images/gifting.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product type",
+              "ar": "نوع المنتج"
+            },
+            "value": {
+              "en": "Corporate gift box",
+              "ar": "صندوق هدايا للشركات"
+            }
+          },
+          {
+            "label": {
+              "en": "Materials and dimensions",
+              "ar": "الخامات والأبعاد"
+            },
+            "value": {
+              "en": "Pending product approval",
+              "ar": "بانتظار اعتماد المنتج"
+            }
+          },
+          {
+            "label": {
+              "en": "Price basis",
+              "ar": "أساس السعر"
+            },
+            "value": {
+              "en": "Illustrative amount; not an offer",
+              "ar": "مبلغ توضيحي وليس عرض بيع"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Original concept, not a stocked item; no physical product has been verified.",
+            "ar": "تصور أصلي وليس سلعة متوفرة؛ لم يُتحقق من وجود منتج فعلي."
+          },
+          {
+            "en": "Illustrative category photograph, not an image of an actual SKU.",
+            "ar": "صورة توضيحية للفئة، وليست صورة لسلعة فعلية."
+          },
+          {
+            "en": "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+            "ar": "لا يُتاح للبيع قبل اعتماد المنتج والمحتويات والخامات والسعر والمخزون."
+          }
+        ],
+        "badge": {
+          "en": "Concept sample",
+          "ar": "نموذج توضيحي"
+        },
+        "featured": false,
+        "isSample": true,
+        "variants": [
+          {
+            "sku": "DEMO2-AS-CORP-01",
+            "label": {
+              "en": "Concept corporate box",
+              "ar": "صندوق مؤسسي تجريبي"
+            },
+            "priceMinor": 49900,
+            "stockOnHand": 0,
+            "active": true
+          }
+        ]
+      },
+      "provenance": {
+        "type": "original_concept",
+        "research_urls": [
+          "https://www.ribbonandseal.com/gifts/arabian-heritage",
+          "https://giftcenter.ae/categories/cultural-regional/"
+        ],
+        "image_type": "generic_editorial",
+        "pricing": "invented preview price; no competitor pricing copied",
+        "unverified": [
+          "materials",
+          "photography",
+          "production",
+          "inventory",
+          "price",
+          "shipping",
+          "gift components"
+        ]
+      }
+    }
+  ]
+}
