@@ -2,7 +2,15 @@
 
 The studio is part of Arabian SouQ and stores its catalogue, inventory, orders, settings, sessions and audit trail in the project’s PostgreSQL database. It is an owner-operated interface; no external commerce administration service is required.
 
-The database is the dedicated Arabian SouQ Neon project connected under Rejaul; the application remains in ReZ on Vercel. Both branches have verified migrations and four-brand baselines, with no owner credentials created at that checkpoint. Production runtime grants, the pooled connection variable and one-time setup activation are configured; Preview authentication remains disabled. Verify the new deployed application before handing off setup, because the previous READY deployment predates these variables. See [DATABASE.md](DATABASE.md). A store-owner login is an application account, not a database-owner credential.
+The database is the dedicated Arabian SouQ Neon project connected under Rejaul; the application remains in ReZ on Vercel. Both branches have verified migrations and four-brand baselines. Production runtime grants and the pooled connection variable are configured and verified. See [DATABASE.md](DATABASE.md). A store-owner login is an application account, not a database-owner credential.
+
+## Owner activation status
+
+Production owner activation completed on **2 December 2026 (Asia/Kolkata)** through the existing `POST /api/admin/setup` endpoint. The database contains the singleton owner credential as a salted scrypt hash. A fresh sign-in, all seven authenticated admin read APIs (`overview`, `products`, `brands`, `orders`, `settings`, `pages` and `audit`), and sign-out were verified. The signed-out status reports `setupAvailable=false`; setup cannot be claimed again while the singleton owner exists. No plaintext owner password or setup token was saved to files or committed to Git.
+
+The used `ADMIN_SETUP_TOKEN_HASH` environment variable has **not** been removed: the available connector does not support deleting it. The database singleton already makes the setup capability unusable. Remove the obsolete environment value during future deployment maintenance.
+
+Production checkout and indexing remain disabled. Development authentication was left untouched, and Preview owner authentication remains disabled.
 
 ## Implemented operations
 

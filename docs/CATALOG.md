@@ -4,11 +4,29 @@
 
 The native PostgreSQL database is the source of truth for published brands, products, variants, inventory and editable store information. When a database is configured, an empty or unavailable native catalogue is not silently replaced with sample offers. Without a database, the application can render its built-in design collection for review.
 
-Both Neon production and development are verified with the three project migrations and four founding brands, with zero products, orders and owner credentials at that checkpoint. This intentionally empty catalogue is the starting point for merchant data, not a missing sample import. The production runtime connection variable and permissions are configured; connectivity from the new deployment is tracked separately in [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
+Both Neon production and development have the three project migrations and four founding brands. The production owner account has been activated, and the owner explicitly requested a live sample import. The batch of **16 products and 57 variants** has been imported through the existing application and read back successfully. The production runtime from source commit `120b99d` is READY; the repository head before the catalogue data and documentation update is `6503af3`. This import required no runtime code change. Database configuration and deployment checks are recorded separately in [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
 
 The built-in collection contains 16 **design sample** products: four fragrance concepts, two oud/bakhoor concepts, four fashion concepts, three jewellery concepts and three gift concepts. Each has `sample: true` and unavailable variants. Indicative AED prices and editorial images are layout material, not approved selling offers or verified SKU photographs. Paid checkout must reject sample records.
 
 The default seed command adds founding brands only. Optional `--samples` creates draft sample products with zero inventory. It preserves existing records and never overwrites merchant edits. Real catalogue entries must be reviewed in both languages before activation.
+
+## Owner-requested live sample batch
+
+The [demo catalogue record](DEMO_CATALOGUE.md) documents the explicit live import and its verification. The versioned [batch data](../data/demo-catalogue.json) contains bilingual product copy, variant SKUs, sample flags, source references, price provenance and unresolved product details. This batch is separate from the built-in offline design collection and the optional development seed.
+
+Eight products use source-listing reference data from `ae.almutalib.com`: four oud woods and four dehnal oud oils. The other eight are original concepts: bakhoor, attar, an abaya, a jalabiya, a necklace, a bracelet, a tasbih and a Ramadan gift box. Research sources substantiate product types; they do not establish that the concept products have been manufactured or stocked by these brands. Source-listed vendor names are preserved separately from the Al Mutalib house grouping.
+
+| Brand grouping | Products | Variants |
+| -------------- | -------- | -------- |
+| Al Mutalib     | 10       | 32       |
+| Al Rida        | 2        | 16       |
+| 10 Stone       | 2        | 6        |
+| Arabian SouQ   | 2        | 3        |
+| **Total**      | **16**   | **57**   |
+
+The import makes samples visible for owner review using active catalogue status with `isSample: true` and zero stock. They remain unsellable. Source prices are recorded as reference prices; concept prices are explicitly invented demonstration values. Source photographs and illustrative category imagery are identified separately. Checkout and search indexing remain off.
+
+Review the samples through the existing owner account, then archive them or replace their content with a fully approved real catalogue before launch. Confirm photographs, materials, origins, sizes, formulations, prices and actual stock for each real product; changing the sample flag alone does not complete that review.
 
 ## Brand registry
 

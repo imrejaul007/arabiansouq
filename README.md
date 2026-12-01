@@ -13,9 +13,11 @@ The mobile-first storefront has Arabic RTL and English routes, self-hosted fonts
 
 The native backend includes bilingual product and variant management, stock adjustments, order snapshots, transactional stock reservations, payment verification, order tracking with private access links, fulfillment updates, and an audit trail. The owner dashboard manages products, brands, shipping and tax settings, information pages, and image uploads. Product images use the ReZ project's public Vercel Blob store.
 
-Without a database configuration, the application supports a collection preview with 16 clearly labelled illustrative items that cannot create an order. A connected database starts with the brand registry; sample products are an explicit development seed and remain drafts with zero stock. An empty connected catalogue stays empty until the merchant adds real products. Prices, inventory, legal details, delivery terms, and sales are never inferred from preview content.
+Without a database configuration, the application supports a built-in collection preview with 16 clearly labelled illustrative items that cannot create an order. The default database seed adds founding brands only; its optional development samples are drafts with zero stock. An empty connected catalogue stays empty until products are explicitly added. Prices, inventory, legal details, delivery terms, and sales are never inferred from preview content.
 
-Neon production and development are provisioned with the three exact migrations and four founding brand records, with no products, orders or owner credentials at the verified baseline. The production deployment from source commit `ebd8607` is READY, and public HTTP checks confirm the native database is reachable and one-time owner setup is available. The owner still needs to choose a password; the catalogue is intentionally empty, and checkout and indexing remain disabled until merchant setup is complete. See [Database operations](docs/DATABASE.md) and [Verification](docs/VERIFICATION.md) for the deployment evidence and remaining checks.
+The production owner account has been activated. An owner-requested live sample batch of **16 products and 57 variants** has been imported and read back successfully: eight entries reference listings from `ae.almutalib.com`, and eight are original research-based concepts for the four founding brands. Every entry is labelled as a sample, has zero stock and is unavailable to order. This explicit import is separate from the built-in preview and optional development seed. See [Demo catalogue](docs/DEMO_CATALOGUE.md) and the [reviewable batch data](data/demo-catalogue.json) for its content, source distinctions and import verification.
+
+Neon production and development have the three project migrations and four founding brand records. The production runtime deployment from source commit `120b99d` is **READY**; the repository head before this catalogue data and documentation update was `6503af3`. The sample import changes catalogue data through the existing application and requires no runtime code change. Checkout and indexing remain disabled, and a reviewed real catalogue is required before launch. See [Database operations](docs/DATABASE.md) and [Verification](docs/VERIFICATION.md) for deployment evidence and remaining checks.
 
 ## Architecture
 
@@ -75,14 +77,14 @@ The [GitHub CI workflow](.github/workflows/ci.yml) runs on pull requests and pus
 
 ## Merchant activation
 
-1. Production deployment, restricted database access, public health/setup HTTP checks, and the desktop bilingual storefront review are complete for the recorded release. Owner password creation and authenticated owner operations remain separate verification steps.
-2. Receive the private one-time owner setup handoff. Open `/en/admin` or `/ar/admin` and choose the owner password yourself. The release does not generate a default password. See [Admin security](docs/ADMIN.md).
-3. Add real bilingual products, approved images, SKU variants, prices, and stock. Publish the contact, delivery, returns, privacy, and terms pages with the seller's actual information.
+1. Owner activation is complete. Sign in at `/en/admin` or `/ar/admin` with the configured owner account. See [Admin security](docs/ADMIN.md) for session and account management.
+2. Review the owner-requested [16-product sample batch](docs/DEMO_CATALOGUE.md) in both languages. Replace or archive sample entries before launch, and add approved real products, photographs, SKU variants, prices and stock. Source reference prices and invented concept prices remain preview information until the merchant approves actual selling details.
+3. Publish the contact, delivery, returns, privacy, and terms pages with the seller's actual information.
 4. Set the supported delivery countries, fees, and applicable tax settings in the admin. The code does not choose a seller location or tax registration.
 5. Connect the merchant payment account and signed webhook, run test-mode purchases, and reconcile the resulting stock, orders, cancellation, and payment events.
 6. Enable checkout only after those checks. Enable indexing separately after public content is approved.
 
-See [Commerce](docs/COMMERCE.md), [Catalogue](docs/CATALOG.md), [Launch](docs/LAUNCH.md), and [Verification](docs/VERIFICATION.md) for details. Checkout, admin activation, and search indexing have independent gates and are disabled in the example configuration. Activating owner setup does not activate checkout or indexing.
+See [Commerce](docs/COMMERCE.md), [Catalogue](docs/CATALOG.md), [Launch](docs/LAUNCH.md), and [Verification](docs/VERIFICATION.md) for details. Checkout, admin activation, and search indexing have independent gates and are disabled in the example configuration. The configured production owner account and visible samples do not enable checkout or indexing; both remain off.
 
 ## SEO, AEO, and GEO
 

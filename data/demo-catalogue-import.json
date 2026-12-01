@@ -1,0 +1,157 @@
+{
+  "batch": "arabian-souq-demo-2026-12-02",
+  "environment": "production",
+  "origin": "https://arabiansouq.vercel.app",
+  "importedAtUtc": "2026-12-01T19:28:00.934090+00:00",
+  "products": [
+    {
+      "id": "f3673a92-7708-4953-8734-17e3e41dff8c",
+      "slug": "demo-al-mutalib-zura-yaumi",
+      "variants": 4,
+      "action": "created"
+    },
+    {
+      "id": "e2607002-a03e-4681-869c-b4636105a883",
+      "slug": "demo-al-mutalib-seyufi-salla-naqwah",
+      "variants": 4,
+      "action": "created"
+    },
+    {
+      "id": "40acaf38-2d5f-437e-9ff5-302caccc3452",
+      "slug": "demo-al-mutalib-muri-double-super",
+      "variants": 4,
+      "action": "created"
+    },
+    {
+      "id": "47a736b9-c1fe-4618-a943-5ab3a0671dc7",
+      "slug": "demo-al-mutalib-bol-muri-naqwah",
+      "variants": 4,
+      "action": "created"
+    },
+    {
+      "id": "466b83e2-5634-4bd9-b5cc-d45c14b9db56",
+      "slug": "demo-al-mutalib-dehnal-oud-seylani-qadim",
+      "variants": 3,
+      "action": "created"
+    },
+    {
+      "id": "968eb413-418f-4446-bfd8-c1d5bd6f9482",
+      "slug": "demo-al-mutalib-dehnal-oud-royal-trat",
+      "variants": 3,
+      "action": "created"
+    },
+    {
+      "id": "90ef7367-073d-42be-b282-5474cab49649",
+      "slug": "demo-al-mutalib-dehnal-oud-hindi-seyufi",
+      "variants": 3,
+      "action": "created"
+    },
+    {
+      "id": "967f696c-18fd-435e-aae3-67db702effb1",
+      "slug": "demo-al-mutalib-dehen-oud-combodi-pursat",
+      "variants": 3,
+      "action": "created"
+    },
+    {
+      "id": "1faadfc4-a9e1-456e-a98e-18152063339a",
+      "slug": "demo-al-mutalib-majlis-bakhoor",
+      "variants": 2,
+      "action": "created"
+    },
+    {
+      "id": "848320af-960a-44dd-a8eb-b4218f519062",
+      "slug": "demo-al-mutalib-soft-musk-attar",
+      "variants": 2,
+      "action": "created"
+    },
+    {
+      "id": "a6a7bd44-472a-495b-baa2-9ed7985af082",
+      "slug": "demo-al-rida-everyday-open-abaya",
+      "variants": 8,
+      "action": "created"
+    },
+    {
+      "id": "fb2cd37a-d2dc-498d-853d-829e34cdf572",
+      "slug": "demo-al-rida-gathering-jalabiya",
+      "variants": 8,
+      "action": "created"
+    },
+    {
+      "id": "64382e07-25c7-49f5-acad-d82d5b69b981",
+      "slug": "demo-10-stone-geometric-pendant-necklace",
+      "variants": 2,
+      "action": "created"
+    },
+    {
+      "id": "a40ef711-53d9-43a1-9752-200bb1daa1ad",
+      "slug": "demo-10-stone-minimal-bracelet",
+      "variants": 4,
+      "action": "created"
+    },
+    {
+      "id": "927eb434-64e0-40fa-af59-79bf72aa8cff",
+      "slug": "demo-arabian-souq-everyday-tasbih",
+      "variants": 2,
+      "action": "created"
+    },
+    {
+      "id": "2b0c3991-e73e-40d6-b9c9-d15f0a8d63a5",
+      "slug": "demo-arabian-souq-ramadan-hospitality-gift-box",
+      "variants": 1,
+      "action": "created"
+    }
+  ],
+  "verification": {
+    "persistedProductFieldsMatched": true,
+    "persistedVariantsMatched": 57,
+    "zeroStockAndReservations": true,
+    "adminCounts": {
+      "products": 0,
+      "samples": 16,
+      "brands": 4,
+      "orders": 0,
+      "awaitingFulfillment": 0,
+      "paymentReview": 0,
+      "lowStock": 0
+    },
+    "checkoutEnabled": false
+  },
+  "completedAtUtc": "2026-12-01T19:30:16.245035+00:00",
+  "publicVerification": {
+    "checkedAtUtc": "2026-12-01T19:35:21.187833+00:00",
+    "catalogueLocales": ["en", "ar"],
+    "catalogueProductsPerLocale": 16,
+    "unavailableSampleVariantsPerLocale": 57,
+    "productPages": 32,
+    "samplePagesNoindex": true,
+    "sampleProductOfferSchemaAbsent": true,
+    "imageUrlsReturned200": 10,
+    "sitemapUrls": 0,
+    "quoteStatus": 503,
+    "quoteCode": "CHECKOUT_DISABLED",
+    "unauthenticatedAdminStatus": 401,
+    "ownerSetupAvailable": false,
+    "automationSessionClosed": true
+  },
+  "browserVerification": {
+    "surface": "desktop browser",
+    "catalogueLanguages": ["en", "ar"],
+    "catalogueCount": 16,
+    "woodSelection": {
+      "slug": "demo-al-mutalib-zura-yaumi",
+      "size": "60 g",
+      "unitPriceAed": 500,
+      "quantity": 2,
+      "lineTotalAed": 1000
+    },
+    "arabicOilSelection": {
+      "slug": "demo-al-mutalib-dehnal-oud-royal-trat",
+      "size": "3 ml",
+      "unitPriceAed": 250
+    },
+    "checkoutButtonDisabled": true,
+    "testBagLineRemoved": true,
+    "priorBagEntryPreserved": true,
+    "mobileViewportTestedThisBatch": false
+  }
+}

@@ -1,6 +1,32 @@
-# Arabian SouQ verification record — 1 December 2026
+# Arabian SouQ verification record — updated 2 December 2026
 
 This record separates the previously observed public preview release from the native-commerce source changes. A source test, an embedded PostgreSQL test and a live merchant transaction are different kinds of evidence.
+
+## Current owner activation and researched demo catalogue
+
+On **2 December 2026 (Asia/Kolkata)**, production owner activation completed through the existing setup API using the owner's chosen password. The database stores only the salted scrypt credential. Fresh password sign-in, all seven authenticated admin read APIs and sign-out succeeded. Session cookies were verified as Secure and HttpOnly. Public status now reports `authConfigured=true`, `setupAvailable=false` and no authenticated session after logout; signed-out admin reads return 401. No plaintext password or setup token was written to files or Git.
+
+The owner-authorized catalogue import created **16 ACTIVE sample products and 57 active variants** through the native admin API. All products have `isSample=true`; all variants have zero stock and zero reservations. Existing merchant records were not overwritten. The authenticated read-back matched every product field, variant label and integer price in the batch. The admin overview reports **16 samples, 0 real products, 4 active brands and 0 orders**.
+
+The [catalogue manifest](../data/demo-catalogue.json) preserves bilingual payloads and research provenance. The [import receipt](../data/demo-catalogue-import.json) records product IDs, slugs and the completed verification. Eight entries reference source listings on `ae.almutalib.com`; eight are original concepts with explicitly illustrative prices. Five source assets were uploaded through the protected media endpoint, and existing unbranded category illustrations cover the remaining sample imagery. See [DEMO_CATALOGUE.md](DEMO_CATALOGUE.md) for the vendor distinctions and limitations.
+
+Observed public checks:
+
+| Check                                 | Result                                                                             |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| English and Arabic catalogue feeds    | 16 expected sample products in each locale                                         |
+| Full product resolution               | All 57 variants in each locale, expected labels/prices, `available=false`          |
+| Product pages                         | All 32 English/Arabic URLs returned 200 with the correct language and direction    |
+| Sample discovery metadata             | All sample pages `noindex`; no Product/Offer schema; zero sitemap URLs while gated |
+| Images                                | All 10 distinct selected image URLs returned 200 with image content                |
+| Quote with an imported sample variant | 503 `CHECKOUT_DISABLED`; no order or payment created                               |
+| Signed-out owner API                  | 401; setup remains unavailable after owner activation                              |
+
+The live desktop browser review showed 16 English and 16 Arabic product cards with sample badges and preview prices. Selecting Zura Yaumi 60 g displayed AED 500; adding quantity two produced an AED 1,000 preview-bag line. The checkout button remained disabled. That test line was removed afterward, preserving the pre-existing bag entry. The Arabic Royal Trat page displayed the correct RTL copy and changed to AED 250 when 3 ml was selected. This was desktop interaction verification, not a new physical-device or mobile-viewport test.
+
+The current runtime deployment remains **`dpl_Gr9H4NBhTvUfPwnNGpaWC8NeYGMa`**, READY from **`120b99d4fe45137c3c10dcfcb821243665ba1ca3`**, on the existing ReZ project. The new catalogue appears through live database reads; this update changes data and documentation and does not require an application rebuild. The preceding repository commit **`6503af3`** passed GitHub CI run **46717610950**, including formatting, route generation, 93 tests, TypeScript and production build. These source gates are separate from the live import checks above.
+
+The used setup digest remains configured pending environment cleanup; the singleton owner already prevents its reuse. Checkout and indexing remain disabled. Real merchant products, approved policies, shipping/tax settings and processor verification are still required before accepting orders. Earlier sections below describe historical checkpoints and are superseded by this section for owner and catalogue status.
 
 ## Successful GitHub and ReZ preview release
 
@@ -123,7 +149,7 @@ The owner's password claim, authenticated product/content/order operations and m
 
 ## Outstanding evidence for accepting real orders
 
-A test fixture is not an approved product, operational policy, customer record or merchant payment. Native production migrations and deployed database connectivity are now verified. Before real sales, complete owner access setup, authenticated browser checks, the approved catalogue and bilingual policies, delivery/tax settings, payment account configuration, signed webhook processing, reservation reconciliation and a complete processor test transaction.
+A test fixture is not an approved product, operational policy, customer record or merchant payment. Native production migrations, deployed connectivity, owner activation and the explicit sample import are verified. Before real sales, complete authenticated browser editing checks, the approved real catalogue and bilingual policies, delivery/tax settings, payment account configuration, signed webhook processing, reservation reconciliation and a complete processor test transaction.
 
 Verify the real cancellation and refund process, private guest-order access, stock changes and fulfilment operations. No automated order email service or registered shopper account system is claimed. Verify any external scheduler, backup policy, alerting or domain connection through its own platform rather than inferring it from source configuration.
 
