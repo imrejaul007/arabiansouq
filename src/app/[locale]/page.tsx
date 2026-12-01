@@ -1,0 +1,348 @@
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { Sparkles, Gift, Flower2, Gem, HeartHandshake } from "lucide-react";
+import { brands, categories, isLocale, localize } from "@/lib/catalog";
+import { getCatalog } from "@/lib/store-catalog";
+import { ProductCard } from "@/components/product-card";
+import { text, pageMetadata } from "@/lib/site";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  return pageMetadata(
+    locale,
+    text(locale, "The art of Arabian living", "فنّ الحياة العربية"),
+    text(
+      locale,
+      "Discover fragrances, fashion, jewellery and thoughtful gifts from Al Mutalib, 10 Stone and Al Rida.",
+      "اكتشف العطور والأزياء والمجوهرات والهدايا المختارة من المطالب و10 ستون والرضا.",
+    ),
+  );
+}
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const products = await getCatalog(locale, 4);
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <div className="hero-content">
+            <p className="eyebrow">
+              <span className="tiny-star">✧</span>
+              {text(
+                locale,
+                "A WORLD OF ARABIAN ELEGANCE",
+                "عالمٌ من الأناقة العربية",
+              )}
+            </p>
+            <h1>
+              {text(locale, "Rooted in tradition.", "من عبق الأصالة.")}
+              <br />
+              <em>{text(locale, "Chosen for you.", "اخترناها لك.")}</em>
+            </h1>
+            <p className="hero-description">
+              {text(
+                locale,
+                "Beautiful fragrances. Considered style. Gifts with meaning. Discover a collection that feels like you.",
+                "عطور آسرة، وأناقة مختارة، وهدايا تحمل معنى. اكتشف مجموعة تشبهك في كلّ تفاصيلها.",
+              )}
+            </p>
+            <div className="hero-buttons">
+              <Link href={`/${locale}/shop`} className="button dark">
+                {text(locale, "Explore the collection", "اكتشف المجموعة")}
+              </Link>
+              <Link href={`/${locale}/gifts`} className="text-link">
+                {text(locale, "Find a thoughtful gift", "اختر هديةً مميّزة")}
+              </Link>
+            </div>
+            <div className="hero-footnote">
+              <span className="line" />
+              {text(
+                locale,
+                "From our houses, to your home.",
+                "من علاماتنا، إلى بيتك.",
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="hero-image">
+          <Image
+            src="/images/hero.webp"
+            alt={text(
+              locale,
+              "Sunlight and palm shadows in an Arabian courtyard",
+              "ضوء الشمس وظلال النخيل في فناء عربي",
+            )}
+            fill
+            priority
+            sizes="(max-width: 720px) 100vw, 60vw"
+          />
+          <div className="hero-image-caption">
+            <span>
+              {text(
+                locale,
+                "THE EVERYDAY, MADE BEAUTIFUL",
+                "جمالٌ في تفاصيل كلّ يوم",
+              )}
+            </span>
+            <span>Arabian SouQ</span>
+          </div>
+        </div>
+      </section>
+      <div className="house-ribbon">
+        <span>
+          {text(
+            locale,
+            "A family of distinctive houses",
+            "عائلة من العلامات المميّزة",
+          )}
+        </span>
+        <Link href={`/${locale}/brands/al-mutalib`}>AL MUTALIB</Link>
+        <span className="ribbon-dot">✧</span>
+        <Link className="stone-wordmark" href={`/${locale}/brands/10-stone`}>
+          10 STONE
+        </Link>
+        <span className="ribbon-dot">✧</span>
+        <Link className="rida-wordmark" href={`/${locale}/brands/al-rida`}>
+          AL RIDA
+        </Link>
+      </div>
+      <section className="section container">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {text(locale, "FIND YOUR WORLD", "اكتشف عالمك")}
+            </p>
+            <h2>
+              {text(
+                locale,
+                "A little of everything you love.",
+                "تفاصيل من كلّ ما تحبّ.",
+              )}
+            </h2>
+          </div>
+          <Link className="text-link" href={`/${locale}/shop`}>
+            {text(locale, "Discover all", "اكتشف الكل")}
+          </Link>
+        </div>
+        <div className="category-grid">
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              className="category-card"
+              href={`/${locale}/collections/${c.id}`}
+            >
+              <Image
+                src={c.image}
+                alt={localize(c.name, locale)}
+                fill
+                sizes="(max-width: 600px) 46vw, 20vw"
+              />
+              <div>
+                <h3>{localize(c.name, locale)}</h3>
+                <span>
+                  {text(locale, "Explore the collection", "اكتشف المجموعة")}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="section section-soft">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">
+                {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
+              </p>
+              <h2>
+                {text(locale, "Pieces to make your own.", "قطعٌ تصبح جزءًا منك.")}
+              </h2>
+            </div>
+            <Link className="text-link" href={`/${locale}/shop`}>
+              {text(locale, "Shop the edit", "تصفّح المختارات")}
+            </Link>
+          </div>
+          <div className="product-grid">
+            {products.slice(0, 4).map((p) => (
+              <ProductCard key={p.id} product={p} locale={locale} />
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="gift-feature">
+        <div className="gift-feature-image">
+          <Image
+            src="/images/gifting.webp"
+            alt={text(
+              locale,
+              "Thoughtful gift wrapping with forest green ribbon",
+              "تغليف هدية أنيق بشريط أخضر",
+            )}
+            fill
+            sizes="(max-width: 720px) 100vw, 50vw"
+          />
+        </div>
+        <div className="gift-feature-copy">
+          <p className="eyebrow">
+            {text(locale, "THE JOY OF GIVING", "بهجة العطاء")}
+          </p>
+          <span className="ornament">✧</span>
+          <h2>
+            {text(locale, "Some gifts", "بعض الهدايا")}
+            <br />
+            <em>{text(locale, "say everything.", "تقول كلّ شيء.")}</em>
+          </h2>
+          <p>
+            {text(
+              locale,
+              "For a celebration, a thank you, or just because. Bring together fragrance, jewellery and style in a gift that could only be from you.",
+              "لمناسبة سعيدة، لكلمة شكر، أو لمجرّد المحبّة. اجمع العطر والمجوهرات والأناقة في هدية تعبّر عنك.",
+            )}
+          </p>
+          <div className="hero-buttons">
+            <Link className="button light" href={`/${locale}/gifts`}>
+              {text(locale, "Discover gifting", "اكتشف الهدايا")}
+            </Link>
+            <Link
+              className="text-link light-text"
+              href={`/${locale}/gift-builder`}
+            >
+              {text(locale, "Create your own set", "كوّن هديتك")}
+            </Link>
+          </div>
+        </div>
+      </section>
+      <section className="section container">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {text(
+                locale,
+                "THREE HOUSES. SHARED VALUES.",
+                "ثلاث علامات. قيمٌ تجمعنا.",
+              )}
+            </p>
+            <h2>
+              {text(
+                locale,
+                "Meet the names behind the pieces.",
+                "تعرّف إلى حكاية كلّ قطعة.",
+              )}
+            </h2>
+          </div>
+          <Link className="text-link" href={`/${locale}/brands`}>
+            {text(locale, "Our houses", "علاماتنا")}
+          </Link>
+        </div>
+        <div className="brand-grid">
+          {brands
+            .filter((b) => b.id !== "arabian-souq")
+            .map((b) => (
+              <Link
+                href={`/${locale}/brands/${b.id}`}
+                className="brand-card"
+                key={b.id}
+              >
+                <div className="brand-card-image">
+                  <Image
+                    src={b.image}
+                    alt={localize(b.name, locale)}
+                    fill
+                    sizes="(max-width:720px) 90vw,33vw"
+                  />
+                </div>
+                <div className="brand-card-body">
+                  <span className={`brand-wordmark ${b.id}`}>{b.wordmark}</span>
+                  <p>{localize(b.tagline, locale)}</p>
+                  <span className="text-link">
+                    {text(locale, "Discover the house", "اكتشف العلامة")}
+                  </span>
+                </div>
+              </Link>
+            ))}
+        </div>
+      </section>
+      <section className="values-section container">
+        <div>
+          <Flower2 strokeWidth={1.2} />
+          <h3>{text(locale, "Rooted in heritage", "جذورٌ من التراث")}</h3>
+          <p>
+            {text(
+              locale,
+              "An appreciation for the rituals and details that make life beautiful.",
+              "نحتفي بالطقوس والتفاصيل التي تمنح الحياة جمالها.",
+            )}
+          </p>
+        </div>
+        <div>
+          <Gem strokeWidth={1.2} />
+          <h3>{text(locale, "Chosen with intention", "اختيارات لها معنى")}</h3>
+          <p>
+            {text(
+              locale,
+              "Distinctive pieces, brought together in one considered destination.",
+              "قطع مميّزة نجمعها لك في وجهة واحدة بعناية.",
+            )}
+          </p>
+        </div>
+        <div>
+          <Gift strokeWidth={1.2} />
+          <h3>{text(locale, "Made for giving", "للعطاء والمحبّة")}</h3>
+          <p>
+            {text(
+              locale,
+              "Small gestures and meaningful celebrations, beautifully considered.",
+              "للفتات الصغيرة والمناسبات الغالية، تفاصيل مدروسة بحبّ.",
+            )}
+          </p>
+        </div>
+      </section>
+      <section className="journal-teaser container">
+        <div>
+          <p className="eyebrow">
+            {text(locale, "NOTES FROM OUR WORLD", "من عالمنا")}
+          </p>
+          <h2>
+            {text(
+              locale,
+              "Stories worth slowing down for.",
+              "حكايات تستحقّ التأمّل.",
+            )}
+          </h2>
+          <p>
+            {text(
+              locale,
+              "Explore fragrance rituals, personal style and the art of a thoughtful gift.",
+              "اكتشف طقوس العطر والأناقة الشخصية وفنّ اختيار الهدايا.",
+            )}
+          </p>
+          <Link className="text-link" href={`/${locale}/journal`}>
+            {text(locale, "Read the journal", "اقرأ المجلّة")}
+          </Link>
+        </div>
+        <div className="journal-teaser-image">
+          <Image
+            src="/images/oud.webp"
+            alt={text(
+              locale,
+              "Oud and the ritual of fragrance",
+              "العود وطقوس العطر",
+            )}
+            fill
+            sizes="(max-width:720px) 90vw,45vw"
+          />
+        </div>
+      </section>
+    </>
+  );
+}

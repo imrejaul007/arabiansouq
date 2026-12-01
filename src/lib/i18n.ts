@@ -1,0 +1,143 @@
+export const locales = ["ar", "en"] as const;
+export type Locale = (typeof locales)[number];
+export type Localized = { en: string; ar: string };
+export const defaultLocale: Locale = "ar";
+
+export function isLocale(value: string): value is Locale {
+  return value === "ar" || value === "en";
+}
+
+export const dictionaries = {
+  en: {
+    direction: "ltr",
+    language: "English",
+    otherLanguage: "العربية",
+    nav: {
+      home: "Home",
+      shop: "Shop all",
+      fragrance: "Fragrance",
+      oud: "Oud & bakhoor",
+      fashion: "Arabian dress",
+      jewellery: "Jewellery",
+      gifts: "Gifting",
+      brands: "Our houses",
+      journal: "The journal",
+      about: "Our story",
+    },
+    common: {
+      search: "Search Arabian Souq",
+      searchPlaceholder: "A scent, a silhouette, a thoughtful gift…",
+      account: "My account",
+      bag: "Shopping bag",
+      menu: "Menu",
+      close: "Close",
+      viewAll: "Explore the collection",
+      discover: "Discover",
+      shopCollection: "Shop the collection",
+      backToShop: "Back to the collection",
+      productDetails: "The details",
+      brandStory: "About the house",
+      selectOption: "Choose an option",
+      quantity: "Quantity",
+      remove: "Remove",
+      subtotal: "Subtotal",
+      emptyBag: "Your bag is waiting for something special.",
+      continueShopping: "Continue exploring",
+      sample: "Collection preview",
+      sampleNotice:
+        "Preview collection. Prices and product details are illustrative; ordering is not yet available.",
+      unavailable: "Coming to the collection",
+      checkoutUnavailable: "Ordering opens when our collection is ready.",
+      filters: "Filter",
+      clearFilters: "Clear filters",
+      sort: "Sort by",
+      featured: "Our selection",
+      priceLow: "Price: low to high",
+      priceHigh: "Price: high to low",
+      noResults:
+        "No pieces match this selection. Try another search or clear your filters.",
+      relatedProducts: "A considered pairing",
+      readStory: "Read the story",
+      minutes: "min read",
+      brand: "House",
+      category: "Collection",
+      allBrands: "All houses",
+      allCategories: "All collections",
+      delivery: "Delivery & returns",
+      contact: "Contact us",
+      privacy: "Privacy",
+      terms: "Terms",
+      accessibility: "Accessibility",
+      currency: "AED",
+    },
+  },
+  ar: {
+    direction: "rtl",
+    language: "العربية",
+    otherLanguage: "English",
+    nav: {
+      home: "الرئيسية",
+      shop: "جميع المنتجات",
+      fragrance: "العطور",
+      oud: "العود والبخور",
+      fashion: "الأزياء العربية",
+      jewellery: "المجوهرات",
+      gifts: "الهدايا",
+      brands: "علاماتنا",
+      journal: "المجلة",
+      about: "حكايتنا",
+    },
+    common: {
+      search: "ابحث في السوق العربي",
+      searchPlaceholder: "عطر، إطلالة، هدية من القلب…",
+      account: "حسابي",
+      bag: "حقيبة التسوق",
+      menu: "القائمة",
+      close: "إغلاق",
+      viewAll: "اكتشف المجموعة",
+      discover: "اكتشف",
+      shopCollection: "تسوّق المجموعة",
+      backToShop: "العودة إلى المجموعة",
+      productDetails: "التفاصيل",
+      brandStory: "عن العلامة",
+      selectOption: "اختر الخيار المناسب",
+      quantity: "الكمية",
+      remove: "إزالة",
+      subtotal: "المجموع الفرعي",
+      emptyBag: "حقيبتك بانتظار ما يليق بذوقك.",
+      continueShopping: "واصل الاستكشاف",
+      sample: "معاينة المجموعة",
+      sampleNotice:
+        "مجموعة تجريبية للمعاينة. الأسعار والتفاصيل توضيحية، والطلب غير متاح حالياً.",
+      unavailable: "قريباً ضمن المجموعة",
+      checkoutUnavailable: "سيتاح الطلب عند إطلاق مجموعتنا.",
+      filters: "تصفية",
+      clearFilters: "مسح التصفية",
+      sort: "ترتيب حسب",
+      featured: "مختاراتنا",
+      priceLow: "السعر: من الأقل إلى الأعلى",
+      priceHigh: "السعر: من الأعلى إلى الأقل",
+      noResults:
+        "لا توجد قطع مطابقة لاختيارك. جرّب بحثاً آخر أو امسح خيارات التصفية.",
+      relatedProducts: "اختيارات تتكامل معاً",
+      readStory: "اقرأ الحكاية",
+      minutes: "دقائق للقراءة",
+      brand: "العلامة",
+      category: "المجموعة",
+      allBrands: "جميع العلامات",
+      allCategories: "جميع المجموعات",
+      delivery: "التوصيل والإرجاع",
+      contact: "تواصل معنا",
+      privacy: "الخصوصية",
+      terms: "الشروط",
+      accessibility: "سهولة الوصول",
+      currency: "د.إ",
+    },
+  },
+} as const;
+
+export type Dictionary = (typeof dictionaries)[Locale];
+
+export function getDictionary(locale: Locale): Dictionary {
+  return dictionaries[locale];
+}

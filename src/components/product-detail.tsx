@@ -1,0 +1,277 @@
+"use client";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  Heart,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Gift,
+  ChevronDown,
+  Check,
+} from "lucide-react";
+import {
+  localize,
+  formatPrice,
+  type Product,
+  type Locale,
+} from "@/lib/catalog";
+import { text } from "@/lib/site";
+import { useCart } from "./cart-provider";
+import { BAG_LIMITS } from "@/lib/bag-state";
+export function ProductDetail({
+  product,
+  locale,
+}: {
+  product: Product;
+  locale: Locale;
+}) {
+  const [variantId, setVariant] = useState(
+    product.variants.find((v) => v.available)?.id ||
+      product.variants[0]?.id ||
+      "",
+  );
+  const [quantity, setQuantity] = useState(1);
+  const [active, setActive] = useState(product.image);
+  const [added, setAdded] = useState(false);
+  const cart = useCart();
+  const variant = product.variants.find((v) => v.id === variantId);
+  const favorite = cart.saved.includes(product.id);
+  const images = Array.from(new Set([product.image, ...product.gallery]));
+  useEffect(() => {
+    setVariant(
+      product.variants.find((v) => v.available)?.id ||
+        product.variants[0]?.id ||
+        "",
+    );
+    setActive(product.image);
+    setQuantity(1);
+    setAdded(false);
+  }, [product.id, product.image]);
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 2500);
+    return () => clearTimeout(timer);
+  }, [added]);
+  function add() {
+    if (!cart.add(product, variantId, quantity)) {
+      setAdded(false);
+      return;
+    }
+    setAdded(true);
+    cart.notify(
+      text(
+        locale,
+        product.sample ? "Added to your preview bag" : "Added to your bag",
+        product.sample ? "أُضيفت إلى حقيبة المعاينة" : "أُضيفت إلى حقيبتك",
+      ),
+    );
+  }
+  return (
+    <div className="pdp-grid">
+      <div className="pdp-gallery">
+        <div className="pdp-main-image">
+          <Image
+            src={active}
+            alt={localize(product.name, locale)}
+            fill
+            priority
+            sizes="(max-width:800px) 100vw,52vw"
+          />
+          {product.sample && (
+            <span className="image-caption">
+              {text(locale, "Editorial concept image", "صورة تصوّرية للمجموعة")}
+            </span>
+          )}
+        </div>
+        {images.length > 1 && (
+          <div className="pdp-thumbnails">
+            {images.map((image, i) => (
+              <button
+                key={image}
+                className={active === image ? "selected" : ""}
+                onClick={() => setActive(image)}
+                aria-label={text(
+                  locale,
+                  `View image ${i + 1}`,
+                  `عرض الصورة ${i + 1}`,
+                )}
+              >
+                <Image src={image} alt="" fill sizes="80px" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="pdp-info">
+        <Link className="eyebrow" href={`/${locale}/brands/${product.brand}`}>
+          {product.brand === "10-stone"
+            ? "10 STONE"
+            : product.brand === "al-rida"
+              ? "AL RIDA"
+              : product.brand === "al-mutalib"
+                ? "AL MUTALIB"
+                : "ARABIAN SOUQ"}
+        </Link>
+        <h1>{localize(product.name, locale)}</h1>
+        <div className="pdp-price">
+          {formatPrice(variant?.price ?? product.price, locale)}
+          {product.sample && (
+            <span>
+              {text(
+                locale,
+                "Indicative preview price",
+                "سعر استرشادي للمعاينة",
+              )}
+            </span>
+          )}
+        </div>
+        <p className="pdp-description">
+          {localize(product.description, locale)}
+        </p>
+        {product.notes && (
+          <div className="notes-chips">
+            {product.notes.map((n, i) => (
+              <span key={i}>{localize(n, locale)}</span>
+            ))}
+          </div>
+        )}
+        <div className="variant-heading">
+          <span>
+            {text(locale, "Your selection", "اختيارك")}:{" "}
+            <strong>{variant && localize(variant.label, locale)}</strong>
+          </span>
+          {product.category === "fashion" && (
+            <Link href={`/${locale}/size-guide`}>
+              {text(locale, "Size guide", "دليل المقاسات")}
+            </Link>
+          )}
+        </div>
+        <div className="variant-options">
+          {product.variants.map((v) => (
+            <button
+              className={v.id === variantId ? "selected" : ""}
+              onClick={() => setVariant(v.id)}
+              disabled={!v.available && !product.sample}
+              key={v.id}
+              aria-pressed={v.id === variantId}
+            >
+              {localize(v.label, locale)}
+            </button>
+          ))}
+        </div>
+        <div className="pdp-purchase">
+          <div className="quantity-control">
+            <button
+              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              disabled={quantity <= 1}
+              aria-label={text(locale, "Decrease quantity", "تقليل العدد")}
+            >
+              <Minus size={15} />
+            </button>
+            <span aria-live="polite">{quantity}</span>
+            <button
+              onClick={() =>
+                setQuantity(Math.min(BAG_LIMITS.perVariant, quantity + 1))
+              }
+              disabled={quantity >= BAG_LIMITS.perVariant}
+              aria-label={text(locale, "Increase quantity", "زيادة العدد")}
+            >
+              <Plus size={15} />
+            </button>
+          </div>
+          <button
+            className="button dark add-bag"
+            onClick={add}
+            disabled={!variant || (!variant.available && !product.sample)}
+          >
+            {added ? <Check size={18} /> : <ShoppingBag size={18} />}{" "}
+            {added
+              ? text(locale, "Added to bag", "أُضيفت إلى الحقيبة")
+              : product.sample
+                ? text(locale, "Add to preview bag", "أضف إلى حقيبة المعاينة")
+                : variant?.available
+                  ? text(locale, "Add to bag", "أضف إلى الحقيبة")
+                  : text(locale, "Currently unavailable", "غير متوفّرة حاليًا")}
+          </button>
+          <button
+            className={`save-large ${favorite ? "active" : ""}`}
+            aria-pressed={favorite}
+            onClick={() => cart.toggleSaved(product.id, product.slug)}
+            aria-label={text(locale, "Save this piece", "احفظ هذه القطعة")}
+          >
+            <Heart size={20} fill={favorite ? "currentColor" : "none"} />
+          </button>
+        </div>
+        {product.sample && (
+          <p className="preview-note">
+            {text(
+              locale,
+              "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
+              "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
+            )}
+          </p>
+        )}
+        <Link className="gift-nudge" href={`/${locale}/gift-builder`}>
+          <Gift size={20} />
+          <div>
+            <strong>
+              {text(
+                locale,
+                "A thoughtful addition to a gift.",
+                "إضافة جميلة لهدية مميّزة.",
+              )}
+            </strong>
+            <span>
+              {text(
+                locale,
+                "Create a set that feels personal.",
+                "كوّن مجموعة تعبّر عن اهتمامك.",
+              )}
+            </span>
+          </div>
+        </Link>
+        <div className="product-accordions">
+          <details open>
+            <summary>
+              {text(locale, "The details", "التفاصيل")}
+              <Plus size={16} />
+            </summary>
+            <dl>
+              {product.specs.map((s, i) => (
+                <div key={i}>
+                  <dt>{localize(s.label, locale)}</dt>
+                  <dd>{localize(s.value, locale)}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+          <details>
+            <summary>
+              {text(locale, "The story", "الحكاية")}
+              <Plus size={16} />
+            </summary>
+            <p>{localize(product.story, locale)}</p>
+          </details>
+          <details>
+            <summary>
+              {text(locale, "Delivery & returns", "التوصيل والإرجاع")}
+              <Plus size={16} />
+            </summary>
+            <p>
+              {text(
+                locale,
+                "Delivery availability, charges and return terms are confirmed before a purchase. Explore our customer information for the current launch status.",
+                "تُوضّح إمكانية التوصيل ورسومه وشروط الإرجاع قبل الشراء. راجع معلومات العملاء لمعرفة حالة الإطلاق الحالية.",
+              )}
+            </p>
+            <Link className="text-link" href={`/${locale}/delivery`}>
+              {text(locale, "Delivery information", "معلومات التوصيل")}
+            </Link>
+          </details>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,285 @@
+"use client";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { usePathname } from "next/navigation";
+import type { Product, Locale } from "@/lib/catalog";
+import {
+  BAG_LIMITS,
+  applyBagAdditions,
+  applyBagQuantity,
+  bagErrorMessage,
+  bagLimitError,
+  readSavedBag,
+  refreshBagDisplay,
+  safeProductSlug,
+  type BagAddition,
+  type BagError,
+  type BagItem,
+  type SavedPiece,
+} from "@/lib/bag-state";
+import { resolveSavedProducts } from "@/lib/client-product-resolution";
+
+export type { BagItem } from "@/lib/bag-state";
+type CartState = {
+  items: BagItem[];
+  saved: string[];
+  savedEntries: SavedPiece[];
+  hydrated: boolean;
+  message: string;
+  refreshing: boolean;
+  refreshError: string;
+  limitError: BagError | null;
+  add: (product: Product, variantId: string, quantity?: number) => boolean;
+  addMany: (additions: readonly BagAddition[]) => boolean;
+  update: (key: string, quantity: number) => boolean;
+  remove: (key: string) => void;
+  toggleSaved: (id: string, slug?: string) => boolean;
+  rememberSavedProducts: (products: readonly Product[]) => void;
+  refreshItems: () => void;
+  clear: () => void;
+  notify: (message: string) => void;
+};
+const Context = createContext<CartState | null>(null);
+const STORAGE = "arabiansouq-bag-v1";
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const locale: Locale = pathname?.split("/")[1] === "ar" ? "ar" : "en";
+  const [items, setItems] = useState<BagItem[]>([]);
+  const [savedEntries, setSavedEntries] = useState<SavedPiece[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const [message, setMessage] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState("");
+  const [refreshedFor, setRefreshedFor] = useState("");
+  const [refreshRevision, setRefreshRevision] = useState(0);
+  const itemsRef = useRef<BagItem[]>([]);
+  const savedRef = useRef<SavedPiece[]>([]);
+  const hydratedRef = useRef(false);
+
+  const commitItems = useCallback((next: BagItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
+  }, []);
+  const commitSaved = useCallback((next: SavedPiece[]) => {
+    savedRef.current = next;
+    setSavedEntries(next);
+  }, []);
+  const showError = useCallback(
+    (error: BagError) => setMessage(bagErrorMessage(error, locale)),
+    [locale],
+  );
+
+  useEffect(() => {
+    try {
+      const restored = readSavedBag(
+        JSON.parse(localStorage.getItem(STORAGE) || "{}"),
+      );
+      commitItems(restored.items);
+      commitSaved(restored.savedEntries);
+    } catch {
+      /* A malformed preference cannot break browsing. */
+    }
+    hydratedRef.current = true;
+    setHydrated(true);
+  }, [commitItems, commitSaved]);
+  useEffect(() => {
+    if (hydrated)
+      try {
+        localStorage.setItem(
+          STORAGE,
+          JSON.stringify({
+            version: 2,
+            items,
+            saved: savedEntries.map((piece) => piece.id),
+            savedEntries,
+          }),
+        );
+      } catch {
+        /* Private browsing or full storage does not disable the bag. */
+      }
+  }, [items, savedEntries, hydrated]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 5500);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  const liveSignature = items
+    .filter((item) => !item.sample)
+    .map((item) => item.slug + ":" + item.variantId)
+    .sort()
+    .join("|");
+  const refreshKey = locale + "|" + liveSignature;
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!liveSignature) {
+      setRefreshing(false);
+      setRefreshError("");
+      setRefreshedFor(refreshKey);
+      return;
+    }
+    const controller = new AbortController();
+    const handles = [
+      ...new Set(
+        itemsRef.current
+          .filter((item) => !item.sample)
+          .map((item) => item.slug),
+      ),
+    ];
+    setRefreshing(true);
+    setRefreshError("");
+    resolveSavedProducts(handles, locale, controller.signal)
+      .then((products) => {
+        if (controller.signal.aborted) return;
+        commitItems(refreshBagDisplay(itemsRef.current, products, locale));
+        setRefreshedFor(refreshKey);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setRefreshError(
+          locale === "ar"
+            ? "تعذّر تحديث تفاصيل الحقيبة. اختياراتك محفوظة؛ أعد المحاولة قبل الدفع."
+            : "Your bag details could not be refreshed. Your selection is saved; retry before checkout.",
+        );
+        setRefreshedFor(refreshKey);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setRefreshing(false);
+      });
+    return () => controller.abort();
+  }, [
+    hydrated,
+    locale,
+    liveSignature,
+    refreshKey,
+    refreshRevision,
+    commitItems,
+  ]);
+
+  const addMany = useCallback(
+    (additions: readonly BagAddition[]): boolean => {
+      if (!hydratedRef.current) {
+        showError("not_ready");
+        return false;
+      }
+      const result = applyBagAdditions(itemsRef.current, additions);
+      if (!result.ok) {
+        showError(result.error);
+        return false;
+      }
+      commitItems(result.items);
+      return true;
+    },
+    [commitItems, showError],
+  );
+  const add = useCallback(
+    (product: Product, variantId: string, quantity = 1) =>
+      addMany([{ product, variantId, quantity }]),
+    [addMany],
+  );
+  const update = useCallback(
+    (key: string, quantity: number): boolean => {
+      const result = applyBagQuantity(itemsRef.current, key, quantity);
+      if (!result.ok) {
+        showError(result.error);
+        return false;
+      }
+      commitItems(result.items);
+      return true;
+    },
+    [commitItems, showError],
+  );
+  const remove = useCallback(
+    (key: string) =>
+      commitItems(itemsRef.current.filter((item) => item.key !== key)),
+    [commitItems],
+  );
+  const toggleSaved = useCallback(
+    (id: string, slug?: string): boolean => {
+      const current = savedRef.current;
+      if (current.some((piece) => piece.id === id)) {
+        commitSaved(current.filter((piece) => piece.id !== id));
+        return true;
+      }
+      if (current.length >= BAG_LIMITS.saved) {
+        showError("saved_limit");
+        return false;
+      }
+      commitSaved([
+        ...current,
+        { id, ...(safeProductSlug(slug) ? { slug } : {}) },
+      ]);
+      return true;
+    },
+    [commitSaved, showError],
+  );
+  const rememberSavedProducts = useCallback(
+    (products: readonly Product[]) => {
+      const known = new Map(
+        products.map((product) => [product.id, product.slug]),
+      );
+      let changed = false;
+      const next = savedRef.current.map((piece) => {
+        const slug = known.get(piece.id);
+        if (!piece.slug && safeProductSlug(slug)) {
+          changed = true;
+          return { ...piece, slug };
+        }
+        return piece;
+      });
+      if (changed) commitSaved(next);
+    },
+    [commitSaved],
+  );
+  const saved = useMemo(
+    () => savedEntries.map((piece) => piece.id),
+    [savedEntries],
+  );
+  const waitingForRefresh = Boolean(
+    liveSignature && refreshedFor !== refreshKey,
+  );
+
+  return (
+    <Context.Provider
+      value={{
+        items,
+        saved,
+        savedEntries,
+        hydrated,
+        message,
+        refreshing: refreshing || waitingForRefresh,
+        refreshError,
+        limitError: bagLimitError(items),
+        add,
+        addMany,
+        update,
+        remove,
+        toggleSaved,
+        rememberSavedProducts,
+        refreshItems: () => setRefreshRevision((value) => value + 1),
+        clear: () => commitItems([]),
+        notify: setMessage,
+      }}
+    >
+      {children}
+      {message && (
+        <div className="toast" role="status" aria-live="polite">
+          {message}
+        </div>
+      )}
+    </Context.Provider>
+  );
+}
+export function useCart() {
+  const context = useContext(Context);
+  if (!context) throw new Error("CartProvider required");
+  return context;
+}

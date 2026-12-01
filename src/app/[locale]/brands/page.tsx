@@ -1,0 +1,80 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { brands, isLocale, localize } from "@/lib/catalog";
+import { text, pageMetadata } from "@/lib/site";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  return isLocale(locale)
+    ? pageMetadata(
+        locale,
+        text(locale, "Our houses", "علاماتنا"),
+        text(
+          locale,
+          "Meet Al Mutalib, 10 Stone and Al Rida.",
+          "تعرّف إلى المطالب و10 ستون والرضا.",
+        ),
+        "/brands",
+      )
+    : {};
+}
+export default async function Brands({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return (
+    <section className="container page-section">
+      <div className="page-intro">
+        <p className="eyebrow">
+          {text(
+            locale,
+            "INDIVIDUAL STORIES. A SHARED SPIRIT.",
+            "حكايات مختلفة. روحٌ واحدة.",
+          )}
+        </p>
+        <h1>{text(locale, "Our family of houses.", "عائلة علاماتنا.")}</h1>
+        <p>
+          {text(
+            locale,
+            "Fragrance, jewellery and style. Three distinct perspectives, brought together through an appreciation for beautiful everyday living.",
+            "عطور ومجوهرات وأناقة. ثلاث رؤى مميّزة يجمعها تقدير جمال التفاصيل اليومية.",
+          )}
+        </p>
+      </div>
+      <div className="brand-grid">
+        {brands
+          .filter((b) => b.id !== "arabian-souq")
+          .map((b) => (
+            <Link
+              className="brand-card"
+              href={`/${locale}/brands/${b.id}`}
+              key={b.id}
+            >
+              <div className="brand-card-image">
+                <Image
+                  src={b.image}
+                  alt={localize(b.name, locale)}
+                  fill
+                  sizes="(max-width:720px) 90vw,33vw"
+                />
+              </div>
+              <div className="brand-card-body">
+                <span className="brand-wordmark">{b.wordmark}</span>
+                <p>{localize(b.tagline, locale)}</p>
+                <span className="text-link">
+                  {text(locale, "Discover the house", "اكتشف العلامة")}
+                </span>
+              </div>
+            </Link>
+          ))}
+      </div>
+    </section>
+  );
+}

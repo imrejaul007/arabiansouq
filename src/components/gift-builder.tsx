@@ -1,0 +1,247 @@
+"use client";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Check, X, Gift } from "lucide-react";
+import {
+  localize,
+  formatPrice,
+  type Product,
+  type Locale,
+} from "@/lib/catalog";
+import { text } from "@/lib/site";
+import { useCart } from "./cart-provider";
+export function GiftBuilder({
+  products,
+  locale,
+}: {
+  products: Product[];
+  locale: Locale;
+}) {
+  const [selected, setSelected] = useState<
+    Record<string, { product: Product; variantId: string }>
+  >({});
+  const [added, setAdded] = useState(false);
+  const cart = useCart();
+  const groups = [
+    {
+      id: "fragrance",
+      en: "Begin with a fragrance",
+      ar: "ابدأ بعطر",
+      categories: ["fragrance", "oud"],
+    },
+    {
+      id: "jewellery",
+      en: "Add a little sparkle",
+      ar: "أضف لمسة من البريق",
+      categories: ["jewellery"],
+    },
+    {
+      id: "fashion",
+      en: "Finish with a favourite piece",
+      ar: "اختم بقطعة مميّزة",
+      categories: ["fashion"],
+    },
+  ];
+  const chosen = Object.values(selected);
+  const total = chosen.reduce(
+    (sum, item) =>
+      sum +
+      (item.product.variants.find((v) => v.id === item.variantId)?.price || 0),
+    0,
+  );
+  const sample = chosen.some((i) => i.product.sample);
+  const canAdd =
+    chosen.length > 0 &&
+    chosen.every(
+      (i) =>
+        i.product.sample ||
+        i.product.variants.find((v) => v.id === i.variantId)?.available,
+    );
+  function add() {
+    if (!canAdd || !cart.addMany(chosen)) return;
+    setAdded(true);
+    cart.notify(
+      text(
+        locale,
+        "Your selection has been added to the bag.",
+        "أُضيفت اختياراتك إلى الحقيبة.",
+      ),
+    );
+  }
+  return (
+    <div className="gift-builder">
+      <div>
+        {groups.map((group) => (
+          <section className="builder-section" key={group.id}>
+            <p className="eyebrow">
+              {text(locale, "MAKE IT PERSONAL", "اجعلها شخصيّة")}
+            </p>
+            <h2>{text(locale, group.en, group.ar)}</h2>
+            <div className="builder-options">
+              {products
+                .filter((p) => group.categories.includes(p.category))
+                .slice(0, 6)
+                .map((p) => (
+                  <button
+                    key={p.id}
+                    className={`builder-option ${selected[group.id]?.product.id === p.id ? "selected" : ""}`}
+                    onClick={() => {
+                      setSelected((old) => ({
+                        ...old,
+                        [group.id]: {
+                          product: p,
+                          variantId: p.variants[0]?.id || "",
+                        },
+                      }));
+                      setAdded(false);
+                    }}
+                  >
+                    <div>
+                      <Image
+                        src={p.image}
+                        alt={localize(p.name, locale)}
+                        fill
+                        sizes="(max-width:600px) 30vw,16vw"
+                      />
+                    </div>
+                    <p>{localize(p.name, locale)}</p>
+                    <span>{formatPrice(p.price, locale)}</span>
+                    {selected[group.id]?.product.id === p.id && (
+                      <Check className="builder-check" />
+                    )}
+                  </button>
+                ))}
+            </div>
+            {selected[group.id] && (
+              <label className="field-label">
+                {text(locale, "Choose the exact option", "اختر الخيار المناسب")}
+                <select
+                  value={selected[group.id].variantId}
+                  onChange={(e) => {
+                    const variantId = e.target.value;
+                    setSelected((old) => ({
+                      ...old,
+                      [group.id]: { ...old[group.id], variantId },
+                    }));
+                    setAdded(false);
+                  }}
+                >
+                  {selected[group.id].product.variants.map((v) => (
+                    <option
+                      key={v.id}
+                      value={v.id}
+                      disabled={
+                        !v.available && !selected[group.id].product.sample
+                      }
+                    >
+                      {localize(v.label, locale)} ·{" "}
+                      {formatPrice(v.price, locale)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </section>
+        ))}
+      </div>
+      <aside className="builder-summary">
+        <Gift size={28} strokeWidth={1} />
+        <p className="eyebrow">
+          {text(locale, "FROM YOU, WITH THOUGHT", "منك، بكلّ اهتمام")}
+        </p>
+        <h2>{text(locale, "Your thoughtful edit.", "اختياراتك المميّزة.")}</h2>
+        <p className="bag-status">
+          {text(
+            locale,
+            "Choose one, two or three pieces. Each keeps its own size and variant in your bag.",
+            "اختر قطعة أو اثنتين أو ثلاثًا. يُحفظ مقاس وخيار كلّ قطعة في حقيبتك.",
+          )}
+        </p>
+        <div className="builder-summary-list">
+          {chosen.length ? (
+            Object.entries(selected).map(([group, item]) => (
+              <div className="builder-summary-item" key={group}>
+                <div>
+                  <strong>{localize(item.product.name, locale)}</strong>
+                  <br />
+                  <span>
+                    {localize(
+                      item.product.variants.find(
+                        (v) => v.id === item.variantId,
+                      )!.label,
+                      locale,
+                    )}
+                  </span>
+                </div>
+                <button
+                  aria-label={text(
+                    locale,
+                    "Remove selection",
+                    "إزالة الاختيار",
+                  )}
+                  onClick={() =>
+                    setSelected((old) => {
+                      const next = { ...old };
+                      delete next[group];
+                      return next;
+                    })
+                  }
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ))
+          ) : (
+            <div className="bag-status">
+              {text(
+                locale,
+                "Your selection will appear here.",
+                "ستظهر اختياراتك هنا.",
+              )}
+            </div>
+          )}
+        </div>
+        <div className="summary-total">
+          <span>{text(locale, "Pieces subtotal", "مجموع القطع")}</span>
+          <strong>{formatPrice(total, locale)}</strong>
+        </div>
+        <p className="bag-status">
+          {text(
+            locale,
+            "No bundle discount or wrapping charge has been applied. A gift note can be added in your bag.",
+            "لم يُطبّق خصم مجموعة أو رسم تغليف. يمكنك إضافة رسالة هدية في حقيبتك.",
+          )}
+        </p>
+        <button
+          disabled={!canAdd || added}
+          className="button dark"
+          onClick={add}
+        >
+          {added ? <Check size={18} /> : <Gift size={18} />}{" "}
+          {added
+            ? text(locale, "Added to your bag", "أُضيفت إلى حقيبتك")
+            : text(locale, "Add your selection", "أضف اختياراتك")}
+        </button>
+        {added && (
+          <Link
+            className="text-link"
+            style={{ marginTop: 18 }}
+            href={`/${locale}/cart`}
+          >
+            {text(locale, "View your bag", "شاهد حقيبتك")}
+          </Link>
+        )}
+        {sample && (
+          <p className="preview-note">
+            {text(
+              locale,
+              "Preview items and illustrative prices. Checkout is not enabled.",
+              "قطع للمعاينة وأسعار استرشادية. الشراء غير مفعّل.",
+            )}
+          </p>
+        )}
+      </aside>
+    </div>
+  );
+}

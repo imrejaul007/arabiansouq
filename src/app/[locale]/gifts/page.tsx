@@ -1,0 +1,147 @@
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { isLocale } from "@/lib/catalog";
+import { getCatalog } from "@/lib/store-catalog";
+import { ProductCard } from "@/components/product-card";
+import { text, pageMetadata } from "@/lib/site";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  return isLocale(locale)
+    ? pageMetadata(
+        locale,
+        text(locale, "The gift edit", "عالم الهدايا"),
+        text(
+          locale,
+          "Thoughtful fragrance, jewellery and fashion gifts for meaningful moments.",
+          "هدايا عطور ومجوهرات وأزياء للحظات التي تستحقّ.",
+        ),
+        "/gifts",
+      )
+    : {};
+}
+export default async function Gifts({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const products = await getCatalog(locale, 8, "product_type:gifts");
+  return (
+    <>
+      <section className="gift-feature">
+        <div className="gift-feature-copy">
+          <p className="eyebrow">
+            {text(
+              locale,
+              "FOR THE PEOPLE WHO MEAN THE MOST",
+              "لمن يعني لك الكثير",
+            )}
+          </p>
+          <h1>
+            {text(locale, "A gift.", "هدية.")}
+            <br />
+            <em>{text(locale, "A little of your heart.", "وشيءٌ من قلبك.")}</em>
+          </h1>
+          <p>
+            {text(
+              locale,
+              "For Ramadan, Eid, a celebration or an ordinary day made special. Discover thoughtful combinations from our houses.",
+              "لرمضان والعيد والمناسبات السعيدة، أو ليوم عادي يصبح مميّزًا. اكتشف مجموعات مختارة من علاماتنا.",
+            )}
+          </p>
+          <Link className="button light" href={`/${locale}/gift-builder`}>
+            {text(locale, "Create your own selection", "كوّن اختياراتك")}
+          </Link>
+        </div>
+        <div className="gift-feature-image">
+          <Image
+            src="/images/gifting.webp"
+            alt={text(
+              locale,
+              "Beautifully wrapped Arabian gift concepts",
+              "تصوّرات لهدايا عربية بتغليف أنيق",
+            )}
+            fill
+            priority
+            sizes="(max-width:600px) 100vw,50vw"
+          />
+        </div>
+      </section>
+      <section className="section container">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {text(locale, "THOUGHTFULLY TOGETHER", "اختيارات تتكامل")}
+            </p>
+            <h2>
+              {text(
+                locale,
+                "The curated gift collection.",
+                "مجموعة الهدايا المختارة.",
+              )}
+            </h2>
+          </div>
+          <Link className="text-link" href={`/${locale}/collections/gifts`}>
+            {text(locale, "All gift sets", "كلّ مجموعات الهدايا")}
+          </Link>
+        </div>
+        <div className="product-grid">
+          {products
+            .filter((p) => p.category === "gifts")
+            .map((p) => (
+              <ProductCard locale={locale} product={p} key={p.id} />
+            ))}
+        </div>
+      </section>
+      <section className="container info-grid" style={{ paddingBottom: 70 }}>
+        <div className="info-card">
+          <p className="eyebrow">{text(locale, "PERSONAL", "شخصيّة")}</p>
+          <h2>{text(locale, "A note that matters.", "رسالة لها معنى.")}</h2>
+          <p>
+            {text(
+              locale,
+              "Write a personal message in your bag to accompany your selection.",
+              "اكتب رسالة شخصيّة في حقيبتك لترافق اختياراتك.",
+            )}
+          </p>
+        </div>
+        <div className="info-card">
+          <p className="eyebrow">{text(locale, "CONSIDERED", "مدروسة")}</p>
+          <h2>{text(locale, "Their size. Their style.", "مقاسهم. ذوقهم.")}</h2>
+          <p>
+            {text(
+              locale,
+              "Choose the right garment size and jewellery option for each piece.",
+              "اختر مقاس الملابس وخيار المجوهرات المناسب لكلّ قطعة.",
+            )}
+          </p>
+          <Link className="text-link" href={`/${locale}/size-guide`}>
+            {text(locale, "Explore sizing", "اكتشف المقاسات")}
+          </Link>
+        </div>
+        <div className="info-card">
+          <p className="eyebrow">
+            {text(locale, "FOR YOUR BUSINESS", "لشركتك")}
+          </p>
+          <h2>{text(locale, "A meaningful gesture.", "لفتة تحمل التقدير.")}</h2>
+          <p>
+            {text(
+              locale,
+              "Explore the planning details for gifts to colleagues, clients and teams.",
+              "تعرّف إلى تفاصيل تخطيط الهدايا للزملاء والعملاء والفِرق.",
+            )}
+          </p>
+          <Link className="text-link" href={`/${locale}/corporate-gifting`}>
+            {text(locale, "Corporate gifting", "هدايا الشركات")}
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
