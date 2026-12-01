@@ -3,10 +3,12 @@ node_modules
 .vercel
 package-lock.json
 public/images
-# Generated editorial manuscripts are reviewed as written; do not reflow copy.
+# Structured research data and generated topic matrix; shape is tested.
+src/lib/research/*.json
+docs/CONTENT_PLAN_105.md
+# Preserve machine-serialized historical demo data.
+data/demo-catalogue-batch-02.json
+# Ramadan draft corpus remains pending editorial and native-Arabic review.
 content/ramadan-2027/
 docs/RAMADAN-2027-EDITORIAL-105.md
 data/ramadan-gift-concepts-2027.json
-# Generated catalogue and background research from independent data imports.
-data/demo-catalogue-batch-02.json
-src/lib/research/*.json
