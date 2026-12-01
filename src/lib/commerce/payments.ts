@@ -30,6 +30,7 @@ export interface PaymentRefundState {
   refundedMinor: number;
   pendingMinor: number;
   failed: boolean;
+  disputed?: boolean;
   currency: string;
   livemode: boolean;
 }
@@ -177,6 +178,10 @@ export function createPaymentAdapter(
       customer_email: order.email,
       client_reference_id: order.id,
       "metadata[order_id]": order.id,
+      "metadata[prices_include_tax]": String(
+        order.quote.pricesIncludeTax === true,
+      ),
+      "metadata[tax_minor]": String(order.quote.taxMinor),
       "payment_intent_data[metadata][order_id]": order.id,
       success_url: order.orderUrl,
       cancel_url: order.orderUrl,
@@ -200,7 +205,7 @@ export function createPaymentAdapter(
         amount: order.quote.shippingMinor,
         quantity: 1,
       });
-    if (order.quote.taxMinor)
+    if (order.quote.taxMinor && !order.quote.pricesIncludeTax)
       lines.push({
         name: order.locale === "ar" ? "الضريبة" : "Tax",
         amount: order.quote.taxMinor,
@@ -334,12 +339,32 @@ export function createPaymentAdapter(
           refundedMinor,
           pendingMinor,
           failed,
+          disputed: charge.disputed === true,
           currency: charge.currency,
           livemode: mode,
         };
       if (!list.data.length) throw new CommerceError("PROVIDER_UNAVAILABLE");
     }
     throw new CommerceError("PROVIDER_UNAVAILABLE");
+  }
+  async function getRefundStateForIntent(
+    paymentIntentId: string,
+  ): Promise<PaymentRefundState> {
+    if (!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId))
+      throw new CommerceError("INVALID_INPUT");
+    const intent = await request("/payment_intents/" + paymentIntentId);
+    if (
+      intent.id !== paymentIntentId ||
+      intent.livemode !== paymentKey(env).startsWith("sk_live_") ||
+      intent.status !== "succeeded" ||
+      typeof intent.latest_charge !== "string" ||
+      !/^(ch|py)_[A-Za-z0-9]+$/.test(intent.latest_charge)
+    )
+      throw new CommerceError("PROVIDER_UNAVAILABLE");
+    const refund = await getRefundState(intent.latest_charge);
+    if (!refund || refund.paymentIntentId !== paymentIntentId)
+      throw new CommerceError("PROVIDER_UNAVAILABLE");
+    return refund;
   }
   return {
     create,
@@ -352,6 +377,7 @@ export function createPaymentAdapter(
         "arabiansouq-expire-" + id,
       ),
     getRefundState,
+    getRefundStateForIntent,
   };
 }
 export function verifyPaymentWebhook(

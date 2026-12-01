@@ -1,28 +1,45 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/lib/catalog";
-import { getCatalog } from "@/lib/store-catalog";
+import { cache } from "react";
+import { isLocale, type Locale } from "@/lib/catalog";
+import { getCatalogPage } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
-import { text, pageMetadata } from "@/lib/site";
+import { text, pageMetadata, launchReady } from "@/lib/site";
+import { isStoreIndexable } from "@/lib/site-indexing";
+const loadGifts = cache(async (locale: Locale) => {
+  const indexable = await isStoreIndexable();
+  const result = await getCatalogPage({
+    locale,
+    first: 8,
+    query: "category:gifts",
+    includeSamples: !indexable,
+  });
+  return result.products;
+});
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return isLocale(locale)
-    ? pageMetadata(
+  if (!isLocale(locale)) return {};
+  const products = await loadGifts(locale);
+  const indexable =
+    products.some((product) => !product.sample) && (await isStoreIndexable());
+  return {
+    ...pageMetadata(
+      locale,
+      text(locale, "The gift edit", "عالم الهدايا"),
+      text(
         locale,
-        text(locale, "The gift edit", "عالم الهدايا"),
-        text(
-          locale,
-          "Thoughtful fragrance, jewellery and fashion gifts for meaningful moments.",
-          "هدايا عطور ومجوهرات وأزياء للحظات التي تستحقّ.",
-        ),
-        "/gifts",
-      )
-    : {};
+        "Thoughtful fragrance, jewellery and fashion gifts for meaningful moments.",
+        "هدايا عطور ومجوهرات وأزياء للحظات التي تستحقّ.",
+      ),
+      "/gifts",
+    ),
+    robots: { index: indexable, follow: launchReady() },
+  };
 }
 export default async function Gifts({
   params,
@@ -31,7 +48,7 @@ export default async function Gifts({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const products = await getCatalog(locale, 8, "category:gifts");
+  const products = await loadGifts(locale);
   return (
     <>
       <section className="gift-feature">
@@ -55,15 +72,15 @@ export default async function Gifts({
               "لرمضان والعيد والمناسبات السعيدة، أو ليوم عادي يصبح مميّزًا. اكتشف مجموعات مختارة من علاماتنا.",
             )}
           </p>
+          <Link className="button light" href={`/${locale}/gift-builder`}>
+            {text(locale, "Create your own selection", "كوّن اختياراتك")}
+          </Link>
           <Link className="text-link" href={`/${locale}/ramadan-gifts`}>
             {text(
               locale,
               "Explore Ramadan gift ideas",
-              "استكشف أفكار هدايا رمضان",
+              "اكتشف أفكار هدايا رمضان",
             )}
-          </Link>
-          <Link className="button light" href={`/${locale}/gift-builder`}>
-            {text(locale, "Create your own selection", "كوّن اختياراتك")}
           </Link>
         </div>
         <div className="gift-feature-image">

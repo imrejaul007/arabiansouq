@@ -12,6 +12,11 @@ import {
 import { text } from "@/lib/site";
 import { useCart } from "./cart-provider";
 import { resolveSavedProducts } from "@/lib/client-product-resolution";
+import {
+  productCardPrice,
+  productImageSources,
+} from "@/lib/product-presentation";
+import { VariantAttributes } from "./variant-attributes";
 export function GiftBuilder({
   products,
   locale,
@@ -35,7 +40,7 @@ export function GiftBuilder({
     setSelectionError("");
     setAdded(false);
     try {
-      const exact = product.sample
+      const resolved = product.sample
         ? product
         : (
             await resolveSavedProducts(
@@ -44,12 +49,29 @@ export function GiftBuilder({
               controller.signal,
             )
           )[0];
-      const variant = exact?.variants.find((v) => exact.sample || v.available);
+      const exact =
+        resolved && resolved.gifting?.productType !== "gift-set"
+          ? {
+              ...resolved,
+              variants: resolved.variants.filter(
+                (v) => v.inventoryMode !== "components" && v.price > 0,
+              ),
+            }
+          : undefined;
+      const variant = exact?.variants.find((v) => !exact.sample && v.available);
       if (!exact || !variant) throw Error();
+      const requiresChoice =
+        exact.variants.length > 1 ||
+        exact.gifting?.sizeRequired ||
+        exact.category === "fashion" ||
+        exact.variants.some((v) => v.attributes?.size);
       if (!controller.signal.aborted)
         setSelected((old) => ({
           ...old,
-          [group]: { product: exact, variantId: variant.id },
+          [group]: {
+            product: exact,
+            variantId: requiresChoice ? "" : variant.id,
+          },
         }));
     } catch {
       if (!controller.signal.aborted)
@@ -70,7 +92,13 @@ export function GiftBuilder({
       id: "fragrance",
       en: "Begin with a fragrance",
       ar: "ابدأ بعطر",
-      categories: ["fragrance", "oud"],
+      categories: ["fragrance"],
+    },
+    {
+      id: "oud",
+      en: "Choose an oud piece",
+      ar: "اختر قطعة من العود",
+      categories: ["oud"],
     },
     {
       id: "jewellery",
@@ -84,7 +112,15 @@ export function GiftBuilder({
       ar: "اختم بقطعة مميّزة",
       categories: ["fashion"],
     },
-  ];
+    {
+      id: "gifts",
+      en: "Add a tasbih or another gift",
+      ar: "أضف سبحة أو هدية أخرى",
+      categories: ["gifts"],
+    },
+  ].filter((group) =>
+    products.some((product) => group.categories.includes(product.category)),
+  );
   const chosen = Object.values(selected);
   const total = chosen.reduce(
     (sum, item) =>
@@ -114,49 +150,48 @@ export function GiftBuilder({
       ),
     );
   }
-  if (!products.length)
+  if (!groups.length)
     return (
       <div className="empty-state">
-        <Gift size={36} strokeWidth={1} />
         <h2>
           {text(
             locale,
-            "Our gift collection is taking shape.",
-            "مجموعة هدايانا تتشكّل.",
+            "No individual pieces are currently available.",
+            "لا توجد حالياً قطع منفردة متاحة.",
           )}
         </h2>
         <p>
           {text(
             locale,
-            "Gift selections will appear here as the collection becomes available.",
-            "ستظهر هنا اختيارات الهدايا عند توفّر المجموعة.",
+            "Explore our gift ideas, or return later to choose from available pieces with their exact options and prices.",
+            "استكشف أفكار الهدايا، أو عُد لاحقاً للاختيار من القطع المتاحة بخياراتها وأسعارها المحددة.",
           )}
         </p>
-        <Link className="button dark" href={`/${locale}/gifts`}>
-          {text(locale, "Explore gifting", "اكتشف عالم الهدايا")}
+        <Link className="button outline" href={`/${locale}/gifts`}>
+          {text(locale, "Explore gifting", "اكتشف الهدايا")}
         </Link>
       </div>
     );
   return (
     <div className="gift-builder">
       <div>
-        {groups
-          .filter((group) =>
-            products.some((product) =>
-              group.categories.includes(product.category),
-            ),
-          )
-          .map((group) => (
-            <section className="builder-section" key={group.id}>
-              <p className="eyebrow">
-                {text(locale, "MAKE IT PERSONAL", "اجعلها شخصيّة")}
-              </p>
-              <h2>{text(locale, group.en, group.ar)}</h2>
-              <div className="builder-options">
-                {products
-                  .filter((p) => group.categories.includes(p.category))
-                  .slice(0, 6)
-                  .map((p) => (
+        {groups.map((group) => (
+          <section className="builder-section" key={group.id}>
+            <p className="eyebrow">
+              {text(locale, "MAKE IT PERSONAL", "اجعلها شخصيّة")}
+            </p>
+            <h2>{text(locale, group.en, group.ar)}</h2>
+            <div className="builder-options">
+              {products
+                .filter((p) => group.categories.includes(p.category))
+                .slice(0, 12)
+                .map((p) => {
+                  const price = productCardPrice(p);
+                  const selection =
+                    selected[group.id]?.product.id === p.id
+                      ? selected[group.id]
+                      : undefined;
+                  return (
                     <button
                       key={p.id}
                       className={`builder-option ${selected[group.id]?.product.id === p.id ? "selected" : ""}`}
@@ -170,7 +205,12 @@ export function GiftBuilder({
                     >
                       <div>
                         <Image
-                          src={p.image}
+                          src={
+                            productImageSources(
+                              selection?.product ?? p,
+                              selection?.variantId || undefined,
+                            )[0] || p.image
+                          }
                           alt={localize(p.name, locale)}
                           fill
                           sizes="(max-width:600px) 30vw,16vw"
@@ -178,29 +218,27 @@ export function GiftBuilder({
                       </div>
                       <p>{localize(p.name, locale)}</p>
                       <span>
-                        {(p.priceVaries ??
-                          p.variants.some(
-                            (variant) => variant.price !== p.price,
-                          )) &&
-                          text(locale, "From ", "ابتداءً من ")}
-                        {formatPrice(p.price, locale)}
+                        {price.from ? text(locale, "From ", "ابتداءً من ") : ""}
+                        {formatPrice(price.price, locale)}
                       </span>
                       {selected[group.id]?.product.id === p.id && (
                         <Check className="builder-check" />
                       )}
                     </button>
-                  ))}
-              </div>
-              {pending === group.id && (
-                <p className="bag-status" role="status">
-                  {text(
-                    locale,
-                    "Loading available options…",
-                    "جارٍ تحميل الخيارات المتوفّرة…",
-                  )}
-                </p>
-              )}
-              {selected[group.id] && (
+                  );
+                })}
+            </div>
+            {pending === group.id && (
+              <p className="bag-status" role="status">
+                {text(
+                  locale,
+                  "Loading available options…",
+                  "جارٍ تحميل الخيارات المتوفّرة…",
+                )}
+              </p>
+            )}
+            {selected[group.id] && (
+              <div>
                 <label className="field-label">
                   {text(
                     locale,
@@ -218,6 +256,13 @@ export function GiftBuilder({
                       setAdded(false);
                     }}
                   >
+                    <option value="" disabled>
+                      {text(
+                        locale,
+                        "Select an exact size or option",
+                        "اختر المقاس أو الخيار المحدّد",
+                      )}
+                    </option>
                     {selected[group.id].product.variants.map((v) => (
                       <option
                         key={v.id}
@@ -232,9 +277,18 @@ export function GiftBuilder({
                     ))}
                   </select>
                 </label>
-              )}
-            </section>
-          ))}
+                <VariantAttributes
+                  attributes={
+                    selected[group.id].product.variants.find(
+                      (v) => v.id === selected[group.id].variantId,
+                    )?.attributes
+                  }
+                  locale={locale}
+                />
+              </div>
+            )}
+          </section>
+        ))}
       </div>
       <aside className="builder-summary">
         <Gift size={28} strokeWidth={1} />
@@ -245,8 +299,8 @@ export function GiftBuilder({
         <p className="bag-status">
           {text(
             locale,
-            "Choose one, two or three pieces. Each keeps its own size and variant in your bag.",
-            "اختر قطعة أو اثنتين أو ثلاثًا. يُحفظ مقاس وخيار كلّ قطعة في حقيبتك.",
+            "Choose a piece from any section. Each keeps its own exact size and option in your bag.",
+            "اختر قطعة من أي قسم. يُحفظ المقاس والخيار المحدّد لكل قطعة في حقيبتك.",
           )}
         </p>
         <div className="builder-summary-list">
@@ -260,8 +314,8 @@ export function GiftBuilder({
                     {localize(
                       item.product.variants.find((v) => v.id === item.variantId)
                         ?.label || {
-                        en: "Unavailable option",
-                        ar: "خيار غير متوفّر",
+                        en: "Choose an exact size or option",
+                        ar: "اختر المقاس أو الخيار المحدّد",
                       },
                       locale,
                     )}
@@ -298,15 +352,26 @@ export function GiftBuilder({
         </div>
         <div className="summary-total">
           <span>{text(locale, "Pieces subtotal", "مجموع القطع")}</span>
-          <strong>{formatPrice(total, locale)}</strong>
+          <strong>
+            {chosen.every((item) => item.variantId)
+              ? formatPrice(total, locale)
+              : "—"}
+          </strong>
         </div>
         <p className="bag-status">
           {text(
             locale,
-            "No bundle discount or wrapping charge has been applied. A gift note can be added at checkout.",
-            "لم يُطبّق خصم مجموعة أو رسم تغليف. يمكنك إضافة رسالة هدية عند إتمام الطلب.",
+            "Each piece is priced separately. Gift packaging is included only where the product says so. You can add one gift message for the order at checkout.",
+            "تُسعّر كل قطعة منفردة. يُشمل تغليف الهدية فقط عندما يذكر المنتج ذلك. يمكنك إضافة رسالة هدية واحدة للطلب عند إتمام الشراء.",
           )}
         </p>
+        <Link className="text-link" href={`/${locale}/gifts`}>
+          {text(
+            locale,
+            "Explore fixed gift sets",
+            "اكتشف أطقم الهدايا الثابتة",
+          )}
+        </Link>
         {selectionError && (
           <p className="error-message" role="alert">
             {selectionError}

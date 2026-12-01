@@ -17,10 +17,12 @@ import {
 import { useCart } from "./cart-provider";
 import type { Locale } from "@/lib/catalog";
 import { text } from "@/lib/site";
+import { languageSearch } from "@/lib/browse";
 import { localeNavigationHref } from "@/lib/locale-navigation";
 
 const nav = [
   { slug: "shop", en: "Discover", ar: "اكتشف" },
+  { slug: "ramadan-gifts", en: "Ramadan gifts", ar: "هدايا رمضان" },
   { slug: "collections/fragrance", en: "Fragrance", ar: "العطور" },
   { slug: "collections/oud", en: "Oud & bakhoor", ar: "العود والبخور" },
   { slug: "collections/fashion", en: "Fashion", ar: "الأزياء" },
@@ -84,7 +86,16 @@ export function SiteShell({
       localeNavigationHref(
         path,
         other,
-        window.location.search,
+        languageSearch(
+          window.location.search,
+          path.includes("/products/")
+            ? "product"
+            : path.includes("/orders/")
+              ? "order"
+              : path.endsWith("/ramadan-gifts")
+                ? "gift"
+                : "browse",
+        ),
         window.location.hash,
         alternate?.href,
       ),

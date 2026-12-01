@@ -4,7 +4,9 @@
 
 The native PostgreSQL database is the source of truth for published brands, products, variants, inventory and editable store information. When a database is configured, an empty or unavailable native catalogue is not silently replaced with sample offers. Without a database, the application can render its built-in design collection for review.
 
-Both Neon production and development have the three project migrations and four founding brands. The production owner account has been activated, and the owner explicitly requested a live sample import. The batch of **16 products and 57 variants** has been imported through the existing application and read back successfully. The production runtime from source commit `120b99d` is READY; the repository head before the catalogue data and documentation update is `6503af3`. This import required no runtime code change. Database configuration and deployment checks are recorded separately in [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
+Deployment state, migration validation and connectivity are tracked in [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md). Catalogue migrations do not create merchant products or invent stock. An empty native catalogue is a valid starting point for approved merchant data.
+
+The owner has also authorized live sample imports, recorded in [DEMO_CATALOGUE.md](DEMO_CATALOGUE.md) and [DEMO_CATALOGUE_BATCH_02.md](DEMO_CATALOGUE_BATCH_02.md). Those versioned import records describe their own checkpoints, not a guarantee of current stock or sales readiness. Preserve the existing owner account and imported records; recheck current database state before release or activation.
 
 The built-in collection contains 16 **design sample** products: four fragrance concepts, two oud/bakhoor concepts, four fashion concepts, three jewellery concepts and three gift concepts. Each has `sample: true` and unavailable variants. Indicative AED prices and editorial images are layout material, not approved selling offers or verified SKU photographs. Paid checkout must reject sample records.
 
@@ -24,7 +26,7 @@ Eight products use source-listing reference data from `ae.almutalib.com`: four o
 | Arabian SouQ   | 2        | 3        |
 | **Total**      | **16**   | **57**   |
 
-The import makes samples visible for owner review using active catalogue status with `isSample: true` and zero stock. They remain unsellable. Source prices are recorded as reference prices; concept prices are explicitly invented demonstration values. Source photographs and illustrative category imagery are identified separately. Checkout and search indexing remain off.
+The import makes samples visible for owner review using active catalogue status with `isSample: true` and zero stock. They remain unsellable. Source prices are recorded as reference prices; concept prices are explicitly invented demonstration values. Source photographs and illustrative category imagery are identified separately. Checkout and commercial indexing remain off; published editorial search is handled separately.
 
 Review the samples through the existing owner account, then archive them or replace their content with a fully approved real catalogue before launch. Confirm photographs, materials, origins, sizes, formulations, prices and actual stock for each real product; changing the sample flag alone does not complete that review.
 
@@ -47,20 +49,24 @@ The studio can add a brand with a stable handle, bilingual name, tagline and des
 
 `src/lib/store-catalog.ts` provides the server interfaces:
 
-- `getCatalogPage({ locale, first, after, query, sortKey, reverse })` for bounded cursor pagination.
+- `getCatalogPage({ locale, first, after, query, sortKey, reverse, availableOnly, includeSamples, includeVariants, excludeGiftSets, gifting })` for bounded cursor pagination.
 - `getCatalog(locale, limit, query)` for bounded collection selections.
 - `getStoreProduct(slug, locale)` for a product and its exact variants.
 
-Native queries bind filter values as SQL parameters. Category and brand filters use `category:<id>` and `brand:<id>`. Search checks bilingual text; sorting/cursors use a deterministic identity tie-break. The browser's collection queries and the sitemap consume the same public catalogue interface.
+Native queries bind filter values as SQL parameters. Category and brand filters use `category:<id>` and `brand:<id>`. Search checks bilingual text; sorting/cursors use a deterministic identity tie-break. Availability and budget filtering happen before pagination. Prices and price ranges use available individually purchasable options when any exist; a sold-out cheaper option cannot place an expensive available product in a cheaper budget selection. Genuine sold-out products keep their recorded prices.
 
-| Record     | Key information                                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Brand      | Stable handle, bilingual text, active status and image                                                                        |
-| Product    | UUID, stable URL slug, brand, category, bilingual name/description/story, status, photographs, specifications and sample flag |
-| Variant    | UUID, unique SKU, bilingual option label, integer price in AED fils, stock on hand, stock reserved and active status          |
-| Store page | Allowed information-page slug, bilingual title and plain-text body, published state and server update timestamp               |
+Cards receive a single representative option by default. `includeVariants:true` returns the complete bounded public variant projection, including typed attributes and component contents, without fetching each product separately. It does not change cursor ordering. Availability, discovery and exclusion filters are part of the cursor fingerprint. `excludeGiftSets:true` limits the personal-selection builder to standalone variants on products not marked as gift sets. Product details support exact `?variant=<UUID>` links.
 
-`formatPrice` uses `Intl.NumberFormat` for Arabic or English UAE formatting. It is display formatting, not currency conversion or a price authority. Native server quotes calculate the payable total from stored integer amounts and the approved shipping/tax settings. The initial money model is AED and prices are tax-exclusive; extend the full model before introducing another currency.
+`includeSamples` defaults to false. General browsing may explicitly include active samples while the store is still a setup preview. Available-only requests and any gifting filter force samples out even when the caller opts in. Sample variants are always projected as unavailable, including in the built-in preview collection. Sample visibility is bound to both native and preview cursors; switching visibility resets pagination. The homepage and general browsing callers opt in only while the store is not commercially indexable. The finder, sitemap, feed and other commercial discovery keep the default exclusion.
+
+| Record     | Key information                                                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand      | Stable handle, bilingual text, active status and image                                                                                               |
+| Product    | UUID, stable URL slug, brand, category, bilingual name/description/story, status, photographs, specifications and sample flag                        |
+| Variant    | UUID, unique SKU, bilingual option label, integer price in AED fils, typed attributes, inventory mode, individual-sale flag, stock and active status |
+| Store page | Allowed information-page slug, bilingual title and plain-text body, published state and server update timestamp                                      |
+
+`formatPrice` uses `Intl.NumberFormat` for Arabic or English UAE formatting. It is display formatting, not currency conversion or a price authority. Native server quotes calculate the payable total from stored integer amounts and approved shipping/tax settings. The money model is AED. `pricesIncludeTax:true` means stored prices already include the configured tax; otherwise the existing tax-exclusive behavior applies. Changing the setting never converts stored prices. Review catalogue amounts and delivery fees before changing their interpretation. See [COMMERCE.md](COMMERCE.md) for calculations and order snapshots.
 
 Variant IDs identify the precise size, capacity or other option. `commerceVariantId` carries the native variant ID used for checkout. The server must resolve it again and verify sellability and stock. A browser-supplied name, image, price or availability flag cannot authorize a sale.
 
@@ -78,7 +84,27 @@ Review category-specific information before making a real product active:
 
 The design samples do not assert fragrance performance, oud species/grade, precious-metal purity, gemstone identity, hypoallergenic properties or fabric composition. Do not convert creative mood text into factual product claims.
 
-The gift builder selects exact native variants and validates the selected combination before adding it to the bag. A separately sold pre-packed gift is its own stocked product unless a verified component-inventory model is implemented. Sample `components` references describe a design concept; they do not automatically decrement underlying inventory.
+## Typed options and gift discovery
+
+Optional `variants.attributes` records merchant-verified facts: `size`, `lengthCm`, bilingual `colour`, `material` and `finish`, `volumeMl`, and `weightG`. Numeric dimensions are positive and support at most two decimal places. Missing values remain unknown. Garment length, jewellery material, attar volume and oud weight are visible for the selected option and retained in the order snapshot. Variant labels still require complete English and Arabic text; a displayed option or SKU change invalidates an earlier quote.
+
+Optional `variants.attributes.image` maps one approved photograph to the exact option, using the same approved public image URL validation as product photos. Owners can paste a URL or upload a photo under **Photo for this option**, then save the product. This override drives the selected product image, social previews, structured data, feed and bag; unrelated shared-gallery photos are excluded when an override exists. Clearing it restores the shared product-photo fallback. The mapping uses existing attributes JSONB and is included in the order attributes snapshot; no image or colour match is invented.
+
+`products.gifting` contains `occasions` (`ramadan`, `eid`), `recipients` (`for-her`, `for-him`, `parents`, `hosts`, `corporate`), optional `productType`, `sizeRequired`, and `giftPackagingIncluded`. Supported product types are abaya, jalabiya, jewellery, attar, dehn al oud, oud, bakhoor, tasbih and gift set. Tasbih can use the existing `gifts` category. Defaults are empty or false; creation does not make a Ramadan, material or packaging claim.
+
+Ramadan discovery selects explicitly tagged products with available positive-price variants and applies recipient, product type, budget and known-size preferences in SQL. A fixed set inherits the need to know the recipient's size from any component product marked `sizeRequired`, including after a component edit. These discovery tags do not create corporate quotes, reserved delivery dates or packaging inventory.
+
+## Fixed gift sets and shared inventory
+
+An independently stocked, preassembled gift uses `inventoryMode:'standalone'`. An assembled-to-order fixed set uses `inventoryMode:'components'` and lists exact component SKUs with quantities per set in the owner editor. Its own stock must be zero. Its selling price is the parent variant's approved price; component prices are never added to it.
+
+The component model permits up to 25 distinct physical variants per set and 1–100 units of each component per set. Sets cannot contain other component-mode sets or themselves. A stocked box, pouch or other packaging item must be an explicit component. Internal packaging can be active with `soldIndividually:false` and a zero retail price; it is excluded from public offers, direct checkout and indexing eligibility. Active individually purchasable options must have a positive price.
+
+Set availability is the minimum available physical component quantity divided by the required per-set quantity, rounded down. Any missing or inactive component, sample component product, inactive brand or archived/draft component product makes the set unavailable. All sets and direct purchases share the same physical stock. Checkout aggregates demand across the whole cart before reserving inventory.
+
+Orders preserve parent prices and options, component names/SKUs/attributes/quantities in `order_item_components`, and aggregated physical quantities in immutable `order_inventory` rows. Payment, cancellation and expiry settle that inventory snapshot, even if an owner later changes the current composition. The owner packing view shows total component quantities for the purchased number of sets. See [COMMERCE.md](COMMERCE.md) for locking, recovery and refunds.
+
+The personal-selection builder covers available fragrance, oud, jewellery, clothing and gifts/tasbih. It adds ordinary exact variants to the bag. Clothing, sized pieces and products with multiple options require an explicit option choice. It does not turn the selection into a component-stocked set or promise a shared gift box. Packaging is included only where the product explicitly says so. Checkout supports one gift message for the whole order; per-recipient boxes, multiple shipping addresses and scheduled delivery are not implemented.
 
 ## Arabic and English
 
@@ -98,7 +124,7 @@ The editor is not a legal-policy generator. The merchant must provide its actual
 
 ## Journal and discovery
 
-`src/lib/editorial.ts` defines six original bilingual guides covering gift selection, fragrance choice, clothing fit, jewellery decisions, welcoming guests and Ramadan gifting. Each guide has a localized title, excerpt, sections, category image and approximate reading time. `relatedProducts` contains sample product slugs for the preview. With a native database, related recommendations are drawn from the relevant live category.
+The editorial model provides bilingual guides covering gift selection, fragrance choice, clothing fit, jewellery decisions, welcoming guests and Ramadan gifting. Native publication and related products are managed through the editorial store and owner studio. Guides have localized titles, excerpts, structured sections and approved images. Draft material remains separate from published native content; product references resolve to the real public catalogue.
 
 Article and breadcrumb structured data match visible localized content and canonical URLs. No author identity, publication date, review score or product-specific certification is invented. Social cards use the guide's own image. Category images remain editorial illustrations unless actual product photography is supplied.
 

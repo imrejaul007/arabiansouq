@@ -1,4 +1,9 @@
 import type { Locale, Localized } from "../catalog";
+import type {
+  GiftComponent,
+  InventoryMode,
+  VariantAttributes,
+} from "../product-attributes";
 
 export type CommerceLocale = Locale;
 export interface CommerceStatus {
@@ -39,6 +44,9 @@ export interface QuoteLine {
   sku: string;
   unitPriceMinor: number;
   quantity: number;
+  attributes?: VariantAttributes;
+  inventoryMode?: InventoryMode;
+  components?: GiftComponent[];
 }
 export interface CheckoutQuote {
   currency: "AED";
@@ -48,6 +56,7 @@ export interface CheckoutQuote {
   taxMinor: number;
   totalMinor: number;
   taxRateBps: number;
+  pricesIncludeTax?: boolean;
   country: string;
 }
 export interface CheckoutResult {
@@ -78,6 +87,8 @@ export interface PublicOrder {
   taxMinor: number;
   totalMinor: number;
   refundedMinor: number;
+  pricesIncludeTax?: boolean;
+  taxRateBps?: number | null;
   refundPendingMinor: number;
   createdAt: string;
   lines: Array<{
@@ -86,6 +97,8 @@ export interface PublicOrder {
     variantLabel: Localized;
     quantity: number;
     unitPriceMinor: number;
+    attributes?: VariantAttributes;
+    components?: GiftComponent[];
   }>;
   checkoutUrl: string | null;
 }

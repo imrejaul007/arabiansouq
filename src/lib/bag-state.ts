@@ -1,5 +1,6 @@
 import type { Localized, Locale, Product } from "./catalog";
 import { isProductImageUrl } from "./media";
+import { productImageSources } from "./product-presentation";
 
 export const BAG_LIMITS = {
   perVariant: 10,
@@ -124,7 +125,7 @@ export function applyBagAdditions(
         name: product.name,
         brand: product.brand,
         brandName: product.brandName,
-        image: product.image,
+        image: productImageSources(product, variant.id)[0] || product.image,
         variantLabel: variant.label,
         price: variant.price,
         sample: product.sample,
@@ -139,7 +140,7 @@ export function applyBagAdditions(
         name: product.name,
         brand: product.brand,
         brandName: product.brandName,
-        image: product.image,
+        image: productImageSources(product, variant.id)[0] || product.image,
         variantId: variant.id,
         variantLabel: variant.label,
         commerceVariantId: variant.commerceVariantId,
@@ -308,7 +309,7 @@ export function refreshBagDisplay(
       ...item,
       name: { ...item.name, [locale]: product.name[locale] },
       variantLabel: { ...item.variantLabel, [locale]: variant.label[locale] },
-      image: product.image,
+      image: productImageSources(product, variant.id)[0] || product.image,
       brand: product.brand,
       brandName: product.brandName,
       price: variant.price,

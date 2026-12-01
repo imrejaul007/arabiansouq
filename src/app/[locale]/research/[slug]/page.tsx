@@ -2,8 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
-import { getResearchGuide, getResearchGroup } from "@/lib/research-library";
-import { getSiteUrl, pageMetadata, safeJsonLd, text } from "@/lib/site";
+import {
+  getResearchGuide,
+  getResearchGroup,
+  isReviewedResearchGuide,
+} from "@/lib/research-library";
+import {
+  getSiteUrl,
+  launchReady,
+  pageMetadata,
+  safeJsonLd,
+  text,
+} from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -19,7 +29,10 @@ export async function generateMetadata({ params }: Props) {
       `/research/${guide.slug}`,
       { image: guide.image, imageAlt: guide.title[locale], type: "article" },
     ),
-    robots: { index: false, follow: true },
+    robots: {
+      index: launchReady() && isReviewedResearchGuide(guide),
+      follow: launchReady(),
+    },
   };
 }
 
@@ -63,8 +76,14 @@ export default async function ResearchArticlePage({ params }: Props) {
       </nav>
       <header className="page-intro">
         <p className="eyebrow">
-          {getResearchGroup(guide.topic)?.title[locale]} ·{" "}
-          {text(locale, "EDITORIAL RESEARCH DRAFT", "مسودة بحثية للمراجعة")}
+          {getResearchGroup(guide.topic)?.title[locale]}
+          {!isReviewedResearchGuide(guide) && (
+            <>
+              {" "}
+              ·{" "}
+              {text(locale, "EDITORIAL RESEARCH DRAFT", "مسودة بحثية للمراجعة")}
+            </>
+          )}
         </p>
         <h1>{guide.title[locale]}</h1>
         <p>{guide.excerpt[locale]}</p>

@@ -35,6 +35,10 @@ function shortText(
     return invalid();
   return s || undefined;
 }
+/** Gift cards are plain text; line breaks are meaningful, other controls are not. */
+export function giftMessage(value: unknown): string | undefined {
+  return shortText(value, 500, true, true);
+}
 export function parseSelectionInput(v: unknown): SelectionInput {
   if (
     !record(v) ||
@@ -139,7 +143,7 @@ export function parseCheckoutInput(value: unknown): CheckoutInput {
       postalCode: shortText(address.postalCode, 30, true),
       country: address.country,
     },
-    giftNote: shortText(value.giftNote, 500, true, true),
+    giftNote: giftMessage(value.giftNote),
   };
 }
 export function assertSameOrigin(

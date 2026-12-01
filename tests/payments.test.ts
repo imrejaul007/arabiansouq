@@ -132,6 +132,29 @@ test("payment transport refuses unsafe destinations, live/test mismatch and raw 
   );
 });
 
+test("inclusive checkout sends original inclusive line amounts without a second tax charge", async () => {
+  let body: URLSearchParams | undefined;
+  const inclusive = {
+    ...order,
+    quote: {
+      ...order.quote,
+      pricesIncludeTax: true,
+      totalMinor: 11000,
+      taxMinor: 476,
+    },
+  };
+  const adapter = createPaymentAdapter(env, (async (_url, init) => {
+    body = new URLSearchParams(String(init?.body));
+    return Response.json({ ...session, amount_total: 11000 });
+  }) as typeof fetch);
+  await adapter.create(inclusive);
+  assert.equal(body!.get("line_items[0][price_data][unit_amount]"), "10000");
+  assert.equal(body!.get("line_items[1][price_data][unit_amount]"), "1000");
+  assert.equal(body!.get("line_items[2][price_data][unit_amount]"), null);
+  assert.equal(body!.get("metadata[prices_include_tax]"), "true");
+  assert.equal(body!.get("metadata[tax_minor]"), "476");
+});
+
 test("webhooks require the exact raw-body signature, bounded timestamp and valid event envelope", () => {
   const now = 1_800_000_000_000,
     secret = "whsec_fixtureOnly";
@@ -184,6 +207,7 @@ test("refund totals include succeeded amounts only and report pending refunds se
         amount: 11500,
         currency: "aed",
         status: "succeeded",
+        latest_charge: "ch_fixture",
         metadata: { order_id: id },
       });
     return Response.json({
@@ -221,11 +245,25 @@ test("refund totals include succeeded amounts only and report pending refunds se
     refundedMinor: 500,
     pendingMinor: 1000,
     failed: true,
+    disputed: false,
     currency: "aed",
     livemode: false,
   });
   assert.equal(calls.length, 3);
   assert.ok(calls[2].includes("/refunds?charge=ch_fixture&limit=100"));
+  calls.length = 0;
+  const byIntent = await adapter.getRefundStateForIntent("pi_fixture");
+  assert.equal(byIntent.paymentIntentId, "pi_fixture");
+  assert.equal(byIntent.refundedMinor, 500);
+  assert.equal(
+    calls[0],
+    "https://api.stripe.com/v1/payment_intents/pi_fixture",
+  );
+  assert.equal(calls.length, 4);
+  await assert.rejects(
+    adapter.getRefundStateForIntent("../other"),
+    isCode("INVALID_INPUT"),
+  );
   await assert.rejects(
     adapter.getRefundState("../charges/other"),
     isCode("INVALID_INPUT"),

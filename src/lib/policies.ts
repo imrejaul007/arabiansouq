@@ -394,7 +394,7 @@ export const infoPages: InfoPage[] = [
     ],
     links: [
       {
-        href: "/journal/finding-your-abaya-fit",
+        href: "/journal/choosing-abaya-gift-size",
         label: { en: "Read the fit guide", ar: "اقرئي دليل اختيار المقاس" },
       },
       {

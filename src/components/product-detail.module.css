@@ -1,0 +1,50 @@
+.variant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  padding: 9px 17px;
+  font-size: 0.79rem;
+  min-width: 45px;
+  min-height: 44px;
+}
+
+.selected {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: white;
+}
+
+.variant:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.contents {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+}
+.contents h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+.contents ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.contents li + li {
+  margin-top: 12px;
+}

@@ -3,11 +3,13 @@ import test from "node:test";
 import { localeNavigationHref } from "../src/lib/locale-navigation";
 import {
   CHECKOUT_ATTEMPT_STORAGE,
+  beginCheckoutAttempt,
+  observeCheckoutOrder,
   readCheckoutAttempt,
-  releaseCheckoutAttempt,
+  releaseRejectedCheckoutAttempt,
   saveCheckoutAttempt,
-  validatedCheckoutResult,
-} from "../src/lib/checkout-session";
+} from "../src/lib/checkout-attempt";
+import { validatedCheckoutResult } from "../src/lib/checkout-session";
 import { getStorefrontCatalogPage } from "../src/lib/storefront-catalog";
 import { browseOptions } from "../src/lib/browse";
 import { CommerceError } from "../src/lib/commerce/errors";
@@ -63,21 +65,26 @@ test("switching order language keeps its private hash and catalog switching rese
   );
 });
 
-test("closed orders release only their own checkout attempt while ambiguous payments keep it", () => {
+test("order tracking records only its own outcome and ambiguous payments retain their key", () => {
   const storage = memoryStorage();
   const attempt = { fingerprint: "a".repeat(64), key, orderId };
   for (const status of ["pending_payment", "payment_review"] as OrderStatus[]) {
     saveCheckoutAttempt(storage, attempt);
-    assert.equal(releaseCheckoutAttempt(storage, { orderId, status }), false);
-    assert.deepEqual(readCheckoutAttempt(storage), attempt);
+    observeCheckoutOrder(storage, orderId, status);
+    assert.equal(readCheckoutAttempt(storage)?.status, status);
+    assert.equal(
+      beginCheckoutAttempt(
+        attempt.fingerprint,
+        readCheckoutAttempt(storage),
+        () => {
+          throw new Error("An unresolved attempt must reuse its key");
+        },
+      ).key,
+      key,
+    );
   }
-  assert.equal(
-    releaseCheckoutAttempt(storage, {
-      orderId: "30000000-0000-4000-8000-000000000001",
-      status: "paid",
-    }),
-    false,
-  );
+  observeCheckoutOrder(storage, "30000000-0000-4000-8000-000000000001", "paid");
+  assert.equal(readCheckoutAttempt(storage)?.status, "payment_review");
   for (const status of [
     "paid",
     "expired",
@@ -85,11 +92,28 @@ test("closed orders release only their own checkout attempt while ambiguous paym
     "refunded",
   ] as OrderStatus[]) {
     saveCheckoutAttempt(storage, attempt);
-    assert.equal(releaseCheckoutAttempt(storage, { orderId, status }), true);
-    assert.equal(readCheckoutAttempt(storage), null);
+    observeCheckoutOrder(storage, orderId, status);
+    assert.equal(readCheckoutAttempt(storage)?.status, status);
+    const nextKey = "20000000-0000-4000-8000-000000000002";
+    assert.equal(
+      beginCheckoutAttempt(
+        attempt.fingerprint,
+        readCheckoutAttempt(storage),
+        () => nextKey,
+      ).key,
+      nextKey,
+    );
   }
   saveCheckoutAttempt(storage, attempt);
-  assert.equal(releaseCheckoutAttempt(storage, { key }), true);
+  assert.equal(
+    releaseRejectedCheckoutAttempt(
+      storage,
+      "20000000-0000-4000-8000-000000000002",
+    ),
+    false,
+  );
+  assert.deepEqual(readCheckoutAttempt(storage), attempt);
+  assert.equal(releaseRejectedCheckoutAttempt(storage, key), true);
   assert.equal(storage.getItem(CHECKOUT_ATTEMPT_STORAGE), null);
   storage.setItem(CHECKOUT_ATTEMPT_STORAGE, "{invalid");
   assert.equal(readCheckoutAttempt(storage), null);
@@ -117,6 +141,8 @@ test("checkout accepts the configured store alias but rejects untrusted payment 
     result.orderUrl,
   );
   for (const mutation of [
+    { orderUrl: [result.orderUrl] },
+    { checkoutUrl: [result.checkoutUrl] },
     { orderUrl: result.orderUrl.replace("shop.example", "attacker.example") },
     { orderUrl: result.orderUrl.replace(orderId, key) },
     { orderUrl: result.orderUrl.replace("#token=", "?token=") },

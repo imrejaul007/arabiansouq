@@ -10,6 +10,11 @@ import {
   type Locale,
 } from "@/lib/catalog";
 import { text } from "@/lib/site";
+import {
+  productCardPrice,
+  productImageSources,
+  productPath,
+} from "@/lib/product-presentation";
 export function ProductCard({
   product,
   locale,
@@ -21,19 +26,17 @@ export function ProductCard({
 }) {
   const cart = useCart();
   const favorite = cart.saved.includes(product.id);
-  const priceVaries =
-    product.priceVaries ??
-    product.variants.some((variant) => variant.price !== product.price);
+  const price = productCardPrice(product);
+  const priceVaries = product.priceRange
+    ? price.from
+    : (product.priceVaries ?? price.from);
+  const href = `/${locale}${productPath(product)}`;
   return (
     <article className="product-card">
       <div className="product-visual">
-        <Link
-          href={`/${locale}/products/${product.slug}`}
-          tabIndex={-1}
-          aria-hidden="true"
-        >
+        <Link href={href} tabIndex={-1} aria-hidden="true">
           <Image
-            src={product.image}
+            src={productImageSources(product)[0] || product.image}
             alt={localize(product.name, locale)}
             fill
             sizes="(max-width: 600px) 48vw, (max-width: 1000px) 32vw, 25vw"
@@ -57,10 +60,7 @@ export function ProductCard({
         >
           <Heart size={18} fill={favorite ? "currentColor" : "none"} />
         </button>
-        <Link
-          className="quick-view"
-          href={`/${locale}/products/${product.slug}`}
-        >
+        <Link className="quick-view" href={href}>
           <Plus size={16} />
           {text(locale, "Discover piece", "اكتشف القطعة")}
         </Link>
@@ -72,13 +72,17 @@ export function ProductCard({
             : product.brand.replaceAll("-", " ").toUpperCase()}
         </span>
         <h3>
-          <Link href={`/${locale}/products/${product.slug}`}>
-            {localize(product.name, locale)}
-          </Link>
+          <Link href={href}>{localize(product.name, locale)}</Link>
         </h3>
         <div className="product-price">
-          {priceVaries && text(locale, "From ", "ابتداءً من ")}
-          {formatPrice(product.price, locale)}
+          {priceVaries && `${text(locale, "From", "ابتداءً من")} `}
+          {formatPrice(price.price, locale)}
+          {!product.sample &&
+            !product.variants.some((variant) => variant.available) && (
+              <span>
+                {text(locale, "Currently unavailable", "غير متوفر حالياً")}
+              </span>
+            )}
           {product.sample && (
             <span>{text(locale, "Preview price", "سعر استرشادي")}</span>
           )}

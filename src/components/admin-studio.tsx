@@ -27,13 +27,28 @@ import type {
 import type { CommerceSettings } from "@/lib/commerce/settings";
 import { Wordmark } from "./site-shell";
 import { AdminPages } from "./admin-pages";
+import { AdminEditorial } from "./admin-editorial";
 import ProductImageUpload from "./product-image-upload";
+import {
+  ProductGiftingFields,
+  VariantGiftingFields,
+  giftingFromForm,
+  variantDetailsFromForm,
+} from "./admin-product-gifting";
+import type {
+  GiftComponent,
+  VariantAttributes,
+} from "@/lib/product-attributes";
+import { VariantAttributes as VariantAttributeList } from "./variant-attributes";
 
 type Product = Omit<ProductInput, "variants"> & {
   id: string;
   revision: string;
   updatedAt: string;
-  variants: (ProductInput["variants"][number] & { stockReserved?: number })[];
+  variants: (ProductInput["variants"][number] & {
+    stockReserved?: number;
+    availableStock?: number;
+  })[];
 };
 type Order = {
   id: string;
@@ -47,8 +62,15 @@ type Order = {
   paymentReviewReason?: string;
   refundedMinor?: string | number;
   refundPendingMinor?: string | number;
+  refundApprovedMinor?: string | number;
   paymentIntentId?: string;
+  paymentSessionId?: string;
+  reconcileAttempts?: number;
+  reconcileAfter?: string;
+  reconcileLastError?: string;
   totalMinor: string | number;
+  taxMinor?: string | number;
+  pricesIncludeTax?: boolean;
   currency: string;
   createdAt: string;
   shippingAddress?: Record<string, string>;
@@ -60,6 +82,8 @@ type Order = {
     quantity: number;
     unitPriceMinor: string | number;
     sku: string;
+    attributes?: VariantAttributes;
+    components?: GiftComponent[];
   }[];
 };
 type Page<T> = { items: T[]; total: number; page: number; pageSize: number };
@@ -95,6 +119,7 @@ type Tab =
   | "orders"
   | "brands"
   | "content"
+  | "editorial"
   | "settings"
   | "audit";
 const emptyText = (): Localized => ({ en: "", ar: "" });
@@ -215,6 +240,10 @@ function stateLabel(value: string, locale: Locale): string {
     partial_refund: ["Partially refunded", "استرداد جزئي"],
     pending_refund: ["Refund pending", "الاسترداد قيد الانتظار"],
     failed_refund: ["Refund failed", "تعذّر الاسترداد"],
+    refund_pending: ["Refund pending", "الاسترداد قيد الانتظار"],
+    refund_failed: ["Refund failed", "تعذّر الاسترداد"],
+    refund_cancelled: ["Refund cancelled", "أُلغي الاسترداد"],
+    charge_dispute: ["Payment disputed", "الدفع محل نزاع"],
   };
   const pair = labels[value];
   return pair ? text(locale, ...pair) : value;
@@ -354,6 +383,12 @@ export function AdminStudio({
     },
     { id: "orders", icon: ShoppingBag, en: "Orders", ar: "الطلبات" },
     { id: "brands", icon: Users, en: "Our houses", ar: "العلامات" },
+    {
+      id: "editorial",
+      icon: BookOpen,
+      en: "Guides & Ramadan",
+      ar: "الأدلة ورمضان",
+    },
     {
       id: "content",
       icon: BookOpen,
@@ -593,6 +628,7 @@ export function AdminStudio({
         priceMinor: minor(form.get(`v${index}.price`)),
         stockOnHand: Number(form.get(`v${index}.stock`)),
         active: form.get(`v${index}.active`) === "on",
+        ...variantDetailsFromForm(form, index),
       }));
       const badge = bilingual(form, "badge");
       const noteColumns = bilingual(form, "notes");
@@ -642,6 +678,7 @@ export function AdminStudio({
         featured: form.get("featured") === "on",
         isSample: form.get("isSample") === "on",
         variants,
+        gifting: giftingFromForm(form),
       };
       void save("products", payload, () => setProduct(null));
     } catch (cause) {
@@ -688,6 +725,7 @@ export function AdminStudio({
         currency: "AED",
         taxRateBps: minor(form.get("tax")),
         taxShipping: form.get("taxShipping") === "on",
+        pricesIncludeTax: form.get("pricesIncludeTax") === "on",
         shippingZones: zones,
         policiesApproved: form.get("policiesApproved") === "on",
       };
@@ -812,6 +850,51 @@ export function AdminStudio({
     )
       return;
     void save("orders", { orderId: order.id, action }, () => setOrder(null));
+  }
+  async function reviewOrder(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!order || busy) return;
+    const currentId = order.id;
+    const form = new FormData(event.currentTarget);
+    const paymentSessionId = String(form.get("paymentSessionId") || "").trim();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await api("orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: currentId,
+          action: "review_payment",
+          review: {
+            note: String(form.get("reviewNote") || "").trim(),
+            ...(paymentSessionId ? { paymentSessionId } : {}),
+            approvePartialRefund: form.get("approvePartialRefund") === "on",
+          },
+        }),
+      });
+      const updated = await api<{ order: Order }>(
+        `orders?id=${encodeURIComponent(currentId)}`,
+      );
+      setOrder(updated.order);
+      setNotice(
+        text(
+          locale,
+          "Payment account checked. Review the updated order status below.",
+          "تمّ التحقّق من حساب الدفع. راجع حالة الطلب المحدّثة أدناه.",
+        ),
+      );
+      await load();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to verify payment. The order remains protected.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   const activeNav = nav.find((item) => item.id === tab)!;
   return (
@@ -1161,7 +1244,11 @@ export function AdminStudio({
                         <th>{text(locale, "Product", "المنتج")}</th>
                         <th>{text(locale, "Status", "الحالة")}</th>
                         <th>
-                          {text(locale, "Stock available", "المخزون المتاح")}
+                          {text(
+                            locale,
+                            "Available per option",
+                            "المتاح لكل خيار",
+                          )}
                         </th>
                         <th>{text(locale, "Action", "الإجراء")}</th>
                       </tr>
@@ -1180,11 +1267,16 @@ export function AdminStudio({
                           </td>
                           <td>{stateLabel(item.status, locale)}</td>
                           <td>
-                            {item.variants.reduce(
-                              (sum, v) =>
-                                sum + v.stockOnHand - (v.stockReserved ?? 0),
-                              0,
-                            )}
+                            {item.variants
+                              .filter((variant) => variant.active)
+                              .map((variant) => (
+                                <div key={variant.id || variant.sku}>
+                                  {variant.label[locale]}:{" "}
+                                  {variant.availableStock ??
+                                    variant.stockOnHand -
+                                      (variant.stockReserved ?? 0)}
+                                </div>
+                              ))}
                           </td>
                           <td>
                             <button
@@ -1502,11 +1594,12 @@ export function AdminStudio({
                       "الخيارات والأسعار والمخزون",
                     )}
                   </h3>
+                  <ProductGiftingFields product={product} locale={locale} />
                   <p className="bag-status">
                     {text(
                       locale,
-                      "Prices are in AED before tax. Stock on hand includes reserved units. Existing options are deactivated instead of deleted, preserving order history.",
-                      "الأسعار بالدرهم قبل الضريبة. يشمل المخزون الوحدات المحجوزة. تُعطّل الخيارات السابقة بدل حذفها للحفاظ على سجل الطلبات.",
+                      "Prices are in AED and follow the tax-inclusive or tax-exclusive mode selected in Store settings. Changing that mode does not convert stored prices. Stock on hand includes reserved units. Existing options are deactivated instead of deleted, preserving order history.",
+                      "الأسعار بالدرهم وتتبع وضع شمول الضريبة المحدّد في إعدادات المتجر. لا يؤدي تغيير الوضع إلى تحويل الأسعار المحفوظة. يشمل المخزون الوحدات المحجوزة. تُعطّل الخيارات السابقة بدل حذفها للحفاظ على سجل الطلبات.",
                     )}
                   </p>
                   {product.variants.map((variant, index) => (
@@ -1582,6 +1675,11 @@ export function AdminStudio({
                           )}
                         </p>
                       )}
+                      <VariantGiftingFields
+                        variant={variant}
+                        index={index}
+                        locale={locale}
+                      />
                     </fieldset>
                   ))}
                   <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
@@ -1857,6 +1955,18 @@ export function AdminStudio({
                         {stateLabel(order.fulfillmentStatus, locale)}
                       </p>
                       <strong>{money(order.totalMinor, locale)}</strong>
+                      {order.taxMinor !== undefined && (
+                        <p>
+                          {order.pricesIncludeTax
+                            ? text(
+                                locale,
+                                "VAT included",
+                                "ضريبة القيمة المضافة المشمولة",
+                              )
+                            : text(locale, "Tax", "الضريبة")}
+                          : {money(order.taxMinor, locale)}
+                        </p>
+                      )}
                       {Number(order.refundedMinor ?? 0) > 0 && (
                         <p>
                           {text(
@@ -1929,10 +2039,114 @@ export function AdminStudio({
                     </div>
                   </div>
                   {order.giftNote && (
-                    <p>
+                    <p
+                      style={{
+                        whiteSpace: "pre-wrap",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
                       {text(locale, "Gift note", "رسالة الهدية")}:{" "}
                       {order.giftNote}
                     </p>
+                  )}
+                  {["payment_review", "pending_payment", "paid"].includes(
+                    order.status,
+                  ) && (
+                    <form
+                      onSubmit={reviewOrder}
+                      style={{ display: "grid", gap: 12, marginBlock: 24 }}
+                    >
+                      <h3>
+                        {text(
+                          locale,
+                          "Verify payment and recover this order",
+                          "تحقّق من الدفع واستعد الطلب",
+                        )}
+                      </h3>
+                      <p>
+                        {text(
+                          locale,
+                          "This checks the payment account before changing order or stock status. It cannot mark an unverified payment as paid or release an uncertain reservation.",
+                          "يُفحص حساب الدفع قبل تغيير حالة الطلب أو المخزون. لا يمكن اعتماد دفعة غير مؤكّدة أو تحرير حجز غير محسوم.",
+                        )}
+                      </p>
+                      {!order.paymentSessionId && (
+                        <label className="field-label">
+                          {text(
+                            locale,
+                            "Existing checkout session ID from the payment account",
+                            "معرّف جلسة الدفع الحالية من حساب الدفع",
+                          )}
+                          <input
+                            name="paymentSessionId"
+                            dir="ltr"
+                            maxLength={255}
+                            placeholder="cs_…"
+                            required={!order.paymentIntentId}
+                          />
+                        </label>
+                      )}
+                      <label className="field-label">
+                        {text(
+                          locale,
+                          "Review note for the activity log",
+                          "ملاحظة المراجعة لسجل النشاط",
+                        )}
+                        <textarea
+                          name="reviewNote"
+                          required
+                          minLength={10}
+                          maxLength={500}
+                          rows={3}
+                        />
+                      </label>
+                      {order.status === "payment_review" &&
+                        order.reservationStatus === "consumed" &&
+                        order.paymentReviewReason === "partial_refund" && (
+                          <label>
+                            <input
+                              type="checkbox"
+                              name="approvePartialRefund"
+                            />{" "}
+                            {text(
+                              locale,
+                              "Approve fulfilment of all listed items after this partial price refund. I recorded the agreed adjustment above.",
+                              "أعتمد تنفيذ جميع القطع المدرجة بعد هذا الاسترداد الجزئي للسعر، وسجّلت التسوية المتفق عليها أعلاه.",
+                            )}
+                          </label>
+                        )}
+                      {["payment_mismatch", "refund_mismatch"].includes(
+                        order.paymentReviewReason || "",
+                      ) && (
+                        <p className="preview-note">
+                          {text(
+                            locale,
+                            "Mismatched payment references remain blocked. Investigate every related charge in the payment account; checking one record cannot clear this exception.",
+                            "تبقى مراجع الدفع غير المتطابقة محظورة. راجع جميع الدفعات ذات الصلة في حساب الدفع؛ فحص سجل واحد لا يحسم هذه الحالة.",
+                          )}
+                        </p>
+                      )}
+                      {Boolean(order.reconcileAttempts) && (
+                        <p>
+                          {text(
+                            locale,
+                            `Automatic checks awaiting retry: ${order.reconcileAttempts}.`,
+                            `فحوص تلقائية بانتظار إعادة المحاولة: ${order.reconcileAttempts}.`,
+                          )}
+                        </p>
+                      )}
+                      <button
+                        className="button outline"
+                        disabled={busy}
+                        type="submit"
+                      >
+                        {text(
+                          locale,
+                          busy ? "Checking payment…" : "Check payment account",
+                          busy ? "جارٍ التحقّق من الدفع…" : "تحقّق من حساب الدفع",
+                        )}
+                      </button>
+                    </form>
                   )}
                   <div className="table-scroll">
                     <table className="admin-table">
@@ -1950,6 +2164,27 @@ export function AdminStudio({
                             <td>
                               {item.productName[locale]} ·{" "}
                               {item.variantLabel[locale]}
+                              <VariantAttributeList
+                                attributes={item.attributes}
+                                locale={locale}
+                              />
+                              {item.components?.length ? (
+                                <ul>
+                                  {item.components.map((component) => (
+                                    <li key={component.variantId}>
+                                      {component.productName[locale]} ·{" "}
+                                      {component.variantLabel[locale]} ·{" "}
+                                      {component.sku} ·{" "}
+                                      {text(locale, "Pack", "جهّز")}{" "}
+                                      {component.quantity * item.quantity}
+                                      <VariantAttributeList
+                                        attributes={component.attributes}
+                                        locale={locale}
+                                      />
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
                             </td>
                             <td>{item.sku}</td>
                             <td>{item.quantity}</td>
@@ -2006,14 +2241,15 @@ export function AdminStudio({
                   <p className="preview-note">
                     {text(
                       locale,
-                      "Payment status is set only by verified payment events. Refunds and payment-review cases require reconciliation with the payment account; this screen cannot invent a refund.",
-                      "تُحدّد حالة الدفع من إشعارات الدفع المؤكّدة فقط. تتطلّب الاستردادات وحالات مراجعة الدفع مطابقة حساب المدفوعات؛ لا تؤكّد هذه الشاشة استردادًا غير منفّذ.",
+                      "Payment status follows verified payment records. Start refunds in the payment account, then use the verification action here to check the result. Returned stock is adjusted separately after inspection.",
+                      "تتبع حالة الدفع سجلات الدفع المؤكّدة. ابدأ الاسترداد من حساب الدفع، ثم استخدم إجراء التحقّق هنا لمراجعة النتيجة. يُعدّل مخزون القطع المرتجعة بصورة منفصلة بعد فحصها.",
                     )}
                   </p>
                 </div>
               </div>
             )}
             {tab === "content" && <AdminPages locale={locale} />}
+            {tab === "editorial" && <AdminEditorial locale={locale} />}
             {tab === "settings" && settings && (
               <div className="admin-panel">
                 <div className="admin-panel-heading">
@@ -2034,8 +2270,8 @@ export function AdminStudio({
                   <p>
                     {text(
                       locale,
-                      "Enter the merchant-approved rates and delivery countries. All catalogue prices are tax-exclusive. Saving settings does not activate payments unless server credentials and the production checkout gate are also ready.",
-                      "أدخل النسب ودول التوصيل المعتمدة. أسعار المنتجات لا تشمل الضريبة. لا يؤدي الحفظ إلى تفعيل الدفع ما لم تكتمل بيانات الاتصال وتفعيل الدفع على الخادم.",
+                      "Enter the merchant-approved rates, price mode and delivery countries. Changing the price mode does not convert existing prices or delivery fees; review those amounts before saving. Saving settings does not activate payments unless server credentials and the production checkout gate are also ready.",
+                      "أدخل النسب ووضع الأسعار ودول التوصيل المعتمدة. لا يؤدي تغيير وضع الأسعار إلى تحويل الأسعار أو رسوم التوصيل الحالية؛ راجع المبالغ قبل الحفظ. لا يؤدي الحفظ إلى تفعيل الدفع ما لم تكتمل بيانات الاتصال وتفعيل الدفع على الخادم.",
                     )}
                   </p>
                   <label className="field-label">
@@ -2057,6 +2293,20 @@ export function AdminStudio({
                       }
                       required
                     />
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="pricesIncludeTax"
+                      defaultChecked={
+                        settings.commerce?.pricesIncludeTax ?? false
+                      }
+                    />{" "}
+                    {text(
+                      locale,
+                      "Catalogue prices and taxable delivery fees already include VAT. Extract the included amount instead of adding tax again.",
+                      "أسعار المنتجات ورسوم التوصيل الخاضعة للضريبة تشمل ضريبة القيمة المضافة. استخرج المبلغ المشمول بدلاً من إضافة الضريبة مجدداً.",
+                    )}
                   </label>
                   <label>
                     <input

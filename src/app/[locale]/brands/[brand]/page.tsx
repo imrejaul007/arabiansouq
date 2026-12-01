@@ -1,42 +1,53 @@
-import { browseOptions, type BrowseParams } from "@/lib/browse";
+import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
 import Image from "next/image";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { isLocale, localize } from "@/lib/catalog";
 import { getStoreBrand, getStoreBrands } from "@/lib/brands";
-import { getStorefrontCatalogPage } from "@/lib/storefront-catalog";
+import { getBrowsePage } from "@/lib/catalogue-page";
+import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { Catalogue } from "@/components/catalogue";
-import { text, pageMetadata } from "@/lib/site";
+import { text } from "@/lib/site";
 const loadBrand = cache(getStoreBrand);
 type Props = {
   params: Promise<{ locale: string; brand: string }>;
   searchParams: Promise<BrowseParams>;
 };
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, brand } = await params;
   if (!isLocale(locale)) return {};
   const b = await loadBrand(brand);
-  return isLocale(locale) && b
-    ? pageMetadata(
-        locale,
-        localize(b.name, locale),
-        localize(b.description, locale),
-        `/brands/${encodeURIComponent(b.id)}`,
-      )
-    : {};
+  if (!b) return {};
+  const page = await getBrowsePage(locale, await searchParams, { brand });
+  return catalogueMetadata(
+    locale,
+    localize(b.name, locale),
+    localize(b.description, locale),
+    `/brands/${encodeURIComponent(b.id)}`,
+    page,
+    { brand },
+  );
 }
 export default async function Brand({ params, searchParams }: Props) {
   const { locale, brand } = await params;
   if (!isLocale(locale)) notFound();
   const [b, brands] = await Promise.all([loadBrand(brand), getStoreBrands()]);
   if (!isLocale(locale) || !b) notFound();
-  const options = browseOptions(await searchParams, { brand });
-  const result = await getStorefrontCatalogPage(
-    `/${locale}/brands/${encodeURIComponent(brand)}`,
+  const { options, result, resetCursor } = await getBrowsePage(
     locale,
-    options,
-    redirect,
+    await searchParams,
+    { brand },
   );
+  if (resetCursor)
+    redirect(
+      browseCanonicalPath(
+        `/${locale}/brands/${encodeURIComponent(brand)}`,
+        options,
+        {
+          brand,
+        },
+      ),
+    );
   return (
     <>
       <section className="brand-hero">

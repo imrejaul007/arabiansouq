@@ -3,25 +3,32 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, localize } from "@/lib/catalog";
 import { getStoreBrands } from "@/lib/brands";
-import { text, pageMetadata } from "@/lib/site";
+import { text, pageMetadata, launchReady } from "@/lib/site";
+import { isStoreIndexable } from "@/lib/site-indexing";
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return isLocale(locale)
-    ? pageMetadata(
+  if (!isLocale(locale)) return {};
+  const hasBrands = (await getStoreBrands()).some(
+    (brand) => brand.id !== "arabian-souq",
+  );
+  const indexable = hasBrands && (await isStoreIndexable());
+  return {
+    ...pageMetadata(
+      locale,
+      text(locale, "Our houses", "علاماتنا"),
+      text(
         locale,
-        text(locale, "Our houses", "علاماتنا"),
-        text(
-          locale,
-          "Meet Al Mutalib, 10 Stone and Al Rida.",
-          "تعرّف إلى المطالب و10 ستون والرضا.",
-        ),
-        "/brands",
-      )
-    : {};
+        "Meet Al Mutalib, 10 Stone and Al Rida.",
+        "تعرّف إلى المطالب و10 ستون والرضا.",
+      ),
+      "/brands",
+    ),
+    robots: { index: indexable, follow: launchReady() },
+  };
 }
 export default async function Brands({
   params,

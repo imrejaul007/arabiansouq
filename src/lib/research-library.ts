@@ -49,7 +49,7 @@ export const researchGroups = [
 ] as const;
 
 export type ResearchGroupId = (typeof researchGroups)[number]["id"];
-export type ResearchArticle = Guide & {
+export type ResearchArticle = Omit<Guide, "sources"> & {
   topic: ResearchGroupId;
   editorialStatus: "research_draft" | "reviewed";
   sources: { label: string; url: string }[];
@@ -73,7 +73,11 @@ export function getResearchGroup(topic: string) {
 }
 
 export function getReviewedResearchGuides(): ResearchArticle[] {
-  return researchGuides.filter(
-    (article) => article.editorialStatus === "reviewed",
-  );
+  return researchGuides.filter(isReviewedResearchGuide);
+}
+
+export function isReviewedResearchGuide(
+  article: Pick<ResearchArticle, "editorialStatus">,
+): boolean {
+  return article.editorialStatus === "reviewed";
 }

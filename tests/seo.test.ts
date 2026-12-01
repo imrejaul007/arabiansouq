@@ -152,7 +152,7 @@ test("product social cards use the selected photograph and translated alt text w
 
 test("article semantic data matches visible localized content without invented author or dates", () => {
   const data = getGuideStructuredData(guides[0], "ar", base);
-  const article = data["@graph"][0];
+  const article = data["@graph"].find((item) => "headline" in item)!;
   assert.equal(article.headline, guides[0].title.ar);
   assert.equal(article.description, guides[0].excerpt.ar);
   assert.equal(article.inLanguage, "ar");

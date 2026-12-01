@@ -1,18 +1,22 @@
-import { browseOptions, type BrowseParams } from "@/lib/browse";
+import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
-import { getStorefrontCatalogPage } from "@/lib/storefront-catalog";
+import { getBrowsePage } from "@/lib/catalogue-page";
+import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
-import { text, pageMetadata } from "@/lib/site";
+import { text } from "@/lib/site";
 import { Catalogue } from "@/components/catalogue";
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<BrowseParams>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return pageMetadata(
+  const page = await getBrowsePage(locale, await searchParams);
+  return catalogueMetadata(
     locale,
     text(locale, "The collection", "المجموعة"),
     text(
@@ -21,6 +25,7 @@ export async function generateMetadata({
       "اكتشف العطور والأزياء والمجوهرات والهدايا العربية.",
     ),
     "/shop",
+    page,
   );
 }
 export default async function Shop({
@@ -32,14 +37,12 @@ export default async function Shop({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const options = browseOptions(await searchParams);
-  const { q } = options;
-  const result = await getStorefrontCatalogPage(
-    `/${locale}/shop`,
+  const { options, result, resetCursor } = await getBrowsePage(
     locale,
-    options,
-    redirect,
+    await searchParams,
   );
+  if (resetCursor) redirect(browseCanonicalPath(`/${locale}/shop`, options));
+  const { q } = options;
   return (
     <section className="container page-section">
       <div className="page-intro">

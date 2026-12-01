@@ -1,28 +1,66 @@
 import { notFound } from "next/navigation";
-import { isLocale } from "@/lib/catalog";
-import { getCatalog } from "@/lib/store-catalog";
-import { getCommerceStatus } from "@/lib/commerce";
-import { getStoreProduct } from "@/lib/store-catalog";
+import { cache } from "react";
+import { isLocale, type Locale } from "@/lib/catalog";
+import { getCatalogPage } from "@/lib/store-catalog";
 import { GiftBuilder } from "@/components/gift-builder";
-import { text, pageMetadata } from "@/lib/site";
+import { text, pageMetadata, launchReady } from "@/lib/site";
+import { isStoreIndexable } from "@/lib/site-indexing";
+const builderProducts = cache(async (locale: Locale) => {
+  const groups = await Promise.all(
+    ["fragrance", "oud", "jewellery", "fashion", "gifts"].map((category) =>
+      getCatalogPage({
+        locale,
+        first: 12,
+        query: `category:${category}`,
+        availableOnly: true,
+        includeVariants: true,
+        excludeGiftSets: true,
+      }),
+    ),
+  );
+  return groups
+    .flatMap((group) => group.products)
+    .map((product) => ({
+      ...product,
+      variants: product.variants.filter(
+        (variant) =>
+          variant.inventoryMode !== "components" &&
+          variant.available &&
+          variant.price > 0,
+      ),
+    }))
+    .filter(
+      (product) =>
+        !product.sample &&
+        product.gifting?.productType !== "gift-set" &&
+        product.variants.length > 0,
+    );
+});
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return isLocale(locale)
-    ? pageMetadata(
+  if (!isLocale(locale)) return {};
+  const [commercialReady, products] = await Promise.all([
+    isStoreIndexable(),
+    builderProducts(locale),
+  ]);
+  const indexable = commercialReady && products.length > 0;
+  return {
+    ...pageMetadata(
+      locale,
+      text(locale, "Create your gift", "كوّن هديتك"),
+      text(
         locale,
-        text(locale, "Create your gift", "كوّن هديتك"),
-        text(
-          locale,
-          "Bring fragrance, jewellery and fashion together in a personal selection.",
-          "اجمع العطر والمجوهرات والأزياء في اختيارات شخصيّة.",
-        ),
-        "/gift-builder",
-      )
-    : {};
+        "Choose individual fragrance, oud, jewellery, clothing and tasbih pieces for a personal gift selection.",
+        "اختر قطعاً منفردة من العطور والعود والمجوهرات والأزياء والسبح لتشكيل هدية شخصية.",
+      ),
+      "/gift-builder",
+    ),
+    robots: { index: indexable, follow: launchReady() },
+  };
 }
 export default async function Builder({
   params,
@@ -31,25 +69,7 @@ export default async function Builder({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [fragrance, oud, jewellery, fashion] = await Promise.all(
-    ["fragrance", "oud", "jewellery", "fashion"].map((category) =>
-      getCatalog(locale, 6, `product_type:${category}`),
-    ),
-  );
-  // The fragrance step supports oud as well. Balance both categories, and fill
-  // spare places from the other when one category has fewer available pieces.
-  const scentChoices = [...fragrance.slice(0, 3), ...oud.slice(0, 3)];
-  for (const product of [...fragrance.slice(3), ...oud.slice(3)]) {
-    if (scentChoices.length === 6) break;
-    scentChoices.push(product);
-  }
-  let products = [...scentChoices, ...jewellery, ...fashion];
-  if (getCommerceStatus().configured) {
-    const detailed = await Promise.all(
-      products.slice(0, 18).map((p) => getStoreProduct(p.slug, locale)),
-    );
-    products = detailed.filter((p) => p !== null);
-  }
+  const products = await builderProducts(locale);
   return (
     <section className="container page-section">
       <div className="page-intro">

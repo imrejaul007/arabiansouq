@@ -16,8 +16,10 @@ import {
   type PaymentSession,
   type PaymentEvent,
   type PaymentOrder,
+  type PaymentRefundState,
 } from "./payments";
 import { UUID } from "./validation";
+import { inventoryRequirements } from "./inventory";
 import type {
   CheckoutInput,
   CheckoutQuote,
@@ -39,12 +41,16 @@ interface OrderRow extends QueryResultRow {
   subtotal_minor: string;
   shipping_minor: string;
   tax_minor: string;
+  prices_include_tax: boolean;
+  tax_rate_bps: number | null;
   total_minor: string;
   refunded_minor: string;
   refund_pending_minor: string;
+  refund_approved_minor: string;
   refund_reconciled_at: Date | null;
   payment_intent_id: string | null;
   payment_creation_attempts: number;
+  reconcile_attempts: number;
   paid_at: Date | null;
   status: OrderStatus;
   fulfillment_status: FulfillmentStatus;
@@ -68,11 +74,61 @@ interface OrderItem extends QueryResultRow {
   sku: string;
   unit_price_minor: string;
   quantity: number;
+  variant_attributes: QuoteLine["attributes"];
+  inventory_mode: QuoteLine["inventoryMode"];
+  components: QuoteLine["components"];
 }
 interface OrderChange {
   id: string;
   status: OrderStatus;
   fulfillmentStatus: FulfillmentStatus;
+}
+export interface PaymentReviewInput {
+  note: string;
+  paymentSessionId?: string;
+  approvePartialRefund: boolean;
+}
+
+function refundDisposition(order: OrderRow, refund: PaymentRefundState) {
+  if (
+    ["payment_mismatch", "refund_mismatch"].includes(
+      order.payment_review_reason || "",
+    )
+  )
+    return {
+      status: "payment_review" as OrderStatus,
+      reason: order.payment_review_reason,
+    };
+  const full =
+    refund.refundedMinor === minorAmount(order.total_minor) &&
+    refund.pendingMinor === 0;
+  const approved =
+    !refund.disputed &&
+    refund.pendingMinor === 0 &&
+    order.reservation_status === "consumed" &&
+    (refund.refundedMinor === 0 ||
+      refund.refundedMinor === minorAmount(order.refund_approved_minor));
+  return {
+    status: (full
+      ? "refunded"
+      : approved
+        ? "paid"
+        : "payment_review") as OrderStatus,
+    reason:
+      full || approved
+        ? null
+        : refund.disputed
+          ? "charge_dispute"
+          : refund.pendingMinor > 0
+            ? "refund_pending"
+            : order.reservation_status === "released"
+              ? "late_payment"
+              : refund.refundedMinor > 0
+                ? "partial_refund"
+                : refund.failed
+                  ? "refund_failed"
+                  : "refund_cancelled",
+  };
 }
 interface Dependencies {
   database: DatabaseClient;
@@ -131,7 +187,12 @@ async function audit(
 async function orderItems(client: DatabaseClient, id: string) {
   return (
     await client.query<OrderItem>(
-      "SELECT * FROM order_items WHERE order_id=$1 ORDER BY variant_id",
+      `SELECT oi.*,COALESCE((SELECT jsonb_agg(jsonb_build_object(
+        'variantId',c.variant_id,'productId',c.product_id,'sku',c.sku,
+        'productName',c.product_name,'variantLabel',c.variant_label,
+        'attributes',c.variant_attributes,'quantity',c.quantity_per_set) ORDER BY c.variant_id)
+        FROM order_item_components c WHERE c.order_item_id=oi.id),'[]'::jsonb) AS components
+        FROM order_items oi WHERE oi.order_id=$1 ORDER BY oi.variant_id`,
       [id],
     )
   ).rows;
@@ -140,7 +201,8 @@ function storedQuote(order: OrderRow, items: OrderItem[]): CheckoutQuote {
   return {
     currency: "AED",
     country: order.shipping_address.country,
-    taxRateBps: 0,
+    taxRateBps: order.tax_rate_bps ?? 0,
+    pricesIncludeTax: order.prices_include_tax,
     subtotalMinor: minorAmount(order.subtotal_minor),
     shippingMinor: minorAmount(order.shipping_minor),
     taxMinor: minorAmount(order.tax_minor),
@@ -153,15 +215,23 @@ function storedQuote(order: OrderRow, items: OrderItem[]): CheckoutQuote {
       sku: item.sku,
       unitPriceMinor: minorAmount(item.unit_price_minor),
       quantity: item.quantity,
+      attributes: item.variant_attributes,
+      inventoryMode: item.inventory_mode,
+      ...(item.components?.length ? { components: item.components } : {}),
     })),
   };
 }
 /** Reserve, sell, and release always lock the same variants in UUID order. */
 async function settleStock(client: DatabaseClient, id: string, sold: boolean) {
-  const items = await orderItems(client, id);
+  const items = (
+    await client.query<{ variant_id: string; quantity: number }>(
+      "SELECT variant_id,quantity FROM order_inventory WHERE order_id=$1 ORDER BY variant_id",
+      [id],
+    )
+  ).rows;
   if (!items.length) throw new CommerceError("PROVIDER_UNAVAILABLE");
   await client.query(
-    "SELECT id FROM variants WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
+    "SELECT id FROM variants WHERE id=ANY($1::uuid[]) ORDER BY id FOR NO KEY UPDATE",
     [items.map((item) => item.variant_id)],
   );
   for (const item of items) {
@@ -237,8 +307,8 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
         accessToken = orderAccessToken(id, dep.secret());
       const reservedUntil = new Date(dep.now() + 60 * 60 * 1000);
       const created = await client.query<OrderRow>(
-        `INSERT INTO orders(id,email,customer_name,phone,locale,currency,subtotal_minor,shipping_minor,tax_minor,total_minor,shipping_address,gift_note,idempotency_key,request_fingerprint,access_token_hash,reserved_until)
-    VALUES($1,$2,$3,$4,$5,'AED',$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15) RETURNING *`,
+        `INSERT INTO orders(id,email,customer_name,phone,locale,currency,subtotal_minor,shipping_minor,tax_minor,total_minor,shipping_address,gift_note,idempotency_key,request_fingerprint,access_token_hash,reserved_until,prices_include_tax,tax_rate_bps)
+    VALUES($1,$2,$3,$4,$5,'AED',$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
         [
           id,
           input.customer.email,
@@ -255,18 +325,27 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
           requestFingerprint,
           digest(accessToken),
           reservedUntil,
+          quote.pricesIncludeTax === true,
+          quote.taxRateBps,
         ],
       );
-      for (const line of quote.lines) {
+      for (const physical of inventoryRequirements(quote.lines)) {
         const reserved = await client.query(
-          "UPDATE variants SET stock_reserved=stock_reserved+$2,updated_at=now() WHERE id=$1 AND stock_on_hand-stock_reserved>=$2 RETURNING id",
-          [line.variantId, line.quantity],
+          "UPDATE variants SET stock_reserved=stock_reserved+$2,updated_at=now() WHERE id=$1 AND inventory_mode='standalone' AND stock_on_hand-stock_reserved>=$2 RETURNING id",
+          [physical.variantId, physical.quantity],
         );
         if (reserved.rowCount !== 1) throw new CommerceError("CART_CHANGED");
         await client.query(
-          "INSERT INTO order_items(id,order_id,product_id,variant_id,product_name,variant_label,sku,unit_price_minor,quantity) VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9)",
+          "INSERT INTO order_inventory(order_id,variant_id,quantity) VALUES($1,$2,$3)",
+          [id, physical.variantId, physical.quantity],
+        );
+      }
+      for (const line of quote.lines) {
+        const itemId = randomUUID();
+        await client.query(
+          "INSERT INTO order_items(id,order_id,product_id,variant_id,product_name,variant_label,sku,unit_price_minor,quantity,variant_attributes,inventory_mode) VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10::jsonb,$11)",
           [
-            randomUUID(),
+            itemId,
             id,
             line.productId,
             line.variantId,
@@ -275,8 +354,24 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
             line.sku,
             line.unitPriceMinor,
             line.quantity,
+            JSON.stringify(line.attributes ?? {}),
+            line.inventoryMode ?? "standalone",
           ],
         );
+        for (const component of line.components ?? [])
+          await client.query(
+            "INSERT INTO order_item_components(order_item_id,variant_id,product_id,sku,product_name,variant_label,variant_attributes,quantity_per_set) VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7::jsonb,$8)",
+            [
+              itemId,
+              component.variantId,
+              component.productId,
+              component.sku,
+              JSON.stringify(component.productName),
+              JSON.stringify(component.variantLabel),
+              JSON.stringify(component.attributes ?? {}),
+              component.quantity,
+            ],
+          );
       }
       await audit(client, "checkout", "order.reserved", id, {
         totalMinor: quote.totalMinor,
@@ -627,18 +722,7 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
         });
         return;
       }
-      const full =
-        refund.refundedMinor === minorAmount(order.total_minor) &&
-        refund.pendingMinor === 0;
-      const reason = full
-        ? null
-        : refund.pendingMinor > 0
-          ? "refund_pending"
-          : refund.refundedMinor > 0
-            ? "partial_refund"
-            : refund.failed
-              ? "refund_failed"
-              : "refund_cancelled";
+      const { status, reason } = refundDisposition(order, refund);
       await client.query(
         `UPDATE orders SET refunded_minor=$2,refund_pending_minor=$3,refund_reconciled_at=$4,
     status=$5,payment_review_reason=$6,checkout_url=NULL,
@@ -649,7 +733,7 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
           refund.refundedMinor,
           refund.pendingMinor,
           checkedAt,
-          full ? "refunded" : "payment_review",
+          status,
           reason,
         ],
       );
@@ -718,36 +802,54 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
   ): Promise<{ checked: number; failed: number }> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 50)
       throw new CommerceError("INVALID_INPUT");
+    const lease = randomUUID();
+    const pending = await dep.database.query<OrderRow>(
+      `WITH due AS (
+        SELECT id FROM orders WHERE status='pending_payment'
+        AND (reserved_until<now() OR (payment_session_id IS NULL AND created_at<now()-interval '2 minutes'))
+        AND reconcile_after<=now()
+        AND (reconcile_lease_until IS NULL OR reconcile_lease_until<now())
+        ORDER BY reconcile_after,reserved_until,id FOR UPDATE SKIP LOCKED LIMIT $1
+      ) UPDATE orders o SET reconcile_lease_until=now()+interval '2 minutes',
+        reconcile_lease_token=$2 FROM due WHERE o.id=due.id RETURNING o.*`,
+      [limit, lease],
+    );
     let failed = 0,
       checked = 0;
     const started = Date.now();
-    while (checked < limit) {
+    for (const order of pending.rows) {
       if (Date.now() - started > 30000) break;
-      // Claim only the next row we can work on. The lease survives process
-      // failure and prevents concurrent page/cron jobs from polling one order.
-      // Null/oldest attempts come first so a broken early order cannot starve
-      // the rest of the queue. No transaction spans a processor request.
-      const pending = await dep.database.query<OrderRow>(
-        `WITH candidate AS (
-          SELECT id FROM orders
-          WHERE status='pending_payment'
-            AND (reserved_until<now() OR (payment_session_id IS NULL AND created_at<now()-interval '2 minutes'))
-            AND (reconciliation_attempted_at IS NULL OR reconciliation_attempted_at<now()-interval '2 minutes')
-          ORDER BY reconciliation_attempted_at ASC NULLS FIRST,reserved_until,id
-          LIMIT 1 FOR UPDATE SKIP LOCKED
-        )
-        UPDATE orders AS current SET reconciliation_attempted_at=now()
-        FROM candidate WHERE current.id=candidate.id RETURNING current.*`,
-      );
-      const order = pending.rows[0];
-      if (!order) break;
       checked++;
       try {
         await reconcileOrder(order);
-      } catch {
+        await dep.database.query(
+          "UPDATE orders SET reconcile_attempts=0,reconcile_after=now()+interval '2 minutes',reconcile_last_error=NULL,reconcile_lease_until=NULL,reconcile_lease_token=NULL WHERE id=$1 AND reconcile_lease_token=$2",
+          [order.id, lease],
+        );
+      } catch (error) {
         failed++;
+        const delaySeconds = Math.min(
+          3600,
+          30 * 2 ** Math.min(order.reconcile_attempts, 7),
+        );
+        await dep.database.query(
+          "UPDATE orders SET reconcile_attempts=LEAST(reconcile_attempts+1,1000000),reconcile_after=now()+($3::text || ' seconds')::interval,reconcile_last_error=$4,reconcile_lease_until=NULL,reconcile_lease_token=NULL WHERE id=$1 AND reconcile_lease_token=$2",
+          [
+            order.id,
+            lease,
+            delaySeconds,
+            error instanceof CommerceError
+              ? error.code
+              : "PROVIDER_UNAVAILABLE",
+          ],
+        );
       }
     }
+    // A bounded invocation may leave part of its claimed batch unprocessed.
+    await dep.database.query(
+      "UPDATE orders SET reconcile_after=now()+interval '30 seconds',reconcile_lease_until=NULL,reconcile_lease_token=NULL WHERE reconcile_lease_token=$1",
+      [lease],
+    );
     return { checked, failed };
   }
   async function getPublicOrder(
@@ -792,6 +894,8 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
       taxMinor: quote.taxMinor,
       totalMinor: quote.totalMinor,
       refundedMinor: minorAmount(order.refunded_minor),
+      pricesIncludeTax: order.prices_include_tax,
+      taxRateBps: order.tax_rate_bps,
       refundPendingMinor: minorAmount(order.refund_pending_minor),
       createdAt: new Date(order.created_at).toISOString(),
       lines: quote.lines.map((line) => ({
@@ -800,6 +904,8 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
         variantLabel: line.variantLabel,
         quantity: line.quantity,
         unitPriceMinor: line.unitPriceMinor,
+        attributes: line.attributes,
+        ...(line.components?.length ? { components: line.components } : {}),
       })),
       checkoutUrl:
         order.status === "pending_payment" &&
@@ -807,6 +913,239 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
           ? order.checkout_url
           : null,
     };
+  }
+  /** Owner recovery always reads the processor before taking any stock lock.
+   * A session ID is a lookup hint, never evidence of payment or nonpayment. */
+  async function reviewPayment(
+    id: string,
+    input: PaymentReviewInput,
+    actor = "owner",
+  ): Promise<OrderChange> {
+    if (
+      !UUID.test(id) ||
+      typeof input.note !== "string" ||
+      input.note.trim().length < 10 ||
+      input.note.length > 500 ||
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(input.note) ||
+      typeof input.approvePartialRefund !== "boolean" ||
+      (input.paymentSessionId !== undefined &&
+        (typeof input.paymentSessionId !== "string" ||
+          !/^cs_(test_|live_)?[A-Za-z0-9]+$/.test(input.paymentSessionId)))
+    )
+      throw new CommerceError("INVALID_INPUT");
+    const existing = (
+      await dep.database.query<OrderRow>("SELECT * FROM orders WHERE id=$1", [
+        id,
+      ])
+    ).rows[0];
+    if (!existing) throw new CommerceError("ORDER_NOT_FOUND");
+    if (
+      !["pending_payment", "payment_review", "paid", "refunded"].includes(
+        existing.status,
+      )
+    )
+      throw new CommerceError("INVALID_TRANSITION");
+    if (
+      existing.payment_session_id &&
+      input.paymentSessionId &&
+      existing.payment_session_id !== input.paymentSessionId
+    )
+      throw new CommerceError("INVALID_TRANSITION");
+    const sessionId = existing.payment_session_id || input.paymentSessionId;
+    const checkedAt = new Date(dep.now());
+    let session = sessionId
+      ? validatePaymentSession(await dep.payment.get(sessionId))
+      : null;
+    function assertSession(order: OrderRow) {
+      if (
+        session &&
+        (session.id !== sessionId ||
+          (order.payment_session_id &&
+            session.id !== order.payment_session_id) ||
+          session.metadata.order_id !== id ||
+          session.client_reference_id !== id ||
+          session.currency !== "aed" ||
+          session.amount_total !== minorAmount(order.total_minor) ||
+          (order.payment_intent_id &&
+            session.payment_intent !== order.payment_intent_id))
+      )
+        throw new CommerceError("INVALID_TRANSITION");
+    }
+    assertSession(existing);
+    const identityReview = ["payment_mismatch", "refund_mismatch"].includes(
+      existing.payment_review_reason || "",
+    );
+    if (
+      session?.status === "open" &&
+      !identityReview &&
+      new Date(existing.reserved_until).getTime() <= dep.now()
+    ) {
+      session = validatePaymentSession(await dep.payment.expire(session.id));
+      assertSession(existing);
+    }
+    const paymentIntentId =
+      session?.payment_status === "paid"
+        ? session.payment_intent
+        : existing.payment_intent_id;
+    const refund = paymentIntentId
+      ? await dep.payment.getRefundStateForIntent(paymentIntentId)
+      : null;
+    if (!session && !refund) throw new CommerceError("INVALID_TRANSITION");
+    if (
+      refund &&
+      (refund.orderId !== id ||
+        refund.paymentIntentId !== paymentIntentId ||
+        refund.amountMinor !== minorAmount(existing.total_minor) ||
+        refund.currency !== "aed" ||
+        (session && refund.livemode !== session.livemode) ||
+        !Number.isSafeInteger(refund.refundedMinor) ||
+        refund.refundedMinor < 0 ||
+        !Number.isSafeInteger(refund.pendingMinor) ||
+        refund.pendingMinor < 0 ||
+        refund.refundedMinor + refund.pendingMinor > refund.amountMinor ||
+        (session &&
+          (session.status !== "complete" || session.payment_status !== "paid")))
+    )
+      throw new CommerceError("INVALID_TRANSITION");
+    return dep.transaction(async (client) => {
+      const order = (
+        await client.query<OrderRow>(
+          "SELECT * FROM orders WHERE id=$1 FOR UPDATE",
+          [id],
+        )
+      ).rows[0];
+      if (!order) throw new CommerceError("ORDER_NOT_FOUND");
+      assertSession(order);
+      if (
+        order.status !== existing.status ||
+        order.payment_review_reason !== existing.payment_review_reason ||
+        order.reservation_status !== existing.reservation_status ||
+        order.payment_intent_id !== existing.payment_intent_id ||
+        (order.refund_reconciled_at &&
+          new Date(order.refund_reconciled_at).getTime() > checkedAt.getTime())
+      )
+        throw new CommerceError("INVALID_TRANSITION");
+      if (identityReview) {
+        // One matching record cannot disprove a second mismatched payment.
+        // Preserve the quarantine until the payment account is investigated.
+        if (input.approvePartialRefund)
+          throw new CommerceError("INVALID_TRANSITION");
+        await audit(client, actor, "order.payment_review_checked", id, {
+          note: input.note.trim(),
+          sessionId,
+          reason: order.payment_review_reason,
+          requiresAccountInvestigation: true,
+        });
+        return changed(order);
+      }
+      let status = order.status,
+        reason = order.payment_review_reason;
+      let reservation = order.reservation_status,
+        fulfillment = order.fulfillment_status;
+      let checkoutUrl: string | null = null;
+      if (refund) {
+        if (reservation === "held") {
+          await settleStock(client, id, true);
+          reservation = "consumed";
+        }
+        if (
+          input.approvePartialRefund &&
+          (reservation !== "consumed" ||
+            refund.disputed ||
+            refund.pendingMinor !== 0 ||
+            refund.refundedMinor <= 0 ||
+            refund.refundedMinor >= refund.amountMinor)
+        )
+          throw new CommerceError("INVALID_TRANSITION");
+        const approved = input.approvePartialRefund
+          ? refund.refundedMinor
+          : minorAmount(order.refund_approved_minor);
+        ({ status, reason } = refundDisposition(
+          {
+            ...order,
+            reservation_status: reservation,
+            refund_approved_minor: String(approved),
+          },
+          refund,
+        ));
+        if (status === "refunded" && fulfillment !== "fulfilled")
+          fulfillment = "cancelled";
+      } else if (
+        session?.status === "expired" &&
+        session.payment_status === "unpaid" &&
+        reservation === "held"
+      ) {
+        if (
+          input.approvePartialRefund ||
+          order.paid_at ||
+          order.payment_intent_id
+        )
+          throw new CommerceError("INVALID_TRANSITION");
+        await settleStock(client, id, false);
+        reservation = "released";
+        status = "expired";
+        reason = null;
+        fulfillment = "cancelled";
+      } else if (
+        session?.status === "open" &&
+        session.payment_status === "unpaid" &&
+        reservation === "held"
+      ) {
+        if (input.approvePartialRefund)
+          throw new CommerceError("INVALID_TRANSITION");
+        status = "pending_payment";
+        reason = null;
+        checkoutUrl = session.url;
+      } else {
+        // In-progress/unconfirmed payment is still not a release instruction.
+        if (input.approvePartialRefund)
+          throw new CommerceError("INVALID_TRANSITION");
+        status = "payment_review";
+        reason = order.payment_review_reason || "session_unconfirmed";
+      }
+      const updated = (
+        await client.query<OrderRow>(
+          `UPDATE orders SET status=$2,reservation_status=$3,fulfillment_status=$4,
+         payment_review_reason=$5,payment_session_id=COALESCE(payment_session_id,$6),
+         payment_intent_id=COALESCE(payment_intent_id,$7),checkout_url=$8,
+         paid_at=CASE WHEN $9 THEN COALESCE(paid_at,now()) ELSE paid_at END,
+         refunded_minor=$10,refund_pending_minor=$11,refund_approved_minor=$12,
+         refund_reconciled_at=$13,reconcile_attempts=0,reconcile_after=now(),
+         reconcile_lease_until=NULL,reconcile_lease_token=NULL,reconcile_last_error=NULL,updated_at=now()
+         WHERE id=$1 RETURNING *`,
+          [
+            id,
+            status,
+            reservation,
+            fulfillment,
+            reason,
+            session?.id || null,
+            paymentIntentId,
+            checkoutUrl,
+            Boolean(refund),
+            refund?.refundedMinor ?? minorAmount(order.refunded_minor),
+            refund?.pendingMinor ?? minorAmount(order.refund_pending_minor),
+            input.approvePartialRefund
+              ? refund!.refundedMinor
+              : minorAmount(order.refund_approved_minor),
+            refund ? checkedAt : order.refund_reconciled_at,
+          ],
+        )
+      ).rows[0];
+      await audit(client, actor, "order.payment_review_resolved", id, {
+        note: input.note.trim(),
+        from: order.status,
+        to: status,
+        reservationFrom: order.reservation_status,
+        reservationTo: reservation,
+        sessionId: session?.id || null,
+        paymentIntentId,
+        refundedMinor: refund?.refundedMinor,
+        pendingMinor: refund?.pendingMinor,
+        approvedPartialRefund: input.approvePartialRefund,
+      });
+      return changed(updated);
+    });
   }
   async function cancelOrder(
     id: string,
@@ -896,6 +1235,7 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
     getPublicOrder,
     cancelOrder,
     updateFulfillment,
+    reviewPayment,
   };
 }
 const service = createOrderService();
@@ -906,4 +1246,5 @@ export const {
   getPublicOrder,
   cancelOrder,
   updateFulfillment,
+  reviewPayment,
 } = service;

@@ -71,6 +71,7 @@ type PageMetadataOptions = {
   image?: string | null;
   imageAlt?: string;
   type?: "website" | "article";
+  includeLanguageAlternates?: boolean;
   absoluteTitle?: boolean;
 };
 
@@ -99,11 +100,15 @@ export function pageMetadata(
     description,
     alternates: {
       canonical: `${base}/${locale}${path}`,
-      languages: {
-        ar: `${base}/ar${path}`,
-        en: `${base}/en${path}`,
-        "x-default": `${base}/ar${path}`,
-      },
+      ...(options.includeLanguageAlternates !== false
+        ? {
+            languages: {
+              ar: `${base}/ar${path}`,
+              en: `${base}/en${path}`,
+              "x-default": `${base}/ar${path}`,
+            },
+          }
+        : {}),
     },
     openGraph: {
       title: brandedTitle,

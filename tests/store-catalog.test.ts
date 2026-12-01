@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import type { DatabaseClient } from "../src/lib/db";
 import {
@@ -9,6 +9,8 @@ import {
 } from "../src/lib/store-catalog";
 import { products as previewProducts } from "../src/lib/catalog";
 import { CommerceError } from "../src/lib/commerce/errors";
+import { readBrowsePage } from "../src/lib/catalogue-page";
+import { browseOptions } from "../src/lib/browse";
 const isCode = (code: string) => (error: unknown) =>
   error instanceof CommerceError && error.code === code;
 const id = (value: number) =>
@@ -19,12 +21,11 @@ const vid = (value: number) =>
 test("native catalogue executes bounded filters and stable pagination against PostgreSQL", async (t) => {
   const pg = new PGlite();
   t.after(() => pg.close());
-  await pg.exec(
-    await readFile(
-      new URL("../db/migrations/001_catalogue.sql", import.meta.url),
-      "utf8",
-    ),
-  );
+  const migrationPath = new URL("../db/migrations/", import.meta.url);
+  for (const name of (await readdir(migrationPath))
+    .filter((name) => name.endsWith(".sql"))
+    .sort())
+    await pg.exec(await readFile(new URL(name, migrationPath), "utf8"));
   const calls: Array<{ sql: string; values: unknown[] }> = [];
   const database: DatabaseClient = {
     query: async (sql, values = []) => {
@@ -111,14 +112,86 @@ test("native catalogue executes bounded filters and stable pagination against Po
             ? page.pageInfo.endCursor!
             : undefined;
         } while (after);
-        assert.equal(new Set(seen).size, 7);
-        assert.equal(seen.length, 7);
+        assert.equal(new Set(seen).size, 6);
+        assert.equal(seen.length, 6);
         assert.ok(
-          !seen.includes(id(7)) &&
+          !seen.includes(id(6)) &&
+            !seen.includes(id(7)) &&
             !seen.includes(id(8)) &&
             !seen.includes(id(9)),
         );
       }
+    },
+  );
+  await t.test(
+    "explicit sample previews remain unavailable and cannot enter gifting or available-only pages",
+    async () => {
+      await pg.query("UPDATE products SET gifting=$2::jsonb WHERE id=$1", [
+        id(6),
+        JSON.stringify({
+          occasions: ["ramadan"],
+          recipients: ["for-her"],
+          productType: "attar",
+          sizeRequired: false,
+          giftPackagingIncluded: false,
+        }),
+      ]);
+      const preview = await catalog.getCatalogPage({
+        locale: "en",
+        includeSamples: true,
+        includeVariants: true,
+      });
+      assert.equal(preview.products.length, 7);
+      const sample = preview.products.find((product) => product.id === id(6));
+      assert.equal(sample?.sample, true);
+      assert.ok(sample?.variants.every((variant) => !variant.available));
+      assert.ok(
+        (await catalog.getCatalogPage({ locale: "en" })).products.every(
+          (product) => !product.sample,
+        ),
+      );
+      for (const filters of [
+        { availableOnly: true },
+        { gifting: { occasion: "ramadan" as const } },
+        { gifting: { recipient: "for-her" as const } },
+        { gifting: { productType: "attar" as const } },
+        { gifting: { sizeKnown: true } },
+        { gifting: { sizeKnown: false } },
+      ]) {
+        const page = await catalog.getCatalogPage({
+          locale: "en",
+          includeSamples: true,
+          ...filters,
+        });
+        assert.ok(page.products.every((product) => !product.sample));
+      }
+      const first = await catalog.getCatalogPage({
+        locale: "en",
+        first: 1,
+        includeSamples: true,
+      });
+      await assert.rejects(
+        catalog.getCatalogPage({
+          locale: "en",
+          first: 1,
+          after: first.pageInfo.endCursor!,
+        }),
+        isCode("INVALID_INPUT"),
+      );
+      const next = await catalog.getCatalogPage({
+        locale: "en",
+        first: 1,
+        includeSamples: true,
+        after: first.pageInfo.endCursor!,
+      });
+      assert.notEqual(next.products[0].id, first.products[0].id);
+      await assert.rejects(
+        catalog.getCatalogPage({
+          locale: "en",
+          includeSamples: "true" as unknown as boolean,
+        }),
+        isCode("INVALID_INPUT"),
+      );
     },
   );
   await t.test(
@@ -159,16 +232,20 @@ test("native catalogue executes bounded filters and stable pagination against Po
       assert.equal(first.variants.length, 1);
       assert.equal(first.variants[0].commerceVariantId, vid(11));
       assert.equal(first.variants[0].available, true);
-      assert.equal(first.price, 100);
-      assert.equal(first.priceVaries, true);
+      assert.equal(first.price, 150);
+      assert.deepEqual(first.priceRange, { min: 150, max: 150 });
+      assert.equal(first.priceVaries, false);
       assert.equal(
         listing.products.find((p) => p.id === id(2))?.priceVaries,
         false,
       );
+      assert.equal(first.variants[0].sku, "TEST-SECOND");
       const detail = await catalog.getStoreProduct("piece-1", "ar");
       assert.equal(detail?.variants.length, 2);
-      assert.equal(detail?.priceVaries, true);
+      assert.equal(detail?.priceVaries, false);
       assert.ok(detail?.variants.every((v) => v.commerceVariantId));
+      assert.ok(detail?.variants.every((v) => v.sku));
+      assert.equal(await catalog.getStoreProduct("INVALID", "en"), null);
       const sample = await catalog.getStoreProduct("piece-6", "en");
       assert.equal(sample?.sample, true);
       assert.equal(sample?.variants[0].available, false);
@@ -177,6 +254,77 @@ test("native catalogue executes bounded filters and stable pagination against Po
         id(5),
       ]);
       assert.equal(await catalog.getStoreProduct("piece-5", "en"), null);
+    },
+  );
+  await t.test(
+    "price variation reflects genuinely available options",
+    async () => {
+      await pg.query("UPDATE variants SET stock_on_hand=2 WHERE id=$1", [
+        vid(1),
+      ]);
+      try {
+        const listing = await catalog.getCatalogPage({
+          locale: "en",
+          query: '"Piece 01"',
+        });
+        const product = listing.products.find((item) => item.id === id(1))!;
+        assert.equal(product.price, 100);
+        assert.equal(product.priceVaries, true);
+        assert.deepEqual(product.priceRange, { min: 100, max: 150 });
+        assert.equal(
+          (await catalog.getStoreProduct("piece-1", "en"))?.priceVaries,
+          true,
+        );
+      } finally {
+        await pg.query("UPDATE variants SET stock_on_hand=0 WHERE id=$1", [
+          vid(1),
+        ]);
+      }
+    },
+  );
+  await t.test(
+    "available-only selection skips a sold-out first item and budget filters use available options",
+    async () => {
+      await pg.query("UPDATE variants SET stock_on_hand=0 WHERE id=$1", [
+        vid(10),
+      ]);
+      try {
+        const all = await catalog.getCatalogPage({ locale: "en", first: 1 });
+        assert.equal(all.products[0].id, id(10));
+        assert.equal(all.products[0].variants[0].available, false);
+        const available = await catalog.getCatalogPage({
+          locale: "en",
+          first: 1,
+          availableOnly: true,
+        });
+        assert.notEqual(available.products[0].id, id(10));
+        assert.equal(available.products[0].variants[0].available, true);
+        await assert.rejects(
+          catalog.getCatalogPage({
+            locale: "en",
+            availableOnly: true,
+            after: all.pageInfo.endCursor!,
+          }),
+          isCode("INVALID_INPUT"),
+        );
+        const cheap = await catalog.getCatalogPage({
+          locale: "en",
+          query: '"Piece 01" AND price:<150',
+        });
+        assert.equal(cheap.products.length, 0);
+        const matching = await catalog.getCatalogPage({
+          locale: "en",
+          query: '"Piece 01" AND price:>=150 AND price:<=150',
+        });
+        assert.deepEqual(
+          matching.products.map((p) => p.id),
+          [id(1)],
+        );
+      } finally {
+        await pg.query("UPDATE variants SET stock_on_hand=5 WHERE id=$1", [
+          vid(10),
+        ]);
+      }
     },
   );
   await t.test(
@@ -191,6 +339,14 @@ test("native catalogue executes bounded filters and stable pagination against Po
         }),
         isCode("INVALID_INPUT"),
       );
+      const recovered = await readBrowsePage(
+        "ar",
+        browseOptions({ after: first.pageInfo.endCursor! }),
+        catalog.getCatalogPage,
+      );
+      assert.equal(recovered.resetCursor, true);
+      assert.equal(recovered.options.after, undefined);
+      assert.ok(recovered.result.products.length > 0);
       await assert.rejects(
         catalog.getCatalogPage({
           locale: "en",
@@ -220,21 +376,43 @@ test("preview pages remain bounded and never call a database", async () => {
       },
     },
     () => false,
-    previewProducts,
+    previewProducts.map((product) => ({
+      ...product,
+      variants: product.variants.map((variant) => ({
+        ...variant,
+        available: true,
+      })),
+    })),
+  );
+  assert.equal(
+    (await catalog.getCatalogPage({ locale: "en" })).products.length,
+    0,
   );
   const first = await catalog.getCatalogPage({
     locale: "en",
     first: 2,
     query: "category:fragrance",
+    includeSamples: true,
   });
   assert.equal(first.products.length, 2);
   assert.ok(
     first.products.every((p) => p.sample && p.category === "fragrance"),
   );
+  assert.ok(
+    first.products.every((p) =>
+      p.variants.every((variant) => !variant.available),
+    ),
+  );
+  assert.ok(
+    (
+      await catalog.getStoreProduct(first.products[0].slug, "en")
+    )?.variants.every((variant) => !variant.available),
+  );
   const second = await catalog.getCatalogPage({
     locale: "en",
     first: 2,
     query: "category:fragrance",
+    includeSamples: true,
     after: first.pageInfo.endCursor!,
   });
   assert.ok(
@@ -242,6 +420,28 @@ test("preview pages remain bounded and never call a database", async () => {
       (p) => !first.products.some((prior) => prior.id === p.id),
     ),
   );
+  await assert.rejects(
+    catalog.getCatalogPage({
+      locale: "en",
+      query: "category:fragrance",
+      after: first.pageInfo.endCursor!,
+    }),
+    isCode("INVALID_INPUT"),
+  );
+  for (const filters of [
+    { availableOnly: true },
+    { gifting: { sizeKnown: false } },
+  ])
+    assert.equal(
+      (
+        await catalog.getCatalogPage({
+          locale: "en",
+          includeSamples: true,
+          ...filters,
+        })
+      ).products.length,
+      0,
+    );
   for (const first of [0, 1.5, 51, Infinity])
     await assert.rejects(
       catalog.getCatalogPage({ locale: "en", first }),

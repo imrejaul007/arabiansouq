@@ -1,4 +1,10 @@
 import type { Locale, Localized } from "./i18n";
+import type { GiftingAttributes } from "./gifting";
+import type {
+  GiftComponent,
+  InventoryMode,
+  VariantAttributes,
+} from "./product-attributes";
 
 export type { Locale, Localized } from "./i18n";
 export { isLocale } from "./i18n";
@@ -17,7 +23,9 @@ export type Product = {
   description: Localized;
   story: Localized;
   price: number;
-  /** Listings carry one representative option; this describes every active option. */
+  /** Current available-variant range, or all active variants when sold out. */
+  priceRange?: { min: number; max: number };
+  /** Whether applicable public options differ in price, on the same basis as priceRange. */
   priceVaries?: boolean;
   image: string;
   gallery: string[];
@@ -26,13 +34,18 @@ export type Product = {
   specs: { label: Localized; value: Localized }[];
   variants: {
     id: string;
+    sku?: string;
     label: Localized;
     price: number;
     available: boolean;
     commerceVariantId?: string;
+    attributes?: VariantAttributes;
+    inventoryMode?: InventoryMode;
+    components?: GiftComponent[];
   }[];
   sample: boolean;
   featured?: boolean;
+  gifting?: GiftingAttributes;
   components?: { productId: string; quantity: number }[];
 };
 

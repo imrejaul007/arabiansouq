@@ -12,13 +12,15 @@ import type {
 } from "@/lib/commerce/types";
 import { text } from "@/lib/site";
 import {
+  beginCheckoutAttempt,
   isTerminalOrder,
   readCheckoutAttempt,
-  releaseCheckoutAttempt,
+  recordCheckoutOrder,
+  releaseRejectedCheckoutAttempt,
   saveCheckoutAttempt,
-  validatedCheckoutResult,
   type CheckoutAttempt,
-} from "@/lib/checkout-session";
+} from "@/lib/checkout-attempt";
+import { validatedCheckoutResult } from "@/lib/checkout-session";
 import styles from "./checkout.module.css";
 
 type FormFields = {
@@ -121,7 +123,11 @@ export function QuoteSummary({
         <span>{formatPrice(quote.shippingMinor / 100, locale)}</span>
       </div>
       <div className="bag-summary-line">
-        <span>{text(locale, "Tax", "الضريبة")}</span>
+        <span>
+          {quote.pricesIncludeTax
+            ? text(locale, "VAT included", "ضريبة القيمة المضافة المشمولة")
+            : text(locale, "Tax", "الضريبة")}
+        </span>
         <span>{formatPrice(quote.taxMinor / 100, locale)}</span>
       </div>
       <div className="summary-total">
@@ -187,18 +193,22 @@ export function Checkout({
     const fingerprint = Array.from(new Uint8Array(bytes), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("");
-    if (attempted.current?.fingerprint === fingerprint)
-      return attempted.current.key;
+    let previous = attempted.current;
     try {
       const saved = readCheckoutAttempt(sessionStorage);
-      if (saved?.fingerprint === fingerprint) {
-        attempted.current = saved;
-        return saved.key;
-      }
+      if (
+        saved &&
+        (!previous ||
+          saved.key === previous.key ||
+          saved.fingerprint === fingerprint)
+      )
+        previous = saved;
     } catch {
       /* Optional browser persistence. */
     }
-    const value = { fingerprint, key: crypto.randomUUID() };
+    const value = beginCheckoutAttempt(fingerprint, previous, () =>
+      crypto.randomUUID(),
+    );
     attempted.current = value;
     try {
       saveCheckoutAttempt(sessionStorage, value);
@@ -275,17 +285,16 @@ export function Checkout({
         orderOrigin,
       );
       if (attempted.current?.key === submittedKey) {
-        attempted.current = { ...attempted.current, orderId: data.orderId };
+        attempted.current = recordCheckoutOrder(
+          attempted.current,
+          data.orderId,
+          data.status,
+        );
         try {
           saveCheckoutAttempt(sessionStorage, attempted.current);
-          releaseCheckoutAttempt(sessionStorage, {
-            orderId: data.orderId,
-            status: data.status,
-          });
         } catch {
-          // The current checkout can finish without browser persistence.
+          /* Keep the verified outcome in memory when browser storage is disabled. */
         }
-        if (isTerminalOrder(data.status)) attempted.current = null;
       }
       cart.rememberOrder(data.orderId);
       setCreated(data);
@@ -294,7 +303,7 @@ export function Checkout({
       setError(commerceMessage(code, locale));
       if (code === "PAYMENT_REJECTED" && submittedKey) {
         try {
-          releaseCheckoutAttempt(sessionStorage, { key: submittedKey });
+          releaseRejectedCheckoutAttempt(sessionStorage, submittedKey);
         } catch {
           // Also release the matching in-memory attempt below.
         }

@@ -154,3 +154,27 @@ A test fixture is not an approved product, operational policy, customer record o
 Verify the real cancellation and refund process, private guest-order access, stock changes and fulfilment operations. No automated order email service or registered shopper account system is claimed. Verify any external scheduler, backup policy, alerting or domain connection through its own platform rather than inferring it from source configuration.
 
 Leave checkout and public indexing gated until these prerequisites are supplied and observed. The code supports merchant configuration; it does not invent the business facts or credentials needed to complete it. See `LAUNCH.md`, `COMMERCE.md`, `ADMIN.md` and `CATALOG.md` for the current architecture and activation procedure.
+
+## Ramadan implementation — 2 December 2026 release checks
+
+The Ramadan release combines the native gifting/editorial work with the separately committed security audit, both demonstration catalogue batches and the subsequent research-draft files. Existing repository work and production merchant records are preserved. The 105 research articles remain labelled, public review drafts on the noindex research routes and are excluded from the sitemap. The separate 210 English/Arabic Ramadan manuscript files, their manifest and 40 planning concepts are also preserved unchanged from the concurrent upstream release. They are not imported as published merchandise or CMS articles. The ten validated bilingual guides in the editorial seed form the initial searchable publication. Reviewed research articles can later enter search through their separate review flag.
+
+### Source and database acceptance
+
+- Clean `npm ci`, repository formatting, **166/166 tests**, generated Next.js route types, TypeScript and the production build passed on the combined source. The build ran without merchant credentials or a production database connection.
+- The production dependency audit reports **zero known vulnerabilities**. Zod is pinned to 4.6.7, and the compatible CLI-config 0.4.0 override is covered by a fully mocked Blob upload test. CI retains its dependency-audit step.
+- Eight complete migration filenames were verified on the isolated `ramadan-implementation` Neon branch and applied transactionally to production with the controlled migration identity and recorded checksums. The two independent `004` files are compatible and remain unchanged.
+- The restricted runtime identity can read/edit editorial entries and append revisions, edit set recipes, and append physical order snapshots. It cannot update editorial revisions or inventory snapshots, or write the migration ledger.
+- The editorial seed created **10 published guides and 5 draft recipient pages**, with 15 initial revision/audit records. A repeated isolated-branch seed left those counts unchanged.
+- Production read-back after migration and seed retained **32 sample products, 99 variants, one existing owner credential and zero orders**. All variants had zero available stock at preflight. No seller policies or checkout settings were present. No sample was converted into real inventory.
+- Public browsing keeps the requested samples visible while commercial readiness is false. Samples are unavailable to order and remain outside the Ramadan finder, product feed and commercial sitemap; they disappear from general listings when real commercial indexing readiness passes.
+
+The production `LAUNCH_READY` flag is configured separately from Preview: production `true`, Preview `false`. `COMMERCE_CHECKOUT_ENABLED` remains `false`. These configuration changes take effect on the new deployment; the live verification below must confirm the deployed outcome.
+
+Automatic approval review rejected a request to add an isolated test database credential to Vercel Preview. No such credential transfer or preview database change was completed. Verification instead used the isolated Neon branch directly, disposable embedded PostgreSQL tests and the already configured production runtime connection. No approval control was bypassed.
+
+### Limits of the pre-deployment evidence
+
+The PostgreSQL integration tests validate real SQL and transaction invariants but serialize their embedded connection. The foreign-key lock correction also received independent code review; this is not a production multi-instance load test. Payment-provider transport and Blob compatibility checks use mocks. Live payment acceptance, owner editing, actual image uploads, notifications, courier operations and backup restoration remain distinct acceptance tasks.
+
+Final deployment identifiers, live HTTP/indexing checks and English/Arabic visual observations are recorded after deployment. Source checks alone do not claim that Google has crawled or indexed a page, that Search Console or Merchant Center is configured, or that a search position has been achieved.

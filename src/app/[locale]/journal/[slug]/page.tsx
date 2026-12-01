@@ -1,35 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  categories,
-  getProduct,
-  isLocale,
-  localize,
-  type Product,
-} from "@/lib/catalog";
-import { getCommerceStatus } from "@/lib/commerce";
-import { getStoreBrand } from "@/lib/brands";
-import { getCatalog } from "@/lib/store-catalog";
-import { getGuide, getGuideStructuredData, guides } from "@/lib/editorial";
+import { categories, isLocale, localize } from "@/lib/catalog";
+import { getStoreProduct } from "@/lib/store-catalog";
+import { getGuideStructuredData } from "@/lib/editorial";
+import { getPublishedGuide, getPublishedGuides } from "@/lib/editorial-store";
 import { getSiteUrl, pageMetadata, safeJsonLd, text } from "@/lib/site";
+import { GuideContent } from "@/components/guide-content";
+import { ProductCard } from "@/components/product-card";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
-
-export function generateStaticParams() {
-  return ["ar", "en"].flatMap((locale) =>
-    guides.map((guide) => ({ locale, slug: guide.slug })),
-  );
-}
-
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
-  const guide = getGuide(slug);
-  if (!isLocale(locale) || !guide) return {};
+  if (!isLocale(locale)) return {};
+  const guide = await getPublishedGuide(slug);
+  if (!guide) return { robots: { index: false, follow: false } };
   return pageMetadata(
     locale,
-    localize(guide.title, locale),
-    localize(guide.excerpt, locale),
+    localize(guide.seoTitle ?? guide.title, locale),
+    localize(guide.seoDescription ?? guide.excerpt, locale),
     `/journal/${guide.slug}`,
     {
       image: guide.image,
@@ -38,36 +27,27 @@ export async function generateMetadata({ params }: Props) {
     },
   );
 }
-
 export default async function JournalArticlePage({ params }: Props) {
   const { locale, slug } = await params;
-  const guide = getGuide(slug);
-  if (!isLocale(locale) || !guide) notFound();
+  if (!isLocale(locale)) notFound();
+  const guide = await getPublishedGuide(slug);
+  if (!guide) notFound();
   const category = categories.find((item) => item.id === guide.category)!;
-  const brandId =
-    guide.category === "fashion"
-      ? "al-rida"
-      : guide.category === "jewellery"
-        ? "10-stone"
-        : guide.category === "gifts"
-          ? "arabian-souq"
-          : "al-mutalib";
-  const preview = !getCommerceStatus().configured;
-  // Optional recommendations must not hide editorial content during a database outage.
-  const [brand, relatedProducts] = await Promise.all([
-    getStoreBrand(brandId).catch(() => undefined),
-    preview
-      ? Promise.resolve(
-          guide.relatedProducts.flatMap((handle) => {
-            const product = getProduct(handle);
-            return product ? [product] : [];
-          }),
-        )
-      : getCatalog(locale, 4, `category:${guide.category}`).catch(
-          (): Product[] => [],
-        ),
+  const [allGuides, productResults] = await Promise.all([
+    getPublishedGuides(),
+    // Optional recommendations cannot take the published article offline.
+    Promise.all(
+      guide.relatedProducts.map((handle) =>
+        getStoreProduct(handle, locale).catch(() => null),
+      ),
+    ),
   ]);
-
+  const products = productResults.filter(
+    (product) => product && !product.sample,
+  );
+  const relatedGuides = allGuides.filter((item) =>
+    guide.relatedGuides?.includes(item.slug),
+  );
   return (
     <article className="container prose-page">
       <script
@@ -95,82 +75,114 @@ export default async function JournalArticlePage({ params }: Props) {
         </p>
         <h1>{localize(guide.title, locale)}</h1>
         <p>{localize(guide.excerpt, locale)}</p>
+        {guide.updatedAt && (
+          <p className="article-date">
+            {text(locale, "Updated", "آخر تحديث")}{" "}
+            <time dateTime={guide.updatedAt}>
+              {new Intl.DateTimeFormat(locale === "ar" ? "ar-AE" : "en-AE", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "Asia/Dubai",
+              }).format(new Date(guide.updatedAt))}
+            </time>
+          </p>
+        )}
       </header>
       <div className="article-cover">
         <Image
           src={guide.image}
-          alt={localize(category.name, locale)}
+          alt=""
           fill
           sizes="(max-width: 850px) 100vw, 800px"
+          priority
         />
       </div>
-      {guide.sections.map((section, index) => (
-        <section
-          key={section.heading.en}
-          aria-labelledby={`guide-section-${index}`}
-        >
-          <h2 id={`guide-section-${index}`}>
-            {localize(section.heading, locale)}
-          </h2>
-          {section.paragraphs.map((paragraph, paragraphIndex) => (
-            <p key={paragraphIndex}>{localize(paragraph, locale)}</p>
-          ))}
-        </section>
-      ))}
-      <aside className="prose-card" aria-labelledby="related-collection-title">
+      <nav
+        className="prose-card article-contents"
+        aria-label={text(locale, "In this guide", "في هذا الدليل")}
+      >
         <p className="eyebrow">
-          {text(locale, "CONTINUE EXPLORING", "واصل الاستكشاف")}
+          {text(locale, "IN THIS GUIDE", "في هذا الدليل")}
         </p>
-        <h2 id="related-collection-title">
-          {text(locale, "From our collection", "من مجموعتنا")}
-        </h2>
-        <p>
-          <Link
-            className="text-link"
-            href={`/${locale}/collections/${category.id}`}
-          >
-            {localize(category.name, locale)}
-          </Link>
-          {" · "}
-          <Link
-            className="text-link"
-            href={
-              brandId === "arabian-souq" || !brand
-                ? `/${locale}/brands`
-                : `/${locale}/brands/${encodeURIComponent(brand.id)}`
-            }
-          >
-            {brandId === "arabian-souq" || !brand
-              ? text(locale, "Meet our houses", "تعرّف إلى علاماتنا")
-              : localize(brand.name, locale)}
-          </Link>
-        </p>
-        {relatedProducts.length > 0 && (
-          <>
-            {preview && (
-              <p>
-                {text(
-                  locale,
-                  "These design previews illustrate the collection. Their prices, images and specifications are not final offers.",
-                  "توضّح هذه المعاينات التصميمية المجموعة المقترحة. أسعارها وصورها ومواصفاتها ليست عروضاً نهائية.",
-                )}
-              </p>
+        <ol>
+          {guide.sections.map((section, index) => (
+            <li key={index}>
+              <a href={`#guide-section-${index}`}>
+                {localize(section.heading, locale)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <GuideContent sections={guide.sections} locale={locale} />
+      {!!products.length && (
+        <section>
+          <h2>
+            {text(
+              locale,
+              "Explore the featured products",
+              "اكتشف المنتجات المذكورة",
             )}
-            <ul>
-              {relatedProducts.map((product) => (
-                <li key={product.id}>
-                  <Link
-                    className="text-link"
-                    href={`/${locale}/products/${encodeURIComponent(product.slug)}`}
-                  >
-                    {localize(product.name, locale)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </aside>
+          </h2>
+          <div className="product-grid">
+            {products.map(
+              (product) =>
+                product && (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    locale={locale}
+                  />
+                ),
+            )}
+          </div>
+        </section>
+      )}
+      {(!!guide.relatedLinks?.length || !!relatedGuides.length) && (
+        <aside className="prose-card">
+          <h2>
+            {text(locale, "Continue planning your gift", "واصل التخطيط لهديتك")}
+          </h2>
+          <ul>
+            {relatedGuides.map((item) => (
+              <li key={item.slug}>
+                <Link href={`/${locale}/journal/${item.slug}`}>
+                  {localize(item.title, locale)}
+                </Link>
+              </li>
+            ))}
+            {guide.relatedLinks?.map((link) => (
+              <li key={link.href}>
+                <Link href={`/${locale}${link.href}`}>
+                  {localize(link.label, locale)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      {!!guide.sources?.length && (
+        <section className="article-sources">
+          <h2>
+            {text(
+              locale,
+              "Sources & further reading",
+              "المصادر والقراءة الإضافية",
+            )}
+          </h2>
+          <ul>
+            {guide.sources.map((source) => (
+              <li key={source.url}>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {localize(source.title, locale)}
+                </a>
+                <p>{localize(source.supports, locale)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Link className="text-link" href={`/${locale}/journal`}>
         {text(locale, "Back to the journal", "العودة إلى المجلّة")}
       </Link>

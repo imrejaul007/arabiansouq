@@ -8,6 +8,8 @@ export interface CommerceSettings {
   currency: "AED";
   taxRateBps: number;
   taxShipping: boolean;
+  /** When true, stored product prices and taxable delivery fees already include tax. */
+  pricesIncludeTax?: boolean;
   shippingZones: Array<{ country: string; feeMinor: number }>;
   policiesApproved: boolean;
 }
@@ -31,6 +33,7 @@ export function parseCommerceSettings(value: unknown): CommerceSettings {
           "currency",
           "taxRateBps",
           "taxShipping",
+          "pricesIncludeTax",
           "shippingZones",
           "policiesApproved",
         ].includes(k),
@@ -42,6 +45,8 @@ export function parseCommerceSettings(value: unknown): CommerceSettings {
     typeof value.policiesApproved !== "boolean" ||
     value.currency !== "AED" ||
     typeof value.taxShipping !== "boolean" ||
+    (value.pricesIncludeTax !== undefined &&
+      typeof value.pricesIncludeTax !== "boolean") ||
     !Number.isSafeInteger(value.taxRateBps) ||
     Number(value.taxRateBps) < 0 ||
     Number(value.taxRateBps) > 10000 ||
@@ -72,6 +77,9 @@ export function parseCommerceSettings(value: unknown): CommerceSettings {
     currency: "AED",
     taxRateBps: Number(value.taxRateBps),
     taxShipping: value.taxShipping,
+    ...(value.pricesIncludeTax !== undefined
+      ? { pricesIncludeTax: value.pricesIncludeTax as boolean }
+      : {}),
     shippingZones,
     policiesApproved: value.policiesApproved,
   };

@@ -11,13 +11,15 @@ An independent Arabic and English commerce portal for **Al Mutalib** fragrances,
 
 The mobile-first storefront has Arabic RTL and English routes, self-hosted fonts, collection and brand pages, product options, catalogue search and filters, saved pieces, a persistent bag, and a gift selection builder. New brands can be managed through the admin without adding a storefront template.
 
-The native backend includes bilingual product and variant management, stock adjustments, order snapshots, transactional stock reservations, payment verification, order tracking with private access links, fulfillment updates, and an audit trail. The owner dashboard manages products, brands, shipping and tax settings, information pages, and image uploads. Product images use the ReZ project's public Vercel Blob store.
+The native backend includes bilingual product and variant management, typed gift attributes, fixed-set component inventory, stock adjustments, immutable order snapshots, transactional reservations, provider-verified payment recovery, private order tracking, fulfilment updates and an audit trail. The owner dashboard manages products, brands, shipping and tax settings, information pages, bilingual articles and landing pages, and image uploads. Product images use the ReZ project's public Vercel Blob store.
 
 Without a database configuration, the application supports a built-in collection preview with 16 clearly labelled illustrative items that cannot create an order. The default database seed adds founding brands only; its optional development samples are drafts with zero stock. An empty connected catalogue stays empty until products are explicitly added. Prices, inventory, legal details, delivery terms, and sales are never inferred from preview content.
 
-The production owner account has been activated. An owner-requested live sample batch of **16 products and 57 variants** has been imported and read back successfully: eight entries reference listings from `ae.almutalib.com`, and eight are original research-based concepts for the four founding brands. Every entry is labelled as a sample, has zero stock and is unavailable to order. This explicit import is separate from the built-in preview and optional development seed. See [Demo catalogue](docs/DEMO_CATALOGUE.md) and the [reviewable batch data](data/demo-catalogue.json) for its content, source distinctions and import verification.
+The Ramadan implementation adds an English/Arabic gift-ideas hub, ten complete original guides, an owner-managed editorial library, recipient collections with controlled publication, and stock-aware product discovery. Native fixed gift sets reserve their actual component SKUs together with individually purchased items, preserving their original contents in each order. See [Ramadan implementation](docs/RAMADAN-IMPLEMENTATION.md), [Merchandising inputs](docs/RAMADAN-MERCHANDISING.md), and [Merchant feed](docs/MERCHANT-FEED.md).
 
-Neon production and development have the three project migrations and four founding brand records. The production runtime deployment from source commit `120b99d` is **READY**; the repository head before this catalogue data and documentation update was `6503af3`. The sample import changes catalogue data through the existing application and requires no runtime code change. Checkout and indexing remain disabled, and a reviewed real catalogue is required before launch. See [Database operations](docs/DATABASE.md) and [Verification](docs/VERIFICATION.md) for deployment evidence and remaining checks.
+Editorial publication is independent of checkout. Complete guides can become searchable after the production indexing gate is enabled; commercial collections additionally require genuine products and published seller policies. No real merchandise, inventory, delivery commitments or seller facts are supplied by the editorial seed.
+
+The production owner account is active. The two owner-requested demonstration batches contain **32 sample products and 99 variants**, all with zero stock at the Ramadan release preflight on 2 December 2026. This release preserves those records and does not turn them into real merchandise. See [First demo batch](docs/DEMO_CATALOGUE.md), [Second demo batch](docs/DEMO_CATALOGUE_BATCH_02.md), and [Database operations](docs/DATABASE.md).
 
 ## Architecture
 
@@ -54,9 +56,10 @@ For a schema change, use the Neon **development** branch or an isolated local da
 ```bash
 npm run db:migrate
 npm run db:seed
+npm run db:seed:editorial
 ```
 
-The existing Neon development schema and founding seed have already been applied; the commands are repeatable and check recorded migrations. The migration runner takes a database advisory lock and checks migration checksums. Never edit an applied migration: add a new numbered migration instead. The runtime application role is not the migration identity. The default seed adds founding brands only and does not overwrite existing records. To load optional, unsellable sample drafts in a development database:
+Use the correct branch for each command. Apply the additive grants in `db/runtime-grants.sql` after the new migrations. The commands preserve existing records and check recorded migrations. The migration runner takes a database advisory lock and checks migration checksums. Never edit an applied migration: add a new numbered migration instead. The runtime application role is not the migration identity. The default catalogue seed adds founding brands only and does not overwrite existing records. The separate editorial seed creates ten published bilingual guides and five recipient landing drafts, never overwriting an existing editorial entry. To load optional, unsellable sample drafts in a development database:
 
 ```bash
 npm run db:seed -- --samples
@@ -78,17 +81,17 @@ The [GitHub CI workflow](.github/workflows/ci.yml) runs on pull requests and pus
 ## Merchant activation
 
 1. Owner activation is complete. Sign in at `/en/admin` or `/ar/admin` with the configured owner account. See [Admin security](docs/ADMIN.md) for session and account management.
-2. Review the owner-requested [16-product sample batch](docs/DEMO_CATALOGUE.md) in both languages. Replace or archive sample entries before launch, and add approved real products, photographs, SKU variants, prices and stock. Source reference prices and invented concept prices remain preview information until the merchant approves actual selling details.
+2. Review the two owner-requested [sample batches](docs/DEMO_CATALOGUE.md) in both languages. Replace or archive sample entries before launch, and add approved real products, photographs, SKU variants, prices and stock. Source reference prices and invented concept prices remain preview information until the merchant approves actual selling details.
 3. Publish the contact, delivery, returns, privacy, and terms pages with the seller's actual information.
 4. Set the supported delivery countries, fees, and applicable tax settings in the admin. The code does not choose a seller location or tax registration.
 5. Connect the merchant payment account and signed webhook, run test-mode purchases, and reconcile the resulting stock, orders, cancellation, and payment events.
 6. Enable checkout only after those checks. Enable indexing separately after public content is approved.
 
-See [Commerce](docs/COMMERCE.md), [Catalogue](docs/CATALOG.md), [Launch](docs/LAUNCH.md), and [Verification](docs/VERIFICATION.md) for details. Checkout, admin activation, and search indexing have independent gates and are disabled in the example configuration. The configured production owner account and visible samples do not enable checkout or indexing; both remain off.
+See [Commerce](docs/COMMERCE.md), [Catalogue](docs/CATALOG.md), [Launch](docs/LAUNCH.md), and [Verification](docs/VERIFICATION.md) for details. Checkout, admin activation, and search indexing have independent gates and are disabled in the example configuration. The configured owner account and visible samples do not enable sales. The Ramadan release enables editorial search separately, after verifying publication and the production indexing gate.
 
 ## SEO, AEO, and GEO
 
-Public routes include localized metadata, canonical URLs, reciprocal Arabic/English alternatives, structured product, breadcrumb, and article data, internal links, and a bounded catalogue sitemap. FAQ and editorial content answer relevant product questions in both languages. Draft/sample products are excluded from real product offers. Review deployments remain unindexed; production indexing also requires the launch gate and approved content. These are technical foundations, not promises of search rankings or AI citations.
+Public routes include localized metadata, canonical URLs, reciprocal Arabic/English alternatives, structured product, breadcrumb, and article data, internal links, and a bounded catalogue sitemap that fails with a retryable 503 when an export cannot be completed. The Ramadan hub and ten guides answer real gift-selection questions in both languages. Source links, tables, lists, related guides and selected real products are supported by the native editor. Draft/sample products are excluded from real product offers. Review deployments remain unindexed; production indexing also requires the launch gate and approved content. These are technical foundations, not promises of search rankings or AI citations.
 
 ## Deployment
 

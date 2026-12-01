@@ -167,33 +167,43 @@ export function salesPoliciesPublished(pages: StoredPages): boolean {
   return salesPolicySlugs.every((slug) => pages[slug]?.published === true);
 }
 
-const readPublishedPages = cache(async (): Promise<StoredPages> => {
-  if (!isDatabaseConfigured()) return {};
-  try {
-    const result = await query<{ value: unknown }>(
-      "SELECT value FROM commerce_settings WHERE key='pages'",
-    );
-    return parseStoredPages(result.rows[0]?.value);
-  } catch {
-    console.error(
-      "Arabian SouQ published information is temporarily unavailable.",
-    );
-    return {};
-  }
-});
+const readPublishedPages = cache(
+  async (strict = false): Promise<StoredPages> => {
+    if (!isDatabaseConfigured()) return {};
+    try {
+      const result = await query<{ value: unknown }>(
+        "SELECT value FROM commerce_settings WHERE key='pages'",
+      );
+      return parseStoredPages(result.rows[0]?.value);
+    } catch (error) {
+      console.error(
+        "Arabian SouQ published information is temporarily unavailable.",
+      );
+      if (strict) throw error;
+      return {};
+    }
+  },
+);
 
 export async function getPublishedInfoPage(
   slug: InfoSlug,
+  options: { strict?: boolean } = {},
 ): Promise<StoredPage | null> {
-  const page = (await readPublishedPages())[slug];
+  const page = (await readPublishedPages(options.strict === true))[slug];
   return page?.published ? page : null;
 }
-export async function getPublishedInfoSlugs(): Promise<InfoSlug[]> {
-  const pages = await readPublishedPages();
+export async function getPublishedInfoSlugs(
+  options: { strict?: boolean } = {},
+): Promise<InfoSlug[]> {
+  const pages = await readPublishedPages(options.strict === true);
   return infoSlugs.filter((slug) => pages[slug]?.published);
 }
-export async function hasPublishedSalesPolicies(): Promise<boolean> {
-  return salesPoliciesPublished(await readPublishedPages());
+export async function hasPublishedSalesPolicies(
+  options: { strict?: boolean } = {},
+): Promise<boolean> {
+  return salesPoliciesPublished(
+    await readPublishedPages(options.strict === true),
+  );
 }
 
 async function adminContent<T>(operation: () => Promise<T>): Promise<T> {

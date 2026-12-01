@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { AdminError } from "../src/lib/admin/errors";
@@ -17,6 +17,14 @@ import {
 import { infoSlugs, type InfoSlug } from "../src/lib/policies";
 import { GET, POST } from "../src/app/api/admin/pages/route";
 import { hasIndexableProducts } from "../src/lib/site-indexing";
+
+async function migrateDatabase(database: PGlite): Promise<void> {
+  const directory = new URL("../db/migrations/", import.meta.url);
+  for (const file of (await readdir(directory))
+    .filter((name) => name.endsWith(".sql"))
+    .sort())
+    await database.exec(await readFile(new URL(file, directory), "utf8"));
+}
 
 const isCode = (code: string) => (error: unknown) =>
   error instanceof AdminError && error.code === code;
@@ -192,14 +200,7 @@ test("pages API requires owner authentication and same-origin mutations and neve
 test("native policy persistence preserves other pages, rejects stale edits and rolls back when the audit write fails", async () => {
   const database = new PGlite();
   try {
-    for (const file of ["001_catalogue.sql", "002_commerce.sql"]) {
-      await database.exec(
-        await readFile(
-          new URL(`../db/migrations/${file}`, import.meta.url),
-          "utf8",
-        ),
-      );
-    }
+    await migrateDatabase(database);
     const save = (input: PageInput) =>
       database.transaction((client) =>
         savePageTransaction(
@@ -278,12 +279,7 @@ test("indexing requires an active real bilingual product and priced variant from
   const database = new PGlite();
   const connection = database as unknown as DatabaseClient;
   try {
-    await database.exec(
-      await readFile(
-        new URL("../db/migrations/001_catalogue.sql", import.meta.url),
-        "utf8",
-      ),
-    );
+    await migrateDatabase(database);
     assert.equal(await hasIndexableProducts(connection), false);
     await database.query(
       "INSERT INTO brands(id,name,wordmark) VALUES('test-house',$1::jsonb,'TEST')",

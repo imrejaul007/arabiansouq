@@ -20,35 +20,31 @@ import {
 import { text } from "@/lib/site";
 import { useCart } from "./cart-provider";
 import { BAG_LIMITS } from "@/lib/bag-state";
+import {
+  productImageSources,
+  productVariantPath,
+  selectedProductVariant,
+} from "@/lib/product-presentation";
+import styles from "./product-detail.module.css";
+import { VariantAttributes } from "./variant-attributes";
 export function ProductDetail({
   product,
   locale,
+  selectedVariantId,
 }: {
   product: Product;
   locale: Locale;
+  selectedVariantId?: string;
 }) {
-  const [variantId, setVariant] = useState(
-    product.variants.find((v) => v.available)?.id ||
-      product.variants[0]?.id ||
-      "",
-  );
+  const variant = selectedProductVariant(product, selectedVariantId);
+  const variantId = variant?.id || "";
+  const images = productImageSources(product, variantId);
+  const primaryImage = images[0] || product.image;
   const [quantity, setQuantity] = useState(1);
-  const [active, setActive] = useState(product.image);
+  const [active, setActive] = useState(primaryImage);
   const [added, setAdded] = useState(false);
   const cart = useCart();
-  const variant = product.variants.find((v) => v.id === variantId);
   const favorite = cart.saved.includes(product.id);
-  const images = Array.from(new Set([product.image, ...product.gallery]));
-  useEffect(() => {
-    setVariant(
-      product.variants.find((v) => v.available)?.id ||
-        product.variants[0]?.id ||
-        "",
-    );
-    setActive(product.image);
-    setQuantity(1);
-    setAdded(false);
-  }, [product.id, product.image]);
   useEffect(() => {
     if (!added) return;
     const timer = setTimeout(() => setAdded(false), 2500);
@@ -73,8 +69,8 @@ export function ProductDetail({
       <div className="pdp-gallery">
         <div className="pdp-main-image">
           <Image
-            src={active}
-            alt={localize(product.name, locale)}
+            src={images.includes(active) ? active : primaryImage}
+            alt={`${localize(product.name, locale)}${variant ? ` — ${localize(variant.label, locale)}` : ""}`}
             fill
             priority
             sizes="(max-width:800px) 100vw,52vw"
@@ -146,17 +142,66 @@ export function ProductDetail({
         </div>
         <div className="variant-options">
           {product.variants.map((v) => (
-            <button
-              className={v.id === variantId ? "selected" : ""}
-              onClick={() => setVariant(v.id)}
-              disabled={!v.available && !product.sample}
+            <Link
+              className={`${styles.variant} ${v.id === variantId ? styles.selected : ""}`}
+              href={productVariantPath(product, v.id, locale)}
+              scroll={false}
+              prefetch={false}
               key={v.id}
-              aria-pressed={v.id === variantId}
+              aria-current={v.id === variantId ? "true" : undefined}
             >
               {localize(v.label, locale)}
-            </button>
+              {!v.available && !product.sample && (
+                <span className={styles.visuallyHidden}>
+                  {text(
+                    locale,
+                    " — currently unavailable",
+                    " — غير متوفر حالياً",
+                  )}
+                </span>
+              )}
+            </Link>
           ))}
         </div>
+        <VariantAttributes attributes={variant?.attributes} locale={locale} />
+        {variant?.components?.length ? (
+          <section className={styles.contents}>
+            <h2>{text(locale, "Included in this set", "محتويات هذا الطقم")}</h2>
+            <ul>
+              {variant.components.map((component) => (
+                <li key={component.variantId}>
+                  <strong>
+                    {component.quantity} ×{" "}
+                    {localize(component.productName, locale)}
+                  </strong>
+                  <span> · {localize(component.variantLabel, locale)}</span>
+                  <VariantAttributes
+                    attributes={component.attributes}
+                    locale={locale}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {product.gifting?.giftPackagingIncluded && (
+          <p className="bag-status">
+            {text(
+              locale,
+              "Gift packaging is included in the price.",
+              "تغليف الهدية مشمول في السعر.",
+            )}
+          </p>
+        )}
+        {product.gifting?.sizeRequired && (
+          <p className="bag-status">
+            {text(
+              locale,
+              "Check the recipient’s size and the exact option before adding this gift.",
+              "تحقّق من مقاس المُهدى إليه والخيار المحدّد قبل إضافة الهدية.",
+            )}
+          </p>
+        )}
         <div className="pdp-purchase">
           <div className="quantity-control">
             <button

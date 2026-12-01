@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { Sparkles, Gift, Flower2, Gem, HeartHandshake } from "lucide-react";
 import { categories, isLocale, localize } from "@/lib/catalog";
 import { getStoreBrands } from "@/lib/brands";
-import { getCatalog } from "@/lib/store-catalog";
+import { getCatalogPage } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
 import { text, pageMetadata } from "@/lib/site";
+import { isStoreIndexable } from "@/lib/site-indexing";
 export async function generateMetadata({
   params,
 }: {
@@ -15,7 +16,7 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return pageMetadata(
+  const metadata = pageMetadata(
     locale,
     text(locale, "The art of Arabian living", "فنّ الحياة العربية"),
     text(
@@ -26,6 +27,10 @@ export async function generateMetadata({
     "",
     { absoluteTitle: true },
   );
+  return {
+    ...metadata,
+    robots: { index: await isStoreIndexable(), follow: true },
+  };
 }
 export default async function Home({
   params,
@@ -34,10 +39,13 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [products, brands] = await Promise.all([
-    getCatalog(locale, 4),
+  const [catalogue, brands] = await Promise.all([
+    isStoreIndexable().then((indexable) =>
+      getCatalogPage({ locale, first: 4, includeSamples: !indexable }),
+    ),
     getStoreBrands(),
   ]);
+  const products = catalogue.products;
   const houses = brands.filter((brand) => brand.id !== "arabian-souq");
   return (
     <>
@@ -68,8 +76,8 @@ export default async function Home({
               <Link href={`/${locale}/shop`} className="button dark">
                 {text(locale, "Explore the collection", "اكتشف المجموعة")}
               </Link>
-              <Link href={`/${locale}/gifts`} className="text-link">
-                {text(locale, "Find a thoughtful gift", "اختر هديةً مميّزة")}
+              <Link href={`/${locale}/ramadan-gifts`} className="text-link">
+                {text(locale, "Ramadan gift ideas", "أفكار هدايا رمضان")}
               </Link>
             </div>
             <div className="hero-footnote">

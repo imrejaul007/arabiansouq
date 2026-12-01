@@ -1,301 +1,476 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/lib/catalog";
-import { getCatalog } from "@/lib/store-catalog";
+import { isLocale, localize } from "@/lib/catalog";
+import {
+  getPublishedGuides,
+  getPublishedLanding,
+  getPublishedLandingPages,
+} from "@/lib/editorial-store";
+import {
+  giftRecipients,
+  giftRecipientLabels,
+  giftProductTypes,
+  giftProductTypeLabels,
+  parseGiftPreferences,
+} from "@/lib/gifting";
+import { findRamadanGifts } from "@/lib/gifting-store";
+import { launchReady, pageMetadata, text } from "@/lib/site";
 import { ProductCard } from "@/components/product-card";
-import { isStoreIndexable } from "@/lib/site-indexing";
-import { pageMetadata, text } from "@/lib/site";
-import ideasData from "../../../../data/ramadan-gift-concepts-2027.json";
+import { GuideContent } from "@/components/guide-content";
+import { EditorialRelated } from "@/components/editorial-related";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
-const segments = [
-  "all",
-  "family",
-  "fragrance",
-  "fashion",
-  "tasbih",
-  "corporate",
-  "eid",
-] as const;
-type Segment = (typeof segments)[number];
-
-const titles: Record<Segment, { en: string; ar: string }> = {
-  all: { en: "All ideas", ar: "كل الأفكار" },
-  family: { en: "Family & friends", ar: "العائلة والأصدقاء" },
-  fragrance: { en: "Fragrance & oud", ar: "العطور والعود" },
-  fashion: { en: "Abayas & jalabiyas", ar: "العبايات والجلابيات" },
-  tasbih: { en: "Tasbih gifts", ar: "هدايا المسابح" },
-  corporate: { en: "Corporate gifts", ar: "هدايا الشركات" },
-  eid: { en: "Eid gifts", ar: "هدايا العيد" },
-};
-const familyAudiences = new Set([
-  "father",
-  "mother",
-  "wife",
-  "husband",
-  "sister",
-  "brother",
-  "friend",
-  "grandmother",
-  "grandfather",
-  "host",
-  "neighbour",
-  "family",
-  "couple",
-]);
-
-function matches(idea: (typeof ideasData.concepts)[number], group: Segment) {
-  if (group === "all") return true;
-  if (group === "family") return familyAudiences.has(idea.audience);
-  if (group === "corporate") return idea.audience === "corporate";
-  if (group === "eid") return idea.audience === "eid";
-  if (group === "fashion") {
-    return idea.components.some((item) => item.includes("Al Rida"));
-  }
-  if (group === "tasbih") {
-    return idea.components.some((item) =>
-      item.toLowerCase().includes("tasbih"),
-    );
-  }
-  return idea.components.some((item) =>
-    /al mutalib|dehn al oud|agarwood|bakhoor/i.test(item),
-  );
-}
-
-function arabicComponent(component: string) {
-  if (component.includes("Al Rida")) {
-    return "قطعة من أزياء الرضا بالمقاس المختار";
-  }
-  if (component.includes("10 Stone")) {
-    return "مجوهرات 10 ستون بخامة ومقاس موثّقين";
-  }
-  if (/tasbih/i.test(component)) {
-    return "مسبحة بعدد حبات وخامة موضّحين";
-  }
-  if (/al mutalib/i.test(component)) {
-    return "عطر أو عود من المطالب بنوع وكمية موثّقين";
-  }
-  if (/sleeve|card|note|greeting/i.test(component)) {
-    return "بطاقة أو غلاف للمناسبة بعد اعتماد التصميم";
-  }
-  return "تفاصيل المكوّن تحدّد عند اعتماد المجموعة";
-}
-
-export const dynamic = "force-dynamic";
-
-export async function generateMetadata({ params }: Props) {
-  const { locale } = await params;
+export async function generateMetadata({ params, searchParams }: Props) {
+  const [{ locale }, search] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) return {};
-  const ready = await isStoreIndexable();
-  const liveGifts = ready
-    ? await getCatalog(locale, 1, "category:gifts").catch(() => [])
-    : [];
-  const metadata = pageMetadata(
-    locale,
-    text(
-      locale,
-      "Ramadan gift sets and ideas in Abu Dhabi",
-      "هدايا وأطقم رمضان في أبوظبي",
-    ),
-    text(
-      locale,
-      "Explore gifting ideas with Al Mutalib, Al Rida and 10 Stone. Verify availability, contents and options before ordering.",
-      "استكشف أفكاراً للهدايا من المطالب والرضا و10 ستون وتحقق من توفر المنتجات ومحتوياتها قبل الطلب.",
-    ),
-    "/ramadan-gifts",
-    { image: "/images/gifting.webp" },
-  );
+  const [published, hub] = await Promise.all([
+    getPublishedGuides(),
+    getPublishedLanding("/ramadan-gifts"),
+  ]);
+  const index =
+    launchReady() && published.length > 0 && Object.keys(search).length === 0;
   return {
-    ...metadata,
-    robots:
-      ready && liveGifts.some((item) => !item.sample)
-        ? { index: true, follow: true }
-        : { index: false, follow: true },
+    ...pageMetadata(
+      locale,
+      hub
+        ? localize(hub.seoTitle ?? hub.title, locale)
+        : text(
+            locale,
+            "Ramadan gift ideas in Abu Dhabi",
+            "أفكار هدايا رمضان في أبوظبي",
+          ),
+      hub
+        ? localize(hub.seoDescription ?? hub.excerpt, locale)
+        : text(
+            locale,
+            "Choose a thoughtful Ramadan gift: compare abayas, jalabiyas, jewellery, attar, oud and tasbih, with practical guidance for the people you care about.",
+            "اختر هدية رمضان بعناية: قارن العبايات والجلابيات والمجوهرات والعطور والعود والسبح، مع نصائح عملية لمن تهتم بهم.",
+          ),
+      "/ramadan-gifts",
+      { image: hub?.image ?? "/images/gifting.webp" },
+    ),
+    robots: { index, follow: launchReady() },
   };
 }
-
 export default async function RamadanGifts({ params, searchParams }: Props) {
-  const { locale } = await params;
-  const { type } = await searchParams;
+  const [{ locale }, search] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
-  const group: Segment = segments.includes(type as Segment)
-    ? (type as Segment)
-    : "all";
-  const products = await getCatalog(locale, 12, "category:gifts").catch(
-    () => [],
-  );
-  const realProducts = products.filter(
-    (item) => !item.sample && item.category === "gifts",
-  );
-  const ideas = ideasData.concepts.filter(
-    (item) => item.audience !== "diwali" && matches(item, group),
-  );
-
+  const preferences = parseGiftPreferences(search);
+  const after = typeof search.after === "string" ? search.after : undefined;
+  const [guides, hub] = await Promise.all([
+    getPublishedGuides(),
+    getPublishedLanding("/ramadan-gifts"),
+  ]);
+  const [result, landingPages] = await Promise.all([
+    findRamadanGifts(locale, preferences, 12, after, hub?.productQuery)
+      .then((data) => ({ ...data, unavailable: false }))
+      .catch(() => {
+        console.error(
+          "Ramadan product recommendations are temporarily unavailable.",
+        );
+        return {
+          products: [],
+          pageInfo: { hasNextPage: false, endCursor: null },
+          unavailable: true,
+        };
+      }),
+    getPublishedLandingPages().catch(() => []),
+  ]);
+  const t = (en: string, ar: string) => text(locale, en, ar);
+  const choiceCards = [
+    {
+      title: t("An abaya chosen for her", "عباية تختارها لها"),
+      detail: t(
+        "Begin with her preferred cut, garment measurements and everyday colours.",
+        "ابدأ بالقصّة المفضّلة وقياسات القطعة والألوان التي ترتديها.",
+      ),
+      slug: "choosing-abaya-gift-size",
+      image: "/images/fashion.webp",
+    },
+    {
+      title: t("A jalabiya for family gatherings", "جلابية للّقاءات العائلية"),
+      detail: t(
+        "Compare fabric, lining, length and ease before choosing a dress.",
+        "قارن القماش والبطانة والطول واتساع القصّة قبل اختيار الجلابية.",
+      ),
+      slug: "jalabiya-fabrics-and-fit",
+      image: "/images/fashion.webp",
+    },
+    {
+      title: t("Jewellery with a personal touch", "مجوهرات بلمسة شخصية"),
+      detail: t(
+        "Let her existing favourites guide the style, finish and fit.",
+        "استلهم الأسلوب واللون والمقاس من قطعها المفضّلة.",
+      ),
+      slug: "choosing-jewellery-gift",
+      image: "/images/jewellery.webp",
+    },
+    {
+      title: t("Attar or dehn al oud", "عطر زيتي أم دهن عود"),
+      detail: t(
+        "Understand the format and scent preferences before building a fragrance gift.",
+        "تعرّف إلى نوع العطر والروائح المفضّلة قبل تكوين الهدية.",
+      ),
+      slug: "attar-and-dehn-al-oud",
+      image: "/images/fragrance.webp",
+    },
+    {
+      title: t("Oud & bakhoor for the home", "عود وبخور للمنزل"),
+      detail: t(
+        "Choose with the recipient’s space, preferences and equipment in mind.",
+        "اختر وفق مساحة المنزل وذوق المستلم والمبخرة التي يستخدمها.",
+      ),
+      slug: "oud-chips-and-bakhoor",
+      image: "/images/oud.webp",
+    },
+    {
+      title: t("A tasbih, thoughtfully selected", "مسبحة مختارة بعناية"),
+      detail: t(
+        "Compare the bead count, size, finish and handling rather than guessing a material.",
+        "قارن عدد الحبات وحجمها وتشطيبها وملمسها، وتحقّق من الخامة.",
+      ),
+      slug: "choosing-tasbih-gift",
+      image: "/images/gifting.webp",
+    },
+  ];
+  const availableGuides = new Set(guides.map((guide) => guide.slug));
+  const nextParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(search))
+    if (
+      ["recipient", "type", "budget", "size"].includes(key) &&
+      typeof value === "string"
+    )
+      nextParams.set(key, value);
+  if (result.pageInfo.endCursor)
+    nextParams.set("after", result.pageInfo.endCursor);
   return (
-    <div className="container page-section">
-      <header className="page-intro">
-        <p className="eyebrow">
-          {text(locale, "RAMADAN & EID GIFT IDEAS", "أفكار هدايا رمضان والعيد")}
-        </p>
-        <h1>
-          {text(
-            locale,
-            "Ramadan gift sets in Abu Dhabi",
-            "أطقم هدايا رمضان في أبوظبي",
-          )}
-        </h1>
-        <p>
-          {text(
-            locale,
-            "Explore ideas for parents, friends, hosts and colleagues. Concept boxes below are not sale offers; final contents, pricing and delivery must first be verified.",
-            "استكشف أفكاراً للهدايا للأهل والأصدقاء والمضيفين والزملاء. الأفكار أدناه ليست عروض بيع؛ ستظهر المنتجات والأسعار والتوصيل بعد التحقق.",
-          )}
-        </p>
-        <p>
-          {text(
-            locale,
-            "For clothing check size; for jewellery check material; for fragrance check intended use and volume.",
-            "تحقق من مقاس الملابس وخامة المجوهرات ونوع العطر وحجمه وطريقة استخدامه.",
-          )}
-        </p>
-        <p>
-          <Link className="text-link" href={`/${locale}/gifts`}>
-            {text(
-              locale,
-              "Browse the live gift collection",
-              "تسوق مجموعات الهدايا المتوفرة",
+    <>
+      <section className="ramadan-hero container">
+        <div>
+          <p className="eyebrow">
+            {t("RAMADAN · ABU DHABI", "رمضان · أبوظبي")}
+          </p>
+          <h1>
+            {hub
+              ? localize(hub.title, locale)
+              : t(
+                  "Ramadan gifts, chosen with care.",
+                  "هدايا رمضانية تُختار بعناية.",
+                )}
+          </h1>
+          <p>
+            {hub
+              ? localize(hub.excerpt, locale)
+              : t(
+                  "An abaya in a familiar silhouette. A fragrance they look forward to wearing. A small piece of jewellery chosen with care. Explore Ramadan gift ideas through the details that make a present feel personal.",
+                  "عباية بقصّة يحبّونها، أو عطر يسعدون باستخدامه، أو قطعة مجوهرات اختيرت بعناية. اكتشف أفكار هدايا رمضان من خلال التفاصيل التي تمنح الهدية معناها الشخصي.",
+                )}
+          </p>
+          <div className="hero-buttons">
+            <a className="button dark" href="#gift-ideas">
+              {t("Explore gift ideas", "اكتشف أفكار الهدايا")}
+            </a>
+            <a className="text-link" href="#gift-finder">
+              {t("Find a gift", "ابحث عن هدية")}
+            </a>
+          </div>
+        </div>
+        <div className="ramadan-hero-image">
+          <Image
+            src={hub?.image ?? "/images/gifting.webp"}
+            alt={t(
+              "An Arabian gift presentation concept",
+              "تصوّر لتقديم هدية عربية",
             )}
-          </Link>
-          {" · "}
-          <Link className="text-link" href={`/${locale}/gift-builder`}>
-            {text(locale, "Create your selection", "كوّن مجموعتك")}
-          </Link>
-        </p>
-      </header>
-
-      {realProducts.length > 0 && (
-        <section className="section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{text(locale, "AVAILABLE", "المتوفر")}</p>
-              <h2>
-                {text(locale, "Ready to explore", "مجموعات يمكن استكشافها")}
-              </h2>
-            </div>
-          </div>
-          <div className="product-grid">
-            {realProducts.map((product) => (
-              <ProductCard key={product.id} locale={locale} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="section">
+            fill
+            priority
+            sizes="(max-width: 720px) 100vw, 45vw"
+          />
+        </div>
+      </section>
+      <section className="container section" id="gift-ideas">
         <div className="section-heading">
           <div>
             <p className="eyebrow">
-              {text(locale, "IDEA LIBRARY", "مكتبة الأفكار")}
+              {t("CHOOSE WITH CONFIDENCE", "اختر بثقة")}
             </p>
             <h2>
-              {text(
-                locale,
-                "Find a thoughtful combination",
-                "اختيارات تجمع ما تحب",
+              {t(
+                "Ramadan gift ideas for Abu Dhabi",
+                "أفكار هدايا رمضان في أبوظبي",
               )}
             </h2>
           </div>
         </div>
-        <nav
-          aria-label={text(locale, "Filter gift ideas", "تصفية أفكار الهدايا")}
-          style={{
-            display: "flex",
-            gap: "0.85rem",
-            flexWrap: "wrap",
-            marginBottom: "2rem",
-          }}
-        >
-          {segments.map((filter) => (
-            <Link
-              key={filter}
-              className="text-link"
-              aria-current={group === filter ? "page" : undefined}
-              href={`/${locale}/ramadan-gifts${filter === "all" ? "" : `?type=${filter}`}`}
-            >
-              {titles[filter][locale]}
-              {group === filter ? " •" : ""}
-            </Link>
-          ))}
-        </nav>
-        <div className="info-grid">
-          {ideas.map((idea) => (
-            <article className="info-card" key={idea.id}>
-              <p className="eyebrow">
-                {text(
-                  locale,
-                  "GIFT CONCEPT • TO BE CONFIRMED",
-                  "فكرة هدية • بانتظار الاعتماد",
-                )}
-              </p>
-              <h2>{idea.title[locale]}</h2>
-              <ul>
-                {idea.components.map((component, index) => (
-                  <li key={index}>
-                    {text(locale, component, arabicComponent(component))}
-                  </li>
-                ))}
-              </ul>
-              {idea.sizeSelectionRequired && (
-                <p>
-                  {text(
-                    locale,
-                    "Confirm the garment size before preparing this set.",
-                    "اختر مقاس الثوب بدقة قبل تجهيز هذا الطقم.",
-                  )}
-                </p>
+        <p className="section-intro">
+          {t(
+            "Start with what you know about the person and the occasion. Then check the exact contents, size, care instructions and presentation. These guides help you choose a Ramadan gift that reflects their preferences before you order.",
+            "ابدأ بما تعرفه عن الشخص والمناسبة، ثم راجع المحتويات الدقيقة والمقاس وتعليمات العناية والتغليف. تساعدك هذه الأدلة على اختيار هدية رمضانية تناسب ذوق من تهدي قبل إتمام الطلب.",
+          )}
+        </p>
+        <div className="ramadan-ideas">
+          {choiceCards.map((card) => (
+            <article className="info-card" key={card.slug}>
+              <h3>{card.title}</h3>
+              <p>{card.detail}</p>
+              {availableGuides.has(card.slug) && (
+                <Link
+                  className="text-link"
+                  href={`/${locale}/journal/${card.slug}`}
+                >
+                  {t("Read the guide", "اقرأ الدليل")}
+                </Link>
               )}
             </article>
           ))}
         </div>
       </section>
-      <section className="section">
-        <div className="info-grid">
-          <article className="info-card">
-            <h2>{text(locale, "Fragrance gifts", "هدايا العطور")}</h2>
+      {hub && (
+        <section className="container prose-page">
+          <GuideContent sections={hub.sections} locale={locale} />
+          <EditorialRelated entry={hub} locale={locale} />
+        </section>
+      )}
+      <section className="container section" id="gift-finder">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {t("START WITH THE PERSON", "ابدأ بمن تهدي")}
+            </p>
+            <h2>{t("Find your Ramadan gift", "اعثر على هدية رمضان")}</h2>
+          </div>
+        </div>
+        <p className="section-intro">
+          {t(
+            "Choose the person, the kind of gift and your product budget. Recommendations use the collection’s stated gift details and available stock. Delivery charges are confirmed separately at checkout.",
+            "اختر الشخص ونوع الهدية وميزانية المنتجات. تعتمد الاقتراحات على تفاصيل الإهداء المعلنة والمخزون المتاح. تُحدَّد رسوم التوصيل بشكل منفصل عند إتمام الطلب.",
+          )}
+        </p>
+        <form
+          method="get"
+          action={`/${locale}/ramadan-gifts#gift-finder`}
+          className="gift-finder-form"
+        >
+          <label>
+            {t("Who is it for?", "لمن الهدية؟")}
+            <select name="recipient" defaultValue={preferences.recipient ?? ""}>
+              <option value="">{t("Anyone special", "شخص عزيز")}</option>
+              {giftRecipients.map((recipient) => (
+                <option key={recipient} value={recipient}>
+                  {giftRecipientLabels[recipient][locale]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Gift type", "نوع الهدية")}
+            <select name="type" defaultValue={preferences.productType ?? ""}>
+              <option value="">
+                {t("All gift types", "كل أنواع الهدايا")}
+              </option>
+              {giftProductTypes.map((type) => (
+                <option key={type} value={type}>
+                  {giftProductTypeLabels[type][locale]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Product budget (AED)", "ميزانية المنتجات (درهم)")}
+            <input
+              type="number"
+              name="budget"
+              min="1"
+              max="999999"
+              step="0.01"
+              defaultValue={preferences.budget ?? ""}
+              placeholder={t("Any budget", "أي ميزانية")}
+            />
+          </label>
+          <label>
+            {t("Clothing or jewellery size", "مقاس الملابس أو المجوهرات")}
+            <select
+              name="size"
+              defaultValue={
+                preferences.sizeKnown === false ? "unknown" : "known"
+              }
+            >
+              <option value="known">
+                {t("I can confirm the size", "أستطيع تأكيد المقاس")}
+              </option>
+              <option value="unknown">
+                {t("Show gifts without sizing", "هدايا لا تتطلب مقاساً")}
+              </option>
+            </select>
+          </label>
+          <button className="button dark" type="submit">
+            {t("Show gift ideas", "عرض اقتراحات الهدايا")}
+          </button>
+        </form>
+        {result.products.length ? (
+          <>
+            <div className="product-grid">
+              {result.products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  locale={locale}
+                />
+              ))}
+            </div>
+            {result.pageInfo.hasNextPage && (
+              <Link
+                className="button"
+                href={`/${locale}/ramadan-gifts?${nextParams.toString()}#gift-finder`}
+              >
+                {t("More matching gifts", "المزيد من الهدايا المناسبة")}
+              </Link>
+            )}
+          </>
+        ) : (
+          <div className="gift-empty prose-card">
+            <h3>
+              {t(
+                "Let the details guide your choice.",
+                "دع التفاصيل ترشد اختيارك.",
+              )}
+            </h3>
             <p>
-              {text(
-                locale,
-                "Attar, pure oud oil and wood chips are different products. Choose the intended use and declared amount.",
-                "العطر الزيتي ودهن العود ورقائق العود منتجات مختلفة؛ تحقق من النوع والكمية.",
+              {t(
+                result.unavailable
+                  ? "Gift recommendations are temporarily unavailable. You can still explore our gift guides below."
+                  : "No available products match these choices. Read the guides below or try fewer filters to explore other available options.",
+                result.unavailable
+                  ? "اقتراحات المنتجات غير متاحة مؤقتاً. يمكنك استكشاف أدلة الهدايا أدناه."
+                  : "لا توجد حالياً منتجات متاحة تطابق هذه الاختيارات. اقرأ الأدلة أدناه أو قلّل عوامل التصفية للاطلاع على أي خيارات أخرى متاحة.",
               )}
             </p>
             <Link
               className="text-link"
-              href={`/${locale}/collections/fragrance`}
+              href={`/${locale}/ramadan-gifts#gift-finder`}
             >
-              {text(locale, "Explore fragrance", "استكشف العطور")}
+              {t("Clear gift preferences", "مسح تفضيلات الهدية")}
             </Link>
-          </article>
-          <article className="info-card">
-            <h2>
-              {text(locale, "Fashion and jewellery", "الأزياء والمجوهرات")}
-            </h2>
-            <p>
-              {text(
-                locale,
-                "Check garment measurements and the stated jewellery material and size.",
-                "تحقق من قياسات الثوب وخامة المجوهرات وأبعادها الفعلية.",
-              )}
-            </p>
-            <Link className="text-link" href={`/${locale}/collections/fashion`}>
-              {text(locale, "Explore fashion", "استكشف الأزياء")}
-            </Link>
-          </article>
-        </div>
+          </div>
+        )}
+        {!!landingPages.length && (
+          <nav
+            className="gift-recipient-links"
+            aria-label={t("Ramadan collections", "مجموعات رمضان")}
+          >
+            {landingPages
+              .filter((page) => page.path !== "/ramadan-gifts")
+              .map((page) => {
+                const recipient = giftRecipients.find((value) =>
+                  page.path.endsWith(`/${value}`),
+                );
+                return recipient ? (
+                  <Link
+                    key={page.path}
+                    className="text-link"
+                    href={`/${locale}${page.path}`}
+                  >
+                    {giftRecipientLabels[recipient][locale]}
+                  </Link>
+                ) : null;
+              })}
+          </nav>
+        )}
       </section>
-    </div>
+      <section className="container section ramadan-planning">
+        <div>
+          <p className="eyebrow">{t("BEFORE YOU CHOOSE", "قبل الاختيار")}</p>
+          <h2>
+            {t("Plan the gift and the handover.", "خطّط للهدية ولموعد تقديمها.")}
+          </h2>
+          <p>
+            {t(
+              "For an iftar visit, think about whether the host can enjoy the gift later without preparing or serving it immediately. For clothing, confirm measurements quietly. For fragrance, choose a preference you know. If you are bringing several items together, check the list of included pieces and whether the box and note are part of the offer.",
+              "عند زيارة إفطار، فكّر في هدية يستمتع بها المضيف لاحقاً دون حاجة إلى تجهيزها أو تقديمها فوراً. تأكّد من قياسات الملابس بطريقة لطيفة، واختر في العطور ذوقاً تعرفه. وعند جمع عدة قطع، راجع المحتويات وما إذا كان الصندوق وبطاقة الإهداء مشمولين.",
+            )}
+          </p>
+          <p>
+            {t(
+              "An arrival date depends on the actual destination and order. Check the published delivery details and leave time to confirm names, sizes and your message. A campaign photograph is inspiration; the product page should tell you exactly what will be delivered.",
+              "يعتمد موعد الوصول على الوجهة والطلب الفعليين. راجع تفاصيل التوصيل المنشورة واترك وقتاً لتأكيد الأسماء والمقاسات ورسالتك. صورة الحملة للإلهام؛ أما صفحة المنتج فيجب أن توضّح ما سيصلك بالتحديد.",
+            )}
+          </p>
+          <Link className="text-link" href={`/${locale}/delivery`}>
+            {t("Delivery information", "معلومات التوصيل")}
+          </Link>
+        </div>
+        <aside className="prose-card">
+          <h3>{t("Bring a little of yourself", "أضف شيئاً منك")}</h3>
+          <p>
+            {t(
+              "A short Arabic or English note can make a carefully chosen gift feel warmer. Choose words you would naturally say to the recipient.",
+              "قد تمنح رسالة قصيرة بالعربية أو الإنجليزية الهدية مزيداً من الدفء. اختر كلمات تخاطب بها المستلم بطريقتك المعتادة.",
+            )}
+          </p>
+          {availableGuides.has("arabic-ramadan-gift-messages") && (
+            <Link
+              className="text-link"
+              href={`/${locale}/journal/arabic-ramadan-gift-messages`}
+            >
+              {t("Find words for your gift card", "اختر كلمات بطاقة الإهداء")}
+            </Link>
+          )}
+          <h3>{t("Planning gifts for a team?", "تخطّط لهدايا فريق؟")}</h3>
+          <p>
+            {t(
+              "Prepare quantities, the delivery location and approval dates before requesting a proposal.",
+              "جهّز الكميات ووجهة التوصيل ومواعيد الاعتماد قبل طلب عرض.",
+            )}
+          </p>
+          {availableGuides.has("corporate-ramadan-gift-planning") && (
+            <Link
+              className="text-link"
+              href={`/${locale}/journal/corporate-ramadan-gift-planning`}
+            >
+              {t(
+                "Read the corporate planning guide",
+                "اقرأ دليل هدايا الشركات",
+              )}
+            </Link>
+          )}
+        </aside>
+      </section>
+      {!!guides.length && (
+        <section className="container section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">
+                {t("THE RAMADAN JOURNAL", "مجلّة رمضان")}
+              </p>
+              <h2>
+                {t(
+                  "Useful answers before you order.",
+                  "إجابات مفيدة قبل الطلب.",
+                )}
+              </h2>
+            </div>
+            <Link className="text-link" href={`/${locale}/journal`}>
+              {t("All guides", "كل الأدلة")}
+            </Link>
+          </div>
+          <div className="journal-grid">
+            {guides.map((guide) => (
+              <article className="journal-card" key={guide.slug}>
+                <h3>
+                  <Link href={`/${locale}/journal/${guide.slug}`}>
+                    {localize(guide.title, locale)}
+                  </Link>
+                </h3>
+                <p>{localize(guide.excerpt, locale)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }

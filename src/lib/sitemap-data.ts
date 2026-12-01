@@ -1,10 +1,37 @@
 import type { MetadataRoute } from "next";
 import type { Locale, Product } from "./catalog";
+import type { Guide } from "./editorial";
 import { isPublicSiteOrigin } from "./site";
 import { isProductImageUrl } from "./media";
 
 const PAGE_SIZE = 50;
 const MAX_PAGES_PER_LOCALE = 40;
+
+export function publishedEditorialPaths(
+  guides: readonly Pick<Guide, "slug" | "sample" | "status" | "updatedAt">[],
+  infoSlugs: readonly string[],
+  landings: readonly { path: string; updatedAt?: string }[],
+) {
+  const approved = guides.filter(
+    (guide) => !guide.sample && guide.status === "published",
+  );
+  const approvedLandings = landings.filter(
+    (page) => page.path !== "/ramadan-gifts" || approved.length > 0,
+  );
+  const staticPaths = [
+    ...infoSlugs.map((slug) => `/${slug}`),
+    ...(approved.length ? ["/journal", "/ramadan-gifts"] : []),
+    ...approved.map((guide) => `/journal/${guide.slug}`),
+    ...approvedLandings.map((page) => page.path),
+  ];
+  const staticLastModified: Record<string, string> = {};
+  for (const guide of approved)
+    if (guide.updatedAt)
+      staticLastModified[`/journal/${guide.slug}`] = guide.updatedAt;
+  for (const page of approvedLandings)
+    if (page.updatedAt) staticLastModified[page.path] = page.updatedAt;
+  return { staticPaths, staticLastModified };
+}
 
 type SitemapPage = {
   products: Product[];
@@ -15,7 +42,13 @@ type ReadPage = (options: {
   first: number;
   after?: string;
 }) => Promise<SitemapPage>;
-type SitemapProduct = { id: string; slug: string; images: string[] };
+type SitemapProduct = {
+  id: string;
+  slug: string;
+  images: string[];
+  category: Product["category"];
+  brand: string;
+};
 
 function productImages(product: Product, base: string): string[] {
   // Category concept images are not photographs of a live SKU.
@@ -71,6 +104,8 @@ async function readAllProducts(
         id: product.id,
         slug: product.slug,
         images: productImages(product, base),
+        category: product.category,
+        brand: product.brand,
       });
     }
     if (!result.pageInfo.hasNextPage) return products;
@@ -89,21 +124,40 @@ export async function buildStoreSitemap({
   enabled,
   staticPaths,
   readPage,
+  includeEditorialWithoutProducts = false,
+  includeCatalogueNavigation = false,
+  staticLastModified = {},
 }: {
   base: string;
   enabled: boolean;
   staticPaths: string[];
   readPage: ReadPage;
+  includeEditorialWithoutProducts?: boolean;
+  includeCatalogueNavigation?: boolean;
+  staticLastModified?: Readonly<Record<string, string | Date>>;
 }): Promise<MetadataRoute.Sitemap> {
   if (!enabled || !isPublicSiteOrigin(base)) return [];
   const [ar, en] = await Promise.all([
     readAllProducts("ar", base, readPage),
     readAllProducts("en", base, readPage),
   ]);
-  if (!ar.length && !en.length) return [];
+  if (!ar.length && !en.length && !includeEditorialWithoutProducts) return [];
 
   const entries: MetadataRoute.Sitemap = [];
-  for (const path of new Set(staticPaths)) {
+  const paths = new Set(staticPaths);
+  if (includeCatalogueNavigation && (ar.length || en.length)) {
+    paths.add("");
+    paths.add("/shop");
+    paths.add("/brands");
+    for (const product of [...ar, ...en]) {
+      paths.add(`/collections/${product.category}`);
+      paths.add(`/brands/${encodeURIComponent(product.brand)}`);
+      if (product.category === "gifts") paths.add("/gifts");
+    }
+  }
+  for (const path of paths) {
+    if (path !== "" && !/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path))
+      throw new Error("Invalid sitemap page path");
     const languages = {
       ar: `${base}/ar${path}`,
       en: `${base}/en${path}`,
@@ -113,6 +167,9 @@ export async function buildStoreSitemap({
       entries.push({
         url: `${base}/${locale}${path}`,
         alternates: { languages },
+        ...(staticLastModified[path]
+          ? { lastModified: staticLastModified[path] }
+          : {}),
       });
   }
 
@@ -139,4 +196,59 @@ export async function buildStoreSitemap({
     }
   }
   return entries;
+}
+
+const escapeXml = (value: unknown): string =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+
+export function sitemapXml(entries: MetadataRoute.Sitemap): string {
+  const urls = entries.map((entry) => {
+    const modified = entry.lastModified
+      ? `<lastmod>${escapeXml(new Date(entry.lastModified).toISOString())}</lastmod>`
+      : "";
+    const languages = Object.entries(entry.alternates?.languages ?? {})
+      .map(([language, url]) =>
+        url
+          ? `<xhtml:link rel="alternate" hreflang="${escapeXml(language)}" href="${escapeXml(url)}"/>`
+          : "",
+      )
+      .join("");
+    const images = (entry.images ?? [])
+      .map(
+        (url) =>
+          `<image:image><image:loc>${escapeXml(url)}</image:loc></image:image>`,
+      )
+      .join("");
+    return `<url><loc>${escapeXml(entry.url)}</loc>${modified}${languages}${images}</url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls.join("")}</urlset>`;
+}
+
+/** A storage outage must not replace the last healthy feed with an empty 200. */
+export async function sitemapResponse(
+  read: () => Promise<MetadataRoute.Sitemap>,
+): Promise<Response> {
+  try {
+    return new Response(sitemapXml(await read()), {
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch {
+    console.error("Arabian SouQ sitemap is temporarily unavailable.");
+    return new Response("Sitemap temporarily unavailable. Please retry.", {
+      status: 503,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "60",
+      },
+    });
+  }
 }

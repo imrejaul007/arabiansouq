@@ -70,6 +70,7 @@ test("preview price filters and sorting happen before pagination", async () => {
   const first = await catalog.getCatalogPage({
     locale: "en",
     first: 2,
+    includeSamples: true,
     query: browseQuery(options),
     ...browseSort(options),
   });
@@ -88,6 +89,7 @@ test("preview price filters and sorting happen before pagination", async () => {
     const next = await catalog.getCatalogPage({
       locale: "en",
       first: 2,
+      includeSamples: true,
       after: first.pageInfo.endCursor!,
       query: browseQuery(options),
       ...browseSort(options),

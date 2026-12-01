@@ -10,6 +10,7 @@ import {
   products,
 } from "../src/lib/catalog";
 import { getGuide, guides } from "../src/lib/editorial";
+import { ramadanGuides } from "../src/lib/content/ramadan-guides";
 import { dictionaries } from "../src/lib/i18n";
 import {
   getInfoPage,
@@ -167,7 +168,7 @@ test("information page allowlist is exact and internal links point to implemente
     "/journal",
     ...infoSlugs.map((slug) => `/${slug}`),
     ...categories.map((category) => `/collections/${category.id}`),
-    ...guides.map((guide) => `/journal/${guide.slug}`),
+    ...ramadanGuides.map((guide) => `/journal/${guide.slug}`),
   ]);
   for (const page of infoPages) {
     assert.equal(getInfoPage(page.slug), page);

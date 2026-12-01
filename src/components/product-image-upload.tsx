@@ -6,9 +6,11 @@ import { isProductImageUrl } from "@/lib/media";
 export default function ProductImageUpload({
   locale,
   onUploaded,
+  label,
 }: {
   locale: Locale;
   onUploaded: (url: string) => void;
+  label?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
@@ -75,7 +77,9 @@ export default function ProductImageUpload({
   return (
     <div className="admin-image-upload">
       <label>
-        <span>{ar ? "رفع صورة المنتج" : "Upload product image"}</span>
+        <span>
+          {label ?? (ar ? "رفع صورة المنتج" : "Upload product image")}
+        </span>
         <input
           ref={input}
           type="file"

@@ -14,6 +14,7 @@ import { isPublicSiteOrigin, launchReady } from "../site";
 import { writeAudit } from "./audit";
 import { hasPublishedSalesPolicies } from "../content-store";
 import { adminDatabaseConnection, type AdminDatabase } from "./database";
+import { variantAvailableStockSql } from "../commerce/inventory";
 export { writeAudit } from "./audit";
 
 export async function adminDatabase<T>(
@@ -35,8 +36,10 @@ export async function adminDatabase<T>(
     throw new AdminError("DATABASE_ERROR", 503);
   }
 }
-const productProjection = `p.id,p.xmin::text AS revision,p.slug,p.name,p.description,p.story,p.brand_id AS "brandId",p.category,p.status,p.image,p.gallery,p.specs,p.notes,p.badge,p.featured,p.is_sample AS "isSample",p.updated_at AS "updatedAt",
-  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',v.id,'revision',v.xmin::text,'sku',v.sku,'label',v.label,'priceMinor',v.price_minor,'stockOnHand',v.stock_on_hand,'stockReserved',v.stock_reserved,'active',v.active) ORDER BY v.created_at,v.id) FROM variants v WHERE v.product_id=p.id),'[]'::jsonb) AS variants`;
+const productProjection = `p.id,p.xmin::text AS revision,p.slug,p.name,p.description,p.story,p.brand_id AS "brandId",p.category,p.status,p.image,p.gallery,p.specs,p.notes,p.badge,p.featured,p.gifting,p.is_sample AS "isSample",p.updated_at AS "updatedAt",
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',v.id,'revision',v.xmin::text,'sku',v.sku,'label',v.label,'priceMinor',v.price_minor,'stockOnHand',v.stock_on_hand,'stockReserved',v.stock_reserved,'active',v.active,
+    'attributes',v.attributes,'inventoryMode',v.inventory_mode,'soldIndividually',v.sold_individually,'availableStock',${variantAvailableStockSql("v")},
+    'components',COALESCE((SELECT jsonb_agg(jsonb_build_object('sku',cv.sku,'quantity',vc.quantity) ORDER BY cv.id) FROM variant_components vc JOIN variants cv ON cv.id=vc.component_variant_id WHERE vc.parent_variant_id=v.id),'[]'::jsonb)) ORDER BY v.created_at,v.id) FROM variants v WHERE v.product_id=p.id),'[]'::jsonb) AS variants`;
 
 export async function getAdminOverview() {
   return adminDatabase(async () => {
@@ -47,7 +50,7 @@ export async function getAdminOverview() {
       (SELECT count(*)::int FROM orders WHERE created_at>=now()-interval '60 days') AS orders,
       (SELECT count(*)::int FROM orders WHERE status='paid' AND fulfillment_status IN ('unfulfilled','processing')) AS "awaitingFulfillment",
       (SELECT count(*)::int FROM orders WHERE status='payment_review') AS "paymentReview",
-      (SELECT count(*)::int FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active AND p.status='ACTIVE' AND NOT p.is_sample AND v.stock_on_hand-v.stock_reserved<=3) AS "lowStock"`);
+      (SELECT count(*)::int FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active AND p.status='ACTIVE' AND NOT p.is_sample AND ${variantAvailableStockSql("v")}<=3) AS "lowStock"`);
     return { counts: result.rows[0], ordersWindowDays: 60 };
   });
 }
@@ -100,6 +103,12 @@ export async function saveAdminProduct(
   return adminDatabase(
     () =>
       database.transaction(async (client) => {
+        // Serialize catalogue composition edits, including mode changes to a
+        // physical SKU referenced by another product. Checkout still locks only
+        // the selected variants and their physical inventory in UUID order.
+        await client.query(
+          "SELECT pg_advisory_xact_lock(hashtextextended('arabian:catalogue-composition',0))",
+        );
         const brand = await client.query(
           "SELECT id,active FROM brands WHERE id=$1 FOR SHARE",
           [product.brandId],
@@ -112,7 +121,7 @@ export async function saveAdminProduct(
         const id = product.id ?? randomUUID();
         if (product.id) {
           const current = await client.query(
-            "SELECT id,slug,xmin::text AS revision FROM products WHERE id=$1 FOR UPDATE",
+            "SELECT id,slug,xmin::text AS revision FROM products WHERE id=$1 FOR NO KEY UPDATE",
             [id],
           );
           if (!current.rows[0]) throw new AdminError("NOT_FOUND", 404);
@@ -137,15 +146,16 @@ export async function saveAdminProduct(
           product.badge ? JSON.stringify(product.badge) : null,
           product.featured,
           product.isSample,
+          JSON.stringify(product.gifting),
         ];
         if (product.id) {
           await client.query(
-            `UPDATE products SET slug=$2,name=$3::jsonb,description=$4::jsonb,story=$5::jsonb,brand_id=$6,category=$7,status=$8,image=$9,gallery=$10::jsonb,specs=$11::jsonb,notes=$12::jsonb,badge=$13::jsonb,featured=$14,is_sample=$15,updated_at=now() WHERE id=$1`,
+            `UPDATE products SET name=$3::jsonb,description=$4::jsonb,story=$5::jsonb,brand_id=$6,category=$7,status=$8,image=$9,gallery=$10::jsonb,specs=$11::jsonb,notes=$12::jsonb,badge=$13::jsonb,featured=$14,is_sample=$15,gifting=$16::jsonb,updated_at=now() WHERE id=$1 AND slug=$2`,
             values,
           );
         } else {
           await client.query(
-            `INSERT INTO products(id,slug,name,description,story,brand_id,category,status,image,gallery,specs,notes,badge,featured,is_sample) VALUES($1,$2,$3::jsonb,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15)`,
+            `INSERT INTO products(id,slug,name,description,story,brand_id,category,status,image,gallery,specs,notes,badge,featured,is_sample,gifting) VALUES($1,$2,$3::jsonb,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15,$16::jsonb)`,
             values,
           );
         }
@@ -155,16 +165,31 @@ export async function saveAdminProduct(
           next: unknown;
         }[] = [];
         // All inventory writers lock existing variants in UUID order.
-        const variants = [...product.variants].sort((left, right) =>
-          (left.id ?? "~")
-            .toLowerCase()
-            .localeCompare((right.id ?? "~").toLowerCase()),
-        );
+        const variants = product.variants
+          .map((variant) => ({
+            ...variant,
+            persistedId: variant.id ?? randomUUID(),
+          }))
+          .sort((left, right) =>
+            (left.id ?? "~")
+              .toLowerCase()
+              .localeCompare((right.id ?? "~").toLowerCase()),
+          );
         for (const variant of variants) {
-          const variantId = variant.id ?? randomUUID();
+          const variantId = variant.persistedId;
+          if (variant.inventoryMode === "components") {
+            const referenced = await client.query(
+              "SELECT 1 FROM variant_components WHERE component_variant_id=$1 LIMIT 1",
+              [variantId],
+            );
+            if (referenced.rows.length)
+              throw new AdminError("INVALID_INPUT", 400);
+          }
           if (variant.id) {
             const current = await client.query(
-              "SELECT stock_on_hand,stock_reserved,price_minor,active,xmin::text AS revision FROM variants WHERE id=$1 AND product_id=$2 FOR UPDATE",
+              `SELECT stock_on_hand,stock_reserved,price_minor,active,attributes,inventory_mode,sold_individually,xmin::text AS revision,
+                (SELECT jsonb_agg(jsonb_build_object('variantId',component_variant_id,'quantity',quantity) ORDER BY component_variant_id) FROM variant_components WHERE parent_variant_id=variants.id) AS components
+                FROM variants WHERE id=$1 AND product_id=$2 FOR NO KEY UPDATE`,
               [variantId, id],
             );
             if (!current.rows[0]) throw new AdminError("INVALID_INPUT", 400);
@@ -173,7 +198,7 @@ export async function saveAdminProduct(
             if (variant.stockOnHand < Number(current.rows[0].stock_reserved))
               throw new AdminError("RESERVED_STOCK", 409);
             await client.query(
-              "UPDATE variants SET sku=$3,label=$4::jsonb,price_minor=$5,stock_on_hand=$6,active=$7,updated_at=now() WHERE id=$1 AND product_id=$2",
+              "UPDATE variants SET sku=$3,label=$4::jsonb,price_minor=$5,stock_on_hand=$6,active=$7,attributes=$8::jsonb,inventory_mode=$9,sold_individually=$10,updated_at=now() WHERE id=$1 AND product_id=$2",
               [
                 variantId,
                 id,
@@ -182,6 +207,9 @@ export async function saveAdminProduct(
                 variant.priceMinor,
                 variant.stockOnHand,
                 variant.active,
+                JSON.stringify(variant.attributes),
+                variant.inventoryMode,
+                variant.soldIndividually,
               ],
             );
             adjustments.push({
@@ -191,11 +219,15 @@ export async function saveAdminProduct(
                 priceMinor: variant.priceMinor,
                 stockOnHand: variant.stockOnHand,
                 active: variant.active,
+                attributes: variant.attributes,
+                inventoryMode: variant.inventoryMode,
+                soldIndividually: variant.soldIndividually,
+                components: variant.components,
               },
             });
           } else {
             await client.query(
-              "INSERT INTO variants(id,product_id,sku,label,price_minor,stock_on_hand,stock_reserved,active) VALUES($1,$2,$3,$4::jsonb,$5,$6,0,$7)",
+              "INSERT INTO variants(id,product_id,sku,label,price_minor,stock_on_hand,stock_reserved,active,attributes,inventory_mode,sold_individually) VALUES($1,$2,$3,$4::jsonb,$5,$6,0,$7,$8::jsonb,$9,$10)",
               [
                 variantId,
                 id,
@@ -204,6 +236,9 @@ export async function saveAdminProduct(
                 variant.priceMinor,
                 variant.stockOnHand,
                 variant.active,
+                JSON.stringify(variant.attributes),
+                variant.inventoryMode,
+                variant.soldIndividually,
               ],
             );
             adjustments.push({
@@ -213,9 +248,66 @@ export async function saveAdminProduct(
                 priceMinor: variant.priceMinor,
                 stockOnHand: variant.stockOnHand,
                 active: variant.active,
+                attributes: variant.attributes,
+                inventoryMode: variant.inventoryMode,
+                soldIndividually: variant.soldIndividually,
+                components: variant.components,
               },
             });
           }
+        }
+        // Resolve SKUs only after every submitted variant exists. Components
+        // must be physical, so nested sets and cycles are rejected atomically.
+        for (const variant of variants) {
+          const resolved = new Set<string>();
+          const components: { variantId: string; quantity: number }[] = [];
+          for (const reference of variant.components ?? []) {
+            const found = await client.query(
+              `SELECT v.id,v.inventory_mode,v.active,p.status,p.is_sample,b.active AS brand_active
+                FROM variants v JOIN products p ON p.id=v.product_id JOIN brands b ON b.id=p.brand_id
+                WHERE ${reference.variantId ? "v.id=$1::uuid" : "v.sku=$1"}`,
+              [reference.variantId ?? reference.sku],
+            );
+            const component = found.rows[0];
+            if (
+              !component ||
+              component.id === variant.persistedId ||
+              component.inventory_mode !== "standalone" ||
+              resolved.has(component.id) ||
+              (product.status === "ACTIVE" &&
+                !product.isSample &&
+                variant.active &&
+                (!component.active ||
+                  component.status !== "ACTIVE" ||
+                  component.is_sample ||
+                  !component.brand_active))
+            )
+              throw new AdminError("INVALID_INPUT", 400);
+            resolved.add(component.id);
+            components.push({
+              variantId: component.id,
+              quantity: reference.quantity,
+            });
+          }
+          await client.query(
+            "DELETE FROM variant_components WHERE parent_variant_id=$1",
+            [variant.persistedId],
+          );
+          for (const component of components)
+            await client.query(
+              "INSERT INTO variant_components(parent_variant_id,component_variant_id,quantity) VALUES($1,$2,$3)",
+              [variant.persistedId, component.variantId, component.quantity],
+            );
+        }
+        if (product.status === "ACTIVE" && !product.isSample) {
+          // An omitted existing option remains in the catalogue. Check the
+          // persisted set as well as the submitted options before publishing.
+          const prices = await client.query(
+            "SELECT count(*)::int AS active_count,count(*) FILTER(WHERE sold_individually AND price_minor<=0)::int AS unpriced_count FROM variants WHERE product_id=$1 AND active=true",
+            [id],
+          );
+          if (!prices.rows[0].active_count || prices.rows[0].unpriced_count)
+            throw new AdminError("INVALID_INPUT", 400);
         }
         await writeAudit(
           client,
@@ -226,6 +318,7 @@ export async function saveAdminProduct(
             status: product.status,
             brandId: product.brandId,
             isSample: product.isSample,
+            gifting: product.gifting,
             variants: adjustments,
           },
         );
@@ -331,11 +424,15 @@ export async function getAdminOrder(id: string) {
   return adminDatabase(async () => {
     const [order, items] = await Promise.all([
       query(
-        `SELECT id,order_number AS "orderNumber",customer_name AS "customerName",email,phone,status,fulfillment_status AS "fulfillmentStatus",reservation_status AS "reservationStatus",payment_review_reason AS "paymentReviewReason",refunded_minor AS "refundedMinor",refund_pending_minor AS "refundPendingMinor",payment_intent_id AS "paymentIntentId",shipping_address AS "shippingAddress",gift_note AS "giftNote",subtotal_minor AS "subtotalMinor",shipping_minor AS "shippingMinor",tax_minor AS "taxMinor",total_minor AS "totalMinor",currency,created_at AS "createdAt",paid_at AS "paidAt",fulfilled_at AS "fulfilledAt" FROM orders WHERE id=$1`,
+        `SELECT id,order_number AS "orderNumber",customer_name AS "customerName",email,phone,status,fulfillment_status AS "fulfillmentStatus",reservation_status AS "reservationStatus",payment_review_reason AS "paymentReviewReason",refunded_minor AS "refundedMinor",refund_pending_minor AS "refundPendingMinor",refund_approved_minor AS "refundApprovedMinor",payment_intent_id AS "paymentIntentId",payment_session_id AS "paymentSessionId",reconcile_attempts AS "reconcileAttempts",reconcile_after AS "reconcileAfter",reconcile_last_error AS "reconcileLastError",shipping_address AS "shippingAddress",gift_note AS "giftNote",subtotal_minor AS "subtotalMinor",shipping_minor AS "shippingMinor",tax_minor AS "taxMinor",prices_include_tax AS "pricesIncludeTax",tax_rate_bps AS "taxRateBps",total_minor AS "totalMinor",currency,created_at AS "createdAt",paid_at AS "paidAt",fulfilled_at AS "fulfilledAt" FROM orders WHERE id=$1`,
         [id],
       ),
       query(
-        `SELECT id,product_name AS "productName",variant_label AS "variantLabel",sku,quantity,unit_price_minor AS "unitPriceMinor" FROM order_items WHERE order_id=$1 ORDER BY id`,
+        `SELECT oi.id,oi.product_name AS "productName",oi.variant_label AS "variantLabel",oi.sku,oi.quantity,oi.unit_price_minor AS "unitPriceMinor",oi.variant_attributes AS attributes,
+          COALESCE((SELECT jsonb_agg(jsonb_build_object('variantId',c.variant_id,'productId',c.product_id,'sku',c.sku,
+            'productName',c.product_name,'variantLabel',c.variant_label,'attributes',c.variant_attributes,'quantity',c.quantity_per_set) ORDER BY c.variant_id)
+            FROM order_item_components c WHERE c.order_item_id=oi.id),'[]'::jsonb) AS components
+          FROM order_items oi WHERE oi.order_id=$1 ORDER BY oi.id`,
         [id],
       ),
     ]);

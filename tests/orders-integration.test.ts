@@ -14,6 +14,10 @@ import type {
   PaymentRefundState,
 } from "../src/lib/commerce/payments";
 import type { CheckoutInput } from "../src/lib/commerce/types";
+import {
+  beginCheckoutAttempt,
+  recordCheckoutOrder,
+} from "../src/lib/checkout-attempt";
 
 const variantId = "20000000-0000-4000-8000-000000000001";
 const productId = "10000000-0000-4000-8000-000000000001";
@@ -81,11 +85,32 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
   let paymentCalls = 0;
   let failPayment = false;
   let rejectPayment = false;
-  const failedLookups = new Set<string>();
+  const failedSessionReads = new Set<string>();
   const lookups: string[] = [];
   const payment = {
     async getRefundState() {
       return structuredClone(refundState);
+    },
+    async getRefundStateForIntent(
+      paymentIntentId: string,
+    ): Promise<PaymentRefundState> {
+      if (refundState) return structuredClone(refundState);
+      const session = [...sessions.values()].find(
+        (value) => value.payment_intent === paymentIntentId,
+      );
+      if (!session) throw new CommerceError("PROVIDER_UNAVAILABLE");
+      return {
+        chargeId: "ch_test123",
+        paymentIntentId,
+        orderId: session.metadata.order_id!,
+        amountMinor: session.amount_total!,
+        refundedMinor: 0,
+        pendingMinor: 0,
+        failed: false,
+        disputed: false,
+        currency: "aed",
+        livemode: false,
+      };
     },
     async create(order: PaymentOrder) {
       paymentCalls++;
@@ -109,7 +134,7 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
     },
     async get(id: string) {
       lookups.push(id);
-      if (failedLookups.has(id))
+      if (failedSessionReads.has(id))
         throw new CommerceError("PROVIDER_UNAVAILABLE");
       return structuredClone(sessions.get(id)!);
     },
@@ -166,25 +191,31 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
     failPayment = false;
     rejectPayment = false;
     refundState = null;
-    failedLookups.clear();
+    failedSessionReads.clear();
     lookups.length = 0;
   }
-  async function paidEvent(orderId: string, eventId = "evt_paid") {
+  async function paidEvent(
+    orderId: string,
+    eventId = "evt_paid",
+    updateProcessor = false,
+  ) {
     const session = [...sessions.values()].find(
       (value) => value.metadata.order_id === orderId,
     )!;
+    const paid = {
+      ...session,
+      status: "complete",
+      payment_status: "paid",
+      payment_intent: "pi_test123",
+      url: null,
+    };
+    if (updateProcessor) sessions.set(session.id, paid);
     return {
       id: eventId,
       type: "checkout.session.completed",
       livemode: false,
       data: {
-        object: {
-          ...session,
-          status: "complete",
-          payment_status: "paid",
-          payment_intent: "pi_test123",
-          url: null,
-        },
+        object: paid,
       },
     };
   }
@@ -427,7 +458,7 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
       ]);
       for (let i = 0; i < 55; i++) await service.createCheckout(await input());
       const first = [...sessions.keys()][0];
-      failedLookups.add(first);
+      failedSessionReads.add(first);
       await pg.query(
         "UPDATE orders SET reserved_until=now()-interval '1 hour'",
       );
@@ -453,9 +484,9 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
         failed: 0,
       });
 
-      failedLookups.clear();
+      failedSessionReads.clear();
       await pg.query(
-        "UPDATE orders SET reconciliation_attempted_at=now()-interval '3 minutes' WHERE status='pending_payment'",
+        "UPDATE orders SET reconcile_after=now()-interval '1 second',reconcile_lease_until=NULL,reconcile_lease_token=NULL WHERE status='pending_payment'",
       );
       assert.deepEqual(await service.reconcilePendingOrders(50), {
         checked: 1,
@@ -545,6 +576,399 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
       assert.equal(order.refundedMinor, 11500);
       assert.equal(order.fulfillmentStatus, "cancelled");
       assert.deepEqual(await stock(), { stock_on_hand: 1, stock_reserved: 0 });
+    },
+  );
+
+  await t.test(
+    "an explicit new purchase after each terminal state creates a fresh order",
+    async () => {
+      for (const terminal of ["cancelled", "expired", "paid"] as const) {
+        await reset();
+        const request = await input();
+        const first = await service.createCheckout(request);
+        if (terminal === "cancelled") await service.cancelOrder(first.orderId);
+        else if (terminal === "paid")
+          await service.processPaymentEvent(
+            await paidEvent(first.orderId),
+            false,
+          );
+        else {
+          const session = [...sessions.values()][0];
+          const expired = await payment.expire(session.id);
+          await service.processPaymentEvent(
+            {
+              id: "evt_expired",
+              type: "checkout.session.expired",
+              livemode: false,
+              data: { object: expired },
+            },
+            false,
+          );
+        }
+        const attempt = recordCheckoutOrder(
+          { fingerprint: "a".repeat(64), key: request.idempotencyKey },
+          first.orderId,
+          terminal,
+        );
+        const next = beginCheckoutAttempt(
+          attempt.fingerprint,
+          attempt,
+          randomUUID,
+        );
+        const fresh = await input();
+        const second = await service.createCheckout({
+          ...fresh,
+          idempotencyKey: next.key,
+        });
+        assert.notEqual(first.orderId, second.orderId);
+        assert.equal(second.status, "pending_payment");
+        assert.equal(paymentCalls, 2);
+      }
+    },
+  );
+
+  await t.test(
+    "zero-priced persisted options are unavailable even when delivery covers the gateway minimum",
+    async () => {
+      await reset();
+      await pg.query("UPDATE variants SET price_minor=0 WHERE id=$1", [
+        variantId,
+      ]);
+      await assert.rejects(input(), isCode("CART_CHANGED"));
+      assert.deepEqual(await stock(), { stock_on_hand: 2, stock_reserved: 0 });
+    },
+  );
+
+  const review = {
+    note: "Verified the original checkout in the payment account.",
+    approvePartialRefund: false,
+  };
+  await t.test(
+    "owner recovery verifies an unlinked session and settles paid or expired stock exactly once",
+    async () => {
+      for (const state of ["paid", "expired"] as const) {
+        await reset();
+        const checkout = await service.createCheckout(await input());
+        const session = [...sessions.values()][0];
+        await pg.query(
+          "UPDATE orders SET status='payment_review',payment_review_reason='session_unconfirmed',payment_session_id=NULL,checkout_url=NULL WHERE id=$1",
+          [checkout.orderId],
+        );
+        if (state === "paid")
+          await paidEvent(checkout.orderId, "evt_paid", true);
+        else await payment.expire(session.id);
+        const result = await service.reviewPayment(checkout.orderId, {
+          ...review,
+          paymentSessionId: session.id,
+        });
+        assert.equal(result.status, state);
+        assert.deepEqual(await stock(), {
+          stock_on_hand: state === "paid" ? 1 : 2,
+          stock_reserved: 0,
+        });
+        const audit = (
+          await pg.query<{ details: Record<string, unknown> }>(
+            "SELECT details FROM audit_log WHERE action='order.payment_review_resolved' AND entity_id=$1",
+            [checkout.orderId],
+          )
+        ).rows[0];
+        assert.equal(audit.details.note, review.note);
+        if (state === "paid") {
+          await service.reviewPayment(checkout.orderId, review);
+          assert.deepEqual(await stock(), {
+            stock_on_hand: 1,
+            stock_reserved: 0,
+          });
+        }
+      }
+    },
+  );
+
+  await t.test(
+    "review never accepts another order's session or releases a still uncertain reservation",
+    async () => {
+      await reset();
+      const checkout = await service.createCheckout(await input());
+      const session = [...sessions.values()][0];
+      await pg.query(
+        "UPDATE orders SET status='payment_review',payment_review_reason='session_unconfirmed',payment_session_id=NULL WHERE id=$1",
+        [checkout.orderId],
+      );
+      sessions.set(session.id, {
+        ...session,
+        client_reference_id: randomUUID(),
+      });
+      await assert.rejects(
+        service.reviewPayment(checkout.orderId, {
+          ...review,
+          paymentSessionId: session.id,
+        }),
+        isCode("INVALID_TRANSITION"),
+      );
+      assert.deepEqual(await stock(), { stock_on_hand: 2, stock_reserved: 1 });
+      sessions.set(session.id, {
+        ...session,
+        status: "complete",
+        payment_status: "unpaid",
+        url: null,
+      });
+      assert.equal(
+        (
+          await service.reviewPayment(checkout.orderId, {
+            ...review,
+            paymentSessionId: session.id,
+          })
+        ).status,
+        "payment_review",
+      );
+      assert.deepEqual(await stock(), { stock_on_hand: 2, stock_reserved: 1 });
+    },
+  );
+
+  await t.test(
+    "resolved failed refunds restore paid status and an approved partial refund survives duplicate events",
+    async () => {
+      await reset();
+      const checkout = await service.createCheckout(await input());
+      await service.processPaymentEvent(
+        await paidEvent(checkout.orderId, "evt_paid", true),
+        false,
+      );
+      refundState = {
+        chargeId: "ch_test123",
+        paymentIntentId: "pi_test123",
+        orderId: checkout.orderId,
+        amountMinor: 11500,
+        refundedMinor: 0,
+        pendingMinor: 500,
+        failed: false,
+        currency: "aed",
+        livemode: false,
+      };
+      const event = (id: string) => ({
+        id,
+        type: "refund.updated",
+        livemode: false,
+        data: { object: { charge: "ch_test123" } },
+      });
+      await service.processPaymentEvent(event("evt_pending_refund"), false);
+      assert.equal(
+        (await service.getPublicOrder(checkout.orderId, checkout.accessToken))
+          .status,
+        "payment_review",
+      );
+      refundState.pendingMinor = 0;
+      refundState.failed = true;
+      assert.equal(
+        (await service.reviewPayment(checkout.orderId, review)).status,
+        "paid",
+      );
+      refundState.failed = false;
+      refundState.refundedMinor = 500;
+      await service.processPaymentEvent(event("evt_partial_refund"), false);
+      assert.equal(
+        (await service.reviewPayment(checkout.orderId, review)).status,
+        "payment_review",
+      );
+      assert.equal(
+        (
+          await service.reviewPayment(checkout.orderId, {
+            ...review,
+            note: "Approved the shipping price adjustment; ship every listed item.",
+            approvePartialRefund: true,
+          })
+        ).status,
+        "paid",
+      );
+      await service.processPaymentEvent(
+        event("evt_duplicate_current_refund"),
+        false,
+      );
+      assert.equal(
+        (await service.getPublicOrder(checkout.orderId, checkout.accessToken))
+          .status,
+        "paid",
+      );
+      refundState.refundedMinor = 700;
+      await service.processPaymentEvent(event("evt_additional_refund"), false);
+      assert.equal(
+        (await service.getPublicOrder(checkout.orderId, checkout.accessToken))
+          .status,
+        "payment_review",
+      );
+      refundState.pendingMinor = 100;
+      await assert.rejects(
+        service.reviewPayment(checkout.orderId, {
+          ...review,
+          approvePartialRefund: true,
+        }),
+        isCode("INVALID_TRANSITION"),
+      );
+      assert.deepEqual(await stock(), { stock_on_hand: 1, stock_reserved: 0 });
+    },
+  );
+
+  await t.test(
+    "review keeps mismatched references quarantined and never approves a disputed charge",
+    async () => {
+      await reset();
+      const checkout = await service.createCheckout(await input());
+      await service.processPaymentEvent(
+        await paidEvent(checkout.orderId, "evt_paid", true),
+        false,
+      );
+      await pg.query(
+        "UPDATE orders SET status='payment_review',payment_review_reason='payment_mismatch' WHERE id=$1",
+        [checkout.orderId],
+      );
+      assert.equal(
+        (await service.reviewPayment(checkout.orderId, review)).status,
+        "payment_review",
+      );
+      refundState = {
+        chargeId: "ch_test123",
+        paymentIntentId: "pi_test123",
+        orderId: checkout.orderId,
+        amountMinor: 11500,
+        refundedMinor: 500,
+        pendingMinor: 0,
+        failed: false,
+        disputed: true,
+        currency: "aed",
+        livemode: false,
+      };
+      await pg.query(
+        "UPDATE orders SET payment_review_reason='partial_refund' WHERE id=$1",
+        [checkout.orderId],
+      );
+      await assert.rejects(
+        service.reviewPayment(checkout.orderId, {
+          ...review,
+          approvePartialRefund: true,
+        }),
+        isCode("INVALID_TRANSITION"),
+      );
+      assert.equal(
+        (await service.reviewPayment(checkout.orderId, review)).status,
+        "payment_review",
+      );
+    },
+  );
+
+  await t.test(
+    "failed reconciliation backs off so later valid expiries are processed",
+    async () => {
+      await reset();
+      const first = await service.createCheckout(await input());
+      const second = await service.createCheckout(await input());
+      const firstSession = [...sessions.values()].find(
+        (session) => session.metadata.order_id === first.orderId,
+      )!;
+      failedSessionReads.add(firstSession.id);
+      await pg.query(
+        "UPDATE orders SET reserved_until=now()-interval '1 hour',reconcile_after=now()-interval '1 hour'",
+      );
+      await pg.query(
+        "UPDATE orders SET reconcile_after=now()-interval '2 hours' WHERE id=$1",
+        [first.orderId],
+      );
+      assert.deepEqual(await service.reconcilePendingOrders(1), {
+        checked: 1,
+        failed: 1,
+      });
+      const deferred = (
+        await pg.query<{
+          reconcile_attempts: number;
+          deferred: boolean;
+          reconcile_last_error: string;
+          reconcile_lease_token: string | null;
+        }>(
+          "SELECT reconcile_attempts,reconcile_after>now() AS deferred,reconcile_last_error,reconcile_lease_token FROM orders WHERE id=$1",
+          [first.orderId],
+        )
+      ).rows[0];
+      assert.equal(deferred.reconcile_attempts, 1);
+      assert.equal(deferred.deferred, true);
+      assert.equal(deferred.reconcile_last_error, "PROVIDER_UNAVAILABLE");
+      assert.equal(deferred.reconcile_lease_token, null);
+      assert.deepEqual(await service.reconcilePendingOrders(1), {
+        checked: 1,
+        failed: 0,
+      });
+      assert.equal(
+        (await service.getPublicOrder(second.orderId, second.accessToken))
+          .status,
+        "expired",
+      );
+      assert.deepEqual(await stock(), { stock_on_hand: 2, stock_reserved: 1 });
+    },
+  );
+
+  await t.test(
+    "inclusive tax mode and rate are preserved in the order after settings change",
+    async () => {
+      await reset();
+      const original = (
+        await database.query(
+          "SELECT value FROM commerce_settings WHERE key='checkout'",
+        )
+      ).rows[0].value;
+      try {
+        await database.query(
+          "UPDATE commerce_settings SET value=$1::jsonb WHERE key='checkout'",
+          [JSON.stringify({ ...original, pricesIncludeTax: true })],
+        );
+        await database.query(
+          "UPDATE variants SET price_minor=10500 WHERE id=$1",
+          [variantId],
+        );
+        const request = await input();
+        const checkout = await service.createCheckout(request);
+        const stored = (
+          await database.query(
+            "SELECT prices_include_tax,tax_rate_bps,subtotal_minor,shipping_minor,tax_minor,total_minor FROM orders WHERE id=$1",
+            [checkout.orderId],
+          )
+        ).rows[0];
+        assert.equal(stored.prices_include_tax, true);
+        assert.equal(stored.tax_rate_bps, 500);
+        assert.equal(Number(stored.subtotal_minor), 10500);
+        assert.equal(Number(stored.tax_minor), 500);
+        assert.equal(Number(stored.total_minor), 11500);
+        await database.query(
+          "UPDATE commerce_settings SET value=$1::jsonb WHERE key='checkout'",
+          [
+            JSON.stringify({
+              ...original,
+              pricesIncludeTax: false,
+              taxRateBps: 0,
+            }),
+          ],
+        );
+        assert.equal(
+          (await service.createCheckout(request)).orderId,
+          checkout.orderId,
+        );
+        const publicOrder = await service.getPublicOrder(
+          checkout.orderId,
+          checkout.accessToken,
+        );
+        assert.equal(publicOrder.pricesIncludeTax, true);
+        assert.equal(publicOrder.taxRateBps, 500);
+        assert.equal(publicOrder.taxMinor, 500);
+        assert.equal(publicOrder.totalMinor, 11500);
+        await assert.rejects(
+          database.query(
+            "UPDATE orders SET total_minor=subtotal_minor+shipping_minor+tax_minor WHERE id=$1",
+            [checkout.orderId],
+          ),
+        );
+      } finally {
+        await database.query(
+          "UPDATE commerce_settings SET value=$1::jsonb WHERE key='checkout'",
+          [JSON.stringify(original)],
+        );
+      }
     },
   );
 

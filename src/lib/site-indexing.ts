@@ -3,6 +3,7 @@ import { cache } from "react";
 import { isDatabaseConfigured, query, type DatabaseClient } from "./db";
 import { hasPublishedSalesPolicies } from "./content-store";
 import { launchReady } from "./site";
+import { variantSellableSql } from "./commerce/inventory";
 
 /** Sold-out real products may stay indexed; drafts and samples cannot launch a store. */
 export async function hasIndexableProducts(
@@ -13,7 +14,7 @@ export async function hasIndexableProducts(
     WHERE p.status='ACTIVE' AND p.is_sample=false AND b.active=true
       AND NULLIF(trim(p.name->>'en'),'') IS NOT NULL
       AND NULLIF(trim(p.name->>'ar'),'') IS NOT NULL
-      AND EXISTS (SELECT 1 FROM variants v WHERE v.product_id=p.id AND v.active=true AND v.price_minor>0)
+      AND EXISTS (SELECT 1 FROM variants v WHERE v.product_id=p.id AND ${variantSellableSql("v")})
   ) AS ready`);
   return result.rows[0]?.ready === true;
 }
@@ -21,13 +22,7 @@ export async function hasIndexableProducts(
 /** Per-render deduplication only: publishing, unpublishing or archiving takes effect immediately. */
 export const isStoreIndexable = cache(async (): Promise<boolean> => {
   if (!launchReady() || !isDatabaseConfigured()) return false;
-  if (!(await hasPublishedSalesPolicies())) return false;
-  try {
-    return await hasIndexableProducts();
-  } catch {
-    console.error(
-      "Arabian SouQ indexing paused: the live catalogue could not be verified.",
-    );
-    return false;
-  }
+  if (!(await hasPublishedSalesPolicies({ strict: true }))) return false;
+  // Temporary storage failures must remain errors, not deliberate noindex.
+  return hasIndexableProducts();
 });

@@ -12,6 +12,16 @@ import { CommerceError } from "./commerce/errors";
 import { minorAmount } from "./commerce/quote";
 import { safeProductSlug } from "./bag-state";
 import { UUID } from "./commerce/validation";
+import {
+  variantAvailableStockSql,
+  variantSellableSql,
+} from "./commerce/inventory";
+import {
+  giftProductTypes,
+  giftRecipients,
+  type GiftProductType,
+  type GiftRecipient,
+} from "./gifting";
 
 export interface CatalogPageOptions {
   locale: Locale;
@@ -20,6 +30,16 @@ export interface CatalogPageOptions {
   query?: string;
   sortKey?: "RELEVANCE" | "TITLE" | "PRICE";
   reverse?: boolean;
+  availableOnly?: boolean;
+  includeSamples?: boolean;
+  includeVariants?: boolean;
+  excludeGiftSets?: boolean;
+  gifting?: {
+    occasion?: "ramadan" | "eid";
+    recipient?: GiftRecipient;
+    productType?: GiftProductType;
+    sizeKnown?: boolean;
+  };
 }
 export interface StoreCatalogPage {
   products: Product[];
@@ -90,6 +110,11 @@ function options(value: CatalogPageOptions) {
     query: filterQuery,
     sortKey = "TITLE",
     reverse = false,
+    availableOnly = false,
+    includeSamples = false,
+    includeVariants = false,
+    excludeGiftSets = false,
+    gifting = {},
   } = value;
   if (
     !isLocale(locale) ||
@@ -99,10 +124,38 @@ function options(value: CatalogPageOptions) {
     (after !== undefined &&
       (typeof after !== "string" || after.length > 1024)) ||
     !["RELEVANCE", "TITLE", "PRICE"].includes(sortKey) ||
-    typeof reverse !== "boolean"
+    typeof reverse !== "boolean" ||
+    typeof availableOnly !== "boolean" ||
+    typeof includeSamples !== "boolean" ||
+    typeof includeVariants !== "boolean" ||
+    typeof excludeGiftSets !== "boolean" ||
+    !gifting ||
+    typeof gifting !== "object" ||
+    Array.isArray(gifting) ||
+    Object.keys(gifting).some(
+      (key) =>
+        !["occasion", "recipient", "productType", "sizeKnown"].includes(key),
+    ) ||
+    (gifting.occasion !== undefined &&
+      gifting.occasion !== "ramadan" &&
+      gifting.occasion !== "eid") ||
+    (gifting.recipient !== undefined &&
+      !giftRecipients.includes(gifting.recipient)) ||
+    (gifting.productType !== undefined &&
+      !giftProductTypes.includes(gifting.productType)) ||
+    (gifting.sizeKnown !== undefined && typeof gifting.sizeKnown !== "boolean")
   )
     throw new CommerceError("INVALID_INPUT");
   const filters = parseCatalogQuery(filterQuery);
+  // Sample browsing is an explicit setup preview. Availability and gifting
+  // requests always require genuine products, even if a caller also opts in.
+  const showSamples =
+    includeSamples &&
+    !availableOnly &&
+    gifting.occasion === undefined &&
+    gifting.recipient === undefined &&
+    gifting.productType === undefined &&
+    gifting.sizeKnown === undefined;
   return {
     locale,
     first,
@@ -110,8 +163,29 @@ function options(value: CatalogPageOptions) {
     filters,
     sort: sortKey === "PRICE" ? "PRICE" : "TITLE",
     reverse,
+    availableOnly,
+    includeSamples: showSamples,
+    includeVariants,
+    excludeGiftSets,
+    gifting,
     fingerprint: createHash("sha256")
-      .update(JSON.stringify({ locale, filters, sortKey, reverse }))
+      .update(
+        JSON.stringify({
+          locale,
+          filters,
+          sortKey,
+          reverse,
+          availableOnly,
+          includeSamples: showSamples,
+          excludeGiftSets,
+          gifting: {
+            occasion: gifting.occasion,
+            recipient: gifting.recipient,
+            productType: gifting.productType,
+            sizeKnown: gifting.sizeKnown,
+          },
+        }),
+      )
       .digest("hex")
       .slice(0, 24),
   };
@@ -128,14 +202,18 @@ function normalized(row: Record<string, any>): Product {
     throw new CommerceError("PROVIDER_UNAVAILABLE");
   const variants = row.variants.map((v: Record<string, any>) => ({
     id: v.id,
+    ...(typeof v.sku === "string" && v.sku ? { sku: v.sku } : {}),
     label: v.label,
     price: minorAmount(v.price_minor) / 100,
     available: Boolean(
-      !row.is_sample &&
-      v.active &&
-      Number(v.stock_on_hand) - Number(v.stock_reserved) > 0,
+      !row.is_sample && v.active && Number(v.available_stock) > 0,
     ),
     commerceVariantId: v.id,
+    attributes: v.attributes ?? {},
+    inventoryMode: v.inventory_mode ?? "standalone",
+    ...(Array.isArray(v.components) && v.components.length
+      ? { components: v.components }
+      : {}),
   }));
   const dto: Product = {
     id: row.id,
@@ -147,7 +225,13 @@ function normalized(row: Record<string, any>): Product {
     brandName: row.brand_name,
     category: row.category,
     price: minorAmount(row.min_price) / 100,
-    priceVaries: minorAmount(row.max_price) !== minorAmount(row.min_price),
+    priceRange: {
+      min: minorAmount(row.min_price) / 100,
+      max: minorAmount(row.max_price ?? row.min_price) / 100,
+    },
+    priceVaries:
+      minorAmount(row.max_price ?? row.min_price) !==
+      minorAmount(row.min_price),
     image: row.image,
     gallery: row.gallery || [],
     specs: row.specs || [],
@@ -156,6 +240,13 @@ function normalized(row: Record<string, any>): Product {
     variants,
     sample: row.is_sample,
     featured: row.featured,
+    gifting: row.gifting
+      ? {
+          ...row.gifting,
+          sizeRequired:
+            row.requires_size === true || row.gifting.sizeRequired === true,
+        }
+      : undefined,
   };
   return dto;
 }
@@ -166,12 +257,30 @@ function previewPage(
   const f = o.filters;
   let offset = 0;
   if (o.after) {
-    const m = /^preview:(\d+)$/.exec(o.after);
-    if (!m || Number(m[1]) > 10000) throw new CommerceError("INVALID_INPUT");
-    offset = Number(m[1]);
+    const m = /^preview:([a-f0-9]{24}):(\d+)$/.exec(o.after);
+    if (!m || m[1] !== o.fingerprint || Number(m[2]) > 10000)
+      throw new CommerceError("INVALID_INPUT");
+    offset = Number(m[2]);
   }
   const filtered = list.filter(
     (p) =>
+      (o.includeSamples || !p.sample) &&
+      (!o.availableOnly ||
+        (!p.sample && p.variants.some((v) => v.available))) &&
+      (!o.excludeGiftSets ||
+        (p.gifting?.productType !== "gift-set" &&
+          p.variants.some(
+            (v) =>
+              v.inventoryMode !== "components" &&
+              (!o.availableOnly || v.available),
+          ))) &&
+      (!o.gifting.occasion ||
+        Boolean(p.gifting?.occasions.includes(o.gifting.occasion))) &&
+      (!o.gifting.recipient ||
+        Boolean(p.gifting?.recipients.includes(o.gifting.recipient))) &&
+      (!o.gifting.productType ||
+        p.gifting?.productType === o.gifting.productType) &&
+      (o.gifting.sizeKnown !== false || !p.gifting?.sizeRequired) &&
       (!f.category || p.category === f.category) &&
       (!f.brand || p.brand === f.brand) &&
       p.variants.some(
@@ -206,13 +315,57 @@ function previewPage(
   const page = filtered.slice(offset, offset + o.first),
     next = offset + page.length;
   return {
-    products: page,
+    products: page.map(unavailableSample),
     pageInfo: {
       hasNextPage: next < filtered.length,
-      endCursor: page.length ? "preview:" + next : null,
+      endCursor: page.length ? `preview:${o.fingerprint}:${next}` : null,
     },
   };
 }
+function unavailableSample(product: Product): Product {
+  return product.sample
+    ? {
+        ...product,
+        variants: product.variants.map((variant) => ({
+          ...variant,
+          available: false,
+        })),
+      }
+    : product;
+}
+function catalogVariantSql(alias: string, excludeGiftSets = false) {
+  return `${variantSellableSql(alias)}${excludeGiftSets ? ` AND ${alias}.inventory_mode='standalone'` : ""}`;
+}
+function variantProjection(
+  parent: "page" | "p",
+  full: boolean,
+  excludeGiftSets = false,
+) {
+  return `coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.sku,v.label,v.price_minor,v.active,v.attributes,v.inventory_mode,
+    ${variantAvailableStockSql("v")} AS available_stock${
+      full
+        ? `,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('variantId',cv.id,'productId',cv.product_id,'sku',cv.sku,
+      'productName',cp.name,'variantLabel',cv.label,'attributes',cv.attributes,'quantity',vc.quantity) ORDER BY cv.id)
+      FROM variant_components vc JOIN variants cv ON cv.id=vc.component_variant_id JOIN products cp ON cp.id=cv.product_id
+      WHERE vc.parent_variant_id=v.id),'[]'::jsonb) AS components`
+        : ""
+    }
+    FROM variants v WHERE v.product_id=${parent}.id AND ${catalogVariantSql("v", excludeGiftSets)}
+    ORDER BY ${full ? "v.created_at,v.id" : `(${variantAvailableStockSql("v")}>0) DESC,v.price_minor,v.id`}
+    LIMIT ${full ? "2001" : "1"})x),'[]'::jsonb) AS variants`;
+}
+const pricingSql = (
+  excludeGiftSets = false,
+) => `SELECT COALESCE(min(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),min(v.price_minor)) AS min_price,
+  COALESCE(max(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),max(v.price_minor)) AS max_price
+  FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}`;
+// A set containing a merchant-marked sized garment needs the recipient's size
+// even if its own discovery checkbox was missed or a component changed later.
+const requiresSizeSql = `(COALESCE(p.gifting->>'sizeRequired','false')='true' OR EXISTS(
+  SELECT 1 FROM variants sv JOIN variant_components sc ON sc.parent_variant_id=sv.id
+  JOIN variants cv ON cv.id=sc.component_variant_id JOIN products cp ON cp.id=cv.product_id
+  WHERE sv.product_id=p.id AND ${variantSellableSql("sv")} AND sv.inventory_mode='components' AND cp.gifting->>'sizeRequired'='true'))`;
 export function createStoreCatalog(
   database: DatabaseClient = { query },
   configured: () => boolean = isDatabaseConfigured,
@@ -233,7 +386,28 @@ export function createStoreCatalog(
       "b.active=true",
       "p.category=ANY(" + param(categories.map((c) => c.id)) + "::text[])",
     ];
+    if (!o.includeSamples) conditions.push("p.is_sample=false");
     const f = o.filters;
+    if (o.availableOnly)
+      conditions.push(
+        `EXISTS(SELECT 1 FROM variants av WHERE av.product_id=p.id AND ${catalogVariantSql("av", o.excludeGiftSets)} AND ${variantAvailableStockSql("av")}>0)`,
+      );
+    if (o.excludeGiftSets)
+      conditions.push("p.gifting->>'productType' IS DISTINCT FROM 'gift-set'");
+    if (o.gifting.occasion)
+      conditions.push(
+        `p.gifting->'occasions' @> ${param(JSON.stringify([o.gifting.occasion]))}::jsonb`,
+      );
+    if (o.gifting.recipient)
+      conditions.push(
+        `p.gifting->'recipients' @> ${param(JSON.stringify([o.gifting.recipient]))}::jsonb`,
+      );
+    if (o.gifting.productType)
+      conditions.push(
+        `p.gifting->>'productType'=${param(o.gifting.productType)}`,
+      );
+    if (o.gifting.sizeKnown === false)
+      conditions.push(`NOT ${requiresSizeSql}`);
     if (f.category) conditions.push("p.category=" + param(f.category));
     if (f.brand) conditions.push("p.brand_id=" + param(f.brand));
     for (const term of f.terms) {
@@ -242,7 +416,13 @@ export function createStoreCatalog(
         `(p.name->>'en' ILIKE ${p} OR p.name->>'ar' ILIKE ${p} OR p.description->>'en' ILIKE ${p} OR p.description->>'ar' ILIKE ${p} OR b.name->>'en' ILIKE ${p} OR b.name->>'ar' ILIKE ${p})`,
       );
     }
-    const price = ["fv.product_id=p.id", "fv.active=true"];
+    const price = [
+      "fv.product_id=p.id",
+      catalogVariantSql("fv", o.excludeGiftSets),
+      // A sold-out cheap option must not put an available expensive item into
+      // a lower budget edit. Fully sold-out products retain their real prices.
+      `(${variantAvailableStockSql("fv")}>0 OR NOT EXISTS(SELECT 1 FROM variants av WHERE av.product_id=p.id AND ${catalogVariantSql("av", o.excludeGiftSets)} AND ${variantAvailableStockSql("av")}>0))`,
+    ];
     if (f.min !== undefined)
       price.push(
         "fv.price_minor" + (f.minExclusive ? ">" : ">=") + param(f.min),
@@ -282,12 +462,12 @@ export function createStoreCatalog(
     const direction = o.reverse ? "DESC" : "ASC";
     const rows = await database.query(
       `WITH eligible AS (
-   SELECT p.*,b.name AS brand_name,prices.min_price,prices.max_price
+   SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,${requiresSizeSql} AS requires_size
    FROM products p JOIN brands b ON b.id=p.brand_id
-   CROSS JOIN LATERAL (SELECT min(v.price_minor) AS min_price,max(v.price_minor) AS max_price FROM variants v WHERE v.product_id=p.id AND v.active=true) prices
+   JOIN LATERAL (${pricingSql(o.excludeGiftSets)}) pricing ON pricing.min_price IS NOT NULL
    WHERE ${conditions.join(" AND ")}
   ), page AS (SELECT * FROM eligible ${cursorWhere} ORDER BY ${sortValue} ${direction},id ${direction} LIMIT ${param(o.first + 1)})
-  SELECT page.*,coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.label,v.price_minor,v.stock_on_hand,v.stock_reserved,v.active FROM variants v WHERE v.product_id=page.id AND v.active=true ORDER BY (v.stock_on_hand-v.stock_reserved>0) DESC,v.price_minor,v.id LIMIT 1)x),'[]'::jsonb) AS variants
+  SELECT page.*,${variantProjection("page", o.includeVariants, o.excludeGiftSets)}
   FROM page ORDER BY ${sortValue} ${direction},id ${direction}`,
       values,
     );
@@ -321,16 +501,18 @@ export function createStoreCatalog(
     locale: Locale,
   ): Promise<Product | null> {
     if (!isLocale(locale)) throw new CommerceError("INVALID_INPUT");
-    // A malformed public handle is a missing resource, not a server failure.
+    // A malformed public path is a missing resource, not a storefront crash.
     if (!safeProductSlug(slug)) return null;
-    if (!configured())
-      return previewProducts.find((p) => p.slug === slug) || null;
+    if (!configured()) {
+      const product = previewProducts.find((p) => p.slug === slug);
+      return product ? unavailableSample(product) : null;
+    }
     const result = await database.query(
-      `SELECT p.*,b.name AS brand_name,prices.min_price,prices.max_price,
-   coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.label,v.price_minor,v.stock_on_hand,v.stock_reserved,v.active FROM variants v WHERE v.product_id=p.id AND v.active=true ORDER BY v.created_at,v.id LIMIT 2001)x),'[]'::jsonb) AS variants
+      `SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,${requiresSizeSql} AS requires_size,
+   ${variantProjection("p", true)}
    FROM products p JOIN brands b ON b.id=p.brand_id
-   CROSS JOIN LATERAL (SELECT min(v.price_minor) AS min_price,max(v.price_minor) AS max_price FROM variants v WHERE v.product_id=p.id AND v.active=true) prices
-   WHERE p.slug=$1 AND p.status='ACTIVE' AND b.active=true AND p.category=ANY($2::text[]) AND EXISTS(SELECT 1 FROM variants v WHERE v.product_id=p.id AND v.active=true)`,
+   JOIN LATERAL (${pricingSql()}) pricing ON pricing.min_price IS NOT NULL
+   WHERE p.slug=$1 AND p.status='ACTIVE' AND b.active=true AND p.category=ANY($2::text[])`,
       [slug, categories.map((c) => c.id)],
     );
     return result.rows[0] ? normalized(result.rows[0]) : null;

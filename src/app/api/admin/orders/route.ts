@@ -7,10 +7,15 @@ import {
 } from "@/lib/admin/http";
 import { getAdminOrder, listAdminOrders } from "@/lib/admin/native";
 import { parseListParams, parseOrderAction } from "@/lib/admin/validation";
-import { cancelOrder, updateFulfillment } from "@/lib/commerce/orders";
+import {
+  cancelOrder,
+  reviewPayment,
+  updateFulfillment,
+} from "@/lib/commerce/orders";
 import { AdminError } from "@/lib/admin/errors";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 export async function GET(request: Request) {
   try {
     await requireAdminRequest(request);
@@ -29,12 +34,16 @@ export async function POST(request: Request) {
   try {
     requireAdminOrigin(request);
     await requireAdminRequest(request);
-    const { orderId, action } = parseOrderAction(await readAdminJson(request));
+    const { orderId, action, review } = parseOrderAction(
+      await readAdminJson(request),
+    );
     return adminResponse({
       order:
         action === "cancel"
           ? await cancelOrder(orderId, "owner")
-          : await updateFulfillment(orderId, action, "owner"),
+          : action === "review_payment"
+            ? await reviewPayment(orderId, review!, "owner")
+            : await updateFulfillment(orderId, action, "owner"),
     });
   } catch (error) {
     if (

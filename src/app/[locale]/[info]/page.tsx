@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props) {
   const { locale, info } = await params;
   const page = getInfoPage(info);
   if (!isLocale(locale) || !page) return {};
-  const published = await getPublishedInfoPage(page.slug);
+  const published = await getPublishedInfoPage(page.slug, { strict: true });
   const metadata = pageMetadata(
     locale,
     localize(published?.title ?? page.title, locale),
@@ -49,7 +49,7 @@ export default async function InformationPage({ params }: Props) {
   const { locale, info } = await params;
   const page = getInfoPage(info);
   if (!isLocale(locale) || !page) notFound();
-  const published = await getPublishedInfoPage(page.slug);
+  const published = await getPublishedInfoPage(page.slug, { strict: true });
   const email =
     info === "contact" || info === "corporate-gifting"
       ? verifiedSupportEmail()

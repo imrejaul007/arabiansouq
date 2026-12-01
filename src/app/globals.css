@@ -3167,3 +3167,239 @@ html[dir="rtl"] .admin-topbar h1 {
   flex-wrap: wrap;
   padding-top: 32px;
 }
+
+/* Ramadan discovery and bilingual editorial content */
+.ramadan-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 7%;
+  align-items: center;
+  padding-block: 55px 70px;
+}
+.ramadan-hero h1 {
+  font-size: clamp(2.8rem, 4.5vw, 5rem);
+  line-height: 1.06;
+  margin: 16px 0 25px;
+}
+.ramadan-hero p:not(.eyebrow) {
+  max-width: 570px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.ramadan-hero-image {
+  position: relative;
+  aspect-ratio: 1.05;
+}
+.ramadan-hero-image img {
+  object-fit: cover;
+}
+.ramadan-ideas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.ramadan-ideas h3 {
+  font-size: 1.8rem;
+}
+.section-intro {
+  max-width: 850px;
+  margin-bottom: 30px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.gift-finder-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 28px;
+  background: #eef0e7;
+  margin-bottom: 35px;
+  align-items: end;
+}
+.gift-finder-form label {
+  display: grid;
+  gap: 9px;
+  font-size: 0.85rem;
+}
+.gift-finder-form input,
+.gift-finder-form select {
+  padding: 12px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+}
+.gift-finder-form .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.gift-recipient-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 24px;
+}
+.gift-empty h3 {
+  font-size: 2rem;
+}
+.ramadan-planning {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 7%;
+}
+.ramadan-planning h2 {
+  font-size: 2.7rem;
+}
+.ramadan-planning h3 {
+  font-size: 1.9rem;
+  margin-block: 14px;
+}
+.ramadan-planning p {
+  color: var(--muted);
+  line-height: 1.9;
+}
+.article-contents ol {
+  padding-inline-start: 22px;
+}
+.article-contents a,
+.article-sources a,
+.prose-card a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.article-date {
+  font-size: 0.8rem !important;
+}
+.article-sources li {
+  margin-bottom: 20px;
+}
+.article-sources li p {
+  margin: 5px 0;
+  font-size: 0.8rem;
+}
+.guide-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 24px;
+}
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.guide-table th,
+.guide-table td {
+  border: 1px solid var(--line);
+  padding: 14px;
+  text-align: start;
+  vertical-align: top;
+  line-height: 1.7;
+  min-width: 130px;
+}
+.guide-table th {
+  background: #eef0e7;
+  font-weight: 600;
+}
+.prose-page section[id],
+.prose-page h2[id],
+#gift-finder,
+#gift-ideas {
+  scroll-margin-top: 130px;
+}
+.editorial-form-fields {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 22px;
+}
+.editorial-bilingual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-block: 14px;
+  min-width: 0;
+}
+.editorial-bilingual label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.editorial-bilingual input,
+.editorial-bilingual textarea {
+  width: 100%;
+  min-width: 0;
+}
+.editorial-section-editor {
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin-block: 10px;
+}
+.editorial-editor button:not(.button):not(.text-link) {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  margin: 5px;
+  background: white;
+}
+.editorial-slug {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.editorial-table-editor fieldset {
+  margin-block: 15px;
+  min-width: 0;
+}
+.editorial-editor details {
+  border: 1px solid var(--line);
+  padding: 20px;
+}
+.editorial-editor .admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+@media (max-width: 800px) {
+  .ramadan-hero {
+    grid-template-columns: 1fr;
+    padding-block: 35px;
+    gap: 30px;
+  }
+  .ramadan-hero-image {
+    aspect-ratio: 1.6;
+  }
+  .ramadan-ideas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .gift-finder-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 20px;
+  }
+  .ramadan-planning {
+    grid-template-columns: 1fr;
+  }
+  .editorial-bilingual {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .ramadan-ideas,
+  .gift-finder-form {
+    grid-template-columns: 1fr;
+  }
+  .ramadan-hero h1 {
+    font-size: 2.8rem;
+  }
+  .ramadan-planning h2 {
+    font-size: 2.3rem;
+  }
+  .editorial-section-editor {
+    padding: 12px;
+  }
+}

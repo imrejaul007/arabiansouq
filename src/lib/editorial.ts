@@ -7,10 +7,25 @@ export type Guide = {
   excerpt: Localized;
   image: string;
   readingMinutes: number;
-  sections: { heading: Localized; paragraphs: Localized[] }[];
+  sections: GuideSection[];
   /** Product slugs, resolved through getProduct(). */
   relatedProducts: string[];
   sample: boolean;
+  relatedGuides?: string[];
+  relatedLinks?: { href: string; label: Localized }[];
+  sources?: { title: Localized; url: string; supports: Localized }[];
+  status?: "draft" | "published";
+  publishedAt?: string;
+  updatedAt?: string;
+  seoTitle?: Localized;
+  seoDescription?: Localized;
+};
+
+export type GuideSection = {
+  heading: Localized;
+  paragraphs: Localized[];
+  bullets?: Localized[];
+  table?: { columns: Localized[]; rows: Localized[][] };
 };
 
 export const guides: Guide[] = [
@@ -407,6 +422,8 @@ export function getGuideStructuredData(
         inLanguage: locale,
         url,
         image: new URL(guide.image, base).toString(),
+        ...(guide.publishedAt ? { datePublished: guide.publishedAt } : {}),
+        ...(guide.updatedAt ? { dateModified: guide.updatedAt } : {}),
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         publisher: { "@id": `${base}#organization` },
         isPartOf: { "@id": `${base}#website` },

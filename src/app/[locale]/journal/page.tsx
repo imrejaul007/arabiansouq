@@ -2,15 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, isLocale, localize } from "@/lib/catalog";
-import { guides } from "@/lib/editorial";
-import { pageMetadata, text } from "@/lib/site";
+import { getPublishedGuides } from "@/lib/editorial-store";
+import { launchReady, pageMetadata, text } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return pageMetadata(
+  const metadata = pageMetadata(
     locale,
     text(locale, "The journal", "المجلّة"),
     text(
@@ -20,11 +20,19 @@ export async function generateMetadata({ params }: Props) {
     ),
     "/journal",
   );
+  return {
+    ...metadata,
+    robots: {
+      index: launchReady() && (await getPublishedGuides()).length > 0,
+      follow: launchReady(),
+    },
+  };
 }
 
 export default async function JournalPage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const guides = await getPublishedGuides();
 
   return (
     <section className="container page-section">
@@ -32,12 +40,18 @@ export default async function JournalPage({ params }: Props) {
         <p className="eyebrow">
           {text(locale, "THE ARABIAN SOUQ JOURNAL", "مجلّة السوق العربي")}
         </p>
-        <h1>{text(locale, "A little inspiration.", "قليلٌ من الإلهام.")}</h1>
+        <h1>
+          {text(
+            locale,
+            "Ramadan gifts, thoughtfully chosen.",
+            "هدايا رمضان، باختيار مدروس.",
+          )}
+        </h1>
         <p>
           {text(
             locale,
-            "Stories for choosing thoughtfully, dressing with ease and giving with meaning.",
-            "حكايات للاختيار بعناية، والأناقة براحة، والإهداء بمعنى.",
+            "Practical guides to Ramadan gifts in Abu Dhabi: abayas, jalabiyas, jewellery, attar, oud and tasbih, with advice on fit, presentation and the words to include.",
+            "أدلة عملية لاختيار هدايا رمضان في أبوظبي: العبايات والجلابيات والمجوهرات والعطور والعود والسبح، مع نصائح للمقاس والتغليف وكلمات الإهداء.",
           )}
         </p>
         <p>
@@ -50,6 +64,15 @@ export default async function JournalPage({ params }: Props) {
           </Link>
         </p>
       </div>
+      {guides.length === 0 && (
+        <p>
+          {text(
+            locale,
+            "Our gift guides are being prepared. Please visit again soon.",
+            "نعمل على إعداد أدلة الهدايا. تفضّل بزيارتنا قريباً.",
+          )}
+        </p>
+      )}
       <div className="journal-grid">
         {guides.map((guide) => {
           const category = categories.find(

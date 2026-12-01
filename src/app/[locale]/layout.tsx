@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { isLocale } from "@/lib/catalog";
-import { getSiteUrl, safeJsonLd } from "@/lib/site";
+import { getSiteUrl, launchReady, safeJsonLd } from "@/lib/site";
 import { getCommerceStatus } from "@/lib/commerce";
-import { isStoreIndexable } from "@/lib/site-indexing";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
@@ -19,7 +18,8 @@ import "../native-commerce.css";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const indexable = await isStoreIndexable();
+  // Publication is route-specific. Editorial does not depend on checkout or stock.
+  const indexable = launchReady();
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {

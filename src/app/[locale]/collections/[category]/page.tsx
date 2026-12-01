@@ -1,36 +1,44 @@
-import { browseOptions, type BrowseParams } from "@/lib/browse";
+import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { categories, isLocale, localize } from "@/lib/catalog";
-import { getStorefrontCatalogPage } from "@/lib/storefront-catalog";
+import { getBrowsePage } from "@/lib/catalogue-page";
+import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
 import { Catalogue } from "@/components/catalogue";
-import { pageMetadata, text } from "@/lib/site";
+import { text } from "@/lib/site";
 type Props = {
   params: Promise<{ locale: string; category: string }>;
   searchParams: Promise<BrowseParams>;
 };
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, category } = await params;
   const c = categories.find((c) => c.id === category);
   if (!isLocale(locale) || !c) return {};
-  return pageMetadata(
+  const page = await getBrowsePage(locale, await searchParams, { category });
+  return catalogueMetadata(
     locale,
     localize(c.name, locale),
     localize(c.description, locale),
     `/collections/${category}`,
+    page,
+    { category },
   );
 }
 export default async function Collection({ params, searchParams }: Props) {
   const { locale, category } = await params;
   const c = categories.find((c) => c.id === category);
   if (!isLocale(locale) || !c) notFound();
-  const options = browseOptions(await searchParams, { category });
-  const result = await getStorefrontCatalogPage(
-    `/${locale}/collections/${category}`,
+  const { options, result, resetCursor } = await getBrowsePage(
     locale,
-    options,
-    redirect,
+    await searchParams,
+    { category },
   );
+  if (resetCursor)
+    redirect(
+      browseCanonicalPath(`/${locale}/collections/${category}`, options, {
+        category,
+      }),
+    );
   return (
     <section className="container page-section">
       <div className="page-intro">

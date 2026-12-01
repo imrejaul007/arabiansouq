@@ -3,9 +3,11 @@ import test from "node:test";
 import {
   getResearchGuide,
   getReviewedResearchGuides,
+  isReviewedResearchGuide,
   researchGroups,
   researchGuides,
 } from "../src/lib/research-library";
+import { buildStoreSitemap } from "../src/lib/sitemap-data";
 
 test("research plan includes exactly 105 distinct guides across seven groups", () => {
   assert.equal(researchGroups.length, 7);
@@ -57,4 +59,30 @@ test("research descriptions remain unique within every subject group", () => {
     const titles = articles.map((guide) => guide.title.en.toLowerCase());
     assert.equal(new Set(titles).size, titles.length);
   }
+});
+
+test("reviewed research can enter the production sitemap without commercial inventory", async () => {
+  const draft = researchGuides[0];
+  const reviewed = { ...draft, editorialStatus: "reviewed" as const };
+  const staticPaths = [draft, reviewed]
+    .filter(isReviewedResearchGuide)
+    .map((guide) => `/research/${guide.slug}`);
+  assert.deepEqual(staticPaths, [`/research/${reviewed.slug}`]);
+  const options = {
+    base: "https://arabiansouq.vercel.app",
+    enabled: true,
+    staticPaths,
+    includeEditorialWithoutProducts: true,
+    includeCatalogueNavigation: false,
+    readPage: async () => ({
+      products: [],
+      pageInfo: { hasNextPage: false, endCursor: null },
+    }),
+  };
+  const entries = await buildStoreSitemap(options);
+  assert.deepEqual(entries.map((entry) => entry.url).sort(), [
+    `${options.base}/ar/research/${reviewed.slug}`,
+    `${options.base}/en/research/${reviewed.slug}`,
+  ]);
+  assert.deepEqual(await buildStoreSitemap({ ...options, enabled: false }), []);
 });

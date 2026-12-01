@@ -1,13 +1,14 @@
 "use client";
+import { VariantAttributes } from "./variant-attributes";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { formatPrice, localize, type Locale } from "@/lib/catalog";
 import type { PublicOrder } from "@/lib/commerce/types";
 import { text } from "@/lib/site";
+import { isTerminalOrder, observeCheckoutOrder } from "@/lib/checkout-attempt";
 import { OrderAccess } from "./order-access";
 import { useCart } from "./cart-provider";
-import { releaseCheckoutAttempt } from "@/lib/checkout-session";
 import styles from "./checkout.module.css";
 const states = {
   pending_payment: { en: "Awaiting payment", ar: "بانتظار الدفع" },
@@ -119,12 +120,9 @@ export function OrderTracking({
   useEffect(() => {
     if (order) {
       try {
-        releaseCheckoutAttempt(sessionStorage, {
-          orderId: order.id,
-          status: order.status,
-        });
+        observeCheckoutOrder(sessionStorage, order.id, order.status);
       } catch {
-        // Tracking and bag cleanup still work with browser storage disabled.
+        /* Private order tracking also works without browser storage. */
       }
     }
     if (order?.status === "paid" && cart.hydrated)
@@ -237,6 +235,25 @@ export function OrderTracking({
                   <p>
                     {localize(line.variantLabel, locale)} · {line.quantity}
                   </p>
+                  <VariantAttributes
+                    attributes={line.attributes}
+                    locale={locale}
+                  />
+                  {line.components?.length ? (
+                    <ul>
+                      {line.components.map((component) => (
+                        <li key={component.variantId}>
+                          {component.quantity * line.quantity} ×{" "}
+                          {localize(component.productName, locale)} ·{" "}
+                          {localize(component.variantLabel, locale)}
+                          <VariantAttributes
+                            attributes={component.attributes}
+                            locale={locale}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
                 <span>
                   {formatPrice(
@@ -256,7 +273,11 @@ export function OrderTracking({
             <span>{formatPrice(order.shippingMinor / 100, locale)}</span>
           </div>
           <div className="bag-summary-line">
-            <span>{text(locale, "Tax", "الضريبة")}</span>
+            <span>
+              {order.pricesIncludeTax
+                ? text(locale, "VAT included", "ضريبة القيمة المضافة المشمولة")
+                : text(locale, "Tax", "الضريبة")}
+            </span>
             <span>{formatPrice(order.taxMinor / 100, locale)}</span>
           </div>
           <div className="summary-total">
@@ -300,6 +321,15 @@ export function OrderTracking({
                 ? text(locale, "Checking…", "جارٍ التحقّق…")
                 : text(locale, "Refresh status", "حدّث الحالة")}
             </button>
+            {isTerminalOrder(order.status) && (
+              <Link className="button outline" href={`/${locale}/cart`}>
+                {text(
+                  locale,
+                  "Review bag for a new order",
+                  "راجع الحقيبة لطلب جديد",
+                )}
+              </Link>
+            )}
           </div>
           {orderUrl && (
             <OrderAccess

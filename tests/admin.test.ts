@@ -233,7 +233,7 @@ test("catalogue editing requires bilingual fields, integer prices, valid stock a
       status: "ACTIVE",
       variants: [
         input.variants[0],
-        { ...input.variants[0], sku: "FREE-OPTION", priceMinor: 0 },
+        { ...input.variants[0], sku: "UNPRICED-SIZE", priceMinor: 0 },
       ],
     },
   ];
@@ -325,6 +325,30 @@ test("list pagination is bounded and order actions cannot forge payment success 
   for (const action of ["paid", "refunded", "delete", {}])
     assert.throws(
       () => parseOrderAction({ orderId, action }),
+      isCode("INVALID_INPUT"),
+    );
+  assert.equal(
+    parseOrderAction({
+      orderId,
+      action: "review_payment",
+      review: {
+        note: "Checked the payment account.",
+        approvePartialRefund: false,
+      },
+    }).action,
+    "review_payment",
+  );
+  for (const review of [
+    { note: "short", approvePartialRefund: false },
+    { note: "Checked the payment account.", approvePartialRefund: "true" },
+    {
+      note: "Checked the payment account.",
+      approvePartialRefund: false,
+      paymentSessionId: "../other",
+    },
+  ])
+    assert.throws(
+      () => parseOrderAction({ orderId, action: "review_payment", review }),
       isCode("INVALID_INPUT"),
     );
 });
@@ -633,6 +657,7 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
       const updated = {
         ...settings,
         taxRateBps: 0,
+        pricesIncludeTax: true,
         shippingZones: [{ country: "AE", feeMinor: 2000 }],
       };
       await saveAdminSettings(
@@ -783,6 +808,30 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
         saveAdminProduct({ ...(await editable()), status: "ACTIVE" }, database),
         isCode("INVALID_INPUT"),
       );
+    },
+  );
+  await t.test(
+    "publication cannot leave an omitted zero-priced active option purchasable",
+    async () => {
+      await saveAdminBrand(
+        { ...(await editableBrand()), active: true },
+        database,
+      );
+      const fresh = await editable();
+      await database.query(
+        "INSERT INTO variants(product_id,sku,label,price_minor,stock_on_hand,active) VALUES($1,'OMITTED-ZERO',$2::jsonb,0,5,true)",
+        [created.id, JSON.stringify(bilingual)],
+      );
+      await assert.rejects(
+        saveAdminProduct({ ...fresh, status: "ACTIVE" }, database),
+        isCode("INVALID_INPUT"),
+      );
+      const row = (
+        await database.query("SELECT status FROM products WHERE id=$1", [
+          created.id,
+        ])
+      ).rows[0];
+      assert.equal(row.status, "ARCHIVED");
     },
   );
 });

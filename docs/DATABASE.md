@@ -20,13 +20,15 @@ Project and branch identifiers are routing information, not credentials. Connect
 
 The release operator verified **both development and production** with the three exact committed migrations `001_catalogue.sql`, `002_commerce.sql` and `003_admin.sql`, then the founding-brand seed. The initial baseline on each branch, before production owner activation, was **4 brands, 0 products, 0 orders and 0 owner credentials**. No sellable inventory or owner password was invented at that checkpoint.
 
-Production migrations, restricted-role grants and the sensitive pooled `DATABASE_URL` in ReZ's production environment are verified. The current production deployment is `dpl_Gr9H4NBhTvUfPwnNGpaWC8NeYGMa`, from source commit `120b99d4fe45137c3c10dcfcb821243665ba1ca3`, and is READY. Its public health request returned HTTP 200 with `database.configured=true` and `database.reachable=true`; native runtime connectivity is verified.
+Production migrations, restricted-role grants and the sensitive pooled `DATABASE_URL` in ReZ's production environment are verified. The production deployment at the catalogue-import checkpoint was `dpl_Gr9H4NBhTvUfPwnNGpaWC8NeYGMa`, from source commit `120b99d4fe45137c3c10dcfcb821243665ba1ca3`, and was READY. Its public health request returned HTTP 200 with `database.configured=true` and `database.reachable=true`; native runtime connectivity is verified.
 
 Production owner activation completed on **2 December 2026 (Asia/Kolkata)** through the existing `POST /api/admin/setup` endpoint. The singleton owner credential is stored in the database as a salted scrypt hash. A fresh sign-in, all seven authenticated admin read APIs (`overview`, `products`, `brands`, `orders`, `settings`, `pages` and `audit`), and sign-out were verified. The signed-out admin status reports `setupAvailable=false`. No plaintext owner password or setup token was saved to files or committed to Git.
 
 The owner-requested live sample import then created **16 products and 57 variants**, all samples with zero stock and reservations. Authenticated read-back matched the prepared bilingual fields and prices. The admin reports four active brands, 16 samples, no real products and no orders. [DEMO_CATALOGUE.md](DEMO_CATALOGUE.md) and its linked receipt record the exact batch. The development baseline was not modified by this import.
 
-The used `ADMIN_SETUP_TOKEN_HASH` environment variable remains configured because the available connector does not support deleting it. The database singleton prevents another setup claim; removal of the obsolete environment value remains future deployment maintenance. Production checkout and indexing remain disabled. Development authentication was left untouched, and Preview owner authentication remains disabled. These HTTP checks do not claim completed browser/mobile interactions or live sales readiness. See [VERIFICATION.md](VERIFICATION.md).
+The second sample batch and Ramadan release preflight now show **32 sample products, 99 variants, no positive available stock, zero orders and one existing owner credential**. No checkout settings or seller policy documents are saved at that preflight. The Ramadan migration and editorial seed preserve these records. See `DEMO_CATALOGUE_BATCH_02.md` and `RAMADAN-IMPLEMENTATION.md`.
+
+The used `ADMIN_SETUP_TOKEN_HASH` environment variable remains configured. The database singleton prevents another setup claim; removal of the obsolete environment value remains future deployment maintenance. At the catalogue-import checkpoint, production checkout and indexing remained disabled. The Ramadan release separates published editorial indexing from sales readiness. Development authentication was left untouched, and Preview owner authentication remains disabled. These HTTP checks do not claim completed browser/mobile interactions or live sales readiness. See [VERIFICATION.md](VERIFICATION.md).
 
 ## Roles and connection boundaries
 
@@ -59,6 +61,10 @@ GRANT SELECT, INSERT, UPDATE ON
 GRANT SELECT, INSERT ON
   public.admin_credentials, public.order_items, public.audit_log TO arabian_app;
 GRANT SELECT, INSERT, DELETE ON public.admin_sessions TO arabian_app;
+GRANT SELECT, INSERT, UPDATE ON public.editorial_entries TO arabian_app;
+GRANT SELECT, INSERT ON public.editorial_revisions TO arabian_app;
+GRANT SELECT, INSERT, DELETE ON public.variant_components TO arabian_app;
+GRANT SELECT, INSERT ON public.order_item_components, public.order_inventory TO arabian_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.rate_limits TO arabian_app;
 GRANT INSERT ON public.payment_events TO arabian_app;
 GRANT SELECT (id) ON public.payment_events TO arabian_app;
@@ -158,3 +164,9 @@ A health response reporting only configuration is not proof of connectivity. A s
 The Neon API reported a history-retention setting of **21,600 seconds (6 hours)** on the current free-plan project. That is an observed configuration value, not a completed restore test or an independently verified recovery guarantee. No restore has been verified. Review retention against the merchant's operational needs and test recovery on an isolated branch before depending on it.
 
 The remaining merchant inputs are the real catalogue and inventory, approved Arabic/English business details and policies, delivery countries/fees, tax treatment, support contacts, and the merchant payment account with its environment-specific keys/webhooks. Automated order email, courier booking and shopper password accounts are not implied by database activation.
+
+## Ramadan schema additions
+
+The upstream `004_commerce_reconciliation.sql` and Ramadan migrations `004_commerce_recovery.sql` through `007_tax_price_mode.sql` add payment-review recovery/reconciliation leases, editorial documents and immutable revisions, fixed gift-set components and historical physical-inventory snapshots, and inclusive-tax order snapshots. Validate the exact files and checksums on an isolated branch before production. The additive grants in `db/runtime-grants.sql` keep historical component/inventory rows and editorial revisions append-only for the runtime identity. This release does not copy test fixtures into production or migrate a preview database over production.
+
+Both `004` files are intentional: they were authored independently and are tracked by their complete filenames and checksums. Their additions are compatible. Keep both unchanged; the migration runner sorts full filenames. The current worker uses the more explicit recovery lease/backoff fields; the earlier attempted-at column remains for migration history and compatibility.

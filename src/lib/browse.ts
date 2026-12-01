@@ -9,13 +9,14 @@ export interface BrowseOptions {
   sort: string;
   after?: string;
 }
+export type BrowseScope = { category?: string; brand?: string };
 const single = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
 
 /** User text cannot inject provider search operators or expand request bounds. */
 export function browseOptions(
   params: BrowseParams,
-  fixed: { category?: string; brand?: string } = {},
+  fixed: BrowseScope = {},
 ): BrowseOptions {
   const category = fixed.category || single(params.category);
   const brand = fixed.brand || single(params.brand);
@@ -77,4 +78,57 @@ export function browseHref(
   }
   if (after) params.set("after", after);
   return params.size ? `${path}?${params.toString()}` : path;
+}
+
+/** A fixed category/brand is already represented by its path, not a duplicate query. */
+export function browseCanonicalPath(
+  path: string,
+  options: BrowseOptions,
+  fixed: BrowseScope = {},
+): string {
+  return browseHref(
+    path,
+    {
+      ...options,
+      category: fixed.category ? "all" : options.category,
+      brand: fixed.brand ? "all" : options.brand,
+    },
+    options.after,
+  );
+}
+
+/** Only the default collection and its real pagination are search landing pages. */
+export function isIndexableBrowse(
+  options: BrowseOptions,
+  fixed: BrowseScope = {},
+): boolean {
+  return (
+    !options.q &&
+    options.budget === "all" &&
+    options.sort === "curated" &&
+    (options.category === "all" || options.category === fixed.category) &&
+    (options.brand === "all" || options.brand === fixed.brand)
+  );
+}
+
+/** Cursors are locale-bound; preserve only the context needed on the equivalent page. */
+export function languageSearch(
+  search: string,
+  context: "browse" | "product" | "order" | "gift" = "browse",
+): string {
+  const source = new URLSearchParams(search);
+  const result = new URLSearchParams();
+  const allowed =
+    context === "product"
+      ? ["variant"]
+      : context === "order"
+        ? ["token"]
+        : context === "gift"
+          ? ["recipient", "type", "budget", "size"]
+          : ["q", "category", "brand", "budget", "sort"];
+  for (const key of allowed) {
+    const value = source.get(key);
+    if (value && value.length <= 200) result.set(key, value);
+  }
+  return result.size ? `?${result.toString()}` : "";
 }

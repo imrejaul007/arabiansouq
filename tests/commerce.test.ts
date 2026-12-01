@@ -118,15 +118,22 @@ test("quantity, address, identity and unknown-field validation fail closed", () 
     "AE",
   );
 });
-test("gift notes accept normalized multiline greetings while other fields reject controls", () => {
+test("gift messages preserve Arabic and English line breaks while rejecting other controls", () => {
+  const message = "رمضان مبارك\r\nRamadan Mubarak\rFrom Rejaul";
   assert.equal(
-    parseCheckoutInput({
-      ...checkout,
-      giftNote: "رمضان مبارك\r\nWith love,\rYour family",
-    }).giftNote,
-    "رمضان مبارك\nWith love,\nYour family",
+    parseCheckoutInput({ ...checkout, giftNote: message }).giftNote,
+    "رمضان مبارك\nRamadan Mubarak\nFrom Rejaul",
   );
-  for (const giftNote of ["gift\u0000note", "gift\u001bnote", "x".repeat(501)])
+  assert.equal(
+    parseCheckoutInput({ ...checkout, giftNote: " \n " }).giftNote,
+    undefined,
+  );
+  for (const giftNote of [
+    "message\u0000",
+    "message\tname",
+    "gift\u001bnote",
+    "x".repeat(501),
+  ])
     assert.throws(
       () => parseCheckoutInput({ ...checkout, giftNote }),
       isCode("INVALID_INPUT"),
@@ -144,6 +151,8 @@ test("commerce settings require explicit delivery, tax and policy decisions", ()
   assert.deepEqual(parseCommerceSettings(settings), settings);
   for (const bad of [
     { ...settings, taxShipping: undefined },
+    { ...settings, pricesIncludeTax: "true" },
+    { ...settings, pricesIncludeTax: null },
     { ...settings, enabled: "true" },
     { ...settings, taxRateBps: -1 },
     { ...settings, taxRateBps: 10001 },
@@ -198,6 +207,50 @@ test("quote arithmetic uses integer fils and explicit shipping taxation with hal
     isCode("INVALID_INPUT"),
   );
 });
+test("inclusive prices extract VAT once from product and optionally delivery amounts", () => {
+  const inclusive = {
+    ...settings,
+    pricesIncludeTax: true,
+    shippingZones: [{ country: "AE", feeMinor: 1050 }],
+  };
+  const product = { ...line, unitPriceMinor: 10500 };
+  const untaxedDelivery = calculateQuote([product], inclusive, "AE");
+  assert.deepEqual(
+    {
+      subtotal: untaxedDelivery.subtotalMinor,
+      shipping: untaxedDelivery.shippingMinor,
+      tax: untaxedDelivery.taxMinor,
+      total: untaxedDelivery.totalMinor,
+    },
+    { subtotal: 10500, shipping: 1050, tax: 500, total: 11550 },
+  );
+  const taxedDelivery = calculateQuote(
+    [product],
+    { ...inclusive, taxShipping: true },
+    "AE",
+  );
+  assert.equal(taxedDelivery.taxMinor, 550);
+  assert.equal(taxedDelivery.totalMinor, 11550);
+  assert.equal(
+    calculateQuote([product], { ...inclusive, taxRateBps: 0 }, "AE").taxMinor,
+    0,
+  );
+  const half = calculateQuote(
+    [{ ...line, unitPriceMinor: 201 }],
+    {
+      ...inclusive,
+      taxRateBps: 10000,
+      shippingZones: [{ country: "AE", feeMinor: 0 }],
+    },
+    "AE",
+  );
+  assert.equal(half.taxMinor, 101);
+  assert.equal(half.totalMinor, 201);
+  assert.equal(
+    calculateQuote([product], settings, "AE").pricesIncludeTax,
+    false,
+  );
+});
 test("accepted quote signatures reject changed totals, quantities, destinations, tampering and expiry", () => {
   const now = 1730000000000,
     quote = calculateQuote([line], settings, "AE"),
@@ -207,6 +260,14 @@ test("accepted quote signatures reject changed totals, quantities, destinations,
     { ...quote, totalMinor: 1 },
     { ...quote, country: "SA" },
     { ...quote, lines: [{ ...line, quantity: 2 }] },
+    { ...quote, pricesIncludeTax: true },
+    { ...quote, taxRateBps: 0 },
+    {
+      ...quote,
+      lines: [
+        { ...line, variantLabel: { en: "Different size", ar: "مقاس مختلف" } },
+      ],
+    },
   ])
     assert.throws(
       () => verifyQuote(token, changed, secret, now),
@@ -218,6 +279,34 @@ test("accepted quote signatures reject changed totals, quantities, destinations,
   );
   assert.throws(
     () => verifyQuote(token, quote, secret, now + 901000),
+    isCode("CART_CHANGED"),
+  );
+});
+test("large bilingual gift compositions are bound by a compact quote digest", () => {
+  const quote = calculateQuote(
+    [
+      {
+        ...line,
+        components: Array.from({ length: 25 }, (_, index) => ({
+          variantId: `20000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+          productId: line.productId,
+          sku: `PART-${index}`,
+          productName: { en: "A".repeat(255), ar: "ع".repeat(255) },
+          variantLabel: line.variantLabel,
+          quantity: 1,
+        })),
+      },
+    ],
+    settings,
+    "AE",
+  );
+  const token = signQuote(quote, secret);
+  assert.ok(token.length < 300);
+  assert.doesNotThrow(() => verifyQuote(token, quote, secret));
+  const changed = structuredClone(quote);
+  changed.lines[0].components![0].sku = "REPLACEMENT";
+  assert.throws(
+    () => verifyQuote(token, changed, secret),
     isCode("CART_CHANGED"),
   );
 });

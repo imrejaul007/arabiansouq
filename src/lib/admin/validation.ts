@@ -1,5 +1,11 @@
 import { AdminError } from "./errors";
 import { isProductImageUrl } from "../media";
+import {
+  giftProductTypes,
+  giftRecipients,
+  type GiftingAttributes,
+} from "../gifting";
+import type { InventoryMode, VariantAttributes } from "../product-attributes";
 
 export type Localized = { en: string; ar: string };
 export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
@@ -11,6 +17,10 @@ export type VariantInput = {
   priceMinor: number;
   stockOnHand: number;
   active: boolean;
+  soldIndividually?: boolean;
+  inventoryMode?: InventoryMode;
+  attributes?: VariantAttributes;
+  components?: { variantId?: string; sku?: string; quantity: number }[];
 };
 export type ProductInput = {
   id?: string;
@@ -30,6 +40,7 @@ export type ProductInput = {
   featured: boolean;
   isSample: boolean;
   variants: VariantInput[];
+  gifting?: GiftingAttributes;
 };
 export type BrandInput = {
   id: string;
@@ -105,6 +116,71 @@ function list(value: unknown, max: number): unknown[] {
   if (!Array.isArray(value) || value.length > max) throw invalid();
   return value;
 }
+export function parseGiftingAttributes(value: unknown): GiftingAttributes {
+  const data = inputRecord(value ?? {}, [
+    "occasions",
+    "recipients",
+    "productType",
+    "sizeRequired",
+    "giftPackagingIncluded",
+  ]);
+  const occasions = list(data.occasions ?? [], 2);
+  const recipients = list(data.recipients ?? [], giftRecipients.length);
+  if (
+    occasions.some((v) => v !== "ramadan" && v !== "eid") ||
+    recipients.some((v) => !giftRecipients.includes(v as never)) ||
+    new Set(occasions).size !== occasions.length ||
+    new Set(recipients).size !== recipients.length ||
+    (data.productType !== undefined &&
+      !giftProductTypes.includes(data.productType as never))
+  )
+    throw invalid();
+  return {
+    occasions: occasions as GiftingAttributes["occasions"],
+    recipients: recipients as GiftingAttributes["recipients"],
+    ...(data.productType
+      ? { productType: data.productType as GiftingAttributes["productType"] }
+      : {}),
+    sizeRequired: bool(data.sizeRequired ?? false),
+    giftPackagingIncluded: bool(data.giftPackagingIncluded ?? false),
+  };
+}
+export function parseVariantAttributes(value: unknown): VariantAttributes {
+  const data = inputRecord(value ?? {}, [
+    "image",
+    "size",
+    "lengthCm",
+    "colour",
+    "material",
+    "finish",
+    "volumeMl",
+    "weightG",
+  ]);
+  const result: VariantAttributes = {};
+  if (data.image !== undefined) result.image = image(data.image);
+  if (data.size !== undefined) result.size = inputText(data.size, 60);
+  for (const key of ["colour", "material", "finish"] as const)
+    if (data[key] !== undefined) result[key] = localized(data[key], 120);
+  for (const [key, maximum] of [
+    ["lengthCm", 1000],
+    ["volumeMl", 100_000],
+    ["weightG", 1_000_000],
+  ] as const) {
+    const number = data[key];
+    if (number !== undefined) {
+      if (
+        typeof number !== "number" ||
+        !Number.isFinite(number) ||
+        number <= 0 ||
+        number > maximum ||
+        Math.abs(Math.round(number * 100) - number * 100) > 0.000001
+      )
+        throw invalid();
+      result[key] = number;
+    }
+  }
+  return result;
+}
 export function parseProductInput(value: unknown): ProductInput {
   const data = inputRecord(value, [
     "id",
@@ -124,6 +200,7 @@ export function parseProductInput(value: unknown): ProductInput {
     "featured",
     "isSample",
     "variants",
+    "gifting",
   ]);
   const category = inputText(data.category);
   const status = inputText(data.status);
@@ -141,9 +218,39 @@ export function parseProductInput(value: unknown): ProductInput {
       "priceMinor",
       "stockOnHand",
       "active",
+      "soldIndividually",
+      "inventoryMode",
+      "attributes",
+      "components",
     ]);
     const sku = inputText(variant.sku, 80);
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(sku)) throw invalid();
+    const inventoryMode = variant.inventoryMode ?? "standalone";
+    if (inventoryMode !== "standalone" && inventoryMode !== "components")
+      throw invalid();
+    const components = list(variant.components ?? [], 25).map((raw) => {
+      const component = inputRecord(raw, ["variantId", "sku", "quantity"]);
+      if (Boolean(component.variantId) === Boolean(component.sku))
+        throw invalid();
+      const quantity = integer(component.quantity, 100);
+      if (!quantity) throw invalid();
+      if (component.variantId)
+        return {
+          variantId: inputUuid(component.variantId).toLowerCase(),
+          quantity,
+        };
+      const sku = inputText(component.sku, 80);
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(sku)) throw invalid();
+      return { sku, quantity };
+    });
+    if (
+      new Set(components.map((c) => c.variantId || c.sku)).size !==
+        components.length ||
+      (inventoryMode === "standalone" && components.length > 0) ||
+      (inventoryMode === "components" &&
+        (!components.length || variant.stockOnHand !== 0))
+    )
+      throw invalid();
     return {
       ...(variant.id
         ? { id: inputUuid(variant.id), revision: revision(variant.revision) }
@@ -153,6 +260,10 @@ export function parseProductInput(value: unknown): ProductInput {
       priceMinor: integer(variant.priceMinor, 100_000_000),
       stockOnHand: integer(variant.stockOnHand, 1_000_000),
       active: bool(variant.active),
+      soldIndividually: bool(variant.soldIndividually ?? true),
+      inventoryMode,
+      attributes: parseVariantAttributes(variant.attributes),
+      components,
     };
   });
   if (
@@ -167,7 +278,7 @@ export function parseProductInput(value: unknown): ProductInput {
     status === "ACTIVE" &&
     !isSample &&
     (!variants.some((v) => v.active) ||
-      variants.some((v) => v.active && v.priceMinor === 0))
+      variants.some((v) => v.active && v.soldIndividually && v.priceMinor <= 0))
   )
     throw invalid();
   return {
@@ -195,6 +306,7 @@ export function parseProductInput(value: unknown): ProductInput {
     featured: bool(data.featured),
     isSample,
     variants,
+    gifting: parseGiftingAttributes(data.gifting),
   };
 }
 export function parseBrandInput(value: unknown): BrandInput {
@@ -239,10 +351,43 @@ export function parseListParams(url: URL) {
 }
 export function parseOrderAction(value: unknown): {
   orderId: string;
-  action: "processing" | "fulfilled" | "cancel";
+  action: "processing" | "fulfilled" | "cancel" | "review_payment";
+  review?: {
+    note: string;
+    paymentSessionId?: string;
+    approvePartialRefund: boolean;
+  };
 } {
-  const data = inputRecord(value, ["orderId", "action"]);
+  const data = inputRecord(value, ["orderId", "action", "review"]);
   const orderId = inputUuid(data.orderId);
+  if (data.action === "review_payment") {
+    const review = inputRecord(data.review, [
+      "note",
+      "paymentSessionId",
+      "approvePartialRefund",
+    ]);
+    const note = inputText(review.note, 500);
+    if (note.length < 10) throw invalid();
+    const paymentSessionId =
+      review.paymentSessionId === undefined
+        ? undefined
+        : inputText(review.paymentSessionId, 255);
+    if (
+      paymentSessionId &&
+      !/^cs_(test_|live_)?[A-Za-z0-9]+$/.test(paymentSessionId)
+    )
+      throw invalid();
+    return {
+      orderId,
+      action: "review_payment",
+      review: {
+        note,
+        ...(paymentSessionId ? { paymentSessionId } : {}),
+        approvePartialRefund: bool(review.approvePartialRefund),
+      },
+    };
+  }
+  if (data.review !== undefined) throw invalid();
   if (
     data.action !== "processing" &&
     data.action !== "fulfilled" &&

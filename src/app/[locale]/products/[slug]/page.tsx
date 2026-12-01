@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { cache } from "react";
 import {
   categories,
@@ -11,10 +11,16 @@ import {
 } from "@/lib/catalog";
 import { checkoutConfiguration } from "@/lib/commerce/settings";
 import { getStoreBrand } from "@/lib/brands";
-import { isProductImageUrl } from "@/lib/media";
 import { getCatalog, getStoreProduct } from "@/lib/store-catalog";
 import { ProductDetail } from "@/components/product-detail";
 import { ProductCard } from "@/components/product-card";
+import {
+  productPath,
+  productVariantPath,
+  selectedProductVariant,
+} from "@/lib/product-presentation";
+import { productImages, productStructuredData } from "@/lib/product-seo";
+import { isStoreIndexable } from "@/lib/site-indexing";
 import {
   pageMetadata,
   text,
@@ -23,46 +29,24 @@ import {
   launchReady,
 } from "@/lib/site";
 
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 // Deduplicate metadata and page lookups for this render without caching stock
 // or prices across requests.
 const loadProduct = cache((slug: string, locale: Locale) =>
   getStoreProduct(slug, locale),
 );
-const productPath = (product: Product) =>
-  `/products/${encodeURIComponent(product.slug)}`;
 const productUrl = (product: Product, locale: Locale) =>
   `${getSiteUrl()}/${locale}${productPath(product)}`;
 
-function absoluteImages(product: Product): string[] {
-  // The live catalogue's fallback editorial image is not verified SKU photography.
-  const source = product.sample
-    ? [product.image, ...product.gallery]
-    : product.gallery.length
-      ? product.gallery
-      : product.image.startsWith("/images/")
-        ? []
-        : [product.image];
-  return [
-    ...new Set(
-      source.flatMap((image) => {
-        if (!isProductImageUrl(image)) return [];
-        try {
-          const url = new URL(image, getSiteUrl());
-          return url.protocol === "https:" || url.protocol === "http:"
-            ? [url.toString()]
-            : [];
-        } catch {
-          return [];
-        }
-      }),
-    ),
-  ];
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug } = await params;
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
+  const [{ locale, slug }, search] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) return {};
   const product = await loadProduct(slug, locale);
   if (!product) return {};
@@ -85,27 +69,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = localize(product.description, locale)
     .replace(/\s+/g, " ")
     .trim();
-  const images = absoluteImages(product);
+  const variant = selectedProductVariant(
+    product,
+    typeof search.variant === "string" ? search.variant : undefined,
+  );
+  const images = productImages(product, getSiteUrl(), variant?.id);
+  const imageAlt = `${title}${variant ? ` — ${localize(variant.label, locale)}` : ""}`;
   const metadata = pageMetadata(
     locale,
     title,
     description,
     productPath(product),
-    { image: images[0] ?? null, imageAlt: title },
+    { image: images[0] ?? null, imageAlt },
   );
   return {
     ...metadata,
     alternates: { canonical, languages },
-    ...(product.sample ? { robots: { index: false, follow: false } } : {}),
+    robots: {
+      index: !product.sample && (await isStoreIndexable()),
+      follow: launchReady(),
+    },
     openGraph: {
       ...metadata.openGraph,
-      url: canonical,
-      images: images.slice(0, 4).map((url) => ({ url, alt: title })),
+      url:
+        variant && search.variant === variant.id
+          ? `${getSiteUrl()}${productVariantPath(product, variant.id, locale)}`
+          : canonical,
+      images: images.slice(0, 4).map((url) => ({ url, alt: imageAlt })),
+    },
+    twitter: {
+      ...metadata.twitter,
+      images: images.slice(0, 4).map((url) => ({ url, alt: imageAlt })),
     },
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const product = await loadProduct(slug, locale);
@@ -113,24 +112,26 @@ export default async function ProductPage({ params }: Props) {
   if (slug !== product.slug)
     permanentRedirect(`/${locale}${productPath(product)}`);
 
-  const brand = await getStoreBrand(product.brand);
+  const query = await searchParams;
+  const requestedVariant =
+    typeof query.variant === "string" ? query.variant : undefined;
+  if (
+    requestedVariant &&
+    !product.variants.some((variant) => variant.id === requestedVariant)
+  )
+    redirect(`/${locale}${productPath(product)}`);
+  const variant = selectedProductVariant(product, requestedVariant);
+  const [brand, candidates] = await Promise.all([
+    getStoreBrand(product.brand),
+    getCatalog(locale, 5, `product_type:${product.category}`).catch(() => []),
+  ]);
   const category = categories.find((item) => item.id === product.category)!;
   const canonical = productUrl(product, locale);
-  let related: Product[] = [];
-  try {
-    const candidates = await getCatalog(
-      locale,
-      5,
-      `product_type:${product.category}`,
-    );
-    related = candidates
-      .filter(
-        (item) => item.id !== product.id && item.category === product.category,
-      )
-      .slice(0, 4);
-  } catch {
-    // Recommendations are optional; their request must not hide the main item.
-  }
+  const related = candidates
+    .filter(
+      (item) => item.id !== product.id && item.category === product.category,
+    )
+    .slice(0, 4);
 
   const breadcrumbs = {
     "@context": "https://schema.org",
@@ -157,38 +158,13 @@ export default async function ProductPage({ params }: Props) {
       },
     ],
   };
-  const offers = product.variants.map((variant) => ({
-    "@type": "Offer",
-    "@id": `${canonical}#offer-${encodeURIComponent(variant.id)}`,
-    name: localize(variant.label, locale),
-    price: variant.price,
-    priceCurrency: "AED",
-    url: canonical,
-    availability: variant.available
-      ? "https://schema.org/InStock"
-      : "https://schema.org/OutOfStock",
-  }));
-  const images = absoluteImages(product);
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${canonical}#product`,
-    url: canonical,
-    name: localize(product.name, locale),
-    description: localize(product.description, locale),
-    ...(images.length ? { image: images } : {}),
-    brand: {
-      "@type": "Brand",
-      name: localize(
-        brand?.name ??
-          product.brandName ?? { en: product.brand, ar: product.brand },
-        locale,
-      ),
-    },
-    // Preserve exact variant prices/availability without inventing ratings or IDs.
-    // Google specifically advises against AggregateOffer for product variants.
-    offers: offers.length === 1 ? offers[0] : offers,
-  };
+  const productSchema = productStructuredData(
+    product,
+    locale,
+    getSiteUrl(),
+    variant?.id,
+    brand?.name,
+  );
 
   return (
     <>
@@ -205,12 +181,18 @@ export default async function ProductPage({ params }: Props) {
           <span aria-hidden="true">/</span>
           <span aria-current="page">{localize(product.name, locale)}</span>
         </nav>
-        <ProductDetail product={product} locale={locale} />
+        <ProductDetail
+          key={`${product.id}:${variant?.id}`}
+          product={product}
+          locale={locale}
+          selectedVariantId={variant?.id}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbs) }}
         />
         {launchReady() &&
+          productSchema &&
           !product.sample &&
           (await checkoutConfiguration()).checkoutEnabled && (
             <script
