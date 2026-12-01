@@ -10,7 +10,7 @@ When configured, product pages and listings read the real Shopify catalogue. The
 
 ## Run locally
 
-Requires Node.js 22 or 24 and npm.
+Requires Node.js 24 and npm.
 
 ```bash
 npm ci
