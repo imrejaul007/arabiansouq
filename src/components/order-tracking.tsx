@@ -7,6 +7,7 @@ import type { PublicOrder } from "@/lib/commerce/types";
 import { text } from "@/lib/site";
 import { OrderAccess } from "./order-access";
 import { useCart } from "./cart-provider";
+import { releaseCheckoutAttempt } from "@/lib/checkout-session";
 import styles from "./checkout.module.css";
 const states = {
   pending_payment: { en: "Awaiting payment", ar: "بانتظار الدفع" },
@@ -116,6 +117,16 @@ export function OrderTracking({
     return () => clearTimeout(timer);
   }, [order, refresh]);
   useEffect(() => {
+    if (order) {
+      try {
+        releaseCheckoutAttempt(sessionStorage, {
+          orderId: order.id,
+          status: order.status,
+        });
+      } catch {
+        // Tracking and bag cleanup still work with browser storage disabled.
+      }
+    }
     if (order?.status === "paid" && cart.hydrated)
       cart.completeOrder(order.id, order.lines);
   }, [order, cart.hydrated, cart.completeOrder]);

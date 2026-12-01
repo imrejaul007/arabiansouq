@@ -11,6 +11,14 @@ import type {
   CheckoutResult,
 } from "@/lib/commerce/types";
 import { text } from "@/lib/site";
+import {
+  isTerminalOrder,
+  readCheckoutAttempt,
+  releaseCheckoutAttempt,
+  saveCheckoutAttempt,
+  validatedCheckoutResult,
+  type CheckoutAttempt,
+} from "@/lib/checkout-session";
 import styles from "./checkout.module.css";
 
 type FormFields = {
@@ -38,6 +46,12 @@ const initialForm: FormFields = {
   giftNote: "",
 };
 export function commerceMessage(code: string, locale: Locale) {
+  if (code === "PAYMENT_REJECTED")
+    return text(
+      locale,
+      "Payment could not be started and this attempt was cancelled. Review the total to create a new order.",
+      "تعذّر بدء الدفع وأُلغيت هذه المحاولة. راجع المجموع لإنشاء طلب جديد.",
+    );
   if (code === "CART_CHANGED")
     return text(
       locale,
@@ -121,10 +135,12 @@ export function Checkout({
   locale,
   enabled,
   countries,
+  orderOrigin,
 }: {
   locale: Locale;
   enabled: boolean;
   countries: string[];
+  orderOrigin: string;
 }) {
   const cart = useCart();
   const [fields, setFields] = useState<FormFields>(initialForm);
@@ -136,7 +152,7 @@ export function Checkout({
   const [loading, setLoading] = useState(false),
     [error, setError] = useState("");
   const [created, setCreated] = useState<CheckoutResult | null>(null);
-  const attempted = useRef<{ fingerprint: string; key: string } | null>(null);
+  const attempted = useRef<CheckoutAttempt | null>(null);
   const lines = cart.items
     .map((item) => ({
       variantId: item.commerceVariantId || "",
@@ -174,14 +190,8 @@ export function Checkout({
     if (attempted.current?.fingerprint === fingerprint)
       return attempted.current.key;
     try {
-      const saved = JSON.parse(
-        sessionStorage.getItem("arabiansouq-checkout-attempt") || "null",
-      );
-      if (
-        saved?.fingerprint === fingerprint &&
-        typeof saved.key === "string" &&
-        /^[a-f0-9-]{36}$/i.test(saved.key)
-      ) {
+      const saved = readCheckoutAttempt(sessionStorage);
+      if (saved?.fingerprint === fingerprint) {
         attempted.current = saved;
         return saved.key;
       }
@@ -191,10 +201,7 @@ export function Checkout({
     const value = { fingerprint, key: crypto.randomUUID() };
     attempted.current = value;
     try {
-      sessionStorage.setItem(
-        "arabiansouq-checkout-attempt",
-        JSON.stringify(value),
-      );
+      saveCheckoutAttempt(sessionStorage, value);
     } catch {
       /* The current attempt still persists in memory. */
     }
@@ -205,6 +212,7 @@ export function Checkout({
     if (loading || !enabled || !validBag || created) return;
     setLoading(true);
     setError("");
+    let submittedKey: string | null = null;
     try {
       if (!quote) {
         const response = await fetch("/api/commerce/quote", {
@@ -252,32 +260,47 @@ export function Checkout({
         quoteToken: quote.quoteToken,
         idempotencyKey: await attemptKey(details),
       };
+      submittedKey = input.idempotencyKey;
       const response = await fetch("/api/commerce/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.code || "");
-      const orderUrl = new URL(data.orderUrl),
-        checkoutUrl = new URL(data.checkoutUrl);
-      if (
-        orderUrl.origin !== window.location.origin ||
-        !orderUrl.pathname.startsWith(`/${locale}/orders/`) ||
-        checkoutUrl.protocol !== "https:" ||
-        (checkoutUrl.origin !== window.location.origin &&
-          checkoutUrl.hostname !== "checkout.stripe.com") ||
-        checkoutUrl.username ||
-        checkoutUrl.password ||
-        typeof data.accessToken !== "string" ||
-        !/^[A-Za-z0-9_-]{43}$/.test(data.accessToken)
-      )
-        throw new Error();
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.code || "");
+      const data = validatedCheckoutResult(
+        payload,
+        locale,
+        window.location.origin,
+        orderOrigin,
+      );
+      if (attempted.current?.key === submittedKey) {
+        attempted.current = { ...attempted.current, orderId: data.orderId };
+        try {
+          saveCheckoutAttempt(sessionStorage, attempted.current);
+          releaseCheckoutAttempt(sessionStorage, {
+            orderId: data.orderId,
+            status: data.status,
+          });
+        } catch {
+          // The current checkout can finish without browser persistence.
+        }
+        if (isTerminalOrder(data.status)) attempted.current = null;
+      }
       cart.rememberOrder(data.orderId);
       setCreated(data);
     } catch (failure) {
       const code = failure instanceof Error ? failure.message : "";
       setError(commerceMessage(code, locale));
+      if (code === "PAYMENT_REJECTED" && submittedKey) {
+        try {
+          releaseCheckoutAttempt(sessionStorage, { key: submittedKey });
+        } catch {
+          // Also release the matching in-memory attempt below.
+        }
+        if (attempted.current?.key === submittedKey) attempted.current = null;
+        setPriced(null);
+      }
       if (code === "CART_CHANGED") {
         setPriced(null);
         cart.refreshItems();
@@ -328,6 +351,21 @@ export function Checkout({
             : text(locale, "YOUR ORDER", "طلبك")}
         </p>
         <h2>{created.orderNumber}</h2>
+        {isTerminalOrder(created.status) && (
+          <p className="bag-status" role="status">
+            {created.status === "paid"
+              ? text(
+                  locale,
+                  "This order is already paid. Start a new order only if you want to purchase your current selection again.",
+                  "هذا الطلب مدفوع بالفعل. ابدأ طلبًا جديدًا فقط إذا أردت شراء اختياراتك الحالية مرة أخرى.",
+                )
+              : text(
+                  locale,
+                  "This order is closed. Review your current selection and total to start a new order.",
+                  "أُغلق هذا الطلب. راجع اختياراتك الحالية والمجموع لبدء طلب جديد.",
+                )}
+          </p>
+        )}
         <OrderAccess
           locale={locale}
           orderNumber={created.orderNumber}
@@ -347,6 +385,19 @@ export function Checkout({
         <a className="text-link" href={created.orderUrl}>
           {text(locale, "View order status", "عرض حالة الطلب")}
         </a>
+        {isTerminalOrder(created.status) && (
+          <button
+            className="button outline"
+            type="button"
+            onClick={() => {
+              setCreated(null);
+              setPriced(null);
+              cart.refreshItems();
+            }}
+          >
+            {text(locale, "Start a new order", "ابدأ طلبًا جديدًا")}
+          </button>
+        )}
       </div>
     );
   if (!validBag)

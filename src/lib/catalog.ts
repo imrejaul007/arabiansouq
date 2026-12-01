@@ -17,6 +17,8 @@ export type Product = {
   description: Localized;
   story: Localized;
   price: number;
+  /** Listings carry one representative option; this describes every active option. */
+  priceVaries?: boolean;
   image: string;
   gallery: string[];
   badge?: Localized;

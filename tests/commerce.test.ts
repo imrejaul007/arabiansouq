@@ -118,6 +118,28 @@ test("quantity, address, identity and unknown-field validation fail closed", () 
     "AE",
   );
 });
+test("gift notes accept normalized multiline greetings while other fields reject controls", () => {
+  assert.equal(
+    parseCheckoutInput({
+      ...checkout,
+      giftNote: "رمضان مبارك\r\nWith love,\rYour family",
+    }).giftNote,
+    "رمضان مبارك\nWith love,\nYour family",
+  );
+  for (const giftNote of ["gift\u0000note", "gift\u001bnote", "x".repeat(501)])
+    assert.throws(
+      () => parseCheckoutInput({ ...checkout, giftNote }),
+      isCode("INVALID_INPUT"),
+    );
+  assert.throws(
+    () =>
+      parseCheckoutInput({
+        ...checkout,
+        customer: { ...checkout.customer, name: "First\nSecond" },
+      }),
+    isCode("INVALID_INPUT"),
+  );
+});
 test("commerce settings require explicit delivery, tax and policy decisions", () => {
   assert.deepEqual(parseCommerceSettings(settings), settings);
   for (const bad of [

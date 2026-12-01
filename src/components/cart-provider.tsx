@@ -216,6 +216,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
   const toggleSaved = useCallback(
     (id: string, slug?: string): boolean => {
+      if (!hydratedRef.current) {
+        showError("not_ready");
+        return false;
+      }
       const current = savedRef.current;
       if (current.some((piece) => piece.id === id)) {
         commitSaved(current.filter((piece) => piece.id !== id));

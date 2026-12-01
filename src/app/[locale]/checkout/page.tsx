@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { checkoutConfiguration } from "@/lib/commerce/settings";
 import { Checkout } from "@/components/checkout";
-import { text, pageMetadata } from "@/lib/site";
+import { text, pageMetadata, getSiteUrl } from "@/lib/site";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -43,6 +43,7 @@ export default async function CheckoutPage({
         locale={locale}
         enabled={configuration.checkoutEnabled}
         countries={configuration.countries}
+        orderOrigin={getSiteUrl()}
       />
     </section>
   );

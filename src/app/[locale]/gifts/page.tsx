@@ -91,13 +91,23 @@ export default async function Gifts({
             {text(locale, "All gift sets", "كلّ مجموعات الهدايا")}
           </Link>
         </div>
-        <div className="product-grid">
-          {products
-            .filter((p) => p.category === "gifts")
-            .map((p) => (
-              <ProductCard locale={locale} product={p} key={p.id} />
-            ))}
-        </div>
+        {products.length ? (
+          <div className="product-grid">
+            {products
+              .filter((p) => p.category === "gifts")
+              .map((p) => (
+                <ProductCard locale={locale} product={p} key={p.id} />
+              ))}
+          </div>
+        ) : (
+          <p className="bag-status">
+            {text(
+              locale,
+              "Gift sets will appear here as our collection becomes available.",
+              "ستظهر مجموعات الهدايا هنا عند توفّر مجموعتنا.",
+            )}
+          </p>
+        )}
       </section>
       <section className="container info-grid" style={{ paddingBottom: 70 }}>
         <div className="info-card">
@@ -106,8 +116,8 @@ export default async function Gifts({
           <p>
             {text(
               locale,
-              "Write a personal message in your bag to accompany your selection.",
-              "اكتب رسالة شخصيّة في حقيبتك لترافق اختياراتك.",
+              "Write a personal message at checkout to accompany your selection.",
+              "اكتب رسالة شخصيّة عند إتمام الطلب لترافق اختياراتك.",
             )}
           </p>
         </div>

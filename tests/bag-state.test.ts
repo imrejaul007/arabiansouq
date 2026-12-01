@@ -144,6 +144,23 @@ test("legacy oversized quantities remain visible and can be deliberately reduced
   );
 });
 
+test("adding a previously unavailable option refreshes its price and stock display", () => {
+  const old = { ...item(1, 2, false), price: 100, available: false };
+  const fresh = product(1, false);
+  fresh.variants[0].price = 125;
+  const result = applyBagAdditions(
+    [old],
+    [{ product: fresh, variantId: fresh.variants[0].id }],
+  );
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.items[0].quantity, 3);
+    assert.equal(result.items[0].price, 125);
+    assert.equal(result.items[0].available, true);
+  }
+  assert.equal(old.available, false);
+});
+
 test("saved handles survive persistence and untrusted image hosts cannot reach the image optimizer", () => {
   const restored = readSavedBag({
     items: [{ ...item(1), image: "https://attacker.example/track" }],

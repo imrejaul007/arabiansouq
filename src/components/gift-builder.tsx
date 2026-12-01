@@ -114,87 +114,127 @@ export function GiftBuilder({
       ),
     );
   }
+  if (!products.length)
+    return (
+      <div className="empty-state">
+        <Gift size={36} strokeWidth={1} />
+        <h2>
+          {text(
+            locale,
+            "Our gift collection is taking shape.",
+            "مجموعة هدايانا تتشكّل.",
+          )}
+        </h2>
+        <p>
+          {text(
+            locale,
+            "Gift selections will appear here as the collection becomes available.",
+            "ستظهر هنا اختيارات الهدايا عند توفّر المجموعة.",
+          )}
+        </p>
+        <Link className="button dark" href={`/${locale}/gifts`}>
+          {text(locale, "Explore gifting", "اكتشف عالم الهدايا")}
+        </Link>
+      </div>
+    );
   return (
     <div className="gift-builder">
       <div>
-        {groups.map((group) => (
-          <section className="builder-section" key={group.id}>
-            <p className="eyebrow">
-              {text(locale, "MAKE IT PERSONAL", "اجعلها شخصيّة")}
-            </p>
-            <h2>{text(locale, group.en, group.ar)}</h2>
-            <div className="builder-options">
-              {products
-                .filter((p) => group.categories.includes(p.category))
-                .slice(0, 6)
-                .map((p) => (
-                  <button
-                    key={p.id}
-                    className={`builder-option ${selected[group.id]?.product.id === p.id ? "selected" : ""}`}
-                    disabled={
-                      Boolean(pending) ||
-                      !p.variants.some(
-                        (variant) => p.sample || variant.available,
-                      )
-                    }
-                    onClick={() => choose(group.id, p)}
-                  >
-                    <div>
-                      <Image
-                        src={p.image}
-                        alt={localize(p.name, locale)}
-                        fill
-                        sizes="(max-width:600px) 30vw,16vw"
-                      />
-                    </div>
-                    <p>{localize(p.name, locale)}</p>
-                    <span>{formatPrice(p.price, locale)}</span>
-                    {selected[group.id]?.product.id === p.id && (
-                      <Check className="builder-check" />
-                    )}
-                  </button>
-                ))}
-            </div>
-            {pending === group.id && (
-              <p className="bag-status" role="status">
-                {text(
-                  locale,
-                  "Loading available options…",
-                  "جارٍ تحميل الخيارات المتوفّرة…",
-                )}
+        {groups
+          .filter((group) =>
+            products.some((product) =>
+              group.categories.includes(product.category),
+            ),
+          )
+          .map((group) => (
+            <section className="builder-section" key={group.id}>
+              <p className="eyebrow">
+                {text(locale, "MAKE IT PERSONAL", "اجعلها شخصيّة")}
               </p>
-            )}
-            {selected[group.id] && (
-              <label className="field-label">
-                {text(locale, "Choose the exact option", "اختر الخيار المناسب")}
-                <select
-                  value={selected[group.id].variantId}
-                  onChange={(e) => {
-                    const variantId = e.target.value;
-                    setSelected((old) => ({
-                      ...old,
-                      [group.id]: { ...old[group.id], variantId },
-                    }));
-                    setAdded(false);
-                  }}
-                >
-                  {selected[group.id].product.variants.map((v) => (
-                    <option
-                      key={v.id}
-                      value={v.id}
+              <h2>{text(locale, group.en, group.ar)}</h2>
+              <div className="builder-options">
+                {products
+                  .filter((p) => group.categories.includes(p.category))
+                  .slice(0, 6)
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      className={`builder-option ${selected[group.id]?.product.id === p.id ? "selected" : ""}`}
                       disabled={
-                        !v.available && !selected[group.id].product.sample
+                        Boolean(pending) ||
+                        !p.variants.some(
+                          (variant) => p.sample || variant.available,
+                        )
                       }
+                      onClick={() => choose(group.id, p)}
                     >
-                      {localize(v.label, locale)} ·{" "}
-                      {formatPrice(v.price, locale)}
-                    </option>
+                      <div>
+                        <Image
+                          src={p.image}
+                          alt={localize(p.name, locale)}
+                          fill
+                          sizes="(max-width:600px) 30vw,16vw"
+                        />
+                      </div>
+                      <p>{localize(p.name, locale)}</p>
+                      <span>
+                        {(p.priceVaries ??
+                          p.variants.some(
+                            (variant) => variant.price !== p.price,
+                          )) &&
+                          text(locale, "From ", "ابتداءً من ")}
+                        {formatPrice(p.price, locale)}
+                      </span>
+                      {selected[group.id]?.product.id === p.id && (
+                        <Check className="builder-check" />
+                      )}
+                    </button>
                   ))}
-                </select>
-              </label>
-            )}
-          </section>
-        ))}
+              </div>
+              {pending === group.id && (
+                <p className="bag-status" role="status">
+                  {text(
+                    locale,
+                    "Loading available options…",
+                    "جارٍ تحميل الخيارات المتوفّرة…",
+                  )}
+                </p>
+              )}
+              {selected[group.id] && (
+                <label className="field-label">
+                  {text(
+                    locale,
+                    "Choose the exact option",
+                    "اختر الخيار المناسب",
+                  )}
+                  <select
+                    value={selected[group.id].variantId}
+                    onChange={(e) => {
+                      const variantId = e.target.value;
+                      setSelected((old) => ({
+                        ...old,
+                        [group.id]: { ...old[group.id], variantId },
+                      }));
+                      setAdded(false);
+                    }}
+                  >
+                    {selected[group.id].product.variants.map((v) => (
+                      <option
+                        key={v.id}
+                        value={v.id}
+                        disabled={
+                          !v.available && !selected[group.id].product.sample
+                        }
+                      >
+                        {localize(v.label, locale)} ·{" "}
+                        {formatPrice(v.price, locale)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </section>
+          ))}
       </div>
       <aside className="builder-summary">
         <Gift size={28} strokeWidth={1} />

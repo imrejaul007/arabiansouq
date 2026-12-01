@@ -31,12 +31,19 @@ export default async function Builder({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const groups = await Promise.all(
-    ["fragrance", "jewellery", "fashion"].map((category) =>
+  const [fragrance, oud, jewellery, fashion] = await Promise.all(
+    ["fragrance", "oud", "jewellery", "fashion"].map((category) =>
       getCatalog(locale, 6, `product_type:${category}`),
     ),
   );
-  let products = groups.flat();
+  // The fragrance step supports oud as well. Balance both categories, and fill
+  // spare places from the other when one category has fewer available pieces.
+  const scentChoices = [...fragrance.slice(0, 3), ...oud.slice(0, 3)];
+  for (const product of [...fragrance.slice(3), ...oud.slice(3)]) {
+    if (scentChoices.length === 6) break;
+    scentChoices.push(product);
+  }
+  let products = [...scentChoices, ...jewellery, ...fashion];
   if (getCommerceStatus().configured) {
     const detailed = await Promise.all(
       products.slice(0, 18).map((p) => getStoreProduct(p.slug, locale)),

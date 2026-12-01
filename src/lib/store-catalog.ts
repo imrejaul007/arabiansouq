@@ -147,6 +147,7 @@ function normalized(row: Record<string, any>): Product {
     brandName: row.brand_name,
     category: row.category,
     price: minorAmount(row.min_price) / 100,
+    priceVaries: minorAmount(row.max_price) !== minorAmount(row.min_price),
     image: row.image,
     gallery: row.gallery || [],
     specs: row.specs || [],
@@ -281,8 +282,10 @@ export function createStoreCatalog(
     const direction = o.reverse ? "DESC" : "ASC";
     const rows = await database.query(
       `WITH eligible AS (
-   SELECT p.*,b.name AS brand_name,(SELECT min(v.price_minor) FROM variants v WHERE v.product_id=p.id AND v.active=true) AS min_price
-   FROM products p JOIN brands b ON b.id=p.brand_id WHERE ${conditions.join(" AND ")}
+   SELECT p.*,b.name AS brand_name,prices.min_price,prices.max_price
+   FROM products p JOIN brands b ON b.id=p.brand_id
+   CROSS JOIN LATERAL (SELECT min(v.price_minor) AS min_price,max(v.price_minor) AS max_price FROM variants v WHERE v.product_id=p.id AND v.active=true) prices
+   WHERE ${conditions.join(" AND ")}
   ), page AS (SELECT * FROM eligible ${cursorWhere} ORDER BY ${sortValue} ${direction},id ${direction} LIMIT ${param(o.first + 1)})
   SELECT page.*,coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.label,v.price_minor,v.stock_on_hand,v.stock_reserved,v.active FROM variants v WHERE v.product_id=page.id AND v.active=true ORDER BY (v.stock_on_hand-v.stock_reserved>0) DESC,v.price_minor,v.id LIMIT 1)x),'[]'::jsonb) AS variants
   FROM page ORDER BY ${sortValue} ${direction},id ${direction}`,
@@ -317,15 +320,17 @@ export function createStoreCatalog(
     slug: string,
     locale: Locale,
   ): Promise<Product | null> {
-    if (!isLocale(locale) || !safeProductSlug(slug))
-      throw new CommerceError("INVALID_INPUT");
+    if (!isLocale(locale)) throw new CommerceError("INVALID_INPUT");
+    // A malformed public handle is a missing resource, not a server failure.
+    if (!safeProductSlug(slug)) return null;
     if (!configured())
       return previewProducts.find((p) => p.slug === slug) || null;
     const result = await database.query(
-      `SELECT p.*,b.name AS brand_name,
-   (SELECT min(v.price_minor) FROM variants v WHERE v.product_id=p.id AND v.active=true) AS min_price,
+      `SELECT p.*,b.name AS brand_name,prices.min_price,prices.max_price,
    coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.label,v.price_minor,v.stock_on_hand,v.stock_reserved,v.active FROM variants v WHERE v.product_id=p.id AND v.active=true ORDER BY v.created_at,v.id LIMIT 2001)x),'[]'::jsonb) AS variants
-   FROM products p JOIN brands b ON b.id=p.brand_id WHERE p.slug=$1 AND p.status='ACTIVE' AND b.active=true AND p.category=ANY($2::text[]) AND EXISTS(SELECT 1 FROM variants v WHERE v.product_id=p.id AND v.active=true)`,
+   FROM products p JOIN brands b ON b.id=p.brand_id
+   CROSS JOIN LATERAL (SELECT min(v.price_minor) AS min_price,max(v.price_minor) AS max_price FROM variants v WHERE v.product_id=p.id AND v.active=true) prices
+   WHERE p.slug=$1 AND p.status='ACTIVE' AND b.active=true AND p.category=ANY($2::text[]) AND EXISTS(SELECT 1 FROM variants v WHERE v.product_id=p.id AND v.active=true)`,
       [slug, categories.map((c) => c.id)],
     );
     return result.rows[0] ? normalized(result.rows[0]) : null;

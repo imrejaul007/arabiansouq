@@ -7,9 +7,14 @@ import { PGlite } from "@electric-sql/pglite";
 import type { QueryResult, QueryResultRow } from "pg";
 import type { DatabaseClient } from "../src/lib/db";
 import type { AdminDatabase } from "../src/lib/admin/database";
-import { saveAdminBrand, saveAdminProduct } from "../src/lib/admin/native";
+import {
+  saveAdminBrand,
+  saveAdminProduct,
+  saveAdminSettings,
+} from "../src/lib/admin/native";
 import {
   adminSessionCookie,
+  authenticateAdmin,
   createAdminSession,
   clearAdminSessionCookie,
   derivePassword,
@@ -223,6 +228,14 @@ test("catalogue editing requires bilingual fields, integer prices, valid stock a
       status: "ACTIVE",
       variants: [{ ...input.variants[0], priceMinor: 0 }],
     },
+    {
+      ...input,
+      status: "ACTIVE",
+      variants: [
+        input.variants[0],
+        { ...input.variants[0], sku: "FREE-OPTION", priceMinor: 0 },
+      ],
+    },
   ];
   for (const invalid of invalids)
     assert.throws(() => parseProductInput(invalid), isCode("INVALID_INPUT"));
@@ -255,6 +268,17 @@ test("existing product and variant edits require concurrency revisions and rejec
       parseProductInput({
         ...valid,
         variants: [valid.variants[0], { ...valid.variants[0], sku: "OTHER" }],
+      }),
+    isCode("INVALID_INPUT"),
+  );
+  assert.throws(
+    () =>
+      parseProductInput({
+        ...valid,
+        variants: [
+          valid.variants[0],
+          { ...valid.variants[0], id: variantId.toUpperCase(), sku: "OTHER" },
+        ],
       }),
     isCode("INVALID_INPUT"),
   );
@@ -464,6 +488,63 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
     },
   );
 
+  await t.test(
+    "a password rotation during login cannot grant the old password a current-version session",
+    async () => {
+      const originalHash = (
+        await database.query("SELECT password_hash FROM admin_credentials")
+      ).rows[0].password_hash;
+      const replacementPassword = "A replacement integration-only password";
+      const salt = randomBytes(16);
+      const replacementHash = `${salt.toString("hex")}:${(await derivePassword(replacementPassword, salt)).toString("hex")}`;
+      let rotated = false;
+      const rotating: AdminDatabase = {
+        ...database,
+        async query<T extends QueryResultRow = QueryResultRow>(
+          sql: string,
+          values: unknown[] = [],
+        ): Promise<QueryResult<T>> {
+          const result = await database.query<T>(sql, values);
+          if (!rotated && sql.startsWith("SELECT password_hash")) {
+            rotated = true;
+            await database.query(
+              "UPDATE admin_credentials SET password_hash=$1 WHERE singleton='owner'",
+              [replacementHash],
+            );
+          }
+          return result;
+        },
+      };
+      try {
+        const obsoleteSession = await authenticateAdmin(
+          password,
+          env,
+          rotating,
+        );
+        assert.equal(rotated, true);
+        assert.equal(
+          await verifyAdminSession(obsoleteSession, env, database),
+          null,
+        );
+        await assert.rejects(
+          authenticateAdmin(password, env, database),
+          isCode("UNAUTHORIZED"),
+        );
+        const validSession = await authenticateAdmin(
+          replacementPassword,
+          env,
+          database,
+        );
+        assert.ok(await verifyAdminSession(validSession, env, database));
+      } finally {
+        await database.query(
+          "UPDATE admin_credentials SET password_hash=$1 WHERE singleton='owner'",
+          [originalHash],
+        );
+      }
+    },
+  );
+
   const brand = {
     id: "al-mutalib",
     name: { ...bilingual },
@@ -474,6 +555,14 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
     active: true,
   };
   await saveAdminBrand(brand, database);
+  async function editableBrand() {
+    return (
+      await database.query(
+        "SELECT id,xmin::text AS revision,name,tagline,description,image,wordmark,active FROM brands WHERE id=$1",
+        [brand.id],
+      )
+    ).rows[0];
+  }
   const created = await saveAdminProduct(product(), database);
   async function editable(): Promise<ProductInput> {
     const current = (
@@ -495,6 +584,84 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
       await database.query("SELECT count(*)::int AS total FROM audit_log")
     ).rows[0].total;
   }
+
+  await t.test(
+    "a duplicate new-house handle and a stale house editor cannot overwrite the existing brand",
+    async () => {
+      const original = await editableBrand();
+      const before = await auditCount();
+      await assert.rejects(
+        saveAdminBrand(
+          { ...brand, wordmark: "ACCIDENTAL REPLACEMENT" },
+          database,
+        ),
+        isCode("CONFLICT"),
+      );
+      assert.deepEqual(await editableBrand(), original);
+      assert.equal(await auditCount(), before);
+      await saveAdminBrand(
+        { ...original, wordmark: "APPROVED EDIT" },
+        database,
+      );
+      const saved = await editableBrand();
+      assert.equal(saved.wordmark, "APPROVED EDIT");
+      await assert.rejects(
+        saveAdminBrand({ ...original, wordmark: "STALE EDIT" }, database),
+        isCode("STALE_RECORD"),
+      );
+      assert.deepEqual(await editableBrand(), saved);
+    },
+  );
+
+  await t.test(
+    "stale checkout settings cannot restore old shipping charges or tax",
+    async () => {
+      const settings = {
+        enabled: false,
+        currency: "AED",
+        taxRateBps: 500,
+        taxShipping: false,
+        shippingZones: [{ country: "AE", feeMinor: 1000 }],
+        policiesApproved: false,
+      };
+      await saveAdminSettings({ settings, expectedRevision: null }, database);
+      const original = (
+        await database.query(
+          "SELECT value,xmin::text AS revision FROM commerce_settings WHERE key='checkout'",
+        )
+      ).rows[0];
+      const updated = {
+        ...settings,
+        taxRateBps: 0,
+        shippingZones: [{ country: "AE", feeMinor: 2000 }],
+      };
+      await saveAdminSettings(
+        { settings: updated, expectedRevision: original.revision },
+        database,
+      );
+      const before = await auditCount();
+      await assert.rejects(
+        saveAdminSettings(
+          { settings, expectedRevision: original.revision },
+          database,
+        ),
+        isCode("STALE_RECORD"),
+      );
+      await assert.rejects(
+        saveAdminSettings({ settings, expectedRevision: null }, database),
+        isCode("STALE_RECORD"),
+      );
+      assert.deepEqual(
+        (
+          await database.query(
+            "SELECT value FROM commerce_settings WHERE key='checkout'",
+          )
+        ).rows[0].value,
+        updated,
+      );
+      assert.equal(await auditCount(), before);
+    },
+  );
 
   await t.test(
     "product updates use optimistic product revisions and record price and stock history",
@@ -601,14 +768,17 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
         database,
       );
       await assert.rejects(
-        saveAdminBrand({ ...brand, active: false }, database),
+        saveAdminBrand({ ...(await editableBrand()), active: false }, database),
         isCode("BRAND_IN_USE"),
       );
       await saveAdminProduct(
         { ...(await editable()), status: "ARCHIVED" },
         database,
       );
-      await saveAdminBrand({ ...brand, active: false }, database);
+      await saveAdminBrand(
+        { ...(await editableBrand()), active: false },
+        database,
+      );
       await assert.rejects(
         saveAdminProduct({ ...(await editable()), status: "ACTIVE" }, database),
         isCode("INVALID_INPUT"),

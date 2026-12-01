@@ -157,13 +157,16 @@ export async function verifyAdminPassword(
 ) {
   const config = await credential(env, database);
   if (!config) throw new AdminError("UNAVAILABLE", 503);
+  return verifyPasswordHash(password, config.hash);
+}
+async function verifyPasswordHash(password: unknown, hash: string) {
   if (
     typeof password !== "string" ||
     !password ||
     Buffer.byteLength(password, "utf8") > 1024
   )
     return false;
-  const [salt, expected] = config.hash.split(":");
+  const [salt, expected] = hash.split(":");
   const actual = await derivePassword(password, Buffer.from(salt, "hex"));
   return timingSafeEqual(actual, Buffer.from(expected, "hex"));
 }
@@ -182,6 +185,24 @@ export async function createAdminSession(
 ): Promise<string> {
   const config = await credential(env, database);
   if (!config) throw new AdminError("UNAVAILABLE", 503);
+  return persistAdminSession(config, database);
+}
+/** A rotation during password verification must never grant a new-version session. */
+export async function authenticateAdmin(
+  password: unknown,
+  env: AdminAuthEnvironment = process.env,
+  database: AdminDatabase = adminDatabaseConnection,
+): Promise<string> {
+  const config = await credential(env, database);
+  if (!config) throw new AdminError("UNAVAILABLE", 503);
+  if (!(await verifyPasswordHash(password, config.hash)))
+    throw new AdminError("UNAUTHORIZED", 401);
+  return persistAdminSession(config, database);
+}
+async function persistAdminSession(
+  config: { secret: string; hash: string },
+  database: AdminDatabase,
+): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   try {
     await database.query("DELETE FROM admin_sessions WHERE expires_at<=now()");

@@ -33,6 +33,7 @@ export type ProductInput = {
 };
 export type BrandInput = {
   id: string;
+  revision?: string;
   name: Localized;
   tagline: Localized;
   description: Localized;
@@ -52,7 +53,7 @@ export function inputRecord(value: unknown, keys: string[]) {
 }
 export function inputUuid(value: unknown): string {
   if (typeof value !== "string" || !UUID.test(value)) throw invalid();
-  return value;
+  return value.toLowerCase();
 }
 function inputText(value: unknown, max = 255, empty = false): string {
   if (typeof value !== "string") throw invalid();
@@ -165,7 +166,8 @@ export function parseProductInput(value: unknown): ProductInput {
   if (
     status === "ACTIVE" &&
     !isSample &&
-    !variants.some((v) => v.active && v.priceMinor > 0)
+    (!variants.some((v) => v.active) ||
+      variants.some((v) => v.active && v.priceMinor === 0))
   )
     throw invalid();
   return {
@@ -198,6 +200,7 @@ export function parseProductInput(value: unknown): ProductInput {
 export function parseBrandInput(value: unknown): BrandInput {
   const data = inputRecord(value, [
     "id",
+    "revision",
     "name",
     "tagline",
     "description",
@@ -207,6 +210,9 @@ export function parseBrandInput(value: unknown): BrandInput {
   ]);
   return {
     id: slug(data.id),
+    ...(data.revision === undefined
+      ? {}
+      : { revision: revision(data.revision) }),
     name: localized(data.name),
     tagline: localized(data.tagline),
     description: localized(data.description, 10_000),

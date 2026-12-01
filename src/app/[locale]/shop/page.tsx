@@ -1,12 +1,7 @@
-import {
-  browseOptions,
-  browseQuery,
-  browseSort,
-  type BrowseParams,
-} from "@/lib/browse";
-import { notFound } from "next/navigation";
+import { browseOptions, type BrowseParams } from "@/lib/browse";
+import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
-import { getCatalogPage } from "@/lib/store-catalog";
+import { getStorefrontCatalogPage } from "@/lib/storefront-catalog";
 import { getStoreBrands } from "@/lib/brands";
 import { text, pageMetadata } from "@/lib/site";
 import { Catalogue } from "@/components/catalogue";
@@ -39,13 +34,12 @@ export default async function Shop({
   if (!isLocale(locale)) notFound();
   const options = browseOptions(await searchParams);
   const { q } = options;
-  const result = await getCatalogPage({
+  const result = await getStorefrontCatalogPage(
+    `/${locale}/shop`,
     locale,
-    first: 24,
-    query: browseQuery(options),
-    after: options.after,
-    ...browseSort(options),
-  });
+    options,
+    redirect,
+  );
   return (
     <section className="container page-section">
       <div className="page-intro">

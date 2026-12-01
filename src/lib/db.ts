@@ -29,23 +29,68 @@ export function databaseConfiguration(
       return null;
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     const mode = url.searchParams.get("sslmode");
+    const ssl = url.searchParams.get("ssl");
+    const negotiation = url.searchParams.get("sslnegotiation");
+    if (
+      ["sslmode", "ssl", "sslnegotiation"].some(
+        (key) => url.searchParams.getAll(key).length > 1,
+      )
+    )
+      return null;
+    if (negotiation !== null && !["postgres", "direct"].includes(negotiation))
+      return null;
+    // pg gives these query parameters precedence over the URL authority. Reject
+    // ambiguous destinations before deciding whether the connection is local.
+    if (
+      [
+        "host",
+        "hostaddr",
+        "port",
+        "user",
+        "password",
+        "database",
+        "connectionString",
+      ].some((key) => url.searchParams.has(key))
+    )
+      return null;
     if (
       !local &&
-      ["disable", "allow", "prefer", "no-verify"].includes(mode ?? "")
+      (url.searchParams
+        .getAll("sslmode")
+        .some((value) =>
+          ["disable", "allow", "prefer", "no-verify"].includes(value),
+        ) ||
+        url.searchParams
+          .getAll("ssl")
+          .some((value) => !["true", "1"].includes(value)))
     )
       return null;
     // pg connection-string SSL parameters otherwise replace the strict SSL object.
-    for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert"])
+    for (const key of [
+      "ssl",
+      "sslmode",
+      "sslcert",
+      "sslkey",
+      "sslrootcert",
+      "uselibpqcompat",
+      "sslnegotiation",
+    ])
       url.searchParams.delete(key);
     return {
       connectionString: url.toString(),
       ssl:
-        local && mode !== "require" && mode !== "verify-full"
+        local &&
+        mode !== "require" &&
+        mode !== "verify-ca" &&
+        mode !== "verify-full" &&
+        !["true", "1"].includes(ssl ?? "") &&
+        negotiation !== "direct"
           ? false
           : {
               rejectUnauthorized: true,
               ...(env.DATABASE_SSL_CA ? { ca: env.DATABASE_SSL_CA } : {}),
             },
+      sslnegotiation: negotiation === "direct" ? "direct" : "postgres",
       max: 5,
       connectionTimeoutMillis: 10_000,
       idleTimeoutMillis: 10_000,

@@ -23,6 +23,8 @@ export async function generateMetadata({
       "Discover fragrances, fashion, jewellery and thoughtful gifts from Al Mutalib, 10 Stone and Al Rida.",
       "اكتشف العطور والأزياء والمجوهرات والهدايا المختارة من المطالب و10 ستون والرضا.",
     ),
+    "",
+    { absoluteTitle: true },
   );
 }
 export default async function Home({

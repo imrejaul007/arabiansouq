@@ -81,6 +81,8 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
   let paymentCalls = 0;
   let failPayment = false;
   let rejectPayment = false;
+  const failedLookups = new Set<string>();
+  const lookups: string[] = [];
   const payment = {
     async getRefundState() {
       return structuredClone(refundState);
@@ -106,6 +108,9 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
       return structuredClone(sessions.get(id)!);
     },
     async get(id: string) {
+      lookups.push(id);
+      if (failedLookups.has(id))
+        throw new CommerceError("PROVIDER_UNAVAILABLE");
       return structuredClone(sessions.get(id)!);
     },
     async expire(id: string) {
@@ -161,6 +166,8 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
     failPayment = false;
     rejectPayment = false;
     refundState = null;
+    failedLookups.clear();
+    lookups.length = 0;
   }
   async function paidEvent(orderId: string, eventId = "evt_paid") {
     const session = [...sessions.values()].find(
@@ -405,9 +412,57 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
       rejectPayment = true;
       await assert.rejects(
         service.createCheckout(ambiguous),
-        isCode("PAYMENT_REJECTED"),
+        isCode("PROVIDER_UNAVAILABLE"),
       );
       assert.deepEqual(await stock(), { stock_on_hand: 2, stock_reserved: 1 });
+    },
+  );
+
+  await t.test(
+    "concurrent reconciliation workers process more than 50 orders fairly and lease failures before retry",
+    async () => {
+      await reset();
+      await pg.query("UPDATE variants SET stock_on_hand=60 WHERE id=$1", [
+        variantId,
+      ]);
+      for (let i = 0; i < 55; i++) await service.createCheckout(await input());
+      const first = [...sessions.keys()][0];
+      failedLookups.add(first);
+      await pg.query(
+        "UPDATE orders SET reserved_until=now()-interval '1 hour'",
+      );
+
+      const outcomes = await Promise.all([
+        service.reconcilePendingOrders(20),
+        service.reconcilePendingOrders(20),
+        service.reconcilePendingOrders(20),
+      ]);
+      assert.equal(
+        outcomes.reduce((sum, value) => sum + value.checked, 0),
+        55,
+      );
+      assert.equal(
+        outcomes.reduce((sum, value) => sum + value.failed, 0),
+        1,
+      );
+      assert.equal(lookups.length, 55);
+      assert.equal(new Set(lookups).size, 55);
+      assert.deepEqual(await stock(), { stock_on_hand: 60, stock_reserved: 1 });
+      assert.deepEqual(await service.reconcilePendingOrders(50), {
+        checked: 0,
+        failed: 0,
+      });
+
+      failedLookups.clear();
+      await pg.query(
+        "UPDATE orders SET reconciliation_attempted_at=now()-interval '3 minutes' WHERE status='pending_payment'",
+      );
+      assert.deepEqual(await service.reconcilePendingOrders(50), {
+        checked: 1,
+        failed: 0,
+      });
+      assert.deepEqual(await stock(), { stock_on_hand: 60, stock_reserved: 0 });
+      assert.equal(lookups.filter((id) => id === first).length, 2);
     },
   );
 

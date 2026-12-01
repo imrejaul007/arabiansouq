@@ -17,6 +17,7 @@ import {
 import { useCart } from "./cart-provider";
 import type { Locale } from "@/lib/catalog";
 import { text } from "@/lib/site";
+import { localeNavigationHref } from "@/lib/locale-navigation";
 
 const nav = [
   { slug: "shop", en: "Discover", ar: "اكتشف" },
@@ -79,20 +80,20 @@ export function SiteShell({
     const alternate = document.querySelector<HTMLLinkElement>(
       `link[rel="alternate"][hreflang="${other}"]`,
     );
-    let target = path.includes("/products/") ? `/${other}/shop` : languageUrl;
-    if (alternate) {
-      try {
-        const url = new URL(alternate.href);
-        if (
-          url.pathname.startsWith(`/${other}/`) ||
-          url.pathname === `/${other}`
-        )
-          target = url.pathname;
-      } catch {}
-    }
-    router.push(`${target}${window.location.search}`);
+    router.push(
+      localeNavigationHref(
+        path,
+        other,
+        window.location.search,
+        window.location.hash,
+        alternate?.href,
+      ),
+    );
+    setMenu(false);
+    setSearch(false);
   }
-  if (path.includes("/admin")) return <>{children}</>;
+  if (path === `/${locale}/admin` || path.startsWith(`/${locale}/admin/`))
+    return <>{children}</>;
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -223,6 +224,7 @@ export function SiteShell({
       <dialog
         ref={menuRef}
         className="menu-dialog"
+        aria-label={text(locale, "Main navigation", "القائمة الرئيسية")}
         onCancel={() => setMenu(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) setMenu(false);
@@ -241,13 +243,17 @@ export function SiteShell({
           </div>
           <nav>
             {nav.map((item) => (
-              <Link href={`/${locale}/${item.slug}`} key={item.slug}>
+              <Link
+                href={`/${locale}/${item.slug}`}
+                key={item.slug}
+                onClick={() => setMenu(false)}
+              >
                 {locale === "ar" ? item.ar : item.en}
               </Link>
             ))}
           </nav>
           <div className="drawer-bottom">
-            <Link href={`/${locale}/wishlist`}>
+            <Link href={`/${locale}/wishlist`} onClick={() => setMenu(false)}>
               <Heart size={18} />
               {text(locale, "Your favourites", "مفضّلاتك")}
             </Link>
@@ -261,10 +267,13 @@ export function SiteShell({
       <dialog
         ref={searchRef}
         className="search-dialog"
+        aria-labelledby="search-dialog-heading"
         onCancel={() => setSearch(false)}
       >
         <div className="dialog-heading">
-          <h2>{text(locale, "What are you looking for?", "عمّ تبحث؟")}</h2>
+          <h2 id="search-dialog-heading">
+            {text(locale, "What are you looking for?", "عمّ تبحث؟")}
+          </h2>
           <button
             className="icon-button"
             onClick={() => setSearch(false)}
@@ -298,7 +307,11 @@ export function SiteShell({
         </p>
         <div className="search-suggestions">
           {nav.slice(1, 6).map((n) => (
-            <Link key={n.slug} href={`/${locale}/${n.slug}`}>
+            <Link
+              key={n.slug}
+              href={`/${locale}/${n.slug}`}
+              onClick={() => setSearch(false)}
+            >
               {locale === "ar" ? n.ar : n.en}
             </Link>
           ))}

@@ -114,6 +114,42 @@ test("localized social cards use the article's own image and reciprocal page alt
   }
 });
 
+test("home metadata has an explicit branded title in both languages", () => {
+  for (const [locale, title] of [
+    ["en", "The art of Arabian living"],
+    ["ar", "فنّ الحياة العربية"],
+  ] as const) {
+    const metadata = pageMetadata(locale, title, "", "", {
+      absoluteTitle: true,
+    });
+    assert.deepEqual(metadata.title, { absolute: `${title} | Arabian SouQ` });
+    assert.equal(metadata.openGraph?.title, `${title} | Arabian SouQ`);
+    assert.equal(metadata.twitter?.title, `${title} | Arabian SouQ`);
+  }
+});
+
+test("product social cards use the selected photograph and translated alt text without a hero fallback", () => {
+  const image = "https://catalogue.public.blob.vercel-storage.com/oud.webp";
+  const metadata = pageMetadata("ar", "عطر العود", "وصف", "/products/oud", {
+    image,
+    imageAlt: "عطر العود",
+  });
+  assert.deepEqual(metadata.twitter?.images, [
+    { url: image, alt: "عطر العود" },
+  ]);
+  assert.deepEqual(metadata.openGraph?.images, metadata.twitter?.images);
+  const withoutPhoto = pageMetadata(
+    "en",
+    "Oud",
+    "Description",
+    "/products/oud",
+    { image: null },
+  );
+  assert.deepEqual(withoutPhoto.twitter?.images, []);
+  assert.deepEqual(withoutPhoto.openGraph?.images, []);
+  assert.equal((withoutPhoto.twitter as { card: string }).card, "summary");
+});
+
 test("article semantic data matches visible localized content without invented author or dates", () => {
   const data = getGuideStructuredData(guides[0], "ar", base);
   const article = data["@graph"][0];

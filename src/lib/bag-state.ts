@@ -118,7 +118,19 @@ export function applyBagAdditions(
         (variant.commerceVariantId &&
           item.commerceVariantId === variant.commerceVariantId),
     );
-    if (existing) existing.quantity += quantity;
+    if (existing)
+      Object.assign(existing, {
+        slug: product.slug,
+        name: product.name,
+        brand: product.brand,
+        brandName: product.brandName,
+        image: product.image,
+        variantLabel: variant.label,
+        price: variant.price,
+        sample: product.sample,
+        available: product.sample || variant.available,
+        quantity: existing.quantity + quantity,
+      });
     else
       next.push({
         key,

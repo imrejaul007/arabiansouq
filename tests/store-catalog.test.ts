@@ -160,8 +160,14 @@ test("native catalogue executes bounded filters and stable pagination against Po
       assert.equal(first.variants[0].commerceVariantId, vid(11));
       assert.equal(first.variants[0].available, true);
       assert.equal(first.price, 100);
+      assert.equal(first.priceVaries, true);
+      assert.equal(
+        listing.products.find((p) => p.id === id(2))?.priceVaries,
+        false,
+      );
       const detail = await catalog.getStoreProduct("piece-1", "ar");
       assert.equal(detail?.variants.length, 2);
+      assert.equal(detail?.priceVaries, true);
       assert.ok(detail?.variants.every((v) => v.commerceVariantId));
       const sample = await catalog.getStoreProduct("piece-6", "en");
       assert.equal(sample?.sample, true);
@@ -290,4 +296,27 @@ test("configured database failures never replace inventory with sample products"
     catalog.getStoreProduct("piece-1", "en"),
     isCode("PROVIDER_UNAVAILABLE"),
   );
+});
+
+test("malformed public product handles resolve as missing without querying the database", async () => {
+  let calls = 0;
+  const catalog = createStoreCatalog(
+    {
+      query: async () => {
+        calls++;
+        throw new Error("Invalid handles must not query the database");
+      },
+    },
+    () => true,
+  );
+  for (const slug of [
+    "../outside",
+    "with space",
+    "<script>",
+    "x".repeat(201),
+    "",
+  ]) {
+    assert.equal(await catalog.getStoreProduct(slug, "en"), null);
+  }
+  assert.equal(calls, 0);
 });

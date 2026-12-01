@@ -85,13 +85,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = localize(product.description, locale)
     .replace(/\s+/g, " ")
     .trim();
+  const images = absoluteImages(product);
   const metadata = pageMetadata(
     locale,
     title,
     description,
     productPath(product),
+    { image: images[0] ?? null, imageAlt: title },
   );
-  const images = absoluteImages(product);
   return {
     ...metadata,
     alternates: { canonical, languages },

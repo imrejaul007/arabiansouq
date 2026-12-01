@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { isProductImageUrl } from "@/lib/media";
 
@@ -11,9 +11,11 @@ export default function ProductImageUpload({
   onUploaded: (url: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const request = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const ar = locale === "ar";
+  useEffect(() => () => request.current?.abort(), []);
   async function upload(file: File | undefined) {
     if (!file || busy) return;
     setMessage("");
@@ -29,14 +31,18 @@ export default function ProductImageUpload({
       return;
     }
     setBusy(true);
+    const active = new AbortController();
+    request.current = active;
     try {
       const form = new FormData();
       form.set("file", file);
       const response = await fetch("/api/admin/media", {
         method: "POST",
         body: form,
+        signal: active.signal,
       });
       const result: unknown = await response.json();
+      if (active.signal.aborted) return;
       if (
         !response.ok ||
         !result ||
@@ -52,14 +58,18 @@ export default function ProductImageUpload({
           : "Image uploaded. Save the product to apply it.",
       );
     } catch {
+      if (active.signal.aborted) return;
       setMessage(
         ar
           ? "تعذّر رفع الصورة. تحقق من تسجيل الدخول واتصال تخزين الصور."
           : "The image could not be uploaded. Check your sign-in and image storage connection.",
       );
     } finally {
-      setBusy(false);
-      if (input.current) input.current.value = "";
+      if (!active.signal.aborted) {
+        setBusy(false);
+        if (input.current) input.current.value = "";
+      }
+      if (request.current === active) request.current = null;
     }
   }
   return (

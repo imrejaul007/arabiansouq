@@ -47,17 +47,17 @@ A cart contains at most 25 distinct variants, 10 units per variant, and 50 total
 
 ## Public endpoints
 
-| Endpoint                              | Behavior                                                                                            |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GET /api/health`                     | Reports native configuration and database reachability without secrets or customer records.         |
-| `GET /api/commerce/status`            | Reports definitive checkout readiness and supported delivery countries.                             |
-| `GET /api/commerce/products`          | Bounded server-side catalogue pagination and sorting.                                               |
-| `POST /api/commerce/resolve-products` | Resolves saved bag/wishlist references to current public products.                                  |
-| `POST /api/commerce/quote`            | Returns authoritative totals and a 15-minute signed quote.                                          |
-| `POST /api/commerce/checkout`         | Creates/reuses one native order and its hosted payment session.                                     |
-| `POST /api/commerce/orders`           | Returns limited order status only with a matching private access token.                             |
-| `POST /api/commerce/webhook`          | Validates the processor signature over the exact raw request bytes and durably deduplicates events. |
-| `GET /api/commerce/reconcile`         | Secret-protected reconciliation of pending sessions and reservations.                               |
+| Endpoint                             | Behavior                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                    | Reports native configuration and database reachability without secrets or customer records.         |
+| `GET /api/commerce/status`           | Reports definitive checkout readiness and supported delivery countries.                             |
+| `GET /api/commerce/products`         | Bounded server-side catalogue pagination and sorting.                                               |
+| `GET /api/commerce/resolve-products` | Resolves saved bag/wishlist references to current public products.                                  |
+| `POST /api/commerce/quote`           | Returns authoritative totals and a 15-minute signed quote.                                          |
+| `POST /api/commerce/checkout`        | Creates/reuses one native order and its hosted payment session.                                     |
+| `POST /api/commerce/orders`          | Returns limited order status only with a matching private access token.                             |
+| `POST /api/commerce/webhook`         | Validates the processor signature over the exact raw request bytes and durably deduplicates events. |
+| `GET /api/commerce/reconcile`        | Secret-protected reconciliation of pending sessions and reservations.                               |
 
 Quote body:
 
@@ -88,6 +88,8 @@ Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succe
 Paid events consume stock once, including across retries and duplicate events. Expired sessions release held stock only after the processor confirms expiry. Admin cancellation first expires the hosted session to close the race with a payment in progress. A late payment after cancellation/expiry, a mismatched amount/session, or an unresolved session-creation attempt is placed into payment review and cannot be fulfilled. Uncertain session creation never produces a fresh session after the safe retry window; its stock remains held for investigation.
 
 The reconciliation route checks overdue sessions and a bounded number of unlinked orders. Quotes also schedule a small reconciliation pass. The Vercel configuration schedules a daily invocation at 03:00 UTC; use a more frequent schedule if the hosting plan supports it and order volume requires it. Monitor failed or review counts. Browser cancellation or a local expiry timestamp never independently releases a potentially paid order's stock.
+
+Migration `004_commerce_reconciliation.sql` adds durable two-minute claims for pending recovery work. Workers claim one order at a time with `FOR UPDATE SKIP LOCKED`, checking never-attempted and least-recently-attempted orders first. This prevents overlapping workers or a persistently failing oldest order from monopolizing the queue. Apply this migration before deploying the updated worker. A missed expiry webhook and no new quote/checkout traffic can still delay release until the daily scheduled run; configure a more frequent supported recovery schedule before meaningful sales volume.
 
 Refunds are initiated in the merchant payment dashboard, linked from the authenticated order detail. Signed refund notifications trigger fresh processor reads of the charge, payment intent, and refund records. Only successful refunds count as refunded money; pending amounts are shown separately. A full successful refund changes the order to refunded. Partial, pending, failed, or canceled refund situations enter payment review and block automatic fulfillment until the merchant resolves the case. Historical completed fulfillment is retained. Verified late payments retain their payment reference so a subsequent real refund can reconcile even when the original reservation was already released. Refunds never automatically increase stock: physically returned items require a separate reviewed stock adjustment.
 

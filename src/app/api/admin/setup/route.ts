@@ -1,6 +1,6 @@
 import {
   adminSessionCookie,
-  createAdminSession,
+  authenticateAdmin,
   setupAdminOwner,
 } from "@/lib/admin/auth";
 import {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     ]);
     await setupAdminOwner(body.setupToken, body.password);
     return adminResponse({ authenticated: true }, 201, {
-      "Set-Cookie": adminSessionCookie(await createAdminSession()),
+      "Set-Cookie": adminSessionCookie(await authenticateAdmin(body.password)),
     });
   } catch (error) {
     return adminErrorResponse(error);

@@ -1,8 +1,7 @@
 import {
   adminSessionCookie,
-  createAdminSession,
+  authenticateAdmin,
   isAdminAuthConfigured,
-  verifyAdminPassword,
 } from "@/lib/admin/auth";
 import { AdminError } from "@/lib/admin/errors";
 import {
@@ -25,10 +24,9 @@ export async function POST(request: Request) {
     const body = await readAdminJson(request);
     if (Object.keys(body).some((key) => key !== "password"))
       throw new AdminError("INVALID_INPUT", 400);
-    if (!(await verifyAdminPassword(body.password)))
-      throw new AdminError("UNAUTHORIZED", 401);
+    const token = await authenticateAdmin(body.password);
     return adminResponse({ authenticated: true }, 200, {
-      "Set-Cookie": adminSessionCookie(await createAdminSession()),
+      "Set-Cookie": adminSessionCookie(token),
     });
   } catch (error) {
     return adminErrorResponse(error);

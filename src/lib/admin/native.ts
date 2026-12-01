@@ -1,8 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { query, transaction } from "../db";
+import { query } from "../db";
 import { AdminError } from "./errors";
-import { parseBrandInput, parseProductInput, inputUuid } from "./validation";
+import {
+  parseBrandInput,
+  parseProductInput,
+  inputUuid,
+  inputRecord,
+} from "./validation";
 import { parseCommerceSettings } from "../commerce/settings";
 import { getCommerceStatus } from "../commerce";
 import { isPublicSiteOrigin, launchReady } from "../site";
@@ -232,7 +237,7 @@ export async function saveAdminProduct(
 export async function listAdminBrands() {
   return adminDatabase(async () => {
     const result = await query(
-      'SELECT id,name,tagline,description,image,wordmark,active,updated_at AS "updatedAt" FROM brands ORDER BY created_at,id LIMIT 501',
+      'SELECT id,xmin::text AS revision,name,tagline,description,image,wordmark,active,updated_at AS "updatedAt" FROM brands ORDER BY created_at,id LIMIT 501',
     );
     if (result.rows.length > 500) throw new AdminError("LIMIT_EXCEEDED", 400);
     return { items: result.rows };
@@ -247,9 +252,17 @@ export async function saveAdminBrand(
     () =>
       database.transaction(async (client) => {
         const existing = await client.query(
-          "SELECT id,active FROM brands WHERE id=$1 FOR UPDATE",
+          "SELECT id,active,xmin::text AS revision FROM brands WHERE id=$1 FOR UPDATE",
           [brand.id],
         );
+        if (existing.rows[0]) {
+          if (brand.revision === undefined)
+            throw new AdminError("CONFLICT", 409);
+          if (existing.rows[0].revision !== brand.revision)
+            throw new AdminError("STALE_RECORD", 409);
+        } else if (brand.revision !== undefined) {
+          throw new AdminError("NOT_FOUND", 404);
+        }
         if (!brand.active) {
           const active = await client.query(
             "SELECT id FROM products WHERE brand_id=$1 AND status='ACTIVE' LIMIT 1",
@@ -258,8 +271,9 @@ export async function saveAdminBrand(
           if (active.rows.length) throw new AdminError("BRAND_IN_USE", 409);
         }
         await client.query(
-          `INSERT INTO brands(id,name,tagline,description,image,wordmark,active) VALUES($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6,$7)
-      ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,tagline=EXCLUDED.tagline,description=EXCLUDED.description,image=EXCLUDED.image,wordmark=EXCLUDED.wordmark,active=EXCLUDED.active,updated_at=now()`,
+          existing.rows.length
+            ? "UPDATE brands SET name=$2::jsonb,tagline=$3::jsonb,description=$4::jsonb,image=$5,wordmark=$6,active=$7,updated_at=now() WHERE id=$1"
+            : "INSERT INTO brands(id,name,tagline,description,image,wordmark,active) VALUES($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6,$7)",
           [
             brand.id,
             JSON.stringify(brand.name),
@@ -355,7 +369,9 @@ export async function listAdminAudit({
 export async function getAdminSettings() {
   return adminDatabase(async () => {
     const [result, policiesPublished] = await Promise.all([
-      query("SELECT value FROM commerce_settings WHERE key='checkout'"),
+      query(
+        "SELECT value,xmin::text AS revision FROM commerce_settings WHERE key='checkout'",
+      ),
       hasPublishedSalesPolicies(),
     ]);
     const settings = result.rows[0]?.value
@@ -363,6 +379,7 @@ export async function getAdminSettings() {
       : null;
     return {
       commerce: settings,
+      revision: result.rows[0]?.revision ?? null,
       readiness: {
         database: true,
         paymentCredentials:
@@ -385,24 +402,43 @@ export async function getAdminSettings() {
     };
   });
 }
-export async function saveAdminSettings(value: unknown) {
-  const settings = parseCommerceSettings(value);
+export async function saveAdminSettings(
+  value: unknown,
+  database: AdminDatabase = adminDatabaseConnection,
+) {
+  const input = inputRecord(value, ["settings", "expectedRevision"]);
+  if (
+    input.expectedRevision !== null &&
+    (typeof input.expectedRevision !== "string" ||
+      !/^\d{1,20}$/.test(input.expectedRevision))
+  )
+    throw new AdminError("INVALID_INPUT", 400);
+  const settings = parseCommerceSettings(input.settings);
   if (settings.enabled && !(await hasPublishedSalesPolicies()))
     throw new AdminError("POLICIES_REQUIRED", 409);
-  return adminDatabase(() =>
-    transaction(async (client) => {
-      await client.query(
-        "INSERT INTO commerce_settings(key,value) VALUES('checkout',$1::jsonb) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",
-        [JSON.stringify(settings)],
-      );
-      await writeAudit(
-        client,
-        "checkout.settings_updated",
-        "settings",
-        "checkout",
-        settings,
-      );
-      return { saved: true };
-    }),
+  return adminDatabase(
+    () =>
+      database.transaction(async (client) => {
+        // Serialize first-time creation too, when there is no row to lock yet.
+        await client.query("SELECT pg_advisory_xact_lock(684271602)");
+        const current = await client.query(
+          "SELECT xmin::text AS revision FROM commerce_settings WHERE key='checkout' FOR UPDATE",
+        );
+        if ((current.rows[0]?.revision ?? null) !== input.expectedRevision)
+          throw new AdminError("STALE_RECORD", 409);
+        await client.query(
+          "INSERT INTO commerce_settings(key,value) VALUES('checkout',$1::jsonb) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()",
+          [JSON.stringify(settings)],
+        );
+        await writeAudit(
+          client,
+          "checkout.settings_updated",
+          "settings",
+          "checkout",
+          settings,
+        );
+        return { saved: true };
+      }),
+    database,
   );
 }

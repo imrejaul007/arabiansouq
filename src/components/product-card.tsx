@@ -21,6 +21,9 @@ export function ProductCard({
 }) {
   const cart = useCart();
   const favorite = cart.saved.includes(product.id);
+  const priceVaries =
+    product.priceVaries ??
+    product.variants.some((variant) => variant.price !== product.price);
   return (
     <article className="product-card">
       <div className="product-visual">
@@ -74,6 +77,7 @@ export function ProductCard({
           </Link>
         </h3>
         <div className="product-price">
+          {priceVaries && text(locale, "From ", "ابتداءً من ")}
           {formatPrice(product.price, locale)}
           {product.sample && (
             <span>{text(locale, "Preview price", "سعر استرشادي")}</span>

@@ -369,36 +369,44 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
         orderUrl: privateUrl,
       } satisfies PaymentOrder);
     } catch (error) {
-      if (
-        error instanceof CommerceError &&
-        error.code === "PAYMENT_REJECTED" &&
-        attempt.payment_creation_attempts === 1
-      ) {
-        await dep.transaction(async (client) => {
-          const current = (
-            await client.query<OrderRow>(
-              "SELECT * FROM orders WHERE id=$1 FOR UPDATE",
-              [order.id],
+      if (error instanceof CommerceError && error.code === "PAYMENT_REJECTED") {
+        const safelyRejected =
+          attempt.payment_creation_attempts === 1 &&
+          (await dep.transaction(async (client) => {
+            const current = (
+              await client.query<OrderRow>(
+                "SELECT * FROM orders WHERE id=$1 FOR UPDATE",
+                [order.id],
+              )
+            ).rows[0];
+            // Never release after an earlier/concurrent ambiguous attempt. A
+            // processor rejection is safe only for the first and sole attempt.
+            if (
+              current.status !== "pending_payment" ||
+              current.payment_session_id ||
+              current.payment_creation_attempts !== 1 ||
+              current.reservation_status !== "held"
             )
-          ).rows[0];
-          // Never release after an earlier/concurrent ambiguous attempt. A
-          // processor rejection is safe only for the first and sole attempt.
-          if (
-            current.status !== "pending_payment" ||
-            current.payment_session_id ||
-            current.payment_creation_attempts !== 1 ||
-            current.reservation_status !== "held"
-          )
-            return;
-          await settleStock(client, order.id, false);
-          await client.query(
-            "UPDATE orders SET status='cancelled',reservation_status='released',payment_review_reason='session_rejected',fulfillment_status='cancelled',updated_at=now() WHERE id=$1",
-            [order.id],
-          );
-          await audit(client, "payment", "payment.session_rejected", order.id, {
-            reservationReleased: true,
-          });
-        });
+              return false;
+            await settleStock(client, order.id, false);
+            await client.query(
+              "UPDATE orders SET status='cancelled',reservation_status='released',payment_review_reason='session_rejected',fulfillment_status='cancelled',updated_at=now() WHERE id=$1",
+              [order.id],
+            );
+            await audit(
+              client,
+              "payment",
+              "payment.session_rejected",
+              order.id,
+              {
+                reservationReleased: true,
+              },
+            );
+            return true;
+          }));
+        // A new client attempt is safe only after this order was definitively
+        // cancelled. A prior/concurrent ambiguous request must keep its key.
+        if (!safelyRejected) throw new CommerceError("PROVIDER_UNAVAILABLE");
       }
       throw error;
     }
@@ -710,15 +718,29 @@ export function createOrderService(overrides: Partial<Dependencies> = {}) {
   ): Promise<{ checked: number; failed: number }> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 50)
       throw new CommerceError("INVALID_INPUT");
-    const pending = await dep.database.query<OrderRow>(
-      "SELECT * FROM orders WHERE status='pending_payment' AND (reserved_until<now() OR (payment_session_id IS NULL AND created_at<now()-interval '2 minutes')) ORDER BY reserved_until LIMIT $1",
-      [limit],
-    );
     let failed = 0,
       checked = 0;
     const started = Date.now();
-    for (const order of pending.rows) {
+    while (checked < limit) {
       if (Date.now() - started > 30000) break;
+      // Claim only the next row we can work on. The lease survives process
+      // failure and prevents concurrent page/cron jobs from polling one order.
+      // Null/oldest attempts come first so a broken early order cannot starve
+      // the rest of the queue. No transaction spans a processor request.
+      const pending = await dep.database.query<OrderRow>(
+        `WITH candidate AS (
+          SELECT id FROM orders
+          WHERE status='pending_payment'
+            AND (reserved_until<now() OR (payment_session_id IS NULL AND created_at<now()-interval '2 minutes'))
+            AND (reconciliation_attempted_at IS NULL OR reconciliation_attempted_at<now()-interval '2 minutes')
+          ORDER BY reconciliation_attempted_at ASC NULLS FIRST,reserved_until,id
+          LIMIT 1 FOR UPDATE SKIP LOCKED
+        )
+        UPDATE orders AS current SET reconciliation_attempted_at=now()
+        FROM candidate WHERE current.id=candidate.id RETURNING current.*`,
+      );
+      const order = pending.rows[0];
+      if (!order) break;
       checked++;
       try {
         await reconcileOrder(order);

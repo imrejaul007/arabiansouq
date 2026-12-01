@@ -68,9 +68,10 @@ export function launchReady(env: SiteEnvironment = process.env): boolean {
 }
 
 type PageMetadataOptions = {
-  image?: string;
+  image?: string | null;
   imageAlt?: string;
   type?: "website" | "article";
+  absoluteTitle?: boolean;
 };
 
 export function pageMetadata(
@@ -81,6 +82,7 @@ export function pageMetadata(
   options: PageMetadataOptions = {},
 ): Metadata {
   const base = getSiteUrl();
+  const brandedTitle = `${title} | ${siteName}`;
   const image = {
     url: new URL(options.image || "/images/hero.webp", base).toString(),
     alt:
@@ -93,7 +95,7 @@ export function pageMetadata(
     ...(!options.image ? { width: 1536, height: 1024 } : {}),
   };
   return {
-    title,
+    title: options.absoluteTitle ? { absolute: brandedTitle } : title,
     description,
     alternates: {
       canonical: `${base}/${locale}${path}`,
@@ -104,20 +106,20 @@ export function pageMetadata(
       },
     },
     openGraph: {
-      title: `${title} | Arabian SouQ`,
+      title: brandedTitle,
       description,
       url: `${base}/${locale}${path}`,
       siteName,
       locale: locale === "ar" ? "ar_AE" : "en_AE",
       alternateLocale: locale === "ar" ? "en_AE" : "ar_AE",
       type: options.type || "website",
-      images: [image],
+      images: options.image === null ? [] : [image],
     },
     twitter: {
-      card: "summary_large_image",
-      title: `${title} | ${siteName}`,
+      card: options.image === null ? "summary" : "summary_large_image",
+      title: brandedTitle,
       description,
-      images: [image],
+      images: options.image === null ? [] : [image],
     },
   };
 }

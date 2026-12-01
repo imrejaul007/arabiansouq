@@ -16,14 +16,21 @@ function shortText(
   v: unknown,
   max: number,
   optional = false,
+  multiline = false,
 ): string | undefined {
   if (v === undefined && optional) return undefined;
   if (typeof v !== "string") return invalid();
-  const s = v.normalize("NFC").trim();
+  const normalized = v.normalize("NFC");
+  const s = (
+    multiline ? normalized.replace(/\r\n?/g, "\n") : normalized
+  ).trim();
   if (
     (!s && !optional) ||
     Array.from(s).length > max ||
-    /[\u0000-\u001F\u007F]/.test(s)
+    (multiline
+      ? /[\u0000-\u0009\u000B-\u001F\u007F]/
+      : /[\u0000-\u001F\u007F]/
+    ).test(s)
   )
     return invalid();
   return s || undefined;
@@ -132,7 +139,7 @@ export function parseCheckoutInput(value: unknown): CheckoutInput {
       postalCode: shortText(address.postalCode, 30, true),
       country: address.country,
     },
-    giftNote: shortText(value.giftNote, 500, true),
+    giftNote: shortText(value.giftNote, 500, true, true),
   };
 }
 export function assertSameOrigin(

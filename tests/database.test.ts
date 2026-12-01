@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { databaseConfiguration, isDatabaseConfigured } from "../src/lib/db";
 import { consumeRateLimit } from "../src/lib/rate-limit";
+import { Client } from "pg";
 
 test("database configuration validates the URL and enforces verified TLS remotely", () => {
   assert.equal(isDatabaseConfigured({}), false);
@@ -10,6 +11,12 @@ test("database configuration validates the URL and enforces verified TLS remotel
     "postgres://localhost",
     "postgres://db.example/db?sslmode=disable",
     "postgres://db.example/db?sslmode=no-verify",
+    "postgres://db.example/db?ssl=no-verify",
+    "postgres://db.example/db?ssl=0",
+    "postgres://db.example/db?sslmode=require&sslmode=disable",
+    "postgres://localhost/db?host=remote.example",
+    "postgres://db.example/db?sslnegotiation=invalid",
+    "postgres://db.example/db?sslnegotiation=postgres&sslnegotiation=direct",
   ]) {
     assert.equal(isDatabaseConfigured({ DATABASE_URL }), false);
   }
@@ -26,6 +33,38 @@ test("database configuration validates the URL and enforces verified TLS remotel
   assert.equal(
     databaseConfiguration({ DATABASE_URL: "postgres://localhost/store" })?.ssl,
     false,
+  );
+});
+
+test("the pg driver cannot replace verified TLS through connection-string SSL options", () => {
+  for (const parameters of [
+    "ssl=true&sslmode=require&uselibpqcompat=true",
+    "sslnegotiation=direct",
+    "ssl=true&sslmode=require&sslnegotiation=direct",
+  ]) {
+    const configuration = databaseConfiguration({
+      DATABASE_URL: `postgres://store:fictional@db.example/store?${parameters}`,
+      DATABASE_SSL_CA: "test-ca-certificate",
+    });
+    assert.ok(configuration);
+    const client = new Client(configuration);
+    // Inspect the driver's effective configuration without making a connection.
+    assert.deepEqual(client.ssl, {
+      rejectUnauthorized: true,
+      ca: "test-ca-certificate",
+    });
+  }
+  assert.deepEqual(
+    databaseConfiguration({
+      DATABASE_URL: "postgres://localhost/store?ssl=true",
+    })?.ssl,
+    { rejectUnauthorized: true },
+  );
+  assert.deepEqual(
+    databaseConfiguration({
+      DATABASE_URL: "postgres://localhost/store?sslmode=verify-ca",
+    })?.ssl,
+    { rejectUnauthorized: true },
   );
 });
 

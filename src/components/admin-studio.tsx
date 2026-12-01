@@ -86,6 +86,7 @@ type Overview = {
 };
 type SettingsData = {
   commerce: CommerceSettings | null;
+  revision: string | null;
   readiness: Record<string, boolean>;
 };
 type Tab =
@@ -655,6 +656,7 @@ export function AdminStudio({
       "brands",
       {
         id: String(form.get("id")),
+        ...(editingBrand ? { revision: brand.revision } : {}),
         name: bilingual(form, "name"),
         tagline: bilingual(form, "tagline"),
         description: bilingual(form, "description"),
@@ -699,7 +701,11 @@ export function AdminStudio({
         )
       )
         return;
-      void save("settings", body, () => undefined);
+      void save(
+        "settings",
+        { settings: body, expectedRevision: settings?.revision ?? null },
+        () => undefined,
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Check settings.");
     }
@@ -720,6 +726,41 @@ export function AdminStudio({
     }
   }
   async function refreshView() {
+    if (brand && editingBrand) {
+      if (
+        !window.confirm(
+          text(
+            locale,
+            "Reload this house and discard unsaved changes?",
+            "إعادة تحميل العلامة والتخلّي عن التغييرات غير المحفوظة؟",
+          ),
+        )
+      )
+        return;
+      setBusy(true);
+      setError("");
+      try {
+        const result = await api<{ items: BrandInput[] }>("brands");
+        const refreshed = result.items.find((item) => item.id === brand.id);
+        if (!refreshed)
+          throw new Error(
+            text(
+              locale,
+              "This house was not found.",
+              "لم يتم العثور على هذه العلامة.",
+            ),
+          );
+        setBrands(result.items);
+        setBrand(refreshed);
+      } catch (cause) {
+        setError(
+          cause instanceof Error ? cause.message : "Unable to reload house.",
+        );
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!product?.id) {
       if (order) await openOrder(order.id);
       else await load();
@@ -1628,7 +1669,9 @@ export function AdminStudio({
                 </div>
                 <form
                   className="admin-panel-body"
-                  key={editingBrand ? brand.id : "new-brand"}
+                  key={
+                    editingBrand ? `${brand.id}:${brand.revision}` : "new-brand"
+                  }
                   onSubmit={saveBrand}
                   style={{ display: "grid", gap: 20 }}
                 >

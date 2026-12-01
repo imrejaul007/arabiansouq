@@ -123,3 +123,42 @@ test("the maximum admin brand identifier remains a valid fixed browse scope", ()
   assert.equal(options.brand, brand);
   assert.match(browseQuery(options)!, new RegExp("brand:" + brand));
 });
+
+test("malformed public filters and Unicode searches remain valid catalogue requests", async () => {
+  const catalog = createStoreCatalog(
+    {
+      query: async () => {
+        throw Error("Unexpected database call");
+      },
+    },
+    () => false,
+  );
+  for (const q of [
+    "عود عطر",
+    "oud\u0000\u001f AND vendor:*",
+    'ＡＮＤ ［عود］ ： （ｏｕｄ） \\"”',
+    "\ud800",
+    "🧴🌙".repeat(40),
+    ["oud", "fragrance"],
+  ]) {
+    const options = browseOptions({
+      q,
+      min: "not-a-price",
+      max: "Infinity",
+      category: ["fragrance", "oud"],
+      budget: "NaN",
+      sort: "__proto__",
+      brand: "<script>",
+    });
+    const page = await catalog.getCatalogPage({
+      locale: "en",
+      first: 24,
+      query: browseQuery(options),
+      ...browseSort(options),
+    });
+    assert.ok(Array.isArray(page.products));
+    assert.equal(options.category, "all");
+    assert.equal(options.sort, "curated");
+    assert.equal(options.brand, "all");
+  }
+});

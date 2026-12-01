@@ -1,15 +1,10 @@
-import {
-  browseOptions,
-  browseQuery,
-  browseSort,
-  type BrowseParams,
-} from "@/lib/browse";
+import { browseOptions, type BrowseParams } from "@/lib/browse";
 import Image from "next/image";
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isLocale, localize } from "@/lib/catalog";
 import { getStoreBrand, getStoreBrands } from "@/lib/brands";
-import { getCatalogPage } from "@/lib/store-catalog";
+import { getStorefrontCatalogPage } from "@/lib/storefront-catalog";
 import { Catalogue } from "@/components/catalogue";
 import { text, pageMetadata } from "@/lib/site";
 const loadBrand = cache(getStoreBrand);
@@ -36,13 +31,12 @@ export default async function Brand({ params, searchParams }: Props) {
   const [b, brands] = await Promise.all([loadBrand(brand), getStoreBrands()]);
   if (!isLocale(locale) || !b) notFound();
   const options = browseOptions(await searchParams, { brand });
-  const result = await getCatalogPage({
+  const result = await getStorefrontCatalogPage(
+    `/${locale}/brands/${encodeURIComponent(brand)}`,
     locale,
-    first: 24,
-    query: browseQuery(options),
-    after: options.after,
-    ...browseSort(options),
-  });
+    options,
+    redirect,
+  );
   return (
     <>
       <section className="brand-hero">
