@@ -3,7 +3,8 @@ node_modules
 .vercel
 package-lock.json
 public/images
-# Research-corpus data is machine-serialized and validated by tests.
+# Structured research data and generated topic matrix; shape is tested.
 src/lib/research/*.json
-# The archived second demo import is preserved as a machine-readable source snapshot.
+docs/CONTENT_PLAN_105.md
+# Preserve machine-serialized historical demo data.
 data/demo-catalogue-batch-02.json

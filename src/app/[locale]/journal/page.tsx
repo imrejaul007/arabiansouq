@@ -40,6 +40,11 @@ export default async function JournalPage({ params }: Props) {
             "حكايات للاختيار بعناية، والأناقة براحة، والإهداء بمعنى.",
           )}
         </p>
+        <p>
+          <Link href={`/${locale}/research`} className="text-link">
+            {text(locale, "Explore our 105 research guides", "اكتشف ١٠٥ أدلة بحثية")}
+          </Link>
+        </p>
       </div>
       <div className="journal-grid">
         {guides.map((guide) => {

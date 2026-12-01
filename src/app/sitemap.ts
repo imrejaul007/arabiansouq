@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { categories } from "@/lib/catalog";
 import { getStoreBrands } from "@/lib/brands";
 import { guides } from "@/lib/editorial";
+import { getReviewedResearchGuides } from "@/lib/research-library";
 import { getPublishedInfoSlugs } from "@/lib/content-store";
 import { getSiteUrl } from "@/lib/site";
 import { isStoreIndexable } from "@/lib/site-indexing";
@@ -31,6 +32,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...brands.map((brand) => `/brands/${encodeURIComponent(brand.id)}`),
         ...infoSlugs.map((slug) => `/${slug}`),
         ...guides.map((guide) => `/journal/${guide.slug}`),
+        ...getReviewedResearchGuides().map(
+          (guide) => `/research/${guide.slug}`,
+        ),
       ],
     });
   } catch {
