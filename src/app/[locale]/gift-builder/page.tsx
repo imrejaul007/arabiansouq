@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getCatalog } from "@/lib/store-catalog";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
+import { getCommerceStatus } from "@/lib/commerce";
 import { getStoreProduct } from "@/lib/store-catalog";
 import { GiftBuilder } from "@/components/gift-builder";
 import { text, pageMetadata } from "@/lib/site";

@@ -26,7 +26,7 @@ test("browse query bounds user input and preserves fixed collection scope", () =
   assert.equal(options.brand, "all");
   assert.equal(options.after, undefined);
   assert.ok(browseQuery(options)!.length <= 200);
-  assert.ok(browseQuery(options)!.startsWith("product_type:fragrance"));
+  assert.ok(browseQuery(options)!.startsWith("category:fragrance"));
   assert.deepEqual(browseSort(options), {});
   const cleaned = browseOptions({ q: 'oud" OR vendor:*' });
   assert.equal(cleaned.q, "oud OR vendor");
@@ -58,19 +58,14 @@ test("browse links preserve filters while changing cursor and sort upstream", ()
 });
 
 test("preview price filters and sorting happen before pagination", async () => {
-  const catalog = createStoreCatalog({
-    getCommerceStatus: () => ({
-      configured: false,
-      checkoutEnabled: false,
-      provider: "shopify",
-    }),
-    getProducts: async () => {
-      throw new Error("Unexpected provider call");
+  const catalog = createStoreCatalog(
+    {
+      query: async () => {
+        throw new Error("Unexpected database call");
+      },
     },
-    getProductByHandle: async () => {
-      throw new Error("Unexpected provider call");
-    },
-  });
+    () => false,
+  );
   const options = browseOptions({ budget: "under250", sort: "high" });
   const first = await catalog.getCatalogPage({
     locale: "en",
@@ -101,4 +96,30 @@ test("preview price filters and sorting happen before pagination", async () => {
       next.products.every((p) => !first.products.some((a) => a.id === p.id)),
     );
   }
+});
+
+test("new native brands survive filter parsing and URL round trips", () => {
+  const options = browseOptions({
+    brand: "new-arabian-house",
+    budget: "250to500",
+  });
+  assert.equal(options.brand, "new-arabian-house");
+  assert.match(browseQuery(options)!, /brand:new-arabian-house/);
+  assert.equal(
+    new URL(
+      browseHref("/en/shop", options),
+      "https://store.example",
+    ).searchParams.get("brand"),
+    "new-arabian-house",
+  );
+});
+
+test("the maximum admin brand identifier remains a valid fixed browse scope", () => {
+  const brand = "b".repeat(100),
+    options = browseOptions(
+      { q: "x".repeat(60), budget: "250to500" },
+      { brand },
+    );
+  assert.equal(options.brand, brand);
+  assert.match(browseQuery(options)!, new RegExp("brand:" + brand));
 });

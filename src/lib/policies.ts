@@ -271,8 +271,8 @@ export const infoPages: InfoPage[] = [
         },
         paragraphs: [
           {
-            en: "Preview items cannot be paid for. If a verified account or checkout service is connected, its destination and applicable information must be made clear before you use it. We do not ask you to enter card details into a preview form. If you email a published support address, the information you choose to include is sent through your email provider.",
-            ar: "لا يمكن دفع ثمن منتجات المعاينة. وعند ربط خدمة حسابات أو دفع معتمدة، يجب توضيح وجهتها والمعلومات ذات الصلة قبل استخدامها. لا نطلب إدخال بيانات البطاقة في نموذج تجريبي. وإذا أرسلت بريداً إلى عنوان دعم منشور، فتُرسل المعلومات التي تختار تضمينها عبر مزوّد بريدك الإلكتروني.",
+            en: "Preview items cannot be paid for. When ordering is enabled, the checkout will explain the information required for the order and the available payment method. Keep any private order-access link confidential. We do not ask you to enter card details into a preview form. If you email a published support address, the information you choose to include is sent through your email provider.",
+            ar: "لا يمكن الدفع مقابل قطع المعاينة. وعند تفعيل الطلب، ستوضّح صفحة إتمام الطلب البيانات المطلوبة وطريقة الدفع المتاحة. احتفظ بأي رابط خاص للوصول إلى طلبك بسرّية. لا نطلب إدخال بيانات البطاقة في نموذج معاينة. وإذا راسلت عنوان دعم منشوراً، تُرسل المعلومات التي تختار تضمينها عبر مزوّد بريدك الإلكتروني.",
           },
           {
             en: "A complete launch notice must explain the operating entity, purposes of processing, service providers, applicable choices and how to make a privacy request. Those business details have not yet been supplied for this preview.",
@@ -532,8 +532,8 @@ export const infoPages: InfoPage[] = [
         },
         paragraphs: [
           {
-            en: "No account is needed to browse or save pieces on this device. Customer sign-in will be offered only when a verified account service is configured. A saved preview bag is not an account or an order.",
-            ar: "لا تحتاج إلى حساب للتصفّح أو حفظ القطع على هذا الجهاز. لن يتاح تسجيل دخول العملاء إلا بعد إعداد خدمة حسابات معتمدة. وحقيبة المعاينة المحفوظة ليست حساباً أو طلباً.",
+            en: "No account is needed to browse or save pieces on this device. Guest orders are accessed with the private order details provided after checkout. A saved preview bag is not an account or an order, and saved pieces remain in this browser.",
+            ar: "لا تحتاج إلى حساب للتصفّح أو حفظ القطع على هذا الجهاز. يمكن الوصول إلى طلبات الضيوف باستخدام بيانات الطلب الخاصة التي تظهر بعد إتمامه. وحقيبة المعاينة المحفوظة ليست حساباً أو طلباً، وتبقى القطع المحفوظة في هذا المتصفّح.",
           },
         ],
       },

@@ -1,418 +1,338 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { query, isDatabaseConfigured, type DatabaseClient } from "@/lib/db";
 import {
   products as sampleProducts,
+  categories,
   isLocale,
   type Product,
   type Locale,
 } from "./catalog";
-import {
-  getCommerceStatus,
-  getProducts,
-  getProductByHandle,
-} from "./commerce/shopify";
 import { CommerceError } from "./commerce/errors";
-import type {
-  CatalogResult,
-  CommerceStatus,
-  ShopifyProduct,
-} from "./commerce/types";
-
-/**
- * Admin contract: prefer the canonical Shopify product types fragrance, oud,
- * fashion, jewellery and gifts, and vendors Al Mutalib, 10 Stone, Al Rida or
- * Arabian Souq. The explicit aliases below support existing catalog imports.
- * Classification never infers a type or vendor from product names or substrings.
- * Unknown types/vendors are excluded until their admin data is corrected.
- */
-const CATEGORY_ALIASES: Record<Product["category"], readonly string[]> = {
-  fragrance: [
-    "fragrance",
-    "fragrances",
-    "arabian fragrance",
-    "perfume",
-    "perfumes",
-    "attar",
-    "attars",
-    "mukhallat",
-    "perfume oil",
-    "perfume oils",
-    "عطور",
-    "العطور",
-    "العطور العربية",
-    "عطر",
-    "العطور الزيتية",
-  ],
-  oud: [
-    "oud",
-    "agarwood",
-    "bakhoor",
-    "bukhoor",
-    "oud & bakhoor",
-    "oud and bakhoor",
-    "dehn al oud",
-    "dehnal oud",
-    "عود",
-    "العود",
-    "بخور",
-    "البخور",
-    "العود والبخور",
-    "دهن العود",
-  ],
-  fashion: [
-    "fashion",
-    "apparel",
-    "clothing",
-    "dress",
-    "dresses",
-    "arabian dress",
-    "abaya",
-    "abayas",
-    "jalabiya",
-    "jalabiyas",
-    "thobe",
-    "kandura",
-    "أزياء",
-    "الأزياء",
-    "الأزياء العربية",
-    "ملابس",
-    "الملابس",
-    "عباية",
-    "عبايات",
-    "جلابية",
-    "جلابيات",
-    "ثوب",
-    "ثياب",
-    "كندورة",
-  ],
-  jewellery: [
-    "jewellery",
-    "jewelry",
-    "ring",
-    "rings",
-    "necklace",
-    "necklaces",
-    "bracelet",
-    "bracelets",
-    "earrings",
-    "مجوهرات",
-    "المجوهرات",
-    "حلي",
-    "الحلي",
-  ],
-  gifts: [
-    "gifts",
-    "gift",
-    "gift set",
-    "gift sets",
-    "gifting",
-    "هدايا",
-    "الهدايا",
-    "هدية",
-    "أطقم الهدايا",
-  ],
-};
-const BRAND_ALIASES: Record<Product["brand"], readonly string[]> = {
-  "al-mutalib": ["Al Mutalib", "Al-Mutalib", "Al Mutalib Oils", "المطالب"],
-  "10-stone": ["10 Stone", "10-Stone", "10 ستون", "١٠ ستون"],
-  "al-rida": ["Al Rida", "Al-Rida", "الرضا"],
-  "arabian-souq": ["Arabian Souq", "Arabian-Souq", "السوق العربي"],
-};
-
-const normalizeKey = (value: string) =>
-  value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
-function aliasMap<T extends string>(
-  values: Record<T, readonly string[]>,
-): Map<string, T> {
-  return new Map(
-    (Object.entries(values) as Array<[T, readonly string[]]>).flatMap(
-      ([id, aliases]) =>
-        aliases.map((alias) => [normalizeKey(alias), id] as const),
-    ),
-  );
-}
-const categoryMap = aliasMap(CATEGORY_ALIASES);
-const brandMap = aliasMap(BRAND_ALIASES);
-
-function amountInAED(money: { amount: string; currencyCode: string }): number {
-  const amount = Number(money?.amount);
-  if (
-    money?.currencyCode !== "AED" ||
-    typeof money.amount !== "string" ||
-    !money.amount.trim() ||
-    !Number.isFinite(amount) ||
-    amount < 0
-  ) {
-    throw new CommerceError("PROVIDER_UNAVAILABLE");
-  }
-  return amount;
-}
-
-/** Shopify has already localized this response using @inContext(language). */
-export function normalizeStoreProduct(
-  p: ShopifyProduct,
-  locale: Locale,
-): Product | null {
-  if (!isLocale(locale)) throw new CommerceError("INVALID_INPUT");
-  const category =
-    typeof p.productType === "string"
-      ? categoryMap.get(normalizeKey(p.productType))
-      : undefined;
-  const brand =
-    typeof p.vendor === "string"
-      ? brandMap.get(normalizeKey(p.vendor))
-      : undefined;
-  if (!category || !brand) return null;
-  const price = amountInAED(p.priceRange.minVariantPrice);
-  amountInAED(p.priceRange.maxVariantPrice);
-  const localized = (value: string) => ({ en: value, ar: value });
-  return {
-    id: p.id,
-    slug: p.handle,
-    name: localized(p.title),
-    brand,
-    category,
-    description: localized(p.description),
-    story: localized(p.description),
-    price,
-    image: p.featuredImage?.url || "/images/architecture.webp",
-    gallery: p.images.map((image) => image.url),
-    specs: [
-      { label: { en: "Brand", ar: "العلامة" }, value: localized(p.vendor) },
-    ],
-    variants: p.variants.map((variant) => ({
-      id: variant.id,
-      label: localized(variant.title),
-      price: amountInAED(variant.price),
-      available: p.availableForSale && variant.availableForSale,
-      shopifyVariantId: variant.id,
-    })),
-    sample: false,
-    featured: true,
-  };
-}
+import { minorAmount } from "./commerce/quote";
+import { safeProductSlug } from "./bag-state";
+import { UUID } from "./commerce/validation";
 
 export interface CatalogPageOptions {
   locale: Locale;
   first?: number;
   after?: string;
-  /** Provider search query, e.g. product_type:fragrance or vendor:"Al Mutalib". */
   query?: string;
   sortKey?: "RELEVANCE" | "TITLE" | "PRICE";
   reverse?: boolean;
 }
 export interface StoreCatalogPage {
   products: Product[];
-  pageInfo: CatalogResult["pageInfo"];
+  pageInfo: { hasNextPage: boolean; endCursor: string | null };
 }
-export interface StoreCatalogProvider {
-  getCommerceStatus: () => CommerceStatus;
-  getProducts: (options: CatalogPageOptions) => Promise<CatalogResult>;
-  getProductByHandle: (
-    slug: string,
-    locale: Locale,
-  ) => Promise<ShopifyProduct | null>;
+export interface CatalogFilters {
+  category?: string;
+  brand?: string;
+  min?: number;
+  max?: number;
+  minExclusive?: boolean;
+  maxExclusive?: boolean;
+  terms: string[];
 }
-
-function pageOptions(
-  options: CatalogPageOptions,
-): Required<Pick<CatalogPageOptions, "locale" | "first">> &
-  Pick<CatalogPageOptions, "after" | "query" | "sortKey" | "reverse"> {
-  const { locale, first = 24, after, query, sortKey, reverse } = options;
+export function parseCatalogQuery(value = ""): CatalogFilters {
+  if (value.length > 512) throw new CommerceError("INVALID_INPUT");
+  const filters: CatalogFilters = { terms: [] };
+  let rest = value.replace(
+    /\b(?:category|product_type):([a-z-]+)/g,
+    (_m, id: string) => {
+      if (!categories.some((c) => c.id === id))
+        throw new CommerceError("INVALID_INPUT");
+      filters.category = id;
+      return "";
+    },
+  );
+  rest = rest.replace(
+    /\bbrand:([a-z0-9][a-z0-9-]{0,99})/g,
+    (_m, id: string) => {
+      filters.brand = id;
+      return "";
+    },
+  );
+  rest = rest.replace(
+    /\b(?:price|variants\.price):(>=|<=|>|<)(\d+(?:\.\d{1,2})?)/g,
+    (_m, op: string, raw: string) => {
+      const value = Math.round(Number(raw) * 100);
+      if (!Number.isSafeInteger(value) || value > 99999999)
+        throw new CommerceError("INVALID_INPUT");
+      if (op.startsWith(">")) {
+        filters.min = value;
+        filters.minExclusive = op === ">";
+      } else {
+        filters.max = value;
+        filters.maxExclusive = op === "<";
+      }
+      return "";
+    },
+  );
+  rest = rest
+    .replace(/\bAND\b/g, " ")
+    .replace(/"/g, " ")
+    .trim();
+  if (/[\u0000-\u001F:()\\]/.test(rest))
+    throw new CommerceError("INVALID_INPUT");
+  filters.terms = rest
+    .normalize("NFKC")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 12);
+  return filters;
+}
+function options(value: CatalogPageOptions) {
+  const {
+    locale,
+    first = 24,
+    after,
+    query: filterQuery,
+    sortKey = "TITLE",
+    reverse = false,
+  } = value;
   if (
     !isLocale(locale) ||
-    !Number.isSafeInteger(first) ||
+    !Number.isInteger(first) ||
     first < 1 ||
     first > 50 ||
     (after !== undefined &&
       (typeof after !== "string" || after.length > 1024)) ||
-    (query !== undefined &&
-      (typeof query !== "string" || query.length > 200)) ||
-    (sortKey !== undefined &&
-      !["RELEVANCE", "TITLE", "PRICE"].includes(sortKey)) ||
-    (reverse !== undefined && typeof reverse !== "boolean")
-  ) {
+    !["RELEVANCE", "TITLE", "PRICE"].includes(sortKey) ||
+    typeof reverse !== "boolean"
+  )
     throw new CommerceError("INVALID_INPUT");
-  }
+  const filters = parseCatalogQuery(filterQuery);
   return {
     locale,
     first,
-    after: after || undefined,
-    query: query?.trim() || undefined,
-    ...(sortKey ? { sortKey } : {}),
-    ...(reverse !== undefined ? { reverse } : {}),
+    after,
+    filters,
+    sort: sortKey === "PRICE" ? "PRICE" : "TITLE",
+    reverse,
+    fingerprint: createHash("sha256")
+      .update(JSON.stringify({ locale, filters, sortKey, reverse }))
+      .digest("hex")
+      .slice(0, 24),
   };
 }
-
-/**
- * Preview supports natural-language terms and exact vendor/product_type filters
- * joined with AND. It does not claim to implement Shopify's full query language.
- */
-function previewMatches(product: Product, query?: string): boolean {
-  if (!query) return true;
-  let fieldsMatch = true;
-  let remainder = query.replace(
-    /\b(vendor|product_type):(?:"((?:\\.|[^"\\])*)"|([^\s]+))/gi,
-    (
-      _match,
-      field: string,
-      quoted: string | undefined,
-      bare: string | undefined,
-    ) => {
-      const value = normalizeKey(
-        (quoted ?? bare ?? "").replace(/\\(["\\])/g, "$1"),
-      );
-      if (field.toLowerCase() === "vendor")
-        fieldsMatch = fieldsMatch && brandMap.get(value) === product.brand;
-      else
-        fieldsMatch =
-          fieldsMatch && categoryMap.get(value) === product.category;
-      return "";
-    },
-  );
-  const priceChecks: Array<(price: number) => boolean> = [];
-  remainder = remainder.replace(
-    /variants\.price:(>=|<=|>|<)(\d+(?:\.\d+)?)/g,
-    (_match, operator: string, raw: string) => {
-      const limit = Number(raw);
-      priceChecks.push((price) =>
-        operator === ">="
-          ? price >= limit
-          : operator === "<="
-            ? price <= limit
-            : operator === ">"
-              ? price > limit
-              : price < limit,
-      );
-      return "";
-    },
-  );
+function normalized(row: Record<string, any>): Product {
   if (
-    priceChecks.length &&
-    !product.variants.some((variant) =>
-      priceChecks.every((check) => check(variant.price)),
-    )
+    !safeProductSlug(row.slug) ||
+    !row.name?.en ||
+    !row.name?.ar ||
+    !Array.isArray(row.variants) ||
+    !row.variants.length ||
+    row.variants.length > 2000
   )
-    return false;
-  if (!fieldsMatch) return false;
-  const terms = normalizeKey(
-    remainder.replace(/\bAND\b/g, " ").replace(/"/g, ""),
-  )
-    .split(" ")
-    .filter(Boolean);
-  const haystack = normalizeKey(
-    [
-      product.name.en,
-      product.name.ar,
-      product.description.en,
-      product.description.ar,
-      product.category,
-      ...CATEGORY_ALIASES[product.category],
-      ...BRAND_ALIASES[product.brand],
-    ].join(" "),
-  );
-  return terms.every((term) => haystack.includes(term));
+    throw new CommerceError("PROVIDER_UNAVAILABLE");
+  const variants = row.variants.map((v: Record<string, any>) => ({
+    id: v.id,
+    label: v.label,
+    price: minorAmount(v.price_minor) / 100,
+    available: Boolean(
+      !row.is_sample &&
+      v.active &&
+      Number(v.stock_on_hand) - Number(v.stock_reserved) > 0,
+    ),
+    commerceVariantId: v.id,
+  }));
+  const dto: Product = {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    description: row.description,
+    story: row.story,
+    brand: row.brand_id,
+    brandName: row.brand_name,
+    category: row.category,
+    price: minorAmount(row.min_price) / 100,
+    image: row.image,
+    gallery: row.gallery || [],
+    specs: row.specs || [],
+    notes: row.notes || [],
+    ...(row.badge ? { badge: row.badge } : {}),
+    variants,
+    sample: row.is_sample,
+    featured: row.featured,
+  };
+  return dto;
 }
-
 function previewPage(
-  products: readonly Product[],
-  options: ReturnType<typeof pageOptions>,
+  list: readonly Product[],
+  o: ReturnType<typeof options>,
 ): StoreCatalogPage {
+  const f = o.filters;
   let offset = 0;
-  if (options.after) {
-    const match = /^preview:(0|[1-9]\d*)$/.exec(options.after);
-    if (!match || !Number.isSafeInteger(Number(match[1])))
-      throw new CommerceError("INVALID_INPUT");
-    offset = Number(match[1]);
+  if (o.after) {
+    const m = /^preview:(\d+)$/.exec(o.after);
+    if (!m || Number(m[1]) > 10000) throw new CommerceError("INVALID_INPUT");
+    offset = Number(m[1]);
   }
-  const matching = products.filter((product) =>
-    previewMatches(product, options.query),
-  );
-  if (options.sortKey === "PRICE") matching.sort((a, b) => a.price - b.price);
-  if (options.sortKey === "TITLE")
-    matching.sort((a, b) =>
-      a.name[options.locale].localeCompare(
-        b.name[options.locale],
-        options.locale,
+  const filtered = list.filter(
+    (p) =>
+      (!f.category || p.category === f.category) &&
+      (!f.brand || p.brand === f.brand) &&
+      p.variants.some(
+        (v) =>
+          (f.min === undefined ||
+            (f.minExclusive
+              ? v.price * 100 > f.min
+              : v.price * 100 >= f.min)) &&
+          (f.max === undefined ||
+            (f.maxExclusive ? v.price * 100 < f.max : v.price * 100 <= f.max)),
+      ) &&
+      f.terms.every((t) =>
+        [
+          p.name.en,
+          p.name.ar,
+          p.description.en,
+          p.description.ar,
+          p.brand,
+          p.category,
+        ]
+          .join(" ")
+          .toLocaleLowerCase()
+          .includes(t.toLocaleLowerCase()),
       ),
-    );
-  if (options.reverse) matching.reverse();
-  const page = matching.slice(offset, offset + options.first);
-  const nextOffset = offset + page.length;
+  );
+  filtered.sort((a, b) =>
+    o.sort === "PRICE"
+      ? a.price - b.price
+      : a.name[o.locale].localeCompare(b.name[o.locale], o.locale),
+  );
+  if (o.reverse) filtered.reverse();
+  const page = filtered.slice(offset, offset + o.first),
+    next = offset + page.length;
   return {
     products: page,
     pageInfo: {
-      hasNextPage: nextOffset < matching.length,
-      endCursor: page.length ? "preview:" + nextOffset : null,
+      hasNextPage: next < filtered.length,
+      endCursor: page.length ? "preview:" + next : null,
     },
   };
 }
-
-/** Injectable transport for tests; production uses only the server-only adapter. */
 export function createStoreCatalog(
-  provider: StoreCatalogProvider,
+  database: DatabaseClient = { query },
+  configured: () => boolean = isDatabaseConfigured,
   previewProducts: readonly Product[] = sampleProducts,
 ) {
   async function getCatalogPage(
-    options: CatalogPageOptions,
+    value: CatalogPageOptions,
   ): Promise<StoreCatalogPage> {
-    const validated = pageOptions(options);
-    if (!provider.getCommerceStatus().configured)
-      return previewPage(previewProducts, validated);
-    // Exactly one bounded provider page; never scan ahead to fill rejected items.
-    const result = await provider.getProducts(validated);
+    const o = options(value);
+    if (!configured()) return previewPage(previewProducts, o);
+    const values: unknown[] = [];
+    const param = (v: unknown) => {
+      values.push(v);
+      return "$" + values.length;
+    };
+    const conditions = [
+      "p.status='ACTIVE'",
+      "b.active=true",
+      "p.category=ANY(" + param(categories.map((c) => c.id)) + "::text[])",
+    ];
+    const f = o.filters;
+    if (f.category) conditions.push("p.category=" + param(f.category));
+    if (f.brand) conditions.push("p.brand_id=" + param(f.brand));
+    for (const term of f.terms) {
+      const p = param("%" + term.replace(/[\\%_]/g, "\\$&") + "%");
+      conditions.push(
+        `(p.name->>'en' ILIKE ${p} OR p.name->>'ar' ILIKE ${p} OR p.description->>'en' ILIKE ${p} OR p.description->>'ar' ILIKE ${p} OR b.name->>'en' ILIKE ${p} OR b.name->>'ar' ILIKE ${p})`,
+      );
+    }
+    const price = ["fv.product_id=p.id", "fv.active=true"];
+    if (f.min !== undefined)
+      price.push(
+        "fv.price_minor" + (f.minExclusive ? ">" : ">=") + param(f.min),
+      );
+    if (f.max !== undefined)
+      price.push(
+        "fv.price_minor" + (f.maxExclusive ? "<" : "<=") + param(f.max),
+      );
+    conditions.push(
+      "EXISTS(SELECT 1 FROM variants fv WHERE " + price.join(" AND ") + ")",
+    );
+    const sortValue =
+      o.sort === "PRICE" ? "min_price" : "name->>" + param(o.locale);
+    let cursorWhere = "";
+    if (o.after) {
+      try {
+        const cursor = JSON.parse(
+          Buffer.from(o.after, "base64url").toString("utf8"),
+        );
+        if (
+          cursor.f !== o.fingerprint ||
+          typeof cursor.id !== "string" ||
+          !UUID.test(cursor.id) ||
+          !(o.sort === "PRICE"
+            ? typeof cursor.key === "string" &&
+              /^\d+$/.test(cursor.key) &&
+              Number.isSafeInteger(Number(cursor.key)) &&
+              Number(cursor.key) <= 100000000
+            : typeof cursor.key === "string" && cursor.key.length <= 500)
+        )
+          throw Error();
+        cursorWhere = `WHERE (${sortValue},id) ${o.reverse ? "<" : ">"} (${param(cursor.key)}::${o.sort === "PRICE" ? "bigint" : "text"},${param(cursor.id)}::uuid)`;
+      } catch {
+        throw new CommerceError("INVALID_INPUT");
+      }
+    }
+    const direction = o.reverse ? "DESC" : "ASC";
+    const rows = await database.query(
+      `WITH eligible AS (
+   SELECT p.*,b.name AS brand_name,(SELECT min(v.price_minor) FROM variants v WHERE v.product_id=p.id AND v.active=true) AS min_price
+   FROM products p JOIN brands b ON b.id=p.brand_id WHERE ${conditions.join(" AND ")}
+  ), page AS (SELECT * FROM eligible ${cursorWhere} ORDER BY ${sortValue} ${direction},id ${direction} LIMIT ${param(o.first + 1)})
+  SELECT page.*,coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.label,v.price_minor,v.stock_on_hand,v.stock_reserved,v.active FROM variants v WHERE v.product_id=page.id AND v.active=true ORDER BY (v.stock_on_hand-v.stock_reserved>0) DESC,v.price_minor,v.id LIMIT 1)x),'[]'::jsonb) AS variants
+  FROM page ORDER BY ${sortValue} ${direction},id ${direction}`,
+      values,
+    );
+    const visible = rows.rows.slice(0, o.first),
+      last = visible.at(-1);
     return {
-      products: result.products
-        .map((product) => normalizeStoreProduct(product, validated.locale))
-        .filter((product): product is Product => product !== null),
-      pageInfo: result.pageInfo,
+      products: visible.map((row) => normalized(row)),
+      pageInfo: {
+        hasNextPage: rows.rows.length > o.first,
+        endCursor: last
+          ? Buffer.from(
+              JSON.stringify({
+                f: o.fingerprint,
+                key:
+                  o.sort === "PRICE"
+                    ? String(last.min_price)
+                    : last.name[o.locale],
+                id: last.id,
+              }),
+            ).toString("base64url")
+          : null,
+      },
     };
   }
-
-  async function getCatalog(
-    locale: Locale,
-    limit = 24,
-    query?: string,
-  ): Promise<Product[]> {
-    return (await getCatalogPage({ locale, first: limit, query })).products;
+  async function getCatalog(locale: Locale, limit = 24, filterQuery?: string) {
+    return (await getCatalogPage({ locale, first: limit, query: filterQuery }))
+      .products;
   }
-
   async function getStoreProduct(
     slug: string,
     locale: Locale,
   ): Promise<Product | null> {
-    if (
-      !isLocale(locale) ||
-      !slug ||
-      slug.length > 200 ||
-      /[\u0000-\u001F/\\]/.test(slug)
-    )
+    if (!isLocale(locale) || !safeProductSlug(slug))
       throw new CommerceError("INVALID_INPUT");
-    if (!provider.getCommerceStatus().configured)
-      return previewProducts.find((product) => product.slug === slug) || null;
-    const result = await provider.getProductByHandle(slug, locale);
-    if (!result) return null;
-    const product = normalizeStoreProduct(result, locale);
-    if (!product) return null;
-    // The current provider query returns at most 100 variants. A product page
-    // must fail closed rather than hide purchasable sizes/colours after that page.
-    if (
-      !result.variantsPageInfo ||
-      result.variantsPageInfo.hasNextPage ||
-      result.variants.length === 0
-    ) {
-      throw new CommerceError("PROVIDER_UNAVAILABLE");
-    }
-    return product;
+    if (!configured())
+      return previewProducts.find((p) => p.slug === slug) || null;
+    const result = await database.query(
+      `SELECT p.*,b.name AS brand_name,
+   (SELECT min(v.price_minor) FROM variants v WHERE v.product_id=p.id AND v.active=true) AS min_price,
+   coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.label,v.price_minor,v.stock_on_hand,v.stock_reserved,v.active FROM variants v WHERE v.product_id=p.id AND v.active=true ORDER BY v.created_at,v.id LIMIT 2001)x),'[]'::jsonb) AS variants
+   FROM products p JOIN brands b ON b.id=p.brand_id WHERE p.slug=$1 AND p.status='ACTIVE' AND b.active=true AND p.category=ANY($2::text[]) AND EXISTS(SELECT 1 FROM variants v WHERE v.product_id=p.id AND v.active=true)`,
+      [slug, categories.map((c) => c.id)],
+    );
+    return result.rows[0] ? normalized(result.rows[0]) : null;
   }
-
   return { getCatalogPage, getCatalog, getStoreProduct };
 }
-
-const catalog = createStoreCatalog({
-  getCommerceStatus,
-  getProducts,
-  getProductByHandle,
-});
+const catalog = createStoreCatalog();
 export const getCatalogPage = catalog.getCatalogPage;
 export const getCatalog = catalog.getCatalog;
 export const getStoreProduct = catalog.getStoreProduct;

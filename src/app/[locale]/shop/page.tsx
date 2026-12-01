@@ -7,6 +7,7 @@ import {
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getCatalogPage } from "@/lib/store-catalog";
+import { getStoreBrands } from "@/lib/brands";
 import { text, pageMetadata } from "@/lib/site";
 import { Catalogue } from "@/components/catalogue";
 export async function generateMetadata({
@@ -71,6 +72,7 @@ export default async function Shop({
       <Catalogue
         key={JSON.stringify(options)}
         locale={locale}
+        brands={await getStoreBrands()}
         products={result.products}
         options={options}
         pageInfo={result.pageInfo}

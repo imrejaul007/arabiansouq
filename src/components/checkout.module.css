@@ -1,0 +1,223 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.form {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.form legend,
+.form h2 {
+  font-family: var(--serif);
+  font-size: 30px;
+  margin-bottom: 24px;
+}
+.form h2 {
+  margin-top: 28px;
+}
+.form :global(.field-label) {
+  margin-bottom: 20px;
+}
+.twoColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.summary {
+  background: var(--cream, #f6f4ef);
+  padding: 32px;
+  position: sticky;
+  top: 110px;
+  min-width: 0;
+}
+.summary h2 {
+  font-size: 34px;
+  margin-bottom: 24px;
+}
+.lines {
+  border-top: 1px solid var(--line);
+  margin: 20px 0;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.line > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.line > span {
+  white-space: nowrap;
+}
+.line p {
+  font-size: 12px;
+  color: var(--muted, #777);
+  margin-top: 5px;
+}
+.consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+.consent input {
+  margin-top: 6px;
+  accent-color: var(--forest);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.consent a,
+.links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.summary > button {
+  width: 100%;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  margin-top: 20px;
+}
+.created {
+  max-width: 760px;
+  margin: auto;
+}
+.created > h2 {
+  font-size: 42px;
+}
+.created > a {
+  margin: 22px 0 0;
+  margin-inline-end: 18px;
+}
+.access {
+  background: var(--cream, #f6f4ef);
+  padding: 28px;
+  margin: 24px 0;
+}
+.access h3 {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+.access p {
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+.access :global(.field-label) {
+  margin: 16px 0;
+}
+.access input {
+  font-family: monospace;
+  font-size: 12px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.status {
+  padding: 18px 22px;
+  border-inline-start: 3px solid var(--forest);
+  background: var(--cream, #f6f4ef);
+  margin-bottom: 24px;
+}
+.status p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.tracking {
+  max-width: 760px;
+  margin: auto;
+}
+.trackingForm {
+  max-width: 560px;
+}
+.trackingForm :global(.field-label) {
+  margin: 20px 0;
+}
+.trackingForm button {
+  margin-top: 12px;
+}
+.tracking h2 {
+  font-size: 35px;
+  margin-bottom: 20px;
+}
+.tracking :global(.bag-summary-line) {
+  margin: 16px 0;
+}
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .summary {
+    position: static;
+    padding: 24px;
+  }
+  .form legend,
+  .form h2 {
+    font-size: 27px;
+  }
+  .twoColumns {
+    gap: 14px;
+  }
+  .access {
+    padding: 22px;
+  }
+}
+@media (max-width: 480px) {
+  .twoColumns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .summary {
+    padding: 20px;
+  }
+  .actions > button {
+    width: 100%;
+  }
+  .line {
+    gap: 12px;
+  }
+  .created > a {
+    width: 100%;
+    margin-inline: 0;
+  }
+  .access input {
+    font-size: 16px;
+  }
+}
+
+.form input,
+.form select,
+.form textarea,
+.access input,
+.trackingForm input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .form input,
+  .form select,
+  .form textarea,
+  .access input,
+  .trackingForm input {
+    font-size: 16px;
+  }
+}

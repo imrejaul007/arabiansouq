@@ -5,7 +5,8 @@ import { SlidersHorizontal, X, Search, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ProductCard } from "./product-card";
 import {
-  brands,
+  brands as previewBrands,
+  type Brand,
   categories,
   localize,
   type Product,
@@ -21,6 +22,7 @@ export function Catalogue({
   pageInfo,
   fixedCategory,
   fixedBrand,
+  brands = previewBrands,
 }: {
   products: Product[];
   locale: Locale;
@@ -28,6 +30,7 @@ export function Catalogue({
   pageInfo: { hasNextPage: boolean; endCursor: string | null };
   fixedCategory?: string;
   fixedBrand?: string;
+  brands?: Pick<Brand, "id" | "name">[];
 }) {
   const path = usePathname();
   const router = useRouter();

@@ -5,30 +5,35 @@ import {
   type BrowseParams,
 } from "@/lib/browse";
 import Image from "next/image";
+import { cache } from "react";
 import { notFound } from "next/navigation";
-import { brands, isLocale, localize } from "@/lib/catalog";
+import { isLocale, localize } from "@/lib/catalog";
+import { getStoreBrand, getStoreBrands } from "@/lib/brands";
 import { getCatalogPage } from "@/lib/store-catalog";
 import { Catalogue } from "@/components/catalogue";
 import { text, pageMetadata } from "@/lib/site";
+const loadBrand = cache(getStoreBrand);
 type Props = {
   params: Promise<{ locale: string; brand: string }>;
   searchParams: Promise<BrowseParams>;
 };
 export async function generateMetadata({ params }: Props) {
   const { locale, brand } = await params;
-  const b = brands.find((b) => b.id === brand);
+  if (!isLocale(locale)) return {};
+  const b = await loadBrand(brand);
   return isLocale(locale) && b
     ? pageMetadata(
         locale,
         localize(b.name, locale),
         localize(b.description, locale),
-        `/brands/${brand}`,
+        `/brands/${encodeURIComponent(b.id)}`,
       )
     : {};
 }
 export default async function Brand({ params, searchParams }: Props) {
   const { locale, brand } = await params;
-  const b = brands.find((b) => b.id === brand);
+  if (!isLocale(locale)) notFound();
+  const [b, brands] = await Promise.all([loadBrand(brand), getStoreBrands()]);
   if (!isLocale(locale) || !b) notFound();
   const options = browseOptions(await searchParams, { brand });
   const result = await getCatalogPage({
@@ -87,6 +92,7 @@ export default async function Brand({ params, searchParams }: Props) {
           options={options}
           pageInfo={result.pageInfo}
           fixedBrand={brand}
+          brands={brands.map(({ id, name }) => ({ id, name }))}
         />
       </section>
     </>

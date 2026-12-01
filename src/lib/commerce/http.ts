@@ -1,14 +1,16 @@
 import { isIP } from "node:net";
 import { CommerceError, publicCommerceError } from "./errors";
-import { assertSameOrigin, parseCheckoutInput } from "./validation";
-import type { BuyerContext, CheckoutInput, CommerceStatus } from "./types";
+import { assertSameOrigin } from "./validation";
+import { consumeRateLimit } from "@/lib/rate-limit";
+import { getCommerceStatus } from "./index";
+import type { BuyerContext } from "./types";
 
 export const COMMERCE_HEADERS = {
   "Cache-Control": "private, no-store, max-age=0",
   "X-Content-Type-Options": "nosniff",
 };
 
-const MAX_BODY_BYTES = 16_384;
+const MAX_BODY_BYTES = 24_576;
 
 export function commerceErrorResponse(error: unknown): Response {
   const safe = publicCommerceError(error);
@@ -19,12 +21,16 @@ export function commerceErrorResponse(error: unknown): Response {
       headers: {
         ...COMMERCE_HEADERS,
         ...(safe.status === 503 ? { "Retry-After": "300" } : {}),
+        ...(safe.status === 429 ? { "Retry-After": "600" } : {}),
       },
     },
   );
 }
 
-async function readBoundedJson(request: Request): Promise<unknown> {
+export async function readBoundedText(
+  request: Request,
+  maxBytes = MAX_BODY_BYTES,
+): Promise<string> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -32,7 +38,7 @@ async function readBoundedJson(request: Request): Promise<unknown> {
     throw new CommerceError("UNSUPPORTED_CONTENT_TYPE");
   }
   const length = request.headers.get("content-length");
-  if (length && (!/^\d+$/.test(length) || Number(length) > MAX_BODY_BYTES))
+  if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes))
     throw new CommerceError("BODY_TOO_LARGE");
   if (!request.body) throw new CommerceError("INVALID_INPUT");
   const reader = request.body.getReader();
@@ -43,7 +49,7 @@ async function readBoundedJson(request: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BODY_BYTES) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         throw new CommerceError("BODY_TOO_LARGE");
       }
@@ -55,7 +61,7 @@ async function readBoundedJson(request: Request): Promise<unknown> {
       body.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
+    return new TextDecoder("utf-8", { fatal: true }).decode(body);
   } catch (error) {
     if (error instanceof CommerceError) throw error;
     throw new CommerceError("INVALID_INPUT");
@@ -92,32 +98,28 @@ export function configuredOrigins(
   });
 }
 
-export interface CheckoutDependencies {
-  getStatus: () => CommerceStatus;
-  createCheckout: (
-    input: CheckoutInput,
-    context?: BuyerContext,
-  ) => Promise<{ checkoutUrl: string }>;
-  allowedOrigins?: string[];
-  getContext?: (request: Request) => BuyerContext;
-}
-
-export async function handleCheckoutRequest(
-  request: Request,
-  dependencies: CheckoutDependencies,
-): Promise<Response> {
+export async function readBoundedJson(request: Request): Promise<unknown> {
   try {
-    assertSameOrigin(request, dependencies.allowedOrigins);
-    const input = parseCheckoutInput(await readBoundedJson(request));
-    const status = dependencies.getStatus();
-    if (!status.configured) throw new CommerceError("COMMERCE_UNAVAILABLE");
-    if (!status.checkoutEnabled) throw new CommerceError("CHECKOUT_DISABLED");
-    const result = await dependencies.createCheckout(
-      input,
-      (dependencies.getContext ?? getBuyerContext)(request),
-    );
-    return Response.json(result, { headers: COMMERCE_HEADERS });
+    return JSON.parse(await readBoundedText(request));
   } catch (error) {
-    return commerceErrorResponse(error);
+    if (error instanceof CommerceError) throw error;
+    throw new CommerceError("INVALID_INPUT");
   }
+}
+export async function protectCommerceMutation(
+  request: Request,
+  operation: string,
+  limit: number,
+  seconds = 600,
+) {
+  assertSameOrigin(request, configuredOrigins(process.env));
+  if (!getCommerceStatus().configured)
+    throw new CommerceError("COMMERCE_UNAVAILABLE");
+  const ip = getBuyerContext(request).buyerIp || "local";
+  const result = await consumeRateLimit(
+    "commerce:" + operation + ":" + ip,
+    limit,
+    seconds,
+  );
+  if (!result.allowed) throw new CommerceError("RATE_LIMITED");
 }

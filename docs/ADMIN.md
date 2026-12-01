@@ -1,77 +1,75 @@
-# Arabian Souq operations studio
+# Arabian SouQ native operations studio
 
-## Implemented scope
+The studio is part of Arabian SouQ and stores its catalogue, inventory, orders, settings, sessions and audit trail in the project’s PostgreSQL database. It is an owner-operated interface; no external commerce administration service is required.
 
-This is a protected **single-owner** operations studio backed by Shopify Admin API. It reads actual recent orders and products, changes only product status, and links into Shopify's native admin for detailed commerce work. It does not invent sales metrics, customer records or order history. It is not a multi-user RBAC, SSO or MFA implementation; use Shopify's native user roles and secure login for the wider operating team.
+## Implemented operations
 
-Without configured credentials, the custom studio stays in a clearly identified review mode. Protected data and mutation endpoints fail closed. Shopify Storefront and Admin tokens are separate credentials and are never interchangeable.
+- Create and edit products with Arabic/English titles, descriptions, stories, specifications, fragrance notes, badges and image galleries; assign their house and collection; set draft, active or archived status.
+- Create variants and manage SKU, bilingual option labels, AED prices, on-hand stock and active state. Existing variants are deactivated rather than deleted to preserve order references.
+- Create and edit brand houses, bilingual descriptions and imagery. A brand with active products cannot be deactivated until those products are archived or moved.
+- Upload approved images through the authenticated image endpoint, when the project’s object storage is configured. Product image URLs are restricted to local image paths and the approved object-storage host pattern.
+- Search and page through actual orders, inspect line items and delivery details, start fulfilment, mark paid orders fulfilled, and safely cancel eligible unpaid orders through the commerce transaction helpers.
+- Manage explicit delivery zones, tax rate, shipping-tax choice and checkout policy approval. Prices are tax-exclusive. Saving settings alone never bypasses the server checkout gate or missing payment credentials.
+- Edit and publish bilingual customer information and policy pages through the content editor.
+- Review an append-only application audit trail of product, variant, brand, policy, setting and order changes.
 
-## Configuration
+The dashboard displays actual database counts, including low-stock options, paid orders awaiting fulfilment and payment-review cases. It does not generate sales figures. The orders headline covers the last 60 days; the paginated orders list can inspect all stored orders.
 
-| Variable                           | Requirement                                                                                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ADMIN_AUTH_ENABLED`               | Defaults to disabled. Set to the exact value `true` only after the deployment's login protection is configured and tested. Credentials alone never activate this studio.                       |
-| `ADMIN_LOGIN_PROTECTION`           | Must equal `vercel-firewall`, explicitly acknowledging that the documented Vercel login rate rule is active. This configuration value does not create or independently verify a firewall rule. |
-| `ADMIN_PASSWORD_HASH`              | Scrypt `salt:hash` generated with the included helper. No default or plaintext passwords.                                                                                                      |
-| `ADMIN_SESSION_SECRET`             | A unique cryptographically random secret of at least 32 characters. Store only in the deployment's server environment.                                                                         |
-| `SHOPIFY_STORE_DOMAIN`             | Canonical `your-shop.myshopify.com` hostname, without protocol/path.                                                                                                                           |
-| `SHOPIFY_ADMIN_ACCESS_TOKEN`       | Server-only Admin API token with `read_products`, `read_orders`, and `write_products` only when the status action is needed. Never use a public-prefixed variable.                             |
-| `SHOPIFY_API_VERSION`              | Defaults to the validated `2026-10` API.                                                                                                                                                       |
-| `APP_URL` / `NEXT_PUBLIC_SITE_URL` | Canonical application origin for same-origin request checks.                                                                                                                                   |
+## Secure owner provisioning
 
-Run `node scripts/hash-admin-password.mjs` in a trusted terminal. The helper asks for a password without echoing it and prints only the resulting salt:hash. Use a password manager to create and store a strong unique password of at least 14 characters. Do not put the password in command-line arguments, shell history or an `.env` committed to Git. The helper also accepts secure stdin for secret-management integrations. It uses scrypt N=32768, r=8, p=3 with a random 16-byte salt and a 64-byte derived key.
+Required deployment variables:
 
-Generate the separate session secret with a cryptographically secure password manager or deployment-secret workflow. Do not reuse the password or the Shopify token as the session secret. Credential provisioning is intentionally not included in the repository.
+| Variable                 | Purpose                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`           | Private PostgreSQL connection with TLS outside localhost.                                                                                                                                  |
+| `ADMIN_AUTH_ENABLED`     | Exact `true` enables the authentication system once the database and credentials are ready.                                                                                                |
+| `ADMIN_SESSION_SECRET`   | Independent random secret of at least 32 non-whitespace characters; rotating it invalidates all sessions.                                                                                  |
+| `ADMIN_SETUP_TOKEN_HASH` | Optional SHA-256 hex digest of a cryptographically random one-time setup token, used for the initial owner form. Never put the plaintext token in source, URLs or public status responses. |
+| `ADMIN_PASSWORD_HASH`    | Optional deployment-provided scrypt `salt:hash` override for controlled provisioning/recovery. Normally the first-owner setup stores the hash in the database instead.                     |
+| `APP_URL`                | Verified HTTPS storefront origin.                                                                                                                                                          |
 
-## Session behavior
+Apply migrations through `003_admin.sql`. For first setup, securely generate a random token and store only its digest in `ADMIN_SETUP_TOKEN_HASH`. Give the plaintext token privately to the owner. The owner opens `/en/admin` or `/ar/admin`, enters that token and chooses a password of at least 14 characters. Setup is protected by exact same-origin validation and the shared database rate limiter. An advisory lock and unique singleton credential row prevent simultaneous first-owner claims. Once an owner exists, the token no longer works and the setup form disappears; remove the setup-token environment variable afterward.
 
-Successful login sets `arabian_admin`, a host-only cookie with `HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`. Its payload is signed with HMAC-SHA256 and checked using constant-time comparison. The server validates issued-at time, expiration, version and token shape. The absolute lifetime is eight hours; it does not silently extend on every request. Rotating either the session secret or password hash invalidates all existing sessions. Password changes need a newly generated hash.
+The application never chooses or displays an owner password. Use a password manager. The setup form sends the password only to the same-origin authenticated setup endpoint over HTTPS. Passwords use scrypt N=32768, r=8, p=3 with a unique 16-byte salt and 64-byte result.
 
-Cookies remain Secure in development. Use localhost with browser secure-cookie support or local HTTPS. Never remove Secure for a public deployment. Logout clears the browser's cookie. Sessions are stateless: logout does not revoke an already stolen copy of a token. Rotate credentials for immediate global revocation; a durable session store is required for per-session revocation.
+For trusted recovery or deployment provisioning, `node scripts/hash-admin-password.mjs` reads a password from hidden terminal input or secure stdin and prints only the salt:hash. It rejects command-line passwords. Do not commit credentials or save them in shell history. Rotating the password hash invalidates existing sessions. The deployment override deliberately takes precedence over database credentials; remove it to return to the database owner password.
 
-## API
+## Sessions and request protections
 
-- `GET /api/admin/status`: configuration booleans and whether the current request has a valid session. No secrets or store details.
-- `POST /api/admin/login`: JSON `{ "password": "..." }`; returns `{ "authenticated": true }` and sets the cookie. No token in the JSON body.
-- `POST /api/admin/logout`: same-origin request; clears the cookie.
-- `GET /api/admin/overview`: authenticated only. Returns the latest 30 products and 15 accessible orders, product/order count objects with provider precision, `ordersWindowDays: 60`, and a safe native-admin URL.
-- `POST /api/admin/products`: authenticated and same-origin. Accepts only `{ "productId": "gid://shopify/Product/123", "status": "DRAFT" }`. Allowed statuses are `ACTIVE`, `DRAFT`, and `ARCHIVED`. It cannot edit prices, run arbitrary GraphQL, issue refunds or modify orders.
+Owner sessions are opaque 256-bit random tokens, held in a host-only `arabian_admin` cookie with `HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`. The database stores only the SHA-256 token digest, authentication version and absolute eight-hour expiry. A password or signing-secret change invalidates old authentication versions. Logout deletes the server-side session record before clearing the cookie, so a stolen copy of that session does not remain valid after a successful logout.
 
-Order fields are limited to ID, order number, created date, financial status and current total/currency. Customer names, addresses, emails, phone numbers and gift notes are not requested. Counts are capped at 10,000 and expose `EXACT` versus `AT_LEAST`; the UI must preserve that distinction. Order queries explicitly cover the last 60 days, consistent with ordinary order access. They are not lifetime revenue or all-time order metrics. Detailed reporting, fulfillment, refunds, customer work and permissions remain in Shopify's native admin.
+Login and first-owner setup share a persistent PostgreSQL limit of five attempts per fifteen-minute trusted-client-IP window. Missing or failed database access fails closed. The platform’s canonical client-IP header is accepted only on Vercel; other environments use an unidentified bucket. The rate limiter hashes its bucket keys before storage. Platform firewall protection remains useful in addition to this application control; no acknowledgment flag can substitute for a durable limiter.
 
-**Product status is store-wide.** A status change can affect all sales channels connected to the configured Shopify store. The UI must state this and request a concrete confirmation before applying an operator's change. Setting ACTIVE does not by itself publish the product to every channel. Use a dedicated store/token arrangement when operational separation is required.
+All privileged data endpoints independently await a valid session. All mutations require exact trusted Origin. Authentication requests are bounded to 4 KiB; product requests to 64 KiB; brand requests to 32 KiB; settings requests to 16 KiB. Policy/media routes have their own explicit limits. Responses are `private, no-store`; public errors redact SQL, credentials and customer data. The client clears private state after session expiry and aborts stale requests on sign-out or view changes.
 
-## Server integration
+## Stock and concurrency
 
-`@/lib/admin` exports `getAdminStatus()`, `getCurrentAdminSession()`, `requireAdminRequest(request)`, `verifyRequestSession(request)`, `getAdminOverview()`, `updateAdminProductStatus(value)`, and `nativeAdminLinks()`.
+Product/variant writes are transactional and use row locks. Existing records include PostgreSQL row revisions; a stale editor cannot overwrite inventory or prices changed by another transaction. Stock on hand cannot be reduced below stock reserved for pending orders. Both prior and new stock/price state are included in the same committed audit entry. Product handles remain immutable after creation, avoiding accidental broken public URLs; a future handle-renaming workflow must provide redirects.
 
-`getAdminStatus()` returns `{ authConfigured, commerceConfigured }`; both are configuration checks rather than proof that the provider accepts the token. `authConfigured` is true only when credentials **and both activation gates** are correctly configured. If either gate is disabled, existing sessions stop validating as well as new logins being rejected. Server components should call `getCurrentAdminSession()` before fetching protected data. APIs enforce authentication independently, even if UI controls are hidden. No arbitrary Admin API endpoint is exposed.
+The admin cannot set an order to paid, manufacture a refund or directly adjust order totals. Payment status follows verified payment events. Fulfilment is allowed only for eligible paid orders. Unpaid cancellation calls the commerce helper, which coordinates payment-session expiration and stock release. Paid refunds and payment-review cases require actual payment-account reconciliation; the studio does not report success without that operation.
 
-## Operational security before activating credentials
+## Endpoints
 
-All custom mutations enforce an exact trusted Origin. Request bodies are bounded to 4 KiB, output is `private, no-store`, provider destinations are restricted to the configured Shopify hostname, requests time out after ten seconds, redirects are refused and public errors are fixed strings. The server never logs passwords, token values or raw provider errors.
+| Endpoint                           | Purpose                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `GET /api/admin/status`            | Non-secret database/authentication/setup booleans and current session state. |
+| `POST /api/admin/setup`            | One-time owner claim: `{setupToken,password}`.                               |
+| `POST /api/admin/login`, `/logout` | Create/revoke owner session.                                                 |
+| `GET /api/admin/overview`          | Actual operational counts.                                                   |
+| `GET /api/admin/products`          | Bounded search/page; `?id=` fetches one product.                             |
+| `POST /api/admin/products`         | Validated bilingual product/variant create or update.                        |
+| `GET/POST /api/admin/brands`       | Brand directory and create/edit/deactivate.                                  |
+| `GET /api/admin/orders`            | Bounded search/page; `?id=` returns authorized order details.                |
+| `POST /api/admin/orders`           | `{orderId,action}`; action is processing, fulfilled or cancel.               |
+| `GET/POST /api/admin/settings`     | Actual delivery/tax/checkout configuration.                                  |
+| `GET/POST /api/admin/pages`        | Versioned bilingual merchant content.                                        |
+| `POST /api/admin/media`            | Authenticated image upload and processing.                                   |
+| `GET /api/admin/audit`             | Bounded chronological audit history.                                         |
 
-The login endpoint limits attempts to five per 15-minute client-IP window **within each running server process**. This is defense in depth, not a durable distributed lockout. Authentication stays unavailable until `ADMIN_AUTH_ENABLED=true` and `ADMIN_LOGIN_PROTECTION=vercel-firewall` are explicitly set. Keep the default `ADMIN_AUTH_ENABLED=false` and leave the acknowledgment empty while configuring the deployment.
+List endpoints default to 25 records and cap page size at 50. Search text and pagination values are validated before parameterized SQL execution. Customer data is visible only inside authenticated order operations.
 
-Before setting those gates, configure and test a **Vercel Firewall rate rule** matching `POST /api/admin/login`, counting by the trusted client IP and blocking excessive attempts. Use a supported rate window and limit appropriate to the platform plan (for example, no more than five attempts per minute per client IP, with a longer block after repeated violations), and verify the block applies across function instances and all public deployment aliases. The application additionally imposes its stricter local five-per-15-minute window. Add deployment protection or an identity-provider/MFA layer when operationally appropriate. If the deployed plan cannot supply the required rule, keep custom studio authentication disabled and use Shopify's native admin. The acknowledgment is an operator-controlled release gate; the code cannot independently certify that an external firewall is configured correctly.
+## Limits and verification
 
-Only Vercel's validated client-IP header is trusted when deployed on Vercel. Do not claim a distributed limiter is implemented by the application. Secure authentication remains gated until platform protection has been verified.
+This release is single-owner administration. It does not claim multi-user staff roles, per-brand permission scopes, MFA or automated password recovery. These require a separate identity/authorization implementation before additional operators are admitted.
 
-Use native Shopify staff identities and audit capabilities for broader team operations. This single-owner studio does not yet provide actor-specific change auditing, per-brand staff permissions, MFA, recovery emails or SSO. The absence of those capabilities is a reason to delegate sensitive detailed actions to native Shopify admin, not to present placeholder controls as functional.
-
-## Verification
-
-Run `npm test` and `npm run typecheck`. Automated tests cover fail-closed configuration and activation gates, scrypt verification, session tampering/expiry/rotation, cookie protections, origin checks, request bounds, mutation allowlisting, safe admin links, provider failures, scoped real-data mapping and the stdin helper. Direct route tests confirm that unauthenticated and disabled-session overview/product requests never invoke the Shopify transport. Tests use fictional credentials and mocked provider transports. No live Shopify calls or orders are created by the tests.
-
-After credentials are configured, verify login, expiry, logout, protected reads, provider-scope errors and an explicitly approved test-product status change in the intended store. Confirm the UI does not show demo figures as actual commerce data.
-
-## References
-
-- [Shopify Admin ProductUpdateInput](https://shopify.dev/docs/api/admin-graphql/2026-10/input-objects/ProductUpdateInput)
-- [Shopify Admin Order](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/Order)
-- [Shopify Admin productUpdate](https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/productUpdate)
-- [Shopify staff roles](https://help.shopify.com/en/manual/your-account/users/roles/index)
-- [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
-- [Vercel WAF rule configuration](https://vercel.com/docs/vercel-firewall/vercel-waf/rule-configuration)
-
-API operations were checked with the bundled Shopify Admin 2026-10 GraphQL validator; toolkit telemetry was disabled.
+Unit/route checks cover strict product/brand inputs, concurrency-revision requirements, trusted image URLs, bounded pagination, order-action allowlists, session token/cookie formats, setup-token hashing, request bounds, origin rejection, disabled-route protection and redacted errors. The admin test suite also runs the actual migrations in disposable PostgreSQL through PGlite and verifies one-time setup, password validation, session revocation/expiry, secret rotation, product/variant revision conflicts, reserved-stock invariants, brand publication rules and rollback when auditing fails. Separate commerce integration tests cover order fulfilment and payment reconciliation. Verify the live owner flow after secure configuration; never label an unconfigured preview as an operational admin account.

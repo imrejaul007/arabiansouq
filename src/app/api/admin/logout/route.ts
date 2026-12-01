@@ -1,4 +1,4 @@
-import { clearAdminSessionCookie } from "@/lib/admin/auth";
+import { clearAdminSessionCookie, revokeAdminSession } from "@/lib/admin/auth";
 import {
   adminErrorResponse,
   adminResponse,
@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
     requireAdminOrigin(request);
+    await revokeAdminSession(request);
     return adminResponse({ authenticated: false }, 200, {
       "Set-Cookie": clearAdminSessionCookie(),
     });

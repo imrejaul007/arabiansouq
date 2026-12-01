@@ -1,16 +1,38 @@
 # Arabian SouQ
 
-Arabic-first, bilingual commerce for Al Mutalib fragrances, 10 Stone jewellery, Al Rida clothing and thoughtful gifts. Built as a new Next.js App Router storefront, prepared for deployment on Vercel, with Shopify as the commerce system of record.
+An independent Arabic and English commerce portal for **Al Mutalib** fragrances, **10 Stone** jewellery, **Al Rida** clothing, gifting, and future Arabian brands. The application owns its catalogue, inventory, orders, policies, and administration in PostgreSQL.
 
-## Current delivery
+- Website: [arabiansouq.vercel.app](https://arabiansouq.vercel.app)
+- Repository: [imrejaul007/arabiansouq](https://github.com/imrejaul007/arabiansouq)
+- Hosting: the existing **ReZ** Vercel project `arabiansouq`.
 
-The application runs without merchant credentials in **collection preview mode**. It includes 16 clearly marked illustrative products, bilingual content, original editorial imagery, a persistent bag and wishlist, a gift selection builder, and a read-only operations studio. Preview items cannot create an order. No sales figures, inventory, shipping promises or payment success are fabricated.
+## Included
 
-When configured, product pages and listings read the real Shopify catalogue. The server creates a Shopify cart from validated variant IDs and redirects to hosted checkout only when the merchant explicitly enables it. Shopify owns inventory, payment, tax, fulfillment and order records. The custom single-owner studio provides a protected overview and limited product-status updates; detailed operations and staff permissions remain in Shopify Admin.
+The mobile-first storefront has Arabic RTL and English routes, self-hosted fonts, collection and brand pages, product options, catalogue search and filters, saved pieces, a persistent bag, and a gift selection builder. New brands can be managed through the admin without adding a storefront template.
 
-## Run locally
+The native backend includes bilingual product and variant management, stock adjustments, order snapshots, transactional stock reservations, payment verification, order tracking with private access links, fulfillment updates, and an audit trail. The owner dashboard manages products, brands, shipping and tax settings, information pages, and image uploads. Product images use the ReZ project's public Vercel Blob store.
 
-Requires Node.js 24 and npm.
+The application works in collection preview mode before a database is connected. Its 16 illustrative items are clearly labelled and cannot create an order. Real merchant prices, inventory, legal details, delivery terms, and sales are never inferred from preview content. A connected database starts with the brand registry; sample products are an explicit optional seed and remain drafts with zero stock.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A["Arabic and English storefront"] --> B["Next.js server on Vercel"]
+  C["Protected owner dashboard"] --> B
+  B --> D["PostgreSQL catalogue, stock and orders"]
+  B --> E["Direct hosted payment gateway"]
+  E -->|"Verified payment events"| B
+  B --> F["Product image storage"]
+```
+
+Next.js renders public content on the server. All database and payment credentials stay on the server. Checkout accepts variant IDs and quantities, recomputes amounts in integer AED fils, and verifies the buyer's signed quote before reserving stock. It uses one transaction and deterministic row locks to keep stock consistent. A successful browser return never marks an order paid; verified processor events or a server-to-server reconciliation do that.
+
+The direct Stripe payment adapter is isolated in `src/lib/commerce/payments.ts`. It can be replaced by another gateway without moving the catalogue or admin. No customer card data is collected or stored by this application. Merchant onboarding and settlement remain with the selected payment provider.
+
+## Local development
+
+Use Node.js 24 and npm.
 
 ```bash
 npm ci
@@ -18,62 +40,49 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000/ar` or `/en`. With empty commerce variables the preview works immediately. Set `APP_URL=http://localhost:3000` for local same-origin requests. Never commit `.env.local` or tokens.
+Open `http://localhost:3000/ar` or `/en`. For local browsing, set `APP_URL=http://localhost:3000`; real checkout and the secure admin cookie require HTTPS. Use an HTTPS development URL when exercising those flows. Never commit `.env.local`.
+
+To initialize a dedicated PostgreSQL database:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+The migration runner takes a database advisory lock and checks migration checksums. Never edit an applied migration: add a new numbered migration instead. The default seed adds founding brands only and does not overwrite existing records. To load optional, unsellable sample drafts in a development database:
+
+```bash
+npm run db:seed -- --samples
+```
+
+## Verification
 
 ```bash
 npm test
 npm run typecheck
 npm run build
-npm start
+npm run format:check
 ```
 
-The development wrapper also accepts the managed preview's `--host` and `--port` flags. Production uses the standard Next.js build and start commands.
+The tests cover input validation, private origin checks, exact monetary calculations, signed payment messages, quote verification, authentication boundaries, native SQL constraints and order transitions, preview isolation, and bilingual metadata. Embedded PostgreSQL tests use a temporary in-memory PGlite database; they do not contact the merchant's database or payment account. They do not replace a test-mode purchase on the deployed site.
 
-## Included experiences
+## Merchant activation
 
-- Arabic and English URL routes, RTL layout, self-hosted Arabic/Latin fonts and mobile navigation.
-- Homepage, five collections, three founding brand pages, product details and real size/variant choices.
-- Server-side catalogue search, category/vendor/price filters, price/name sorting and cursor pagination.
-- Persistent shopping bag, favourites, per-item quantities and a personal gift note.
-- Gift builder that adds selected real variants atomically; no invented bundle discounts.
-- Six bilingual journal articles and ten information pages, including FAQ, care and sizing.
-- Optional verified support address and hosted customer-account handoff.
-- Operations studio: truthful preview, protected live overview, product publication status, recent orders and links to authoritative Shopify workflows.
-- Localized metadata, canonical and alternate links, structured data, controlled sitemap and robots output.
+1. Connect a PostgreSQL database to this ReZ project, configure `DATABASE_URL`, and run the migrations and brand seed against the intended environment.
+2. Configure private owner-session and setup secrets. Open `/en/admin` or `/ar/admin` and choose the owner password using the one-time setup token. See [Admin security](docs/ADMIN.md).
+3. Add real bilingual products, approved images, SKU variants, prices, and stock. Publish the contact, delivery, returns, privacy, and terms pages with the seller's actual information.
+4. Set the supported delivery countries, fees, and applicable tax settings in the admin. The code does not choose a seller location or tax registration.
+5. Connect the merchant payment account and signed webhook, run test-mode purchases, and reconcile the resulting stock, orders, cancellation, and payment events.
+6. Enable checkout only after those checks. Enable indexing separately after public content is approved.
 
-## Architecture
+See [Commerce](docs/COMMERCE.md), [Catalogue](docs/CATALOG.md), [Launch](docs/LAUNCH.md), and [Verification](docs/VERIFICATION.md) for details. Checkout, admin activation, and search indexing have independent gates and are disabled by default.
 
-```text
-Browser / Arabic + English server-rendered storefront
-  -> same-origin Next.js routes on Vercel
-  -> private Shopify Storefront/Admin API adapters
-  -> Shopify hosted checkout / inventory / orders / fulfillment
-```
+## SEO, AEO, and GEO
 
-Server-only adapters validate environment configuration, inputs and provider responses. Browser prices are display values only. Checkout accepts variant IDs, quantities and an optional note, and refuses altered or partial provider carts. Administrative API access requires an activated, authenticated server session. No custom payment-card storage, customer database or parallel inventory ledger is introduced.
-
-The frontend is intentionally separate from the Aroma Souq repository. The approved Al Mutalib logo is the only reused branded graphic; its provenance is recorded in `docs/ASSETS.md`.
-
-## Configure real commerce
-
-Read [Commerce integration](docs/COMMERCE.md), [Admin security](docs/ADMIN.md) and [Launch checklist](docs/LAUNCH.md) before activation. `.env.example` lists the exact supported variables. Configure secrets through Vercel's environment settings, scoped to the intended project and environment.
-
-For the initial release, use shared product handles across Arabic and English. Verified alternate metadata is used by the language switch; when no verified alternate product exists, the switch returns to the other language’s collection.
-
-The initial market is **AED / AE**. This is an implementation default for review, not a declaration of the seller's registered location or delivery territory. The adapter intentionally rejects another currency rather than mislabeling prices. Adding another market requires extending the money model and checkout context together.
-
-Products must use canonical Shopify product types `fragrance`, `oud`, `fashion`, `jewellery` or `gifts` and vendors `Al Mutalib`, `10 Stone`, `Al Rida` or `Arabian Souq`. Publish products to the configured headless sales channel. Add complete English and Arabic translations, approved product photography and correct variants/stock. See [Catalogue conventions](docs/CATALOG.md).
-
-## Adding another house
-
-The brand and collection registry is centralized in `src/lib/catalog.ts`; provider mappings live in `src/lib/store-catalog.ts`, and browse vendor names in `src/lib/browse.ts`. Add the new brand's identifier, bilingual copy and approved image to these registries, then assign its canonical vendor in Shopify. Existing product, listing and brand templates render the new house. This release uses a code-managed brand registry; it does not claim a custom brand CMS.
-
-## SEO, AEO and GEO
-
-Public content is rendered on the server in both languages. Product metadata and structured data come from the real catalogue; preview prices never become product offers. The journal, FAQ, clear heading structure and internal links help search and answer systems understand the catalogue. `LAUNCH_READY=false` keeps the review site noindexed and its sitemap empty. Set it to true only after approved merchant information and products are published. These are technical foundations, not guarantees of ranking, rich results or AI citations.
+Public routes include localized metadata, canonical URLs, reciprocal Arabic/English alternatives, structured product, breadcrumb, and article data, internal links, and a bounded catalogue sitemap. FAQ and editorial content answer relevant product questions in both languages. Draft/sample products are excluded from real product offers. Review deployments remain unindexed; production indexing also requires the launch gate and approved content. These are technical foundations, not promises of search rankings or AI citations.
 
 ## Deployment
 
-The target repository is [imrejaul007/arabiansouq](https://github.com/imrejaul007/arabiansouq). Import this repository into Vercel as Next.js, use Node 24, install with `npm ci`, and build with `npm run build`. No database or paid integration is needed for collection preview mode. For production, configure the private commerce variables, verified origin and activation flags through the project's settings, then redeploy the exact commit.
+The existing Vercel project uses Node.js 24, `npm ci`, and `npm run verify && npm run build`. Configure secrets in the correct project and environment. Source deployment is supported while the ReZ account's GitHub login connection is being completed. Automatic deployments require connecting this exact repository in the existing project's Git settings; publishing a Git commit alone does not establish that connection.
 
-See `docs/LAUNCH.md` for the merchant activation sequence and `docs/VERIFICATION.md` for delivery checks.
+The frontend is separate from the Aroma Souq repository. The approved Al Mutalib logo is the reused brand asset; provenance is recorded in [Assets](docs/ASSETS.md).

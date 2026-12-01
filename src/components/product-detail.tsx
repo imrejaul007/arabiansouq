@@ -106,13 +106,9 @@ export function ProductDetail({
       </div>
       <div className="pdp-info">
         <Link className="eyebrow" href={`/${locale}/brands/${product.brand}`}>
-          {product.brand === "10-stone"
-            ? "10 STONE"
-            : product.brand === "al-rida"
-              ? "AL RIDA"
-              : product.brand === "al-mutalib"
-                ? "AL MUTALIB"
-                : "ARABIAN SOUQ"}
+          {product.brandName
+            ? localize(product.brandName, locale)
+            : product.brand.replaceAll("-", " ").toUpperCase()}
         </Link>
         <h1>{localize(product.name, locale)}</h1>
         <div className="pdp-price">

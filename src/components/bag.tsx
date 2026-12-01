@@ -32,15 +32,12 @@ export function Bag({
     refreshItems,
     limitError,
   } = useCart();
-  const [note, setNote] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const total = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
-  const sample = items.some((item) => item.sample || !item.shopifyVariantId);
+  const sample = items.some((item) => item.sample || !item.commerceVariantId);
   const unavailable = items.some(
     (item) => !item.sample && item.available === false,
   );
@@ -50,74 +47,13 @@ export function Bag({
   const disabled =
     sample ||
     !checkoutEnabled ||
-    loading ||
     refreshing ||
     Boolean(refreshError) ||
     Boolean(limitError) ||
     unverified;
 
-  async function checkout() {
-    if (disabled) return;
-    setLoading(true);
-    setError("");
-    try {
-      const response = await fetch("/api/commerce/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lines: items.map((item) => ({
-            variantId: item.shopifyVariantId,
-            quantity: item.quantity,
-          })),
-          locale,
-          ...(note.trim() ? { giftNote: note.trim() } : {}),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.checkoutUrl) {
-        if (data.code === "CART_CHANGED") {
-          setError(
-            text(
-              locale,
-              "Availability or quantities changed. Review the refreshed bag before trying again.",
-              "تغيّر التوفّر أو الكميات. راجع الحقيبة المحدّثة قبل المحاولة مجدّدًا.",
-            ),
-          );
-          refreshItems();
-        } else if (data.code === "INVALID_INPUT") {
-          setError(
-            text(
-              locale,
-              "Review your selection: up to 10 per option, 25 different options and 50 pieces in total.",
-              "راجع اختياراتك: 10 قطع من كل خيار، و25 خيارًا مختلفًا، و50 قطعة إجمالًا كحدّ أقصى.",
-            ),
-          );
-        } else {
-          setError(
-            text(
-              locale,
-              "Checkout is temporarily unavailable. Your bag is saved; please try again later.",
-              "الدفع غير متاح مؤقتًا. حقيبتك محفوظة؛ يُرجى المحاولة لاحقًا.",
-            ),
-          );
-        }
-        return;
-      }
-      const target = new URL(data.checkoutUrl);
-      if (target.protocol !== "https:" || target.username || target.password)
-        throw new Error("Invalid destination");
-      window.location.assign(target.href);
-    } catch {
-      setError(
-        text(
-          locale,
-          "Checkout could not be opened. Your bag is saved. Please try again later.",
-          "تعذّر فتح صفحة الدفع. حقيبتك محفوظة، يُرجى المحاولة لاحقًا.",
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
+  function checkout() {
+    if (!disabled) window.location.assign(`/${locale}/checkout`);
   }
 
   if (!hydrated)
@@ -182,7 +118,9 @@ export function Bag({
             </Link>
             <div className="bag-item-info">
               <span className="product-brand">
-                {item.brand.replaceAll("-", " ").toUpperCase()}
+                {item.brandName
+                  ? localize(item.brandName, locale)
+                  : item.brand.replaceAll("-", " ").toUpperCase()}
               </span>
               <h3>
                 <Link href={"/" + locale + "/products/" + item.slug}>
@@ -256,23 +194,6 @@ export function Bag({
             "حتى 10 قطع من كل خيار · 25 خيارًا مختلفًا · 50 قطعة إجمالًا.",
           )}
         </p>
-        <label className="field-label">
-          {text(
-            locale,
-            "A note for your gift (optional)",
-            "رسالة لهديتك (اختياري)",
-          )}
-          <textarea
-            value={note}
-            maxLength={500}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder={text(
-              locale,
-              "A few words can mean so much…",
-              "كلمات قليلة تحمل الكثير…",
-            )}
-          />
-        </label>
         <div className="summary-total">
           <strong>
             {text(
@@ -288,30 +209,23 @@ export function Bag({
             {bagErrorMessage(limitError, locale)}
           </p>
         )}
-        {error && (
-          <p className="error-message" role="alert">
-            {error}
-          </p>
-        )}
         <button className="button dark" onClick={checkout} disabled={disabled}>
           <LockKeyhole size={16} />
-          {loading
-            ? text(locale, "Opening secure checkout…", "جارٍ فتح الدفع الآمن…")
-            : sample || !checkoutEnabled
-              ? text(
-                  locale,
-                  "Checkout opens at launch",
-                  "يتاح الشراء عند الإطلاق",
-                )
-              : refreshing
-                ? text(locale, "Updating your bag…", "جارٍ تحديث حقيبتك…")
-                : unavailable || limitError
-                  ? text(locale, "Review your selection", "راجع اختياراتك")
-                  : text(
-                      locale,
-                      "Continue to secure checkout",
-                      "المتابعة إلى الدفع الآمن",
-                    )}
+          {sample || !checkoutEnabled
+            ? text(
+                locale,
+                "Checkout opens at launch",
+                "يتاح الشراء عند الإطلاق",
+              )
+            : refreshing
+              ? text(locale, "Updating your bag…", "جارٍ تحديث حقيبتك…")
+              : unavailable || limitError
+                ? text(locale, "Review your selection", "راجع اختياراتك")
+                : text(
+                    locale,
+                    "Continue to secure checkout",
+                    "المتابعة إلى الدفع الآمن",
+                  )}
         </button>
         {(sample || !checkoutEnabled) && (
           <p className="bag-status">

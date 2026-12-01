@@ -4,13 +4,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import {
   categories,
-  getBrand,
   isLocale,
   localize,
   type Locale,
   type Product,
 } from "@/lib/catalog";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
+import { getStoreBrand } from "@/lib/brands";
+import { isProductImageUrl } from "@/lib/media";
 import { getCatalog, getStoreProduct } from "@/lib/store-catalog";
 import { ProductDetail } from "@/components/product-detail";
 import { ProductCard } from "@/components/product-card";
@@ -46,6 +47,7 @@ function absoluteImages(product: Product): string[] {
   return [
     ...new Set(
       source.flatMap((image) => {
+        if (!isProductImageUrl(image)) return [];
         try {
           const url = new URL(image, getSiteUrl());
           return url.protocol === "https:" || url.protocol === "http:"
@@ -110,7 +112,7 @@ export default async function ProductPage({ params }: Props) {
   if (slug !== product.slug)
     permanentRedirect(`/${locale}${productPath(product)}`);
 
-  const brand = getBrand(product.brand)!;
+  const brand = await getStoreBrand(product.brand);
   const category = categories.find((item) => item.id === product.category)!;
   const canonical = productUrl(product, locale);
   let related: Product[] = [];
@@ -174,7 +176,14 @@ export default async function ProductPage({ params }: Props) {
     name: localize(product.name, locale),
     description: localize(product.description, locale),
     ...(images.length ? { image: images } : {}),
-    brand: { "@type": "Brand", name: localize(brand.name, locale) },
+    brand: {
+      "@type": "Brand",
+      name: localize(
+        brand?.name ??
+          product.brandName ?? { en: product.brand, ar: product.brand },
+        locale,
+      ),
+    },
     // Preserve exact variant prices/availability without inventing ratings or IDs.
     // Google specifically advises against AggregateOffer for product variants.
     offers: offers.length === 1 ? offers[0] : offers,
@@ -202,7 +211,7 @@ export default async function ProductPage({ params }: Props) {
         />
         {launchReady() &&
           !product.sample &&
-          getCommerceStatus().checkoutEnabled && (
+          (await checkoutConfiguration()).checkoutEnabled && (
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}

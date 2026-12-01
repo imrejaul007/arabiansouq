@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { isLocale, localize } from "@/lib/catalog";
 import { getInfoPage, infoSlugs } from "@/lib/policies";
 import { pageMetadata, text } from "@/lib/site";
+import { getPublishedInfoPage } from "@/lib/content-store";
 
 type Props = { params: Promise<{ locale: string; info: string }> };
+
+export const dynamic = "force-dynamic";
 
 function verifiedSupportEmail(): string | null {
   const value = process.env.SUPPORT_EMAIL?.trim();
@@ -28,18 +31,25 @@ export async function generateMetadata({ params }: Props) {
   const { locale, info } = await params;
   const page = getInfoPage(info);
   if (!isLocale(locale) || !page) return {};
-  return pageMetadata(
+  const published = await getPublishedInfoPage(page.slug);
+  const metadata = pageMetadata(
     locale,
-    localize(page.title, locale),
-    localize(page.intro, locale),
+    localize(published?.title ?? page.title, locale),
+    published
+      ? localize(published.body, locale).replace(/\s+/g, " ").slice(0, 160)
+      : localize(page.intro, locale),
     `/${page.slug}`,
   );
+  return published
+    ? metadata
+    : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function InformationPage({ params }: Props) {
   const { locale, info } = await params;
   const page = getInfoPage(info);
   if (!isLocale(locale) || !page) notFound();
+  const published = await getPublishedInfoPage(page.slug);
   const email =
     info === "contact" || info === "corporate-gifting"
       ? verifiedSupportEmail()
@@ -49,9 +59,23 @@ export default async function InformationPage({ params }: Props) {
     <article className="container prose-page">
       <header className="page-intro">
         <p className="eyebrow">{localize(page.eyebrow, locale)}</p>
-        <h1>{localize(page.title, locale)}</h1>
-        <p>{localize(page.intro, locale)}</p>
+        <h1>{localize(published?.title ?? page.title, locale)}</h1>
+        {!published && <p>{localize(page.intro, locale)}</p>}
       </header>
+      {published && (
+        <section
+          aria-label={localize(published.title, locale)}
+          style={{ overflowWrap: "anywhere" }}
+        >
+          {localize(published.body, locale)
+            .split(/\n\s*\n/)
+            .map((paragraph, index) => (
+              <p key={index} style={{ whiteSpace: "pre-line" }}>
+                {paragraph}
+              </p>
+            ))}
+        </section>
+      )}
       {email && (
         <section className="prose-card" aria-labelledby="contact-email-heading">
           <h2 id="contact-email-heading">
@@ -69,19 +93,20 @@ export default async function InformationPage({ params }: Props) {
           </a>
         </section>
       )}
-      {page.sections.map((section, index) => (
-        <section
-          key={section.heading.en}
-          aria-labelledby={`info-section-${index}`}
-        >
-          <h2 id={`info-section-${index}`}>
-            {localize(section.heading, locale)}
-          </h2>
-          {section.paragraphs.map((paragraph, paragraphIndex) => (
-            <p key={paragraphIndex}>{localize(paragraph, locale)}</p>
-          ))}
-        </section>
-      ))}
+      {!published &&
+        page.sections.map((section, index) => (
+          <section
+            key={section.heading.en}
+            aria-labelledby={`info-section-${index}`}
+          >
+            <h2 id={`info-section-${index}`}>
+              {localize(section.heading, locale)}
+            </h2>
+            {section.paragraphs.map((paragraph, paragraphIndex) => (
+              <p key={paragraphIndex}>{localize(paragraph, locale)}</p>
+            ))}
+          </section>
+        ))}
       {page.links.length > 0 && (
         <nav
           className="prose-card"

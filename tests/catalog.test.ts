@@ -86,7 +86,7 @@ test("no preview product can be mistaken for a stocked provider item", () => {
     assert.ok(product.variants.length > 0, product.id);
     for (const variant of product.variants) {
       assert.equal(variant.available, false, variant.id);
-      assert.equal(variant.shopifyVariantId, undefined, variant.id);
+      assert.equal(variant.commerceVariantId, undefined, variant.id);
       assert.ok(
         Number.isFinite(variant.price) && variant.price > 0,
         variant.id,

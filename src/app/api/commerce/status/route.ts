@@ -1,9 +1,13 @@
-import { COMMERCE_HEADERS } from "@/lib/commerce/http";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
-
+import { COMMERCE_HEADERS, commerceErrorResponse } from "@/lib/commerce/http";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-export function GET() {
-  return Response.json(getCommerceStatus(), { headers: COMMERCE_HEADERS });
+export async function GET() {
+  try {
+    return Response.json(await checkoutConfiguration(), {
+      headers: COMMERCE_HEADERS,
+    });
+  } catch (error) {
+    return commerceErrorResponse(error);
+  }
 }

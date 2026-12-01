@@ -1,50 +1,48 @@
 import assert from "node:assert/strict";
-import { before, test } from "node:test";
+import { test } from "node:test";
+import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { readFile, readdir } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import type { QueryResult, QueryResultRow } from "pg";
+import type { DatabaseClient } from "../src/lib/db";
+import type { AdminDatabase } from "../src/lib/admin/database";
+import { saveAdminBrand, saveAdminProduct } from "../src/lib/admin/native";
 import {
-  ADMIN_SESSION_SECONDS,
   adminSessionCookie,
-  clearAdminSessionCookie,
   createAdminSession,
+  clearAdminSessionCookie,
   derivePassword,
+  getAdminAuthenticationState,
   isAdminAuthConfigured,
-  requireAdminRequest,
-  verifyAdminPassword,
+  isSessionToken,
+  requestSessionToken,
+  revokeAdminSession,
+  sessionDigest,
+  setupAdminOwner,
+  validOwnerPassword,
   verifyAdminSession,
-  verifyRequestSession,
+  verifyAdminPassword,
+  verifySetupToken,
 } from "../src/lib/admin/auth";
 import { AdminError } from "../src/lib/admin/errors";
 import {
   adminErrorResponse,
-  consumeLoginAttempt,
   readAdminJson,
   requireAdminOrigin,
 } from "../src/lib/admin/http";
 import {
-  createAdminCommerceAdapter,
-  isAdminCommerceConfigured,
-  nativeAdminLinks,
-  parseProductStatusUpdate,
-} from "../src/lib/admin/shopify";
+  parseBrandInput,
+  parseListParams,
+  parseOrderAction,
+  parseProductInput,
+} from "../src/lib/admin/validation";
+import type { ProductInput } from "../src/lib/admin/validation";
 import { GET as overviewRoute } from "../src/app/api/admin/overview/route";
-import { POST as updateProductRoute } from "../src/app/api/admin/products/route";
+import { POST as productRoute } from "../src/app/api/admin/products/route";
+import { POST as brandRoute } from "../src/app/api/admin/brands/route";
+import { POST as settingsRoute } from "../src/app/api/admin/settings/route";
 import { POST as loginRoute } from "../src/app/api/admin/login/route";
-
-const testPassword = "A test password that is never deployed";
-const authEnv = {
-  ADMIN_PASSWORD_HASH: "",
-  ADMIN_SESSION_SECRET: "test-session-secret-not-for-deployment-0123456789",
-  ADMIN_AUTH_ENABLED: "true",
-  ADMIN_LOGIN_PROTECTION: "vercel-firewall",
-};
-const commerceEnv = {
-  SHOPIFY_STORE_DOMAIN: "test-shop.myshopify.com",
-  SHOPIFY_ADMIN_ACCESS_TOKEN: "test-admin-token-not-for-deployment",
-};
-before(async () => {
-  const salt = Buffer.alloc(16, 42);
-  authEnv.ADMIN_PASSWORD_HASH = `${salt.toString("hex")}:${(await derivePassword(testPassword, salt)).toString("hex")}`;
-});
 
 const isCode = (code: string) => (error: unknown) =>
   error instanceof AdminError && error.code === code;
@@ -58,204 +56,124 @@ const request = (headers: Record<string, string> = {}, body?: string) =>
     },
     ...(body ? { body } : {}),
   });
+const bilingual = { en: "Approved item", ar: "قطعة معتمدة" };
+function product() {
+  return {
+    slug: "approved-item",
+    name: { ...bilingual },
+    description: { ...bilingual },
+    story: { en: "", ar: "" },
+    brandId: "al-mutalib",
+    category: "fragrance",
+    status: "DRAFT",
+    image: "/images/fragrance.webp",
+    gallery: [],
+    specs: [],
+    notes: [],
+    badge: null,
+    featured: false,
+    isSample: false,
+    variants: [
+      {
+        sku: "ATTAR-12",
+        label: { en: "12 ml", ar: "١٢ مل" },
+        priceMinor: 19000,
+        stockOnHand: 5,
+        active: true,
+      },
+    ],
+  };
+}
 
-test("admin authentication is unavailable without strong explicit configuration", async () => {
+test("owner access stays unavailable without explicitly enabled secure database configuration", async () => {
   for (const env of [
     {},
-    { ...authEnv, ADMIN_SESSION_SECRET: "short" },
-    { ...authEnv, ADMIN_PASSWORD_HASH: "plaintext" },
-    { ...authEnv, ADMIN_AUTH_ENABLED: undefined },
-    { ...authEnv, ADMIN_AUTH_ENABLED: "false" },
-    { ...authEnv, ADMIN_LOGIN_PROTECTION: undefined },
-    { ...authEnv, ADMIN_LOGIN_PROTECTION: "assumed" },
+    { ADMIN_AUTH_ENABLED: "false" },
+    { ADMIN_AUTH_ENABLED: "true", ADMIN_SESSION_SECRET: "short" },
+    {
+      ADMIN_AUTH_ENABLED: "true",
+      ADMIN_SESSION_SECRET: "x".repeat(48),
+      ADMIN_PASSWORD_HASH: "plaintext",
+    },
   ]) {
-    assert.equal(isAdminAuthConfigured(env), false);
-    assert.throws(() => createAdminSession(env), isCode("UNAVAILABLE"));
-    await assert.rejects(
-      verifyAdminPassword(testPassword, env),
-      isCode("UNAVAILABLE"),
-    );
-  }
-  assert.equal(isAdminAuthConfigured(authEnv), true);
-});
-
-test("disabling either activation gate also rejects an already signed session", () => {
-  const token = createAdminSession(authEnv);
-  assert.equal(
-    verifyAdminSession(token, { ...authEnv, ADMIN_AUTH_ENABLED: "false" }),
-    null,
-  );
-  assert.equal(
-    verifyAdminSession(token, { ...authEnv, ADMIN_LOGIN_PROTECTION: "" }),
-    null,
-  );
-});
-
-test("actual protected admin routes never fetch data without a valid activated session", async () => {
-  const keys = Object.keys({ ...authEnv, ...commerceEnv });
-  const originalEnv = new Map(keys.map((key) => [key, process.env[key]]));
-  const originalFetch = globalThis.fetch;
-  let calls = 0;
-  globalThis.fetch = (async () => {
-    calls += 1;
-    throw new Error("Unauthenticated provider access");
-  }) as typeof fetch;
-  try {
-    Object.assign(process.env, authEnv, commerceEnv);
-    const productBody = JSON.stringify({
-      productId: "gid://shopify/Product/123",
-      status: "DRAFT",
+    assert.equal(await isAdminAuthConfigured(env), false);
+    assert.deepEqual(await getAdminAuthenticationState(env), {
+      authConfigured: false,
+      setupAvailable: false,
     });
-    assert.equal((await overviewRoute(request())).status, 401);
-    assert.equal(
-      (await overviewRoute(request({ cookie: "arabian_admin=forged" }))).status,
-      401,
-    );
-    assert.equal(
-      (await updateProductRoute(request({}, productBody))).status,
-      401,
-    );
-    assert.equal(
-      (
-        await updateProductRoute(
-          request({ origin: "https://attacker.example" }, productBody),
-        )
-      ).status,
-      403,
-    );
-    const token = createAdminSession(authEnv);
-    process.env.ADMIN_AUTH_ENABLED = "false";
-    assert.equal(
-      (await overviewRoute(request({ cookie: `arabian_admin=${token}` })))
-        .status,
-      503,
-    );
-    assert.equal(
-      (
-        await loginRoute(
-          request({}, JSON.stringify({ password: testPassword })),
-        )
-      ).status,
-      503,
-    );
-    assert.equal(
-      (
-        await updateProductRoute(
-          request({ cookie: `arabian_admin=${token}` }, productBody),
-        )
-      ).status,
-      503,
-    );
-    assert.equal(calls, 0);
-  } finally {
-    globalThis.fetch = originalFetch;
-    for (const [key, value] of originalEnv) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
   }
+  assert.equal(
+    await verifyAdminSession(randomBytes(32).toString("base64url"), {}),
+    null,
+  );
 });
-
-test("scrypt validates the configured password without accepting malformed or incorrect values", async () => {
-  assert.equal(await verifyAdminPassword(testPassword, authEnv), true);
-  assert.equal(await verifyAdminPassword("wrong password", authEnv), false);
-  assert.equal(
-    await verifyAdminPassword({ password: testPassword }, authEnv),
-    false,
-  );
-  assert.equal(await verifyAdminPassword("x".repeat(1025), authEnv), false);
+test("owner setup tokens are hash checked and do not accept guessed, malformed or oversized tokens", () => {
+  const token = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(token).digest("hex");
+  assert.equal(verifySetupToken(token, hash), true);
+  assert.equal(verifySetupToken(token + "a", hash), false);
+  assert.equal(verifySetupToken("short", hash), false);
+  assert.equal(verifySetupToken(token, "not-a-hash"), false);
+  assert.equal(verifySetupToken("x".repeat(513), hash), false);
+  assert.equal(validOwnerPassword("short"), false);
+  assert.equal(validOwnerPassword("Strong owner password for tests"), true);
+  assert.equal(validOwnerPassword("ط".repeat(513)), false);
 });
-
-test("signed sessions expire, reject tampering, and invalidate after credential rotation", () => {
-  const now = 1_800_000_000_000;
-  const token = createAdminSession(authEnv, now);
+test("opaque sessions have no claims in the cookie and ambiguous cookie headers are rejected", () => {
+  const token = randomBytes(32).toString("base64url");
+  assert.equal(isSessionToken(token), true);
+  assert.equal(isSessionToken(token + ".signature"), false);
+  assert.match(sessionDigest(token), /^[a-f0-9]{64}$/);
+  assert.notEqual(sessionDigest(token), token);
   assert.equal(
-    verifyAdminSession(token, authEnv, now)?.exp,
-    now / 1000 + ADMIN_SESSION_SECONDS,
+    requestSessionToken(request({ cookie: `arabian_admin=${token}` })),
+    token,
   );
   assert.equal(
-    verifyAdminSession(token, authEnv, now + ADMIN_SESSION_SECONDS * 1000),
-    null,
-  );
-  assert.equal(verifyAdminSession(token + "a", authEnv, now), null);
-  const [payload, signature] = token.split(".");
-  const edited = JSON.parse(Buffer.from(payload, "base64url").toString());
-  edited.exp += 3600;
-  assert.equal(
-    verifyAdminSession(
-      `${Buffer.from(JSON.stringify(edited)).toString("base64url")}.${signature}`,
-      authEnv,
-      now,
-    ),
-    null,
-  );
-  assert.equal(
-    verifyAdminSession(
-      token,
-      {
-        ...authEnv,
-        ADMIN_SESSION_SECRET: "different-session-secret-for-test-0123456789",
-      },
-      now,
-    ),
-    null,
-  );
-  assert.equal(
-    verifyAdminSession(
-      token,
-      {
-        ...authEnv,
-        ADMIN_PASSWORD_HASH: "0".repeat(32) + ":" + "0".repeat(128),
-      },
-      now,
-    ),
-    null,
-  );
-  assert.equal(verifyAdminSession(token, authEnv, now - 120_000), null);
-});
-
-test("request session requires an authentic cookie and rejects duplicate cookie ambiguity", () => {
-  const token = createAdminSession(authEnv);
-  assert.ok(
-    verifyRequestSession(
-      request({ cookie: `arabian_admin=${token}` }),
-      authEnv,
-    ),
-  );
-  assert.equal(
-    verifyRequestSession(
+    requestSessionToken(
       request({ cookie: `arabian_admin=${token}; arabian_admin=other` }),
-      authEnv,
     ),
-    null,
+    undefined,
   );
-  assert.throws(
-    () => requireAdminRequest(request(), authEnv),
-    isCode("UNAUTHORIZED"),
+  assert.equal(
+    requestSessionToken(request({ cookie: `different_admin=${token}` })),
+    undefined,
   );
-  assert.throws(
-    () => requireAdminRequest(request(), {}),
-    isCode("UNAVAILABLE"),
-  );
-});
-
-test("session cookies are HttpOnly Secure SameSite Strict with bounded lifetime", () => {
-  const cookie = adminSessionCookie(createAdminSession(authEnv));
+  const cookie = adminSessionCookie(token);
   for (const attribute of [
     "HttpOnly",
     "Secure",
     "SameSite=Strict",
-    "Max-Age=28800",
     "Path=/",
+    "Max-Age=28800",
   ])
     assert.ok(cookie.includes(attribute));
-  assert.ok(clearAdminSessionCookie().includes("Max-Age=0"));
   assert.ok(!cookie.includes("Domain="));
+  assert.ok(clearAdminSessionCookie().includes("Max-Age=0"));
 });
-
-test("admin mutations reject foreign origins and malformed or oversized JSON", async () => {
+test("all privileged mutation routes fail closed before accessing the database when owner access is disabled", async () => {
+  const original = process.env.ADMIN_AUTH_ENABLED;
+  process.env.ADMIN_AUTH_ENABLED = "false";
+  try {
+    assert.equal((await overviewRoute(request())).status, 503);
+    for (const route of [productRoute, brandRoute, settingsRoute, loginRoute])
+      assert.equal((await route(request({}, "{}"))).status, 503);
+    assert.equal(
+      (
+        await productRoute(
+          request({ origin: "https://untrusted.example" }, "{}"),
+        )
+      ).status,
+      403,
+    );
+  } finally {
+    if (original === undefined) delete process.env.ADMIN_AUTH_ENABLED;
+    else process.env.ADMIN_AUTH_ENABLED = original;
+  }
+});
+test("admin requests enforce exact same-origin and endpoint-specific bounded UTF-8 JSON", async () => {
   assert.throws(
-    () => requireAdminOrigin(request({ origin: "https://attacker.example" })),
+    () => requireAdminOrigin(request({ origin: "https://untrusted.example" })),
     isCode("INVALID_ORIGIN"),
   );
   assert.throws(
@@ -263,187 +181,151 @@ test("admin mutations reject foreign origins and malformed or oversized JSON", a
     isCode("INVALID_ORIGIN"),
   );
   await assert.rejects(
-    readAdminJson(request({}, "{")),
-    isCode("INVALID_INPUT"),
-  );
-  await assert.rejects(
     readAdminJson(request({}, "[]")),
     isCode("INVALID_INPUT"),
   );
   await assert.rejects(
-    readAdminJson(request({}, "x".repeat(4097))),
+    readAdminJson(request({}, "{")),
+    isCode("INVALID_INPUT"),
+  );
+  const larger = JSON.stringify({ description: "x".repeat(5000) });
+  await assert.rejects(
+    readAdminJson(request({}, larger)),
+    isCode("INVALID_INPUT"),
+  );
+  assert.equal(
+    (await readAdminJson(request({}, larger), 65536)).description,
+    "x".repeat(5000),
+  );
+  await assert.rejects(
+    readAdminJson(
+      request({}, JSON.stringify({ value: "x".repeat(65536) })),
+      65536,
+    ),
     isCode("INVALID_INPUT"),
   );
 });
-
-test("product mutations cannot target variants, arbitrary fields or unsupported statuses", () => {
-  const valid = { productId: "gid://shopify/Product/123", status: "DRAFT" };
-  assert.deepEqual(parseProductStatusUpdate(valid), valid);
-  for (const value of [
-    { ...valid, price: 1 },
-    { ...valid, productId: "gid://shopify/ProductVariant/123" },
-    { ...valid, status: "DELETED" },
-    { ...valid, status: {} },
-    { ...valid, query: "mutation { shopDelete }" },
-  ]) {
+test("catalogue editing requires bilingual fields, integer prices, valid stock and approved image hosts", () => {
+  const input = product();
+  assert.equal(parseProductInput(input).variants[0].priceMinor, 19000);
+  const invalids = [
+    { ...input, name: { en: "English only" } },
+    { ...input, price: 1 },
+    { ...input, image: "https://localhost/private" },
+    { ...input, image: "javascript:alert(1)" },
+    { ...input, category: "arbitrary" },
+    { ...input, status: "DELETED" },
+    { ...input, variants: [{ ...input.variants[0], priceMinor: 0.5 }] },
+    { ...input, variants: [{ ...input.variants[0], stockOnHand: -1 }] },
+    { ...input, variants: [input.variants[0], input.variants[0]] },
+    {
+      ...input,
+      status: "ACTIVE",
+      variants: [{ ...input.variants[0], priceMinor: 0 }],
+    },
+  ];
+  for (const invalid of invalids)
+    assert.throws(() => parseProductInput(invalid), isCode("INVALID_INPUT"));
+});
+test("existing product and variant edits require concurrency revisions and reject duplicate variant IDs", () => {
+  const input = product();
+  const id = "cc88bbc9-f340-4cb5-a493-306209b746c4";
+  const variantId = "cc88bbc9-f340-4cb5-a493-306209b746c5";
+  assert.throws(
+    () => parseProductInput({ ...input, id }),
+    isCode("INVALID_INPUT"),
+  );
+  const valid = {
+    ...input,
+    id,
+    revision: "21",
+    variants: [{ ...input.variants[0], id: variantId, revision: "22" }],
+  };
+  assert.equal(parseProductInput(valid).revision, "21");
+  assert.throws(
+    () =>
+      parseProductInput({
+        ...valid,
+        variants: [{ ...valid.variants[0], revision: undefined }],
+      }),
+    isCode("INVALID_INPUT"),
+  );
+  assert.throws(
+    () =>
+      parseProductInput({
+        ...valid,
+        variants: [valid.variants[0], { ...valid.variants[0], sku: "OTHER" }],
+      }),
+    isCode("INVALID_INPUT"),
+  );
+});
+test("new brands use a safe stable handle and complete bilingual details", () => {
+  const brand = {
+    id: "new-house",
+    name: bilingual,
+    tagline: bilingual,
+    description: bilingual,
+    image: "/images/fashion.webp",
+    wordmark: "NEW HOUSE",
+    active: true,
+  };
+  assert.equal(parseBrandInput(brand).id, "new-house");
+  for (const bad of [
+    { ...brand, id: "../admin" },
+    { ...brand, name: { en: "Missing Arabic", ar: "" } },
+    { ...brand, active: "true" },
+  ])
+    assert.throws(() => parseBrandInput(bad), isCode("INVALID_INPUT"));
+});
+test("list pagination is bounded and order actions cannot forge payment success or refunds", () => {
+  assert.deepEqual(
+    parseListParams(new URL("https://site.test/?page=2&q=oud")),
+    { page: 2, pageSize: 25, q: "oud" },
+  );
+  for (const query of [
+    "page=0",
+    "page=2.5",
+    "pageSize=500",
+    "page=-1",
+    "q=" + "x".repeat(101),
+  ])
     assert.throws(
-      () => parseProductStatusUpdate(value),
+      () => parseListParams(new URL(`https://site.test/?${query}`)),
       isCode("INVALID_INPUT"),
     );
-  }
-});
-
-test("admin provider configuration fails closed and safe native links cannot redirect elsewhere", async () => {
-  assert.equal(isAdminCommerceConfigured({}), false);
-  assert.equal(
-    isAdminCommerceConfigured({
-      ...commerceEnv,
-      SHOPIFY_STORE_DOMAIN: "test-shop.myshopify.com.attacker.example",
-    }),
-    false,
-  );
-  assert.equal(
-    nativeAdminLinks({ SHOPIFY_STORE_DOMAIN: "attacker.example" }),
-    null,
-  );
-  assert.equal(
-    nativeAdminLinks(commerceEnv)?.orders,
-    "https://admin.shopify.com/store/test-shop/orders",
-  );
-  let calls = 0;
-  const adapter = createAdminCommerceAdapter({}, (async () => {
-    calls += 1;
-    throw new Error();
-  }) as typeof fetch);
-  await assert.rejects(adapter.getOverview(), isCode("UNAVAILABLE"));
-  assert.equal(calls, 0);
-});
-
-test("admin overview returns actual scoped counts and excludes customer PII", async () => {
-  let sent: Record<string, unknown> = {};
-  const adapter = createAdminCommerceAdapter(commerceEnv, (async (
-    _url,
-    init,
-  ) => {
-    sent = JSON.parse(String(init!.body));
-    return Response.json({
-      data: {
-        products: {
-          nodes: [
-            {
-              id: "gid://shopify/Product/1",
-              title: "Attar",
-              status: "DRAFT",
-              totalInventory: 4,
-            },
-          ],
-        },
-        orders: {
-          nodes: [
-            {
-              id: "gid://shopify/Order/1",
-              name: "#1001",
-              createdAt: "2026-12-01T10:00:00Z",
-              displayFinancialStatus: "PAID",
-              currentTotalPriceSet: {
-                shopMoney: { amount: "100.00", currencyCode: "AED" },
-              },
-              email: "must-not-return@example.com",
-            },
-          ],
-        },
-        productsCount: { count: 1, precision: "EXACT" },
-        ordersCount: { count: 1, precision: "EXACT" },
-      },
-    });
-  }) as typeof fetch);
-  const overview = await adapter.getOverview();
-  assert.equal(overview.ordersWindowDays, 60);
-  assert.equal(overview.counts.orders.count, 1);
-  assert.equal(overview.orders[0].total.amount, "100.00");
-  assert.equal(JSON.stringify(overview).includes("must-not-return"), false);
-  assert.match(
-    String((sent.variables as Record<string, unknown>).ordersQuery),
-    /^created_at:/,
-  );
-});
-
-test("product status update only sends allowed mutation fields and verifies the provider result", async () => {
-  let sent: Record<string, unknown> = {};
-  const adapter = createAdminCommerceAdapter(commerceEnv, (async (
-    _url,
-    init,
-  ) => {
-    sent = JSON.parse(String(init!.body));
-    return Response.json({
-      data: {
-        productUpdate: {
-          product: {
-            id: "gid://shopify/Product/1",
-            title: "Attar",
-            status: "ARCHIVED",
-          },
-          userErrors: [],
-        },
-      },
-    });
-  }) as typeof fetch);
-  assert.equal(
-    (
-      await adapter.updateProductStatus({
-        productId: "gid://shopify/Product/1",
-        status: "ARCHIVED",
-      })
-    ).status,
-    "ARCHIVED",
-  );
-  assert.deepEqual(sent.variables, {
-    product: { id: "gid://shopify/Product/1", status: "ARCHIVED" },
+  const orderId = "cc88bbc9-f340-4cb5-a493-306209b746c4";
+  assert.deepEqual(parseOrderAction({ orderId, action: "fulfilled" }), {
+    orderId,
+    action: "fulfilled",
   });
-});
-
-test("provider errors never expose access tokens or provider messages", async () => {
-  const adapter = createAdminCommerceAdapter(commerceEnv, (async () => {
-    throw new Error(commerceEnv.SHOPIFY_ADMIN_ACCESS_TOKEN);
-  }) as typeof fetch);
-  try {
-    await adapter.getOverview();
-    assert.fail("Should reject");
-  } catch (error) {
-    const response = adminErrorResponse(error);
-    assert.equal(response.status, 502);
-    assert.equal(
-      (await response.text()).includes(commerceEnv.SHOPIFY_ADMIN_ACCESS_TOKEN),
-      false,
+  for (const action of ["paid", "refunded", "delete", {}])
+    assert.throws(
+      () => parseOrderAction({ orderId, action }),
+      isCode("INVALID_INPUT"),
     );
-    assert.match(response.headers.get("cache-control")!, /no-store/);
-  }
 });
-
-test("login throttle bounds attempts within the current server process", () => {
-  const now = Date.now() + 1_000_000;
-  for (let index = 0; index < 5; index += 1)
-    assert.doesNotThrow(() => consumeLoginAttempt(request(), now));
-  assert.throws(
-    () => consumeLoginAttempt(request(), now),
-    isCode("RATE_LIMITED"),
+test("database failures are redacted and private responses never cache", async () => {
+  const response = adminErrorResponse(
+    new Error("postgres://password@private-host/customer@example.com"),
   );
-  assert.doesNotThrow(() => consumeLoginAttempt(request(), now + 901_000));
+  assert.equal(response.status, 503);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  const body = await response.text();
+  assert.ok(!body.includes("password"));
+  assert.ok(!body.includes("customer@example"));
 });
-
-test("stdin password helper outputs a usable salt:hash and refuses command-line passwords", async () => {
+test("stdin password helper derives a usable hash without accepting command-line credentials", async () => {
+  const password = "Long test password never deployed";
   const hash = execFileSync(
     process.execPath,
     ["scripts/hash-admin-password.mjs"],
-    { input: testPassword + "\n", encoding: "utf8" },
+    { input: password + "\n", encoding: "utf8" },
   ).trim();
   assert.match(hash, /^[a-f0-9]{32}:[a-f0-9]{128}$/);
+  const [salt, expected] = hash.split(":");
   assert.equal(
-    await verifyAdminPassword(testPassword, {
-      ...authEnv,
-      ADMIN_PASSWORD_HASH: hash,
-    }),
-    true,
+    (await derivePassword(password, Buffer.from(salt, "hex"))).toString("hex"),
+    expected,
   );
   assert.throws(() =>
     execFileSync(
@@ -451,5 +333,286 @@ test("stdin password helper outputs a usable salt:hash and refuses command-line 
       ["scripts/hash-admin-password.mjs", "not-accepted"],
       { encoding: "utf8", stdio: "pipe" },
     ),
+  );
+});
+
+test("owner access and catalogue writes use the migrated PostgreSQL schema", async (t) => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  const migrations = new URL("../db/migrations/", import.meta.url);
+  for (const file of (await readdir(migrations)).sort()) {
+    if (/^\d{3}_.*\.sql$/.test(file)) {
+      await pg.exec(await readFile(new URL(file, migrations), "utf8"));
+    }
+  }
+  const adapt = (source: Pick<PGlite, "query">): DatabaseClient => ({
+    async query<T extends QueryResultRow = QueryResultRow>(
+      sql: string,
+      values: unknown[] = [],
+    ): Promise<QueryResult<T>> {
+      const result = await source.query<T>(sql, values);
+      return {
+        rows: result.rows,
+        rowCount: result.affectedRows ?? result.rows.length,
+        command: "",
+        oid: 0,
+        fields: [],
+      };
+    },
+  });
+  const database: AdminDatabase = {
+    ...adapt(pg),
+    transaction: (operation) =>
+      pg.transaction((client) => operation(adapt(client))),
+    isConfigured: () => true,
+  };
+  const token = randomBytes(32).toString("base64url");
+  const password = "Integration-only owner password";
+  const env = {
+    ADMIN_AUTH_ENABLED: "true",
+    ADMIN_SESSION_SECRET: "integration-only-".repeat(4),
+    ADMIN_SETUP_TOKEN_HASH: sessionDigest(token),
+  };
+
+  await t.test(
+    "one-time owner setup commits a hash and audit; guessed tokens create nothing",
+    async () => {
+      assert.deepEqual(await getAdminAuthenticationState(env, database), {
+        authConfigured: false,
+        setupAvailable: true,
+      });
+      await assert.rejects(
+        setupAdminOwner("x".repeat(43), password, env, database),
+        isCode("UNAUTHORIZED"),
+      );
+      assert.equal(
+        (
+          await database.query(
+            "SELECT count(*)::int AS total FROM admin_credentials",
+          )
+        ).rows[0].total,
+        0,
+      );
+      await setupAdminOwner(token, password, env, database);
+      assert.deepEqual(await getAdminAuthenticationState(env, database), {
+        authConfigured: true,
+        setupAvailable: false,
+      });
+      const credential = (
+        await database.query("SELECT password_hash FROM admin_credentials")
+      ).rows[0].password_hash;
+      assert.match(credential, /^[a-f0-9]{32}:[a-f0-9]{128}$/);
+      assert.ok(!credential.includes(password));
+      assert.equal(await verifyAdminPassword(password, env, database), true);
+      assert.equal(
+        await verifyAdminPassword("Incorrect test password", env, database),
+        false,
+      );
+      await assert.rejects(
+        setupAdminOwner(token, "Replacement test password", env, database),
+        isCode("CONFLICT"),
+      );
+      assert.equal(
+        (
+          await database.query(
+            "SELECT count(*)::int AS total FROM audit_log WHERE action='owner.created'",
+          )
+        ).rows[0].total,
+        1,
+      );
+    },
+  );
+
+  await t.test(
+    "opaque sessions persist, expire, revoke on sign-out and invalidate after secret rotation",
+    async () => {
+      const session = await createAdminSession(env, database);
+      assert.equal(session.length, 43);
+      const row = (
+        await database.query("SELECT token_hash FROM admin_sessions")
+      ).rows[0];
+      assert.equal(row.token_hash, sessionDigest(session));
+      assert.notEqual(row.token_hash, session);
+      assert.ok(await verifyAdminSession(session, env, database));
+      assert.equal(
+        await verifyAdminSession(
+          randomBytes(32).toString("base64url"),
+          env,
+          database,
+        ),
+        null,
+      );
+      assert.equal(
+        await verifyAdminSession(
+          session,
+          { ...env, ADMIN_SESSION_SECRET: "rotated-test-secret-".repeat(3) },
+          database,
+        ),
+        null,
+      );
+      await revokeAdminSession(
+        request({ cookie: `arabian_admin=${session}` }),
+        database,
+      );
+      assert.equal(await verifyAdminSession(session, env, database), null);
+      const expired = await createAdminSession(env, database);
+      await database.query(
+        "UPDATE admin_sessions SET created_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' WHERE token_hash=$1",
+        [sessionDigest(expired)],
+      );
+      assert.equal(await verifyAdminSession(expired, env, database), null);
+    },
+  );
+
+  const brand = {
+    id: "al-mutalib",
+    name: { ...bilingual },
+    tagline: { ...bilingual },
+    description: { ...bilingual },
+    image: "/images/fragrance.webp",
+    wordmark: "TEST HOUSE",
+    active: true,
+  };
+  await saveAdminBrand(brand, database);
+  const created = await saveAdminProduct(product(), database);
+  async function editable(): Promise<ProductInput> {
+    const current = (
+      await database.query(
+        'SELECT id,slug,name,description,story,brand_id AS "brandId",category,status,image,gallery,specs,notes,badge,featured,is_sample AS "isSample",xmin::text AS revision FROM products WHERE id=$1',
+        [created.id],
+      )
+    ).rows[0];
+    const variants = (
+      await database.query(
+        'SELECT id,sku,label,price_minor::int AS "priceMinor",stock_on_hand AS "stockOnHand",active,xmin::text AS revision FROM variants WHERE product_id=$1 ORDER BY id',
+        [created.id],
+      )
+    ).rows;
+    return parseProductInput({ ...current, variants });
+  }
+  async function auditCount() {
+    return (
+      await database.query("SELECT count(*)::int AS total FROM audit_log")
+    ).rows[0].total;
+  }
+
+  await t.test(
+    "product updates use optimistic product revisions and record price and stock history",
+    async () => {
+      const original = await editable();
+      const next = {
+        ...original,
+        name: { en: "Edited test item", ar: "قطعة اختبار معدلة" },
+        variants: original.variants.map((variant) => ({
+          ...variant,
+          priceMinor: 21000,
+          stockOnHand: 7,
+        })),
+      };
+      await saveAdminProduct(next, database);
+      const saved = await editable();
+      assert.equal(saved.name.en, "Edited test item");
+      assert.equal(saved.variants[0].priceMinor, 21000);
+      assert.equal(saved.variants[0].stockOnHand, 7);
+      assert.notEqual(saved.revision, original.revision);
+      await assert.rejects(
+        saveAdminProduct(original, database),
+        isCode("STALE_RECORD"),
+      );
+      const audit = (
+        await database.query(
+          "SELECT details FROM audit_log WHERE entity_id=$1 AND action='product.updated' ORDER BY created_at DESC LIMIT 1",
+          [created.id],
+        )
+      ).rows[0].details;
+      assert.equal(audit.variants[0].next.priceMinor, 21000);
+      assert.equal(audit.variants[0].previous.stock_on_hand, 5);
+    },
+  );
+
+  await t.test(
+    "checkout stock changes invalidate a variant edit and reserved inventory cannot be removed",
+    async () => {
+      const stale = await editable();
+      await database.query("UPDATE variants SET stock_reserved=3 WHERE id=$1", [
+        stale.variants[0].id,
+      ]);
+      await assert.rejects(
+        saveAdminProduct(stale, database),
+        isCode("STALE_RECORD"),
+      );
+      const fresh = await editable();
+      const before = await auditCount();
+      const invalid = {
+        ...fresh,
+        name: { en: "Must roll back", ar: "يجب التراجع" },
+        variants: fresh.variants.map((variant) => ({
+          ...variant,
+          stockOnHand: 2,
+        })),
+      };
+      await assert.rejects(
+        saveAdminProduct(invalid, database),
+        isCode("RESERVED_STOCK"),
+      );
+      assert.deepEqual(await editable(), fresh);
+      assert.equal(await auditCount(), before);
+    },
+  );
+
+  await t.test(
+    "an audit failure rolls back product and variant edits in the same transaction",
+    async () => {
+      const fresh = await editable();
+      const before = await auditCount();
+      await pg.exec(
+        "ALTER TABLE audit_log ADD CONSTRAINT test_reject_update_audit CHECK (action<>'product.updated') NOT VALID",
+      );
+      try {
+        await assert.rejects(
+          saveAdminProduct(
+            {
+              ...fresh,
+              name: { en: "Uncommitted edit", ar: "تعديل غير معتمد" },
+              variants: fresh.variants.map((variant) => ({
+                ...variant,
+                priceMinor: 23000,
+              })),
+            },
+            database,
+          ),
+          isCode("INVALID_INPUT"),
+        );
+        assert.deepEqual(await editable(), fresh);
+        assert.equal(await auditCount(), before);
+      } finally {
+        await pg.exec(
+          "ALTER TABLE audit_log DROP CONSTRAINT test_reject_update_audit",
+        );
+      }
+    },
+  );
+
+  await t.test(
+    "publishing respects active brand state and protects brands with live products",
+    async () => {
+      await saveAdminProduct(
+        { ...(await editable()), status: "ACTIVE" },
+        database,
+      );
+      await assert.rejects(
+        saveAdminBrand({ ...brand, active: false }, database),
+        isCode("BRAND_IN_USE"),
+      );
+      await saveAdminProduct(
+        { ...(await editable()), status: "ARCHIVED" },
+        database,
+      );
+      await saveAdminBrand({ ...brand, active: false }, database);
+      await assert.rejects(
+        saveAdminProduct({ ...(await editable()), status: "ACTIVE" }, database),
+        isCode("INVALID_INPUT"),
+      );
+    },
   );
 });

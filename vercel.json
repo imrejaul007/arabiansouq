@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm run build",
-  "installCommand": "npm ci"
+  "buildCommand": "npm run verify && npm run build",
+  "installCommand": "npm ci",
+  "crons": [{ "path": "/api/commerce/reconcile", "schedule": "0 3 * * *" }]
 }

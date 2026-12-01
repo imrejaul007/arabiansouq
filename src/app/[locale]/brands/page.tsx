@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brands, isLocale, localize } from "@/lib/catalog";
+import { isLocale, localize } from "@/lib/catalog";
+import { getStoreBrands } from "@/lib/brands";
 import { text, pageMetadata } from "@/lib/site";
 export async function generateMetadata({
   params,
@@ -29,6 +30,7 @@ export default async function Brands({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const brands = await getStoreBrands();
   return (
     <section className="container page-section">
       <div className="page-intro">
@@ -43,8 +45,8 @@ export default async function Brands({
         <p>
           {text(
             locale,
-            "Fragrance, jewellery and style. Three distinct perspectives, brought together through an appreciation for beautiful everyday living.",
-            "عطور ومجوهرات وأناقة. ثلاث رؤى مميّزة يجمعها تقدير جمال التفاصيل اليومية.",
+            "Fragrance, jewellery and style. Distinct perspectives, brought together through an appreciation for beautiful everyday living.",
+            "عطور ومجوهرات وأناقة. رؤى مميّزة يجمعها تقدير جمال التفاصيل اليومية.",
           )}
         </p>
       </div>
@@ -54,7 +56,7 @@ export default async function Brands({
           .map((b) => (
             <Link
               className="brand-card"
-              href={`/${locale}/brands/${b.id}`}
+              href={`/${locale}/brands/${encodeURIComponent(b.id)}`}
               key={b.id}
             >
               <div className="brand-card-image">

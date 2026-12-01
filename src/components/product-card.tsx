@@ -64,13 +64,9 @@ export function ProductCard({
       </div>
       <div className="product-caption">
         <span className="product-brand">
-          {product.brand === "10-stone"
-            ? "10 STONE"
-            : product.brand === "al-rida"
-              ? "AL RIDA"
-              : product.brand === "al-mutalib"
-                ? "AL MUTALIB"
-                : "ARABIAN SOUQ"}
+          {product.brandName
+            ? localize(product.brandName, locale)
+            : product.brand.replaceAll("-", " ").toUpperCase()}
         </span>
         <h3>
           <Link href={`/${locale}/products/${product.slug}`}>

@@ -3,7 +3,7 @@ import type { Locale, Localized } from "./i18n";
 export type { Locale, Localized } from "./i18n";
 export { isLocale } from "./i18n";
 
-export type BrandId = "al-mutalib" | "10-stone" | "al-rida" | "arabian-souq";
+export type BrandId = string;
 export type CategoryId =
   "fragrance" | "oud" | "fashion" | "jewellery" | "gifts";
 
@@ -12,6 +12,7 @@ export type Product = {
   slug: string;
   name: Localized;
   brand: BrandId;
+  brandName?: Localized;
   category: CategoryId;
   description: Localized;
   story: Localized;
@@ -26,7 +27,7 @@ export type Product = {
     label: Localized;
     price: number;
     available: boolean;
-    shopifyVariantId?: string;
+    commerceVariantId?: string;
   }[];
   sample: boolean;
   featured?: boolean;

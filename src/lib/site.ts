@@ -2,26 +2,96 @@ import type { Metadata } from "next";
 import type { Locale } from "./catalog";
 
 export const siteName = "Arabian SouQ";
-export function getSiteUrl() {
-  const raw =
-    process.env.APP_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000");
+type SiteEnvironment = Record<string, string | undefined>;
+
+function configuredOrigin(value: string | undefined): string | null {
+  if (!value) return null;
   try {
-    return new URL(raw).origin;
+    const url = new URL(value.trim());
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      (url.protocol !== "https:" && !(local && url.protocol === "http:"))
+    )
+      return null;
+    return url.origin;
   } catch {
-    return "http://localhost:3000";
+    return null;
   }
 }
-export const launchReady = () => process.env.LAUNCH_READY === "true";
+
+/** Invalid settings cannot turn into a non-web canonical or hide a valid fallback. */
+export function getSiteUrl(env: SiteEnvironment = process.env): string {
+  for (const value of [
+    env.APP_URL,
+    env.NEXT_PUBLIC_SITE_URL,
+    env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+  ]) {
+    const origin = configuredOrigin(value);
+    if (origin) return origin;
+  }
+  return "http://localhost:3000";
+}
+
+export function isPublicSiteOrigin(value: string): boolean {
+  const origin = configuredOrigin(value);
+  if (!origin) return false;
+  const url = new URL(origin);
+  return (
+    url.protocol === "https:" &&
+    !url.port &&
+    url.hostname.includes(".") &&
+    !/^\d+(?:\.\d+){3}$/.test(url.hostname) &&
+    !url.hostname.startsWith("[") &&
+    !["localhost", "local", "internal", "invalid"].some(
+      (suffix) =>
+        url.hostname === suffix || url.hostname.endsWith(`.${suffix}`),
+    )
+  );
+}
+
+/** A production flag must never make a staging URL or local preview indexable. */
+export function launchReady(env: SiteEnvironment = process.env): boolean {
+  return (
+    env.LAUNCH_READY === "true" &&
+    isPublicSiteOrigin(getSiteUrl(env)) &&
+    env.NODE_ENV !== "development" &&
+    env.VERCEL_ENV !== "preview" &&
+    env.VERCEL_ENV !== "development" &&
+    (env.VERCEL !== "1" || env.VERCEL_ENV === "production")
+  );
+}
+
+type PageMetadataOptions = {
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+};
+
 export function pageMetadata(
   locale: Locale,
   title: string,
   description: string,
   path = "",
+  options: PageMetadataOptions = {},
 ): Metadata {
   const base = getSiteUrl();
+  const image = {
+    url: new URL(options.image || "/images/hero.webp", base).toString(),
+    alt:
+      options.imageAlt ||
+      text(
+        locale,
+        "Arabian SouQ — the art of Arabian living",
+        "السوق العربي — فنّ الحياة العربية",
+      ),
+    ...(!options.image ? { width: 1536, height: 1024 } : {}),
+  };
   return {
     title,
     description,
@@ -39,15 +109,15 @@ export function pageMetadata(
       url: `${base}/${locale}${path}`,
       siteName,
       locale: locale === "ar" ? "ar_AE" : "en_AE",
-      type: "website",
-      images: [
-        {
-          url: `${base}/images/hero.webp`,
-          width: 1536,
-          height: 1024,
-          alt: "Arabian SouQ — the art of Arabian living",
-        },
-      ],
+      alternateLocale: locale === "ar" ? "en_AE" : "ar_AE",
+      type: options.type || "website",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${siteName}`,
+      description,
+      images: [image],
     },
   };
 }

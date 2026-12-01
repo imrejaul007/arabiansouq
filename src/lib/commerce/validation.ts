@@ -1,76 +1,140 @@
 import { CommerceError } from "./errors";
-import type { CheckoutInput } from "./types";
-
-const VARIANT_ID = /^gid:\/\/shopify\/ProductVariant\/[1-9][0-9]{0,24}$/;
-const ALLOWED_FIELDS = new Set(["lines", "locale", "giftNote"]);
-const LINE_FIELDS = new Set(["variantId", "quantity"]);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+import { COUNTRY_CODES } from "./settings";
+import type { CheckoutInput, QuoteInput, SelectionInput } from "./types";
+export const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function record(v: unknown): v is Record<string, unknown> {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
 }
-
-export function parseCheckoutInput(value: unknown): CheckoutInput {
-  const invalid = () => new CommerceError("INVALID_INPUT");
+function invalid(): never {
+  throw new CommerceError("INVALID_INPUT");
+}
+function fields(v: Record<string, unknown>, allowed: string[]) {
+  if (Object.keys(v).some((k) => !allowed.includes(k))) invalid();
+}
+function shortText(
+  v: unknown,
+  max: number,
+  optional = false,
+): string | undefined {
+  if (v === undefined && optional) return undefined;
+  if (typeof v !== "string") return invalid();
+  const s = v.normalize("NFC").trim();
   if (
-    !isRecord(value) ||
-    Object.keys(value).some((key) => !ALLOWED_FIELDS.has(key))
+    (!s && !optional) ||
+    Array.from(s).length > max ||
+    /[\u0000-\u001F\u007F]/.test(s)
   )
-    throw invalid();
-  if (value.locale !== "ar" && value.locale !== "en") throw invalid();
+    return invalid();
+  return s || undefined;
+}
+export function parseSelectionInput(v: unknown): SelectionInput {
   if (
-    !Array.isArray(value.lines) ||
-    value.lines.length < 1 ||
-    value.lines.length > 25
+    !record(v) ||
+    !(v.locale === "ar" || v.locale === "en") ||
+    !Array.isArray(v.lines) ||
+    !v.lines.length ||
+    v.lines.length > 25
   )
-    throw invalid();
-
+    return invalid();
   const quantities = new Map<string, number>();
   let total = 0;
-  for (const line of value.lines) {
+  for (const line of v.lines) {
+    if (!record(line)) return invalid();
+    fields(line, ["variantId", "quantity"]);
     if (
-      !isRecord(line) ||
-      Object.keys(line).some((key) => !LINE_FIELDS.has(key))
-    )
-      throw invalid();
-    if (typeof line.variantId !== "string" || !VARIANT_ID.test(line.variantId))
-      throw invalid();
-    if (
-      typeof line.quantity !== "number" ||
+      typeof line.variantId !== "string" ||
+      !UUID.test(line.variantId) ||
       !Number.isSafeInteger(line.quantity) ||
-      line.quantity < 1 ||
-      line.quantity > 10
+      Number(line.quantity) < 1 ||
+      Number(line.quantity) > 10
     )
-      throw invalid();
-    const combined = (quantities.get(line.variantId) ?? 0) + line.quantity;
-    if (combined > 10) throw invalid();
-    quantities.set(line.variantId, combined);
-    total += line.quantity;
+      return invalid();
+    const id = line.variantId.toLowerCase(),
+      quantity = (quantities.get(id) || 0) + Number(line.quantity);
+    if (quantity > 10) return invalid();
+    quantities.set(id, quantity);
+    total += Number(line.quantity);
   }
-  if (total > 50) throw invalid();
-
-  let giftNote: string | undefined;
-  if (value.giftNote !== undefined) {
-    if (typeof value.giftNote !== "string") throw invalid();
-    giftNote = value.giftNote.normalize("NFC").trim();
-    if (
-      Array.from(giftNote).length > 500 ||
-      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(giftNote)
-    )
-      throw invalid();
-    if (!giftNote) giftNote = undefined;
-  }
-
+  if (total > 50) return invalid();
   return {
-    locale: value.locale,
-    lines: Array.from(quantities, ([variantId, quantity]) => ({
-      variantId,
-      quantity,
-    })),
-    ...(giftNote ? { giftNote } : {}),
+    locale: v.locale,
+    lines: [...quantities]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([variantId, quantity]) => ({ variantId, quantity })),
   };
 }
-
-/** Browser POSTs must carry an exact, trusted Origin. Never trust forwarded-host. */
+export function parseQuoteInput(value: unknown): QuoteInput {
+  if (!record(value)) return invalid();
+  fields(value, ["lines", "locale", "country"]);
+  const selection = parseSelectionInput(value);
+  if (typeof value.country !== "string" || !COUNTRY_CODES.has(value.country))
+    return invalid();
+  return { ...selection, country: value.country };
+}
+export function parseCheckoutInput(value: unknown): CheckoutInput {
+  if (!record(value)) return invalid();
+  fields(value, [
+    "lines",
+    "locale",
+    "idempotencyKey",
+    "customer",
+    "shippingAddress",
+    "giftNote",
+    "quoteToken",
+  ]);
+  const selection = parseSelectionInput(value);
+  if (
+    typeof value.idempotencyKey !== "string" ||
+    !UUID.test(value.idempotencyKey) ||
+    !record(value.customer) ||
+    !record(value.shippingAddress) ||
+    typeof value.quoteToken !== "string" ||
+    value.quoteToken.length > 12000 ||
+    !value.quoteToken
+  )
+    return invalid();
+  fields(value.customer, ["name", "email", "phone"]);
+  fields(value.shippingAddress, [
+    "line1",
+    "line2",
+    "city",
+    "region",
+    "postalCode",
+    "country",
+  ]);
+  const customer = {
+    name: shortText(value.customer.name, 150)!,
+    email: shortText(value.customer.email, 254)!.toLowerCase(),
+    phone: shortText(value.customer.phone, 40, true),
+  };
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email) ||
+    (customer.phone && !/^\+?[0-9 ()-]{5,40}$/.test(customer.phone))
+  )
+    return invalid();
+  const address = value.shippingAddress;
+  if (
+    typeof address.country !== "string" ||
+    !COUNTRY_CODES.has(address.country)
+  )
+    return invalid();
+  return {
+    ...selection,
+    idempotencyKey: value.idempotencyKey.toLowerCase(),
+    quoteToken: value.quoteToken,
+    customer,
+    shippingAddress: {
+      line1: shortText(address.line1, 200)!,
+      line2: shortText(address.line2, 200, true),
+      city: shortText(address.city, 120)!,
+      region: shortText(address.region, 120, true),
+      postalCode: shortText(address.postalCode, 30, true),
+      country: address.country,
+    },
+    giftNote: shortText(value.giftNote, 500, true),
+  };
+}
 export function assertSameOrigin(
   request: Request,
   allowedOrigins: string[] = [],
@@ -80,19 +144,20 @@ export function assertSameOrigin(
     !origin ||
     origin === "null" ||
     request.headers.get("sec-fetch-site") === "cross-site"
-  ) {
+  )
     throw new CommerceError("INVALID_ORIGIN");
-  }
   try {
     const parsed = new URL(origin);
-    if (parsed.origin !== origin || parsed.username || parsed.password)
-      throw new Error("Invalid origin");
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
-    if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && local))
-      throw new Error("Insecure origin");
-    const requestOrigin = new URL(request.url).origin;
-    const trusted = new Set([requestOrigin, ...allowedOrigins]);
-    if (!trusted.has(origin)) throw new Error("Untrusted origin");
+    if (
+      parsed.origin !== origin ||
+      parsed.username ||
+      parsed.password ||
+      (parsed.protocol !== "https:" &&
+        !(parsed.protocol === "http:" && local)) ||
+      !new Set([new URL(request.url).origin, ...allowedOrigins]).has(origin)
+    )
+      throw Error();
   } catch {
     throw new CommerceError("INVALID_ORIGIN");
   }

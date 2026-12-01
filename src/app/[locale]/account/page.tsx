@@ -6,36 +6,17 @@ import { pageMetadata, text } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
-function customerAccountUrl(): string | null {
-  const value = process.env.SHOPIFY_CUSTOMER_ACCOUNT_URL?.trim();
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.port ||
-      !url.hostname.includes(".")
-    )
-      return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
-}
-
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   return {
     ...pageMetadata(
       locale,
-      text(locale, "Your account", "حسابك"),
+      text(locale, "Orders & saved pieces", "الطلبات والقطع المحفوظة"),
       text(
         locale,
-        "Your Arabian SouQ account and saved collection.",
-        "حسابك ومجموعتك المحفوظة في السوق العربي.",
+        "Find an Arabian SouQ order or return to the pieces saved on this device.",
+        "تتبّع طلبك من السوق العربي أو عد إلى القطع المحفوظة على هذا الجهاز.",
       ),
       "/account",
     ),
@@ -46,8 +27,6 @@ export async function generateMetadata({ params }: Props) {
 export default async function AccountPage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const accountUrl = customerAccountUrl();
-
   return (
     <section className="container page-section">
       <div className="empty-state">
@@ -56,41 +35,28 @@ export default async function AccountPage({ params }: Props) {
           {text(locale, "YOUR ARABIAN SOUQ", "السوق العربي، على ذوقك")}
         </p>
         <h1>
-          {accountUrl
-            ? text(locale, "Welcome back.", "أهلاً بعودتك.")
-            : text(locale, "A place of your own.", "مساحة تخصّك.")}
+          {text(locale, "Your orders. Your favourites.", "طلباتك. مفضّلاتك.")}
         </h1>
-        {accountUrl ? (
-          <>
-            <p>
-              {text(
-                locale,
-                "Continue to our secure customer account service to sign in. Your account details are handled there.",
-                "تابع إلى خدمة حسابات العملاء الآمنة لتسجيل الدخول. تُدار بيانات حسابك هناك.",
-              )}
-            </p>
-            <a
-              className="button dark"
-              href={accountUrl}
-              rel="noopener noreferrer"
-            >
-              {text(locale, "Continue to sign in", "المتابعة لتسجيل الدخول")}
-            </a>
-          </>
-        ) : (
-          <>
-            <p>
-              {text(
-                locale,
-                "Customer accounts will open with the store. For now, discover the collection and save your favourite pieces on this device—no sign-in needed.",
-                "ستُفتح حسابات العملاء مع إطلاق المتجر. وحتى ذلك الحين، اكتشف المجموعة واحفظ قطعك المفضّلة على هذا الجهاز، من دون الحاجة إلى تسجيل الدخول.",
-              )}
-            </p>
-            <Link className="button dark" href={`/${locale}/wishlist`}>
-              {text(locale, "Your saved pieces", "قطعك المحفوظة")}
-            </Link>
-          </>
-        )}
+        <p>
+          {text(
+            locale,
+            "Use the private order details provided after checkout to check an order. Keep your order link private: it grants access to that order’s status.",
+            "استخدم بيانات الطلب الخاصة التي تظهر بعد إتمام الطلب لمتابعته. احتفظ برابط طلبك لنفسك، فهو يتيح الوصول إلى حالة ذلك الطلب.",
+          )}
+        </p>
+        <Link className="button dark" href={`/${locale}/orders/track`}>
+          {text(locale, "Track an order", "تتبّع طلباً")}
+        </Link>
+        <p style={{ marginTop: 24 }}>
+          {text(
+            locale,
+            "No sign-in is needed to browse or save pieces. Your favourites and bag are saved in this browser and do not create an account or an order.",
+            "لا تحتاج إلى تسجيل الدخول للتصفّح أو حفظ القطع. تُحفظ مفضّلاتك وحقيبتك في هذا المتصفّح، ولا تُنشئ حساباً أو طلباً.",
+          )}
+        </p>
+        <Link className="text-link" href={`/${locale}/wishlist`}>
+          {text(locale, "Your saved pieces", "قطعك المحفوظة")}
+        </Link>
         <p style={{ marginTop: 24 }}>
           <Link className="text-link" href={`/${locale}/shop`}>
             {text(locale, "Explore the collection", "استكشف المجموعة")}

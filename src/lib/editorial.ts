@@ -1,4 +1,4 @@
-import type { CategoryId, Localized } from "./catalog";
+import type { CategoryId, Locale, Localized } from "./catalog";
 
 export type Guide = {
   slug: string;
@@ -387,4 +387,54 @@ export function getGuide(slug: string): Guide | undefined {
 
 export function getGuidesForCategory(category: CategoryId): Guide[] {
   return guides.filter((guide) => guide.category === category);
+}
+
+/** Describe only the published text; no invented author, review date or ratings. */
+export function getGuideStructuredData(
+  guide: Guide,
+  locale: Locale,
+  base: string,
+) {
+  const url = `${base}/${locale}/journal/${encodeURIComponent(guide.slug)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: guide.title[locale],
+        description: guide.excerpt[locale],
+        inLanguage: locale,
+        url,
+        image: new URL(guide.image, base).toString(),
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        publisher: { "@id": `${base}#organization` },
+        isPartOf: { "@id": `${base}#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: locale === "ar" ? "الرئيسية" : "Home",
+            item: `${base}/${locale}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: locale === "ar" ? "المجلّة" : "The journal",
+            item: `${base}/${locale}/journal`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: guide.title[locale],
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
 }

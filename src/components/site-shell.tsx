@@ -167,7 +167,7 @@ export function SiteShell({
             <Link
               className="icon-button account-link"
               href={`/${locale}/account`}
-              aria-label={text(locale, "Your account", "حسابك")}
+              aria-label={text(locale, "Your orders", "طلباتك")}
             >
               <UserRound size={21} />
             </Link>

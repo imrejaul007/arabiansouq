@@ -4,6 +4,7 @@ import { products, type Product } from "../src/lib/catalog";
 import {
   applyBagAdditions,
   applyBagQuantity,
+  applyPaidOrder,
   bagLimitError,
   readSavedBag,
   refreshBagDisplay,
@@ -28,7 +29,9 @@ function product(index: number, sample = true): Product {
         ...(sample
           ? {}
           : {
-              shopifyVariantId: "gid://shopify/ProductVariant/" + (index + 1),
+              commerceVariantId:
+                "10000000-0000-4000-8000-" +
+                String(index + 1).padStart(12, "0"),
             }),
       },
     ],
@@ -45,7 +48,7 @@ function item(index: number, quantity = 1, sample = true): BagItem {
     image: p.image,
     variantId: p.variants[0].id,
     variantLabel: p.variants[0].label,
-    shopifyVariantId: p.variants[0].shopifyVariantId,
+    commerceVariantId: p.variants[0].commerceVariantId,
     price: 100,
     quantity,
     sample,
@@ -100,7 +103,7 @@ test("all UI bag limits align with checkout, including duplicate merchandise ide
   );
   const duplicate = {
     ...item(2, 6, false),
-    shopifyVariantId: item(1, 6, false).shopifyVariantId,
+    commerceVariantId: item(1, 6, false).commerceVariantId,
   };
   assert.equal(bagLimitError([item(1, 6, false), duplicate]), "variant_limit");
 });
@@ -261,5 +264,52 @@ test("client resolves saved handles beyond the first page in batches of at most 
   assert.equal(
     calls.every((url) => url.pathname === "/api/commerce/resolve-products"),
     true,
+  );
+});
+
+test("native paid-order cleanup removes only purchased quantities and preserves other products", () => {
+  const existing = [item(1, 5, false), item(2, 2, false), item(3, 1, false)];
+  const next = applyPaidOrder(existing, [
+    { variantId: existing[0].commerceVariantId!, quantity: 2 },
+    { variantId: existing[1].commerceVariantId!, quantity: 2 },
+  ]);
+  assert.deepEqual(
+    next.map((line) => [line.productId, line.quantity]),
+    [
+      ["product-1", 3],
+      ["product-3", 1],
+    ],
+  );
+  assert.equal(existing[0].quantity, 5);
+});
+test("native saved bag permits new brands and safe media but invalid variant IDs are rejected", () => {
+  const live = {
+    ...item(2, 1, false),
+    brand: "new-arabian-house",
+    brandName: { en: "New House", ar: "دار جديدة" },
+    image: "https://sample.public.blob.vercel-storage.com/product.webp",
+  };
+  assert.equal(
+    readSavedBag({ items: [live] }).items[0].brand,
+    "new-arabian-house",
+  );
+  assert.equal(
+    readSavedBag({ items: [{ ...live, commerceVariantId: "invalid-id" }] })
+      .items.length,
+    0,
+  );
+  assert.equal(
+    readSavedBag({ items: [{ ...live, image: "/images/../../private.jpg" }] })
+      .items[0].image,
+    "/images/architecture.webp",
+  );
+});
+test("partial client resolution responses cannot silently delete saved products", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ products: [], missingHandles: [] }),
+  );
+  await assert.rejects(
+    resolveSavedProducts(["product-1"], "en"),
+    /Incomplete catalog response/,
   );
 });

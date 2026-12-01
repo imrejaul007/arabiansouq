@@ -35,6 +35,20 @@ export async function resolveSavedProducts(
     )
       throw new Error("Invalid catalog response");
     const found = (data as { products: Product[] }).products;
+    const missing = (data as { missingHandles?: unknown }).missingHandles;
+    if (
+      !Array.isArray(missing) ||
+      missing.some(
+        (handle) => typeof handle !== "string" || !batch.includes(handle),
+      )
+    )
+      throw new Error("Invalid catalog response");
+    const returned = [...found.map((product) => product?.slug), ...missing];
+    if (
+      returned.length !== batch.length ||
+      new Set(returned).size !== batch.length
+    )
+      throw new Error("Incomplete catalog response");
     if (
       found.length > batch.length ||
       found.some(

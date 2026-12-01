@@ -1,0 +1,408 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { query, transaction } from "../db";
+import { AdminError } from "./errors";
+import { parseBrandInput, parseProductInput, inputUuid } from "./validation";
+import { parseCommerceSettings } from "../commerce/settings";
+import { getCommerceStatus } from "../commerce";
+import { isPublicSiteOrigin, launchReady } from "../site";
+import { writeAudit } from "./audit";
+import { hasPublishedSalesPolicies } from "../content-store";
+import { adminDatabaseConnection, type AdminDatabase } from "./database";
+export { writeAudit } from "./audit";
+
+export async function adminDatabase<T>(
+  operation: () => Promise<T>,
+  database: AdminDatabase = adminDatabaseConnection,
+): Promise<T> {
+  if (!database.isConfigured()) throw new AdminError("UNAVAILABLE", 503);
+  try {
+    return await operation();
+  } catch (error) {
+    if (error instanceof AdminError) throw error;
+    const code =
+      typeof error === "object" && error
+        ? (error as { code?: unknown }).code
+        : null;
+    if (code === "23505") throw new AdminError("CONFLICT", 409);
+    if (code === "23503" || code === "23514")
+      throw new AdminError("INVALID_INPUT", 400);
+    throw new AdminError("DATABASE_ERROR", 503);
+  }
+}
+const productProjection = `p.id,p.xmin::text AS revision,p.slug,p.name,p.description,p.story,p.brand_id AS "brandId",p.category,p.status,p.image,p.gallery,p.specs,p.notes,p.badge,p.featured,p.is_sample AS "isSample",p.updated_at AS "updatedAt",
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',v.id,'revision',v.xmin::text,'sku',v.sku,'label',v.label,'priceMinor',v.price_minor,'stockOnHand',v.stock_on_hand,'stockReserved',v.stock_reserved,'active',v.active) ORDER BY v.created_at,v.id) FROM variants v WHERE v.product_id=p.id),'[]'::jsonb) AS variants`;
+
+export async function getAdminOverview() {
+  return adminDatabase(async () => {
+    const result = await query(`SELECT
+      (SELECT count(*)::int FROM products WHERE NOT is_sample) AS products,
+      (SELECT count(*)::int FROM products WHERE is_sample) AS samples,
+      (SELECT count(*)::int FROM brands WHERE active) AS brands,
+      (SELECT count(*)::int FROM orders WHERE created_at>=now()-interval '60 days') AS orders,
+      (SELECT count(*)::int FROM orders WHERE status='paid' AND fulfillment_status IN ('unfulfilled','processing')) AS "awaitingFulfillment",
+      (SELECT count(*)::int FROM orders WHERE status='payment_review') AS "paymentReview",
+      (SELECT count(*)::int FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active AND p.status='ACTIVE' AND NOT p.is_sample AND v.stock_on_hand-v.stock_reserved<=3) AS "lowStock"`);
+    return { counts: result.rows[0], ordersWindowDays: 60 };
+  });
+}
+export async function listAdminProducts({
+  page,
+  pageSize,
+  q,
+}: {
+  page: number;
+  pageSize: number;
+  q: string;
+}) {
+  return adminDatabase(async () => {
+    const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    const where = `($1='' OR p.name->>'en' ILIKE $2 ESCAPE '\\' OR p.name->>'ar' ILIKE $2 ESCAPE '\\' OR p.slug ILIKE $2 ESCAPE '\\')`;
+    const [count, items] = await Promise.all([
+      query(`SELECT count(*)::int AS total FROM products p WHERE ${where}`, [
+        q,
+        pattern,
+      ]),
+      query(
+        `SELECT ${productProjection} FROM products p WHERE ${where} ORDER BY p.updated_at DESC,p.id LIMIT $3 OFFSET $4`,
+        [q, pattern, pageSize, (page - 1) * pageSize],
+      ),
+    ]);
+    return {
+      items: items.rows,
+      total: Number(count.rows[0].total),
+      page,
+      pageSize,
+    };
+  });
+}
+export async function getAdminProduct(id: string) {
+  inputUuid(id);
+  return adminDatabase(async () => {
+    const result = await query(
+      `SELECT ${productProjection} FROM products p WHERE p.id=$1`,
+      [id],
+    );
+    if (!result.rows[0]) throw new AdminError("NOT_FOUND", 404);
+    return result.rows[0];
+  });
+}
+export async function saveAdminProduct(
+  value: unknown,
+  database: AdminDatabase = adminDatabaseConnection,
+) {
+  const product = parseProductInput(value);
+  return adminDatabase(
+    () =>
+      database.transaction(async (client) => {
+        const brand = await client.query(
+          "SELECT id,active FROM brands WHERE id=$1 FOR SHARE",
+          [product.brandId],
+        );
+        if (
+          !brand.rows[0] ||
+          (product.status === "ACTIVE" && !brand.rows[0].active)
+        )
+          throw new AdminError("INVALID_INPUT", 400);
+        const id = product.id ?? randomUUID();
+        if (product.id) {
+          const current = await client.query(
+            "SELECT id,slug,xmin::text AS revision FROM products WHERE id=$1 FOR UPDATE",
+            [id],
+          );
+          if (!current.rows[0]) throw new AdminError("NOT_FOUND", 404);
+          if (current.rows[0].revision !== product.revision)
+            throw new AdminError("STALE_RECORD", 409);
+          if (current.rows[0].slug !== product.slug)
+            throw new AdminError("INVALID_INPUT", 400);
+        }
+        const values = [
+          id,
+          product.slug,
+          JSON.stringify(product.name),
+          JSON.stringify(product.description),
+          JSON.stringify(product.story),
+          product.brandId,
+          product.category,
+          product.status,
+          product.image,
+          JSON.stringify(product.gallery),
+          JSON.stringify(product.specs),
+          JSON.stringify(product.notes),
+          product.badge ? JSON.stringify(product.badge) : null,
+          product.featured,
+          product.isSample,
+        ];
+        if (product.id) {
+          await client.query(
+            `UPDATE products SET slug=$2,name=$3::jsonb,description=$4::jsonb,story=$5::jsonb,brand_id=$6,category=$7,status=$8,image=$9,gallery=$10::jsonb,specs=$11::jsonb,notes=$12::jsonb,badge=$13::jsonb,featured=$14,is_sample=$15,updated_at=now() WHERE id=$1`,
+            values,
+          );
+        } else {
+          await client.query(
+            `INSERT INTO products(id,slug,name,description,story,brand_id,category,status,image,gallery,specs,notes,badge,featured,is_sample) VALUES($1,$2,$3::jsonb,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15)`,
+            values,
+          );
+        }
+        const adjustments: {
+          variantId: string;
+          previous: unknown;
+          next: unknown;
+        }[] = [];
+        // All inventory writers lock existing variants in UUID order.
+        const variants = [...product.variants].sort((left, right) =>
+          (left.id ?? "~")
+            .toLowerCase()
+            .localeCompare((right.id ?? "~").toLowerCase()),
+        );
+        for (const variant of variants) {
+          const variantId = variant.id ?? randomUUID();
+          if (variant.id) {
+            const current = await client.query(
+              "SELECT stock_on_hand,stock_reserved,price_minor,active,xmin::text AS revision FROM variants WHERE id=$1 AND product_id=$2 FOR UPDATE",
+              [variantId, id],
+            );
+            if (!current.rows[0]) throw new AdminError("INVALID_INPUT", 400);
+            if (current.rows[0].revision !== variant.revision)
+              throw new AdminError("STALE_RECORD", 409);
+            if (variant.stockOnHand < Number(current.rows[0].stock_reserved))
+              throw new AdminError("RESERVED_STOCK", 409);
+            await client.query(
+              "UPDATE variants SET sku=$3,label=$4::jsonb,price_minor=$5,stock_on_hand=$6,active=$7,updated_at=now() WHERE id=$1 AND product_id=$2",
+              [
+                variantId,
+                id,
+                variant.sku,
+                JSON.stringify(variant.label),
+                variant.priceMinor,
+                variant.stockOnHand,
+                variant.active,
+              ],
+            );
+            adjustments.push({
+              variantId,
+              previous: current.rows[0],
+              next: {
+                priceMinor: variant.priceMinor,
+                stockOnHand: variant.stockOnHand,
+                active: variant.active,
+              },
+            });
+          } else {
+            await client.query(
+              "INSERT INTO variants(id,product_id,sku,label,price_minor,stock_on_hand,stock_reserved,active) VALUES($1,$2,$3,$4::jsonb,$5,$6,0,$7)",
+              [
+                variantId,
+                id,
+                variant.sku,
+                JSON.stringify(variant.label),
+                variant.priceMinor,
+                variant.stockOnHand,
+                variant.active,
+              ],
+            );
+            adjustments.push({
+              variantId,
+              previous: null,
+              next: {
+                priceMinor: variant.priceMinor,
+                stockOnHand: variant.stockOnHand,
+                active: variant.active,
+              },
+            });
+          }
+        }
+        await writeAudit(
+          client,
+          product.id ? "product.updated" : "product.created",
+          "product",
+          id,
+          {
+            status: product.status,
+            brandId: product.brandId,
+            isSample: product.isSample,
+            variants: adjustments,
+          },
+        );
+        return { id, slug: product.slug };
+      }),
+    database,
+  );
+}
+export async function listAdminBrands() {
+  return adminDatabase(async () => {
+    const result = await query(
+      'SELECT id,name,tagline,description,image,wordmark,active,updated_at AS "updatedAt" FROM brands ORDER BY created_at,id LIMIT 501',
+    );
+    if (result.rows.length > 500) throw new AdminError("LIMIT_EXCEEDED", 400);
+    return { items: result.rows };
+  });
+}
+export async function saveAdminBrand(
+  value: unknown,
+  database: AdminDatabase = adminDatabaseConnection,
+) {
+  const brand = parseBrandInput(value);
+  return adminDatabase(
+    () =>
+      database.transaction(async (client) => {
+        const existing = await client.query(
+          "SELECT id,active FROM brands WHERE id=$1 FOR UPDATE",
+          [brand.id],
+        );
+        if (!brand.active) {
+          const active = await client.query(
+            "SELECT id FROM products WHERE brand_id=$1 AND status='ACTIVE' LIMIT 1",
+            [brand.id],
+          );
+          if (active.rows.length) throw new AdminError("BRAND_IN_USE", 409);
+        }
+        await client.query(
+          `INSERT INTO brands(id,name,tagline,description,image,wordmark,active) VALUES($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6,$7)
+      ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,tagline=EXCLUDED.tagline,description=EXCLUDED.description,image=EXCLUDED.image,wordmark=EXCLUDED.wordmark,active=EXCLUDED.active,updated_at=now()`,
+          [
+            brand.id,
+            JSON.stringify(brand.name),
+            JSON.stringify(brand.tagline),
+            JSON.stringify(brand.description),
+            brand.image,
+            brand.wordmark,
+            brand.active,
+          ],
+        );
+        await writeAudit(
+          client,
+          existing.rows.length ? "brand.updated" : "brand.created",
+          "brand",
+          brand.id,
+          { active: brand.active },
+        );
+        return { id: brand.id };
+      }),
+    database,
+  );
+}
+export async function listAdminOrders({
+  page,
+  pageSize,
+  q,
+}: {
+  page: number;
+  pageSize: number;
+  q: string;
+}) {
+  return adminDatabase(async () => {
+    const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    const where = `($1='' OR order_number ILIKE $2 ESCAPE '\\' OR email ILIKE $2 ESCAPE '\\')`;
+    const [count, items] = await Promise.all([
+      query(`SELECT count(*)::int AS total FROM orders WHERE ${where}`, [
+        q,
+        pattern,
+      ]),
+      query(
+        `SELECT id,order_number AS "orderNumber",customer_name AS "customerName",email,status,fulfillment_status AS "fulfillmentStatus",total_minor AS "totalMinor",currency,created_at AS "createdAt" FROM orders WHERE ${where} ORDER BY created_at DESC,id LIMIT $3 OFFSET $4`,
+        [q, pattern, pageSize, (page - 1) * pageSize],
+      ),
+    ]);
+    return {
+      items: items.rows,
+      total: Number(count.rows[0].total),
+      page,
+      pageSize,
+    };
+  });
+}
+export async function getAdminOrder(id: string) {
+  inputUuid(id);
+  return adminDatabase(async () => {
+    const [order, items] = await Promise.all([
+      query(
+        `SELECT id,order_number AS "orderNumber",customer_name AS "customerName",email,phone,status,fulfillment_status AS "fulfillmentStatus",reservation_status AS "reservationStatus",payment_review_reason AS "paymentReviewReason",refunded_minor AS "refundedMinor",refund_pending_minor AS "refundPendingMinor",payment_intent_id AS "paymentIntentId",shipping_address AS "shippingAddress",gift_note AS "giftNote",subtotal_minor AS "subtotalMinor",shipping_minor AS "shippingMinor",tax_minor AS "taxMinor",total_minor AS "totalMinor",currency,created_at AS "createdAt",paid_at AS "paidAt",fulfilled_at AS "fulfilledAt" FROM orders WHERE id=$1`,
+        [id],
+      ),
+      query(
+        `SELECT id,product_name AS "productName",variant_label AS "variantLabel",sku,quantity,unit_price_minor AS "unitPriceMinor" FROM order_items WHERE order_id=$1 ORDER BY id`,
+        [id],
+      ),
+    ]);
+    if (!order.rows[0]) throw new AdminError("NOT_FOUND", 404);
+    return { ...order.rows[0], items: items.rows };
+  });
+}
+export async function listAdminAudit({
+  page,
+  pageSize,
+}: {
+  page: number;
+  pageSize: number;
+}) {
+  return adminDatabase(async () => {
+    const [count, items] = await Promise.all([
+      query("SELECT count(*)::int AS total FROM audit_log"),
+      query(
+        'SELECT id,actor,action,entity_type AS "entityType",entity_id AS "entityId",details,created_at AS "createdAt" FROM audit_log ORDER BY created_at DESC,id LIMIT $1 OFFSET $2',
+        [pageSize, (page - 1) * pageSize],
+      ),
+    ]);
+    return {
+      items: items.rows,
+      total: Number(count.rows[0].total),
+      page,
+      pageSize,
+    };
+  });
+}
+export async function getAdminSettings() {
+  return adminDatabase(async () => {
+    const [result, policiesPublished] = await Promise.all([
+      query("SELECT value FROM commerce_settings WHERE key='checkout'"),
+      hasPublishedSalesPolicies(),
+    ]);
+    const settings = result.rows[0]?.value
+      ? parseCommerceSettings(result.rows[0].value)
+      : null;
+    return {
+      commerce: settings,
+      readiness: {
+        database: true,
+        paymentCredentials:
+          /^sk_(test|live)_[A-Za-z0-9]+$/.test(
+            process.env.STRIPE_SECRET_KEY ?? "",
+          ) &&
+          /^whsec_[A-Za-z0-9]+$/.test(process.env.STRIPE_WEBHOOK_SECRET ?? ""),
+        checkoutGate: process.env.COMMERCE_CHECKOUT_ENABLED === "true",
+        checkoutAvailable: Boolean(
+          getCommerceStatus().checkoutEnabled &&
+          settings?.enabled &&
+          settings.policiesApproved &&
+          policiesPublished,
+        ),
+        policiesPublished,
+        indexingGate: launchReady(),
+        originConfigured: isPublicSiteOrigin(process.env.APP_URL ?? ""),
+        imageStorage: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      },
+    };
+  });
+}
+export async function saveAdminSettings(value: unknown) {
+  const settings = parseCommerceSettings(value);
+  if (settings.enabled && !(await hasPublishedSalesPolicies()))
+    throw new AdminError("POLICIES_REQUIRED", 409);
+  return adminDatabase(() =>
+    transaction(async (client) => {
+      await client.query(
+        "INSERT INTO commerce_settings(key,value) VALUES('checkout',$1::jsonb) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",
+        [JSON.stringify(settings)],
+      );
+      await writeAudit(
+        client,
+        "checkout.settings_updated",
+        "settings",
+        "checkout",
+        settings,
+      );
+      return { saved: true };
+    }),
+  );
+}

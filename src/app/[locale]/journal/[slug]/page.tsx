@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   categories,
-  getBrand,
   getProduct,
   isLocale,
   localize,
+  type Product,
 } from "@/lib/catalog";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
-import { getGuide, guides } from "@/lib/editorial";
-import { pageMetadata, text } from "@/lib/site";
+import { getCommerceStatus } from "@/lib/commerce";
+import { getStoreBrand } from "@/lib/brands";
+import { getCatalog } from "@/lib/store-catalog";
+import { getGuide, getGuideStructuredData, guides } from "@/lib/editorial";
+import { getSiteUrl, pageMetadata, safeJsonLd, text } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -29,6 +31,11 @@ export async function generateMetadata({ params }: Props) {
     localize(guide.title, locale),
     localize(guide.excerpt, locale),
     `/journal/${guide.slug}`,
+    {
+      image: guide.image,
+      imageAlt: localize(guide.title, locale),
+      type: "article",
+    },
   );
 }
 
@@ -45,18 +52,32 @@ export default async function JournalArticlePage({ params }: Props) {
         : guide.category === "gifts"
           ? "arabian-souq"
           : "al-mutalib";
-  const brand = getBrand(brandId)!;
   const preview = !getCommerceStatus().configured;
-  // Demo handles are not assumed to exist in a connected live provider catalogue.
-  const relatedProducts = preview
-    ? guide.relatedProducts.flatMap((handle) => {
-        const product = getProduct(handle);
-        return product ? [product] : [];
-      })
-    : [];
+  // Optional recommendations must not hide editorial content during a database outage.
+  const [brand, relatedProducts] = await Promise.all([
+    getStoreBrand(brandId).catch(() => undefined),
+    preview
+      ? Promise.resolve(
+          guide.relatedProducts.flatMap((handle) => {
+            const product = getProduct(handle);
+            return product ? [product] : [];
+          }),
+        )
+      : getCatalog(locale, 4, `category:${guide.category}`).catch(
+          (): Product[] => [],
+        ),
+  ]);
 
   return (
     <article className="container prose-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(
+            getGuideStructuredData(guide, locale, getSiteUrl()),
+          ),
+        }}
+      />
       <nav
         className="breadcrumbs"
         aria-label={text(locale, "Breadcrumb", "مسار التصفّح")}
@@ -114,31 +135,33 @@ export default async function JournalArticlePage({ params }: Props) {
           <Link
             className="text-link"
             href={
-              brandId === "arabian-souq"
+              brandId === "arabian-souq" || !brand
                 ? `/${locale}/brands`
-                : `/${locale}/brands/${brand.id}`
+                : `/${locale}/brands/${encodeURIComponent(brand.id)}`
             }
           >
-            {brandId === "arabian-souq"
+            {brandId === "arabian-souq" || !brand
               ? text(locale, "Meet our houses", "تعرّف إلى علاماتنا")
               : localize(brand.name, locale)}
           </Link>
         </p>
         {relatedProducts.length > 0 && (
           <>
-            <p>
-              {text(
-                locale,
-                "These design previews illustrate the collection. Their prices, images and specifications are not final offers.",
-                "توضّح هذه المعاينات التصميمية المجموعة المقترحة. أسعارها وصورها ومواصفاتها ليست عروضاً نهائية.",
-              )}
-            </p>
+            {preview && (
+              <p>
+                {text(
+                  locale,
+                  "These design previews illustrate the collection. Their prices, images and specifications are not final offers.",
+                  "توضّح هذه المعاينات التصميمية المجموعة المقترحة. أسعارها وصورها ومواصفاتها ليست عروضاً نهائية.",
+                )}
+              </p>
+            )}
             <ul>
               {relatedProducts.map((product) => (
                 <li key={product.id}>
                   <Link
                     className="text-link"
-                    href={`/${locale}/products/${product.slug}`}
+                    href={`/${locale}/products/${encodeURIComponent(product.slug)}`}
                   >
                     {localize(product.name, locale)}
                   </Link>

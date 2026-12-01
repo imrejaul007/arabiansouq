@@ -1,4 +1,4 @@
-import { brands, categories, type Product } from "./catalog";
+import { categories } from "./catalog";
 
 export type BrowseParams = Record<string, string | string[] | undefined>;
 export interface BrowseOptions {
@@ -9,12 +9,6 @@ export interface BrowseOptions {
   sort: string;
   after?: string;
 }
-const vendorNames: Record<Product["brand"], string> = {
-  "al-mutalib": "Al Mutalib",
-  "10-stone": "10 Stone",
-  "al-rida": "Al Rida",
-  "arabian-souq": "Arabian Souq",
-};
 const single = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
 
@@ -36,7 +30,10 @@ export function browseOptions(
     category: categories.some((item) => item.id === category)
       ? category
       : "all",
-    brand: brands.some((item) => item.id === brand) ? brand : "all",
+    brand:
+      /^[a-z0-9][a-z0-9-]{0,99}$/.test(brand) && brand !== "all"
+        ? brand
+        : "all",
     budget: ["under250", "250to500", "over500"].includes(single(params.budget))
       ? single(params.budget)
       : "all",
@@ -49,14 +46,11 @@ export function browseOptions(
 
 export function browseQuery(options: BrowseOptions): string | undefined {
   const parts: string[] = [];
-  if (options.category !== "all")
-    parts.push(`product_type:${options.category}`);
-  if (options.brand !== "all")
-    parts.push(`vendor:"${vendorNames[options.brand as Product["brand"]]}"`);
-  if (options.budget === "under250") parts.push("variants.price:<250");
-  if (options.budget === "250to500")
-    parts.push("variants.price:>=250", "variants.price:<=500");
-  if (options.budget === "over500") parts.push("variants.price:>500");
+  if (options.category !== "all") parts.push(`category:${options.category}`);
+  if (options.brand !== "all") parts.push(`brand:${options.brand}`);
+  if (options.budget === "under250") parts.push("price:<250");
+  if (options.budget === "250to500") parts.push("price:>=250", "price:<=500");
+  if (options.budget === "over500") parts.push("price:>500");
   if (options.q) parts.push(`"${options.q}"`);
   return parts.join(" AND ") || undefined;
 }

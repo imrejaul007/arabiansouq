@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { Bag } from "@/components/bag";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
 import { text, pageMetadata } from "@/lib/site";
 export async function generateMetadata({
   params,
@@ -38,7 +38,7 @@ export default async function CartPage({
       </div>
       <Bag
         locale={locale}
-        checkoutEnabled={getCommerceStatus().checkoutEnabled}
+        checkoutEnabled={(await checkoutConfiguration()).checkoutEnabled}
       />
     </section>
   );

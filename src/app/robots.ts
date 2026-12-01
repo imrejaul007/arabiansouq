@@ -1,13 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl, launchReady } from "@/lib/site";
+import { getSiteUrl } from "@/lib/site";
+import { isStoreIndexable } from "@/lib/site-indexing";
 
-export default function robots(): MetadataRoute.Robots {
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
   const base = getSiteUrl();
-  const origin = new URL(base);
-  const publicOrigin =
-    origin.protocol === "https:" &&
-    origin.hostname !== "localhost" &&
-    !origin.hostname.endsWith(".localhost");
+  const indexable = await isStoreIndexable();
   return {
     rules: {
       userAgent: "*",
@@ -15,8 +14,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ["/api/", "/ar/admin", "/en/admin"],
     },
     // Public preview pages remain crawlable so crawlers can read their noindex metadata.
-    ...(launchReady() && publicOrigin
-      ? { sitemap: `${base}/sitemap.xml` }
-      : {}),
+    ...(indexable ? { sitemap: `${base}/sitemap.xml` } : {}),
   };
 }

@@ -14,6 +14,7 @@ import {
   BAG_LIMITS,
   applyBagAdditions,
   applyBagQuantity,
+  applyPaidOrder,
   bagErrorMessage,
   bagLimitError,
   readSavedBag,
@@ -44,6 +45,11 @@ type CartState = {
   rememberSavedProducts: (products: readonly Product[]) => void;
   refreshItems: () => void;
   clear: () => void;
+  rememberOrder: (orderId: string) => void;
+  completeOrder: (
+    orderId: string,
+    lines: readonly { variantId: string; quantity: number }[],
+  ) => void;
   notify: (message: string) => void;
 };
 const Context = createContext<CartState | null>(null);
@@ -63,6 +69,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const itemsRef = useRef<BagItem[]>([]);
   const savedRef = useRef<SavedPiece[]>([]);
   const hydratedRef = useRef(false);
+  const completedOrdersRef = useRef<string[]>([]);
+  const pendingOrdersRef = useRef<string[]>([]);
 
   const commitItems = useCallback((next: BagItem[]) => {
     itemsRef.current = next;
@@ -82,6 +90,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const restored = readSavedBag(
         JSON.parse(localStorage.getItem(STORAGE) || "{}"),
       );
+      completedOrdersRef.current = restored.completedOrders;
+      pendingOrdersRef.current = restored.pendingOrders;
       commitItems(restored.items);
       commitSaved(restored.savedEntries);
     } catch {
@@ -96,7 +106,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(
           STORAGE,
           JSON.stringify({
-            version: 2,
+            version: 3,
+            completedOrders: completedOrdersRef.current,
+            pendingOrders: pendingOrdersRef.current,
             items,
             saved: savedEntries.map((piece) => piece.id),
             savedEntries,
@@ -239,6 +251,43 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     },
     [commitSaved],
   );
+  const rememberOrder = useCallback(
+    (orderId: string) => {
+      if (
+        !hydratedRef.current ||
+        completedOrdersRef.current.includes(orderId) ||
+        pendingOrdersRef.current.includes(orderId)
+      )
+        return;
+      pendingOrdersRef.current = [...pendingOrdersRef.current, orderId].slice(
+        -25,
+      );
+      commitItems([...itemsRef.current]);
+    },
+    [commitItems],
+  );
+  const completeOrder = useCallback(
+    (
+      orderId: string,
+      lines: readonly { variantId: string; quantity: number }[],
+    ) => {
+      if (
+        !hydratedRef.current ||
+        completedOrdersRef.current.includes(orderId) ||
+        !pendingOrdersRef.current.includes(orderId)
+      )
+        return;
+      pendingOrdersRef.current = pendingOrdersRef.current.filter(
+        (id) => id !== orderId,
+      );
+      completedOrdersRef.current = [
+        ...completedOrdersRef.current,
+        orderId,
+      ].slice(-100);
+      commitItems(applyPaidOrder(itemsRef.current, lines));
+    },
+    [commitItems],
+  );
   const saved = useMemo(
     () => savedEntries.map((piece) => piece.id),
     [savedEntries],
@@ -266,6 +315,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         rememberSavedProducts,
         refreshItems: () => setRefreshRevision((value) => value + 1),
         clear: () => commitItems([]),
+        completeOrder,
+        rememberOrder,
         notify: setMessage,
       }}
     >

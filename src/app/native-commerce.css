@@ -1,0 +1,191 @@
+/* Native owner forms share the storefront palette without widening the mobile page. */
+.admin-shell :where(input, select, textarea, fieldset),
+.admin-sidebar,
+.admin-sidebar nav,
+.admin-panel,
+.admin-panel-body,
+.admin-topbar > div,
+.admin-brand > div,
+.readiness-item > div {
+  min-inline-size: 0;
+}
+
+.admin-shell :where(input, select, textarea) {
+  max-inline-size: 100%;
+  font-size: 1rem;
+}
+
+.admin-shell .field-label {
+  margin-block: 10px;
+  font-weight: 500;
+}
+
+.admin-shell .field-label :where(input, textarea, select) {
+  inline-size: 100%;
+  min-block-size: 44px;
+  font-weight: 400;
+}
+
+.admin-shell input[type="checkbox"] {
+  inline-size: 18px;
+  block-size: 18px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  accent-color: var(--forest);
+}
+
+.admin-panel-body > input {
+  flex: 1 1 210px;
+  border: 1px solid #c9cec3;
+  background: #fafbf6;
+  border-radius: 2px;
+  padding: 12px;
+}
+
+.admin-shell :where(.button, .icon-button, .text-link) {
+  min-block-size: 44px;
+}
+
+.admin-shell .text-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-shell .icon-button {
+  min-inline-size: 44px;
+  flex-shrink: 0;
+}
+
+.admin-shell :where(.button, .icon-button):disabled {
+  cursor: not-allowed;
+}
+
+.admin-main :where(h2, h3, legend) {
+  font-family: var(--sans);
+}
+
+.admin-panel-body h3 {
+  font-size: 1.1rem;
+  letter-spacing: normal;
+}
+
+.admin-panel-body :where(p, label, legend, summary),
+.admin-brand > div,
+.readiness-item > div,
+.admin-main .error-message {
+  overflow-wrap: anywhere;
+}
+
+.admin-panel-body summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
+
+.admin-shell .table-scroll {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+.admin-brand .text-link {
+  flex-shrink: 0;
+}
+
+.admin-image-upload {
+  display: grid;
+  gap: 8px;
+  border: 1px dashed #b7c4b9;
+  padding: 18px;
+  background: #f5f8f2;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-image-upload label {
+  display: grid;
+  gap: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.admin-image-upload input[type="file"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.admin-image-upload input::file-selector-button {
+  min-block-size: 44px;
+  margin-inline-end: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--forest);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--forest);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-image-upload :where(small, p) {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.admin-image-upload p:empty {
+  display: none;
+}
+
+.admin-notice {
+  margin-block: 16px;
+  border-inline-start: 3px solid var(--gold);
+  padding: 14px 18px;
+  background: #fcf7ec;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .admin-topbar {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .admin-topbar > div:last-child {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
+  .admin-sidebar nav {
+    max-inline-size: 100%;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .admin-sidebar nav :where(button, a) {
+    min-block-size: 44px;
+    flex-shrink: 0;
+  }
+
+  .admin-shell .admin-topbar .button {
+    min-block-size: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-panel-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .admin-panel-heading .button {
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+
+  .admin-panel-body > .button {
+    inline-size: 100%;
+  }
+
+  .admin-image-upload {
+    padding: 14px;
+  }
+}

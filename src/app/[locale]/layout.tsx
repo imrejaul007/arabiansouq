@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { isLocale } from "@/lib/catalog";
-import { getSiteUrl, launchReady, safeJsonLd } from "@/lib/site";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
+import { getSiteUrl, safeJsonLd } from "@/lib/site";
+import { getCommerceStatus } from "@/lib/commerce";
+import { isStoreIndexable } from "@/lib/site-indexing";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
@@ -13,8 +14,12 @@ import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/noto-sans-arabic/arabic-400.css";
 import "@fontsource/noto-sans-arabic/arabic-600.css";
 import "../globals.css";
+import "../native-commerce.css";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const indexable = await isStoreIndexable();
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
@@ -23,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description:
       "Discover Arabian fragrances, jewellery, fashion and meaningful gifts from Al Mutalib, 10 Stone and Al Rida.",
-    robots: launchReady()
+    robots: indexable
       ? { index: true, follow: true }
       : { index: false, follow: false },
     twitter: { card: "summary_large_image" },
@@ -44,9 +49,23 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Arabian SouQ",
-    url: getSiteUrl(),
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${getSiteUrl()}#organization`,
+        name: "Arabian SouQ",
+        url: getSiteUrl(),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${getSiteUrl()}#website`,
+        name: "Arabian SouQ",
+        alternateName: "السوق العربي",
+        url: getSiteUrl(),
+        inLanguage: ["ar", "en"],
+        publisher: { "@id": `${getSiteUrl()}#organization` },
+      },
+    ],
   };
   return (
     <html

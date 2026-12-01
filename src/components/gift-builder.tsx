@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, X, Gift } from "lucide-react";
@@ -11,6 +11,7 @@ import {
 } from "@/lib/catalog";
 import { text } from "@/lib/site";
 import { useCart } from "./cart-provider";
+import { resolveSavedProducts } from "@/lib/client-product-resolution";
 export function GiftBuilder({
   products,
   locale,
@@ -22,6 +23,47 @@ export function GiftBuilder({
     Record<string, { product: Product; variantId: string }>
   >({});
   const [added, setAdded] = useState(false);
+  const [pending, setPending] = useState("");
+  const [selectionError, setSelectionError] = useState("");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  async function choose(group: string, product: Product) {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(group);
+    setSelectionError("");
+    setAdded(false);
+    try {
+      const exact = product.sample
+        ? product
+        : (
+            await resolveSavedProducts(
+              [product.slug],
+              locale,
+              controller.signal,
+            )
+          )[0];
+      const variant = exact?.variants.find((v) => exact.sample || v.available);
+      if (!exact || !variant) throw Error();
+      if (!controller.signal.aborted)
+        setSelected((old) => ({
+          ...old,
+          [group]: { product: exact, variantId: variant.id },
+        }));
+    } catch {
+      if (!controller.signal.aborted)
+        setSelectionError(
+          text(
+            locale,
+            "This piece could not be selected. Please check its availability and try again.",
+            "تعذّر اختيار هذه القطعة. يُرجى التحقّق من توفّرها ثم المحاولة مجدّدًا.",
+          ),
+        );
+    } finally {
+      if (!controller.signal.aborted) setPending("");
+    }
+  }
   const cart = useCart();
   const groups = [
     {
@@ -52,11 +94,14 @@ export function GiftBuilder({
   );
   const sample = chosen.some((i) => i.product.sample);
   const canAdd =
+    !pending &&
     chosen.length > 0 &&
-    chosen.every(
-      (i) =>
-        i.product.sample ||
-        i.product.variants.find((v) => v.id === i.variantId)?.available,
+    chosen.every((i) =>
+      Boolean(
+        i.product.variants.find(
+          (v) => v.id === i.variantId && (i.product.sample || v.available),
+        ),
+      ),
     );
   function add() {
     if (!canAdd || !cart.addMany(chosen)) return;
@@ -86,16 +131,13 @@ export function GiftBuilder({
                   <button
                     key={p.id}
                     className={`builder-option ${selected[group.id]?.product.id === p.id ? "selected" : ""}`}
-                    onClick={() => {
-                      setSelected((old) => ({
-                        ...old,
-                        [group.id]: {
-                          product: p,
-                          variantId: p.variants[0]?.id || "",
-                        },
-                      }));
-                      setAdded(false);
-                    }}
+                    disabled={
+                      Boolean(pending) ||
+                      !p.variants.some(
+                        (variant) => p.sample || variant.available,
+                      )
+                    }
+                    onClick={() => choose(group.id, p)}
                   >
                     <div>
                       <Image
@@ -113,6 +155,15 @@ export function GiftBuilder({
                   </button>
                 ))}
             </div>
+            {pending === group.id && (
+              <p className="bag-status" role="status">
+                {text(
+                  locale,
+                  "Loading available options…",
+                  "جارٍ تحميل الخيارات المتوفّرة…",
+                )}
+              </p>
+            )}
             {selected[group.id] && (
               <label className="field-label">
                 {text(locale, "Choose the exact option", "اختر الخيار المناسب")}
@@ -167,9 +218,11 @@ export function GiftBuilder({
                   <br />
                   <span>
                     {localize(
-                      item.product.variants.find(
-                        (v) => v.id === item.variantId,
-                      )!.label,
+                      item.product.variants.find((v) => v.id === item.variantId)
+                        ?.label || {
+                        en: "Unavailable option",
+                        ar: "خيار غير متوفّر",
+                      },
                       locale,
                     )}
                   </span>
@@ -180,13 +233,14 @@ export function GiftBuilder({
                     "Remove selection",
                     "إزالة الاختيار",
                   )}
-                  onClick={() =>
+                  onClick={() => {
+                    setAdded(false);
                     setSelected((old) => {
                       const next = { ...old };
                       delete next[group];
                       return next;
-                    })
-                  }
+                    });
+                  }}
                 >
                   <X size={16} />
                 </button>
@@ -209,10 +263,15 @@ export function GiftBuilder({
         <p className="bag-status">
           {text(
             locale,
-            "No bundle discount or wrapping charge has been applied. A gift note can be added in your bag.",
-            "لم يُطبّق خصم مجموعة أو رسم تغليف. يمكنك إضافة رسالة هدية في حقيبتك.",
+            "No bundle discount or wrapping charge has been applied. A gift note can be added at checkout.",
+            "لم يُطبّق خصم مجموعة أو رسم تغليف. يمكنك إضافة رسالة هدية عند إتمام الطلب.",
           )}
         </p>
+        {selectionError && (
+          <p className="error-message" role="alert">
+            {selectionError}
+          </p>
+        )}
         <button
           disabled={!canAdd || added}
           className="button dark"

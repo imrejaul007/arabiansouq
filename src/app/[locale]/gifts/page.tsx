@@ -31,7 +31,7 @@ export default async function Gifts({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const products = await getCatalog(locale, 8, "product_type:gifts");
+  const products = await getCatalog(locale, 8, "category:gifts");
   return (
     <>
       <section className="gift-feature">

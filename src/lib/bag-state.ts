@@ -1,4 +1,5 @@
 import type { Localized, Locale, Product } from "./catalog";
+import { isProductImageUrl } from "./media";
 
 export const BAG_LIMITS = {
   perVariant: 10,
@@ -20,10 +21,11 @@ export type BagItem = {
   slug: string;
   name: Localized;
   brand: string;
+  brandName?: Localized;
   image: string;
   variantId: string;
   variantLabel: Localized;
-  shopifyVariantId?: string;
+  commerceVariantId?: string;
   price: number;
   quantity: number;
   sample: boolean;
@@ -79,7 +81,7 @@ export function bagLimitError(items: readonly BagItem[]): BagError | null {
   for (const item of items) {
     if (!Number.isSafeInteger(item.quantity) || item.quantity < 1)
       return "invalid_quantity";
-    const id = item.shopifyVariantId || item.key;
+    const id = item.commerceVariantId || item.key;
     const quantity = (variants.get(id) || 0) + item.quantity;
     if (quantity > BAG_LIMITS.perVariant) return "variant_limit";
     variants.set(id, quantity);
@@ -113,8 +115,8 @@ export function applyBagAdditions(
     const existing = next.find(
       (item) =>
         item.key === key ||
-        (variant.shopifyVariantId &&
-          item.shopifyVariantId === variant.shopifyVariantId),
+        (variant.commerceVariantId &&
+          item.commerceVariantId === variant.commerceVariantId),
     );
     if (existing) existing.quantity += quantity;
     else
@@ -124,10 +126,11 @@ export function applyBagAdditions(
         slug: product.slug,
         name: product.name,
         brand: product.brand,
+        brandName: product.brandName,
         image: product.image,
         variantId: variant.id,
         variantLabel: variant.label,
-        shopifyVariantId: variant.shopifyVariantId,
+        commerceVariantId: variant.commerceVariantId,
         price: variant.price,
         quantity,
         sample: product.sample,
@@ -172,23 +175,22 @@ function isLocalized(value: unknown): value is Localized {
   );
 }
 function safeImage(value: string): string {
-  if (value.startsWith("/images/")) return value;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "https:" && url.hostname === "cdn.shopify.com")
-      return url.href;
-  } catch {
-    /* Use a local fallback. */
-  }
-  return "/images/architecture.webp";
+  return isProductImageUrl(value) ? value : "/images/architecture.webp";
 }
 
 export function readSavedBag(value: unknown): {
   items: BagItem[];
   savedEntries: SavedPiece[];
+  completedOrders: string[];
+  pendingOrders: string[];
 } {
   if (!value || typeof value !== "object")
-    return { items: [], savedEntries: [] };
+    return {
+      items: [],
+      savedEntries: [],
+      completedOrders: [],
+      pendingOrders: [],
+    };
   const state = value as Record<string, unknown>;
   const items: BagItem[] = [];
   const keys = new Set<string>();
@@ -203,9 +205,9 @@ export function readSavedBag(value: unknown): {
         !isLocalized(item.name) ||
         !isLocalized(item.variantLabel) ||
         typeof item.variantId !== "string" ||
-        !["al-mutalib", "10-stone", "al-rida", "arabian-souq"].includes(
-          item.brand,
-        ) ||
+        typeof item.brand !== "string" ||
+        !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.brand) ||
+        item.brand.length > 100 ||
         typeof item.image !== "string" ||
         !Number.isFinite(item.price) ||
         item.price < 0 ||
@@ -213,10 +215,10 @@ export function readSavedBag(value: unknown): {
         item.quantity < 1 ||
         item.quantity > 1000 ||
         typeof item.sample !== "boolean" ||
-        (item.shopifyVariantId !== undefined &&
-          (typeof item.shopifyVariantId !== "string" ||
-            !/^gid:\/\/shopify\/ProductVariant\/[1-9]\d{0,24}$/.test(
-              item.shopifyVariantId,
+        (item.commerceVariantId !== undefined &&
+          (typeof item.commerceVariantId !== "string" ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+              item.commerceVariantId,
             )))
       )
         continue;
@@ -227,6 +229,7 @@ export function readSavedBag(value: unknown): {
         ...item,
         key,
         image: safeImage(item.image),
+        brandName: isLocalized(item.brandName) ? item.brandName : undefined,
         available: item.sample ? true : undefined,
       });
     }
@@ -253,10 +256,26 @@ export function readSavedBag(value: unknown): {
       ...(safeProductSlug(entry.slug) ? { slug: entry.slug } : {}),
     });
   }
-  return { items, savedEntries };
+  const completedOrders = Array.isArray(state.completedOrders)
+    ? state.completedOrders
+        .filter(
+          (id): id is string =>
+            typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id),
+        )
+        .slice(-100)
+    : [];
+  const pendingOrders = Array.isArray(state.pendingOrders)
+    ? state.pendingOrders
+        .filter(
+          (id): id is string =>
+            typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id),
+        )
+        .slice(-25)
+    : [];
+  return { items, savedEntries, completedOrders, pendingOrders };
 }
 
-/** Refresh display data; payment prices and stock are still checked by Shopify. */
+/** Refresh display data; payment prices and stock are still checked by the store server. */
 export function refreshBagDisplay(
   items: readonly BagItem[],
   products: readonly Product[],
@@ -269,7 +288,7 @@ export function refreshBagDisplay(
     const variant = product?.variants.find(
       (variant) =>
         variant.id === item.variantId &&
-        variant.shopifyVariantId === item.shopifyVariantId,
+        variant.commerceVariantId === item.commerceVariantId,
     );
     if (!product || product.sample || product.id !== item.productId || !variant)
       return { ...item, available: false };
@@ -278,8 +297,34 @@ export function refreshBagDisplay(
       name: { ...item.name, [locale]: product.name[locale] },
       variantLabel: { ...item.variantLabel, [locale]: variant.label[locale] },
       image: product.image,
+      brand: product.brand,
+      brandName: product.brandName,
       price: variant.price,
       available: variant.available,
     };
+  });
+}
+
+/** Remove only purchased quantities, preserving any other pieces in the bag. */
+export function applyPaidOrder(
+  items: readonly BagItem[],
+  lines: readonly { variantId: string; quantity: number }[],
+): BagItem[] {
+  const quantities = new Map<string, number>();
+  for (const line of lines) {
+    if (Number.isSafeInteger(line.quantity) && line.quantity > 0)
+      quantities.set(
+        line.variantId,
+        (quantities.get(line.variantId) || 0) + line.quantity,
+      );
+  }
+  return items.flatMap((item) => {
+    const paid = quantities.get(item.commerceVariantId || "") || 0;
+    if (!paid) return [item];
+    const removed = Math.min(item.quantity, paid);
+    quantities.set(item.commerceVariantId || "", paid - removed);
+    return item.quantity > removed
+      ? [{ ...item, quantity: item.quantity - removed }]
+      : [];
   });
 }

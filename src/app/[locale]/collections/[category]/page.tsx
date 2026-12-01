@@ -7,6 +7,7 @@ import {
 import { notFound } from "next/navigation";
 import { categories, isLocale, localize } from "@/lib/catalog";
 import { getCatalogPage } from "@/lib/store-catalog";
+import { getStoreBrands } from "@/lib/brands";
 import { Catalogue } from "@/components/catalogue";
 import { pageMetadata, text } from "@/lib/site";
 type Props = {
@@ -48,6 +49,7 @@ export default async function Collection({ params, searchParams }: Props) {
       <Catalogue
         key={JSON.stringify(options)}
         locale={locale}
+        brands={await getStoreBrands()}
         products={result.products}
         options={options}
         pageInfo={result.pageInfo}

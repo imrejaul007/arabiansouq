@@ -1,11 +1,11 @@
 import "server-only";
-import { isAdminAuthConfigured } from "./auth";
-import { isAdminCommerceConfigured } from "./shopify";
+import { isDatabaseConfigured } from "../db";
+import { getAdminAuthenticationState } from "./auth";
 
-export function getAdminStatus() {
+export async function getAdminStatus() {
   return {
-    authConfigured: isAdminAuthConfigured(),
-    commerceConfigured: isAdminCommerceConfigured(),
+    ...(await getAdminAuthenticationState()),
+    databaseConfigured: isDatabaseConfigured(),
   };
 }
 export {
@@ -13,14 +13,4 @@ export {
   requireAdminRequest,
   verifyRequestSession,
 } from "./auth";
-export {
-  getAdminOverview,
-  nativeAdminLinks,
-  updateAdminProductStatus,
-} from "./shopify";
-export type {
-  AdminOverview,
-  AdminOrder,
-  AdminProduct,
-  ProductStatus,
-} from "./shopify";
+export { getAdminOverview } from "./native";

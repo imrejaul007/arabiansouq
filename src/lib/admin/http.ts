@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import { assertSameOrigin } from "../commerce/validation";
 import { configuredOrigins } from "../commerce/http";
 import { AdminError } from "./errors";
+import { consumeRateLimit } from "../rate-limit";
 
 export const ADMIN_HEADERS = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -21,7 +22,7 @@ export function adminResponse(
 
 export function adminErrorResponse(error: unknown): Response {
   const safe =
-    error instanceof AdminError ? error : new AdminError("PROVIDER_ERROR", 502);
+    error instanceof AdminError ? error : new AdminError("DATABASE_ERROR", 503);
   return adminResponse(
     { error: safe.message, code: safe.code },
     safe.status,
@@ -39,6 +40,7 @@ export function requireAdminOrigin(request: Request) {
 
 export async function readAdminJson(
   request: Request,
+  maxBytes = 4096,
 ): Promise<Record<string, unknown>> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
@@ -55,7 +57,7 @@ export async function readAdminJson(
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 4096) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         throw new AdminError("INVALID_INPUT", 400);
       }
@@ -75,24 +77,19 @@ export async function readAdminJson(
   }
 }
 
-// Defense in depth only. Distributed, deployment-level limits remain required.
-const loginWindows = new Map<string, { count: number; resetsAt: number }>();
-export function consumeLoginAttempt(request: Request, now = Date.now()) {
+export async function consumeLoginAttempt(request: Request) {
   const forwarded =
     process.env.VERCEL === "1"
       ? request.headers.get("x-vercel-forwarded-for")
       : null;
-  const key = forwarded && isIP(forwarded) ? forwarded : "unidentified";
-  for (const [entry, value] of loginWindows)
-    if (value.resetsAt <= now) loginWindows.delete(entry);
-  // Bound memory without evicting active limits to make room for an attacker.
-  if (!loginWindows.has(key) && loginWindows.size >= 2000)
-    throw new AdminError("RATE_LIMITED", 429);
-  const window = loginWindows.get(key) ?? {
-    count: 0,
-    resetsAt: now + 15 * 60 * 1000,
-  };
-  if (window.count >= 5) throw new AdminError("RATE_LIMITED", 429);
-  window.count += 1;
-  loginWindows.set(key, window);
+  const key =
+    forwarded && isIP(forwarded.trim()) ? forwarded.trim() : "unidentified";
+  try {
+    const result = await consumeRateLimit(`admin-login:${key}`, 5, 900);
+    if (!result.allowed) throw new AdminError("RATE_LIMITED", 429);
+  } catch (error) {
+    throw error instanceof AdminError
+      ? error
+      : new AdminError("UNAVAILABLE", 503);
+  }
 }

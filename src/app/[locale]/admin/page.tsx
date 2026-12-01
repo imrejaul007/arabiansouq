@@ -1,12 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { AdminStudio } from "@/components/admin-studio";
-import {
-  getAdminStatus,
-  getCurrentAdminSession,
-  nativeAdminLinks,
-} from "@/lib/admin";
-import { getCommerceStatus } from "@/lib/commerce/shopify";
+import { getAdminStatus, getCurrentAdminSession } from "@/lib/admin";
 export const metadata = {
   title: "Commerce Studio",
   robots: { index: false, follow: false },
@@ -19,15 +14,11 @@ export default async function Admin({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const status = getAdminStatus();
-  const session = await getCurrentAdminSession();
+  const [status, session] = await Promise.all([
+    getAdminStatus(),
+    getCurrentAdminSession(),
+  ]);
   return (
-    <AdminStudio
-      locale={locale}
-      {...status}
-      authenticated={Boolean(session)}
-      nativeLinks={session ? nativeAdminLinks() : null}
-      checkoutConfigured={getCommerceStatus().checkoutEnabled}
-    />
+    <AdminStudio locale={locale} {...status} authenticated={Boolean(session)} />
   );
 }

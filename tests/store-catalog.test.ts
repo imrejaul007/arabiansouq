@@ -1,328 +1,293 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { products as previewProducts, type Product } from "../src/lib/catalog";
-import { CommerceError } from "../src/lib/commerce/errors";
-import type { ShopifyProduct } from "../src/lib/commerce/types";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import type { DatabaseClient } from "../src/lib/db";
 import {
   createStoreCatalog,
-  normalizeStoreProduct,
-  type StoreCatalogProvider,
-  type CatalogPageOptions,
+  parseCatalogQuery,
 } from "../src/lib/store-catalog";
-
-const money = { amount: "190.00", currencyCode: "AED" };
-function product(overrides: Partial<ShopifyProduct> = {}): ShopifyProduct {
-  return {
-    id: "gid://shopify/Product/1",
-    handle: "sahar-attar",
-    title: "Sahar Attar",
-    description: "An approved product description.",
-    vendor: "Al Mutalib",
-    productType: "fragrance",
-    availableForSale: true,
-    featuredImage: null,
-    images: [],
-    priceRange: { minVariantPrice: money, maxVariantPrice: money },
-    variants: [
-      {
-        id: "gid://shopify/ProductVariant/1",
-        title: "12 ml",
-        availableForSale: true,
-        price: money,
-        selectedOptions: [{ name: "Size", value: "12 ml" }],
-      },
-    ],
-    variantsPageInfo: { hasNextPage: false, endCursor: null },
-    seo: { title: null, description: null },
-    ...overrides,
-  };
-}
-function provider(
-  overrides: Partial<StoreCatalogProvider> = {},
-): StoreCatalogProvider {
-  return {
-    getCommerceStatus: () => ({
-      configured: true,
-      checkoutEnabled: false,
-      provider: "shopify",
-    }),
-    getProducts: async () => ({
-      products: [product()],
-      pageInfo: { hasNextPage: false, endCursor: null },
-    }),
-    getProductByHandle: async () => product(),
-    ...overrides,
-  };
-}
-const errorCode = (code: string) => (error: unknown) =>
+import { products as previewProducts } from "../src/lib/catalog";
+import { CommerceError } from "../src/lib/commerce/errors";
+const isCode = (code: string) => (error: unknown) =>
   error instanceof CommerceError && error.code === code;
-function sample(index: number, overrides: Partial<Product> = {}): Product {
-  return {
-    ...previewProducts[0],
-    id: "sample-" + index,
-    slug: "sample-" + index,
-    ...overrides,
+const id = (value: number) =>
+  "10000000-0000-4000-8000-" + String(value).padStart(12, "0");
+const vid = (value: number) =>
+  "20000000-0000-4000-8000-" + String(value).padStart(12, "0");
+
+test("native catalogue executes bounded filters and stable pagination against PostgreSQL", async (t) => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  await pg.exec(
+    await readFile(
+      new URL("../db/migrations/001_catalogue.sql", import.meta.url),
+      "utf8",
+    ),
+  );
+  const calls: Array<{ sql: string; values: unknown[] }> = [];
+  const database: DatabaseClient = {
+    query: async (sql, values = []) => {
+      calls.push({ sql, values });
+      const result = await pg.query(sql, values);
+      return {
+        ...result,
+        rowCount: result.affectedRows ?? result.rows.length,
+      } as never;
+    },
   };
-}
-
-test("catalog maps only explicit types/vendors, including Arabic, without inferring from names", () => {
-  const clothing = normalizeStoreProduct(
-    product({
-      vendor: "  Al Rida  ",
-      productType: "ملابس",
-      title: "Oud Evening",
-    }),
-    "ar",
-  );
-  assert.equal(clothing?.category, "fashion");
-  assert.equal(clothing?.brand, "al-rida");
-  assert.equal(
-    normalizeStoreProduct(
-      product({ vendor: "10 Stone", productType: "Jewelry" }),
-      "en",
-    )?.category,
-    "jewellery",
-  );
-  assert.equal(
-    normalizeStoreProduct(
-      product({
-        productType: "oud-scented stationery",
-        title: "Al Mutalib Perfume",
-      }),
-      "en",
-    ),
-    null,
-  );
-  assert.equal(
-    normalizeStoreProduct(product({ vendor: "10 Stone Supplier" }), "en"),
-    null,
-  );
-  assert.equal(
-    normalizeStoreProduct(
-      product({ productType: "", title: "Fragrance" }),
-      "en",
-    ),
-    null,
-  );
-});
-
-test("catalog rejects unsupported/malformed currency and honors product-level unavailability", () => {
-  assert.throws(
-    () =>
-      normalizeStoreProduct(
-        product({
-          priceRange: {
-            minVariantPrice: { ...money, currencyCode: "USD" },
-            maxVariantPrice: money,
-          },
-        }),
-        "en",
-      ),
-    errorCode("PROVIDER_UNAVAILABLE"),
-  );
-  for (const invalid of [
-    { ...money, currencyCode: "SAR" },
-    { ...money, amount: "-1" },
-    { ...money, amount: "not-a-price" },
-  ]) {
-    const item = product();
-    item.variants[0].price = invalid;
-    assert.throws(
-      () => normalizeStoreProduct(item, "en"),
-      errorCode("PROVIDER_UNAVAILABLE"),
+  const catalog = createStoreCatalog(database, () => true);
+  for (const brand of ["test-house", "new-arabian-house", "hidden-house"])
+    await pg.query(
+      "INSERT INTO brands(id,name,wordmark,active) VALUES($1,$2::jsonb,'TEST',$3)",
+      [
+        brand,
+        JSON.stringify({ en: brand, ar: "دار الاختبار" }),
+        brand !== "hidden-house",
+      ],
+    );
+  for (let index = 1; index <= 10; index++) {
+    const name =
+      index === 2
+        ? "Piece 01"
+        : index === 10
+          ? "100% special"
+          : "Piece " + String(index).padStart(2, "0");
+    await pg.query(
+      "INSERT INTO products(id,slug,name,description,brand_id,category,status,is_sample) VALUES($1,$2,$3::jsonb,$3::jsonb,$4,$5,$6,$7)",
+      [
+        id(index),
+        "piece-" + index,
+        JSON.stringify({ en: name, ar: "قطعة " + index }),
+        index === 7
+          ? "hidden-house"
+          : index === 4
+            ? "new-arabian-house"
+            : "test-house",
+        index === 4 ? "jewellery" : "fragrance",
+        index === 8 ? "DRAFT" : index === 9 ? "ARCHIVED" : "ACTIVE",
+        index === 6,
+      ],
+    );
+    await pg.query(
+      "INSERT INTO variants(id,product_id,sku,label,price_minor,stock_on_hand) VALUES($1,$2,$3,$4::jsonb,$5,$6)",
+      [
+        vid(index),
+        id(index),
+        "TEST-" + index,
+        JSON.stringify({ en: "Option", ar: "خيار" }),
+        index * 10000,
+        index === 1 ? 0 : 5,
+      ],
     );
   }
-  assert.equal(
-    normalizeStoreProduct(product({ availableForSale: false }), "en")
-      ?.variants[0].available,
-    false,
+  await pg.query(
+    "INSERT INTO variants(id,product_id,sku,label,price_minor,stock_on_hand) VALUES($1,$2,'TEST-SECOND',$3::jsonb,15000,3)",
+    [
+      vid(11),
+      id(1),
+      JSON.stringify({ en: "Second available option", ar: "خيار ثان متوفّر" }),
+    ],
+  );
+  await t.test(
+    "keyset paging stays unique across equal sort keys and descending prices",
+    async () => {
+      for (const sorting of [
+        { sortKey: "TITLE" as const },
+        { sortKey: "PRICE" as const, reverse: true },
+      ]) {
+        const seen: string[] = [];
+        let after: string | undefined;
+        do {
+          const page = await catalog.getCatalogPage({
+            locale: "en",
+            first: 2,
+            after,
+            ...sorting,
+          });
+          assert.ok(page.products.length <= 2);
+          seen.push(...page.products.map((p) => p.id));
+          after = page.pageInfo.hasNextPage
+            ? page.pageInfo.endCursor!
+            : undefined;
+        } while (after);
+        assert.equal(new Set(seen).size, 7);
+        assert.equal(seen.length, 7);
+        assert.ok(
+          !seen.includes(id(7)) &&
+            !seen.includes(id(8)) &&
+            !seen.includes(id(9)),
+        );
+      }
+    },
+  );
+  await t.test(
+    "filters include new brands and literal SQL wildcard searches",
+    async () => {
+      const brand = await catalog.getCatalogPage({
+        locale: "ar",
+        query:
+          "brand:new-arabian-house AND category:jewellery AND price:>=400 AND price:<=400",
+      });
+      assert.deepEqual(
+        brand.products.map((p) => p.slug),
+        ["piece-4"],
+      );
+      assert.equal(brand.products[0].brandName?.en, "new-arabian-house");
+      assert.deepEqual(
+        (
+          await catalog.getCatalogPage({ locale: "en", query: '"100%"' })
+        ).products.map((p) => p.slug),
+        ["piece-10"],
+      );
+      assert.equal(
+        (await catalog.getCatalogPage({ locale: "en", query: "' OR 1=1 --" }))
+          .products.length,
+        0,
+      );
+      assert.ok(calls.every((call) => !call.sql.includes("' OR 1=1 --")));
+    },
+  );
+  await t.test(
+    "listings expose a bounded available representative while details include exact variants",
+    async () => {
+      const listing = await catalog.getCatalogPage({
+        locale: "en",
+        query: '"Piece 01"',
+      });
+      const first = listing.products.find((p) => p.id === id(1))!;
+      assert.equal(first.variants.length, 1);
+      assert.equal(first.variants[0].commerceVariantId, vid(11));
+      assert.equal(first.variants[0].available, true);
+      assert.equal(first.price, 100);
+      const detail = await catalog.getStoreProduct("piece-1", "ar");
+      assert.equal(detail?.variants.length, 2);
+      assert.ok(detail?.variants.every((v) => v.commerceVariantId));
+      const sample = await catalog.getStoreProduct("piece-6", "en");
+      assert.equal(sample?.sample, true);
+      assert.equal(sample?.variants[0].available, false);
+      assert.equal(await catalog.getStoreProduct("piece-8", "en"), null);
+      await pg.query("UPDATE variants SET active=false WHERE product_id=$1", [
+        id(5),
+      ]);
+      assert.equal(await catalog.getStoreProduct("piece-5", "en"), null);
+    },
+  );
+  await t.test(
+    "cursors cannot be reused for a different locale, filter or sort",
+    async () => {
+      const first = await catalog.getCatalogPage({ locale: "en", first: 1 });
+      await assert.rejects(
+        catalog.getCatalogPage({
+          locale: "ar",
+          first: 1,
+          after: first.pageInfo.endCursor!,
+        }),
+        isCode("INVALID_INPUT"),
+      );
+      await assert.rejects(
+        catalog.getCatalogPage({
+          locale: "en",
+          first: 1,
+          query: "brand:new-arabian-house",
+          after: first.pageInfo.endCursor!,
+        }),
+        isCode("INVALID_INPUT"),
+      );
+      await assert.rejects(
+        catalog.getCatalogPage({
+          locale: "en",
+          first: 1,
+          sortKey: "PRICE",
+          after: first.pageInfo.endCursor!,
+        }),
+        isCode("INVALID_INPUT"),
+      );
+    },
   );
 });
-
-test("live catalog fetches exactly one bounded page and preserves the provider cursor after exclusions", async () => {
-  const calls: CatalogPageOptions[] = [];
-  const reader = createStoreCatalog(
-    provider({
-      getProducts: async (options) => {
-        calls.push(options);
-        return {
-          products: [
-            product(),
-            product({ id: "unmapped", productType: "unsupported" }),
-          ],
-          pageInfo: { hasNextPage: true, endCursor: "opaque-next" },
-        };
+test("preview pages remain bounded and never call a database", async () => {
+  const catalog = createStoreCatalog(
+    {
+      query: async () => {
+        throw new Error("Database must not be used");
       },
-    }),
+    },
+    () => false,
+    previewProducts,
   );
-  const page = await reader.getCatalogPage({
-    locale: "ar",
-    first: 4,
-    after: "opaque-previous",
-    query: 'vendor:"Al Mutalib"',
-  });
-  assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0], {
-    locale: "ar",
-    first: 4,
-    after: "opaque-previous",
-    query: 'vendor:"Al Mutalib"',
-  });
-  assert.deepEqual(
-    page.products.map((item) => item.id),
-    ["gid://shopify/Product/1"],
-  );
-  assert.deepEqual(page.pageInfo, {
-    hasNextPage: true,
-    endCursor: "opaque-next",
-  });
-  await reader.getCatalog("en", 4);
-  assert.equal(calls.length, 2);
-  assert.equal(calls[1].first, 4);
-});
-
-test("preview filters before offset pagination and advances without duplicates or provider calls", async () => {
-  const samples = [
-    sample(0),
-    sample(1, { brand: "al-rida", category: "fashion" }),
-    sample(2),
-    sample(3),
-    sample(4),
-  ];
-  const reader = createStoreCatalog(
-    provider({
-      getCommerceStatus: () => ({
-        configured: false,
-        checkoutEnabled: false,
-        provider: "shopify",
-      }),
-      getProducts: async () => {
-        throw new Error("Preview must not call provider");
-      },
-    }),
-    samples,
-  );
-  const query = 'vendor:"Al Mutalib" AND product_type:fragrance';
-  const first = await reader.getCatalogPage({ locale: "en", first: 2, query });
-  assert.deepEqual(
-    first.products.map((item) => item.id),
-    ["sample-0", "sample-2"],
-  );
-  assert.equal(first.pageInfo.hasNextPage, true);
-  const second = await reader.getCatalogPage({
+  const first = await catalog.getCatalogPage({
     locale: "en",
     first: 2,
-    query,
+    query: "category:fragrance",
+  });
+  assert.equal(first.products.length, 2);
+  assert.ok(
+    first.products.every((p) => p.sample && p.category === "fragrance"),
+  );
+  const second = await catalog.getCatalogPage({
+    locale: "en",
+    first: 2,
+    query: "category:fragrance",
     after: first.pageInfo.endCursor!,
   });
-  assert.deepEqual(
-    second.products.map((item) => item.id),
-    ["sample-3", "sample-4"],
-  );
-  assert.equal(second.pageInfo.hasNextPage, false);
-  assert.deepEqual(
-    (await reader.getCatalog("ar", 1, "product_type:ملابس")).map(
-      (item) => item.id,
+  assert.ok(
+    second.products.every(
+      (p) => !first.products.some((prior) => prior.id === p.id),
     ),
-    ["sample-1"],
   );
-});
-
-test("page inputs and preview cursors cannot bypass bounded requests", async () => {
-  let calls = 0;
-  const reader = createStoreCatalog(
-    provider({
-      getProducts: async () => {
-        calls++;
-        return {
-          products: [],
-          pageInfo: { hasNextPage: false, endCursor: null },
-        };
-      },
-    }),
-  );
-  for (const first of [0, -1, 1.5, 51, Infinity])
+  for (const first of [0, 1.5, 51, Infinity])
     await assert.rejects(
-      reader.getCatalogPage({ locale: "en", first }),
-      errorCode("INVALID_INPUT"),
+      catalog.getCatalogPage({ locale: "en", first }),
+      isCode("INVALID_INPUT"),
     );
-  await assert.rejects(
-    reader.getCatalogPage({ locale: "en", query: "a".repeat(201) }),
-    errorCode("INVALID_INPUT"),
-  );
-  assert.equal(calls, 0);
-  const preview = createStoreCatalog(
-    provider({
-      getCommerceStatus: () => ({
-        configured: false,
-        checkoutEnabled: false,
-        provider: "shopify",
-      }),
-    }),
-  );
   for (const after of [
-    "provider-cursor",
+    "wrong-cursor",
     "preview:-1",
     "preview:1.5",
-    "preview:9007199254740992",
-  ]) {
+    "preview:10001",
+  ])
     await assert.rejects(
-      preview.getCatalogPage({ locale: "en", after }),
-      errorCode("INVALID_INPUT"),
+      catalog.getCatalogPage({ locale: "en", after }),
+      isCode("INVALID_INPUT"),
     );
-  }
 });
-
-test("product details fail closed for incomplete variants and exclude unknown types", async () => {
-  const incomplete = createStoreCatalog(
-    provider({
-      getProductByHandle: async () =>
-        product({
-          variantsPageInfo: { hasNextPage: true, endCursor: "more-variants" },
-        }),
-    }),
+test("native query parser rejects unsupported operators and overlong input", () => {
+  assert.deepEqual(
+    parseCatalogQuery(
+      "category:fragrance AND brand:new-house AND price:>=12.25",
+    ),
+    {
+      terms: [],
+      category: "fragrance",
+      brand: "new-house",
+      min: 1225,
+      minExclusive: false,
+    },
   );
-  await assert.rejects(
-    incomplete.getStoreProduct("sahar-attar", "en"),
-    errorCode("PROVIDER_UNAVAILABLE"),
-  );
-  const empty = createStoreCatalog(
-    provider({ getProductByHandle: async () => product({ variants: [] }) }),
-  );
-  await assert.rejects(
-    empty.getStoreProduct("sahar-attar", "en"),
-    errorCode("PROVIDER_UNAVAILABLE"),
-  );
-  const unsupported = createStoreCatalog(
-    provider({
-      getProductByHandle: async () => product({ productType: "unknown" }),
-    }),
-  );
-  assert.equal(await unsupported.getStoreProduct("sahar-attar", "en"), null);
-  assert.equal(
-    (await createStoreCatalog(provider()).getStoreProduct("sahar-attar", "ar"))
-      ?.sample,
-    false,
-  );
+  for (const value of [
+    "vendor:unapproved",
+    "category:unknown",
+    "x".repeat(513),
+    "price:>=not-a-price",
+  ])
+    assert.throws(() => parseCatalogQuery(value), isCode("INVALID_INPUT"));
 });
-
-test("configured provider failures propagate instead of substituting demo inventory", async () => {
-  const reader = createStoreCatalog(
-    provider({
-      getProducts: async () => {
+test("configured database failures never replace inventory with sample products", async () => {
+  const catalog = createStoreCatalog(
+    {
+      query: async () => {
         throw new CommerceError("PROVIDER_UNAVAILABLE");
       },
-      getProductByHandle: async () => {
-        throw new CommerceError("PROVIDER_UNAVAILABLE");
-      },
-    }),
+    },
+    () => true,
   );
   await assert.rejects(
-    reader.getCatalog("en", 4),
-    errorCode("PROVIDER_UNAVAILABLE"),
+    catalog.getCatalog("en"),
+    isCode("PROVIDER_UNAVAILABLE"),
   );
   await assert.rejects(
-    reader.getStoreProduct("sahar-attar", "en"),
-    errorCode("PROVIDER_UNAVAILABLE"),
+    catalog.getStoreProduct("piece-1", "en"),
+    isCode("PROVIDER_UNAVAILABLE"),
   );
 });

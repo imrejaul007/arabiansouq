@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { Sparkles, Gift, Flower2, Gem, HeartHandshake } from "lucide-react";
-import { brands, categories, isLocale, localize } from "@/lib/catalog";
+import { categories, isLocale, localize } from "@/lib/catalog";
+import { getStoreBrands } from "@/lib/brands";
 import { getCatalog } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
 import { text, pageMetadata } from "@/lib/site";
@@ -30,7 +32,11 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const products = await getCatalog(locale, 4);
+  const [products, brands] = await Promise.all([
+    getCatalog(locale, 4),
+    getStoreBrands(),
+  ]);
+  const houses = brands.filter((brand) => brand.id !== "arabian-souq");
   return (
     <>
       <section className="hero">
@@ -106,15 +112,23 @@ export default async function Home({
             "عائلة من العلامات المميّزة",
           )}
         </span>
-        <Link href={`/${locale}/brands/al-mutalib`}>AL MUTALIB</Link>
-        <span className="ribbon-dot">✧</span>
-        <Link className="stone-wordmark" href={`/${locale}/brands/10-stone`}>
-          10 STONE
-        </Link>
-        <span className="ribbon-dot">✧</span>
-        <Link className="rida-wordmark" href={`/${locale}/brands/al-rida`}>
-          AL RIDA
-        </Link>
+        {houses.map((brand, index) => (
+          <Fragment key={brand.id}>
+            {index > 0 && <span className="ribbon-dot">✧</span>}
+            <Link
+              className={
+                brand.id === "10-stone"
+                  ? "stone-wordmark"
+                  : brand.id === "al-rida"
+                    ? "rida-wordmark"
+                    : undefined
+              }
+              href={`/${locale}/brands/${encodeURIComponent(brand.id)}`}
+            >
+              {brand.wordmark}
+            </Link>
+          </Fragment>
+        ))}
       </div>
       <section className="section container">
         <div className="section-heading">
@@ -228,8 +242,8 @@ export default async function Home({
             <p className="eyebrow">
               {text(
                 locale,
-                "THREE HOUSES. SHARED VALUES.",
-                "ثلاث علامات. قيمٌ تجمعنا.",
+                "OUR HOUSES. SHARED VALUES.",
+                "علاماتنا. قيمٌ تجمعنا.",
               )}
             </p>
             <h2>
@@ -245,31 +259,29 @@ export default async function Home({
           </Link>
         </div>
         <div className="brand-grid">
-          {brands
-            .filter((b) => b.id !== "arabian-souq")
-            .map((b) => (
-              <Link
-                href={`/${locale}/brands/${b.id}`}
-                className="brand-card"
-                key={b.id}
-              >
-                <div className="brand-card-image">
-                  <Image
-                    src={b.image}
-                    alt={localize(b.name, locale)}
-                    fill
-                    sizes="(max-width:720px) 90vw,33vw"
-                  />
-                </div>
-                <div className="brand-card-body">
-                  <span className={`brand-wordmark ${b.id}`}>{b.wordmark}</span>
-                  <p>{localize(b.tagline, locale)}</p>
-                  <span className="text-link">
-                    {text(locale, "Discover the house", "اكتشف العلامة")}
-                  </span>
-                </div>
-              </Link>
-            ))}
+          {houses.map((b) => (
+            <Link
+              href={`/${locale}/brands/${encodeURIComponent(b.id)}`}
+              className="brand-card"
+              key={b.id}
+            >
+              <div className="brand-card-image">
+                <Image
+                  src={b.image}
+                  alt={localize(b.name, locale)}
+                  fill
+                  sizes="(max-width:720px) 90vw,33vw"
+                />
+              </div>
+              <div className="brand-card-body">
+                <span className={`brand-wordmark ${b.id}`}>{b.wordmark}</span>
+                <p>{localize(b.tagline, locale)}</p>
+                <span className="text-link">
+                  {text(locale, "Discover the house", "اكتشف العلامة")}
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
       <section className="values-section container">
