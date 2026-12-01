@@ -1,0 +1,729 @@
+{
+  "season": "Ramadan and Eid 2027",
+  "launchStatus": "CONCEPTS_NOT_FOR_SALE",
+  "concepts": [
+    {
+      "id": "GIFT-IDEA-001",
+      "title": {
+        "en": "Father’s Oud & Tasbih",
+        "ar": "الأب: عود ومسبحة"
+      },
+      "audience": "father",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: wearable attar OR verified pure dehn al oud",
+        "Tasbih: verified material and bead count"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-002",
+      "title": {
+        "en": "Father’s Fragrance Discovery",
+        "ar": "الأب: اكتشاف العطور"
+      },
+      "audience": "father",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: 2–3 finished skin-appropriate attars of contrasting profiles"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-003",
+      "title": {
+        "en": "Father’s Premium Oud",
+        "ar": "الأب: عود فاخر موثق"
+      },
+      "audience": "father",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: verified-origin oud oil in specified volume",
+        "Tasbih: size/material chosen"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-004",
+      "title": {
+        "en": "Mother’s Jalabiya Edit",
+        "ar": "الأم: جلابية منسقة"
+      },
+      "audience": "mother",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: measured jalabiya",
+        "10 Stone: specified jewellery",
+        "Al Mutalib: wearable attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-005",
+      "title": {
+        "en": "Mother’s Abaya Edit",
+        "ar": "الأم: عباية وعطر"
+      },
+      "audience": "mother",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: abaya chosen by garment length",
+        "Al Mutalib: finished attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-006",
+      "title": {
+        "en": "Mother’s Jewellery & Rose-style Attar",
+        "ar": "الأم: حلي وعطر وردي"
+      },
+      "audience": "mother",
+      "sizeSelectionRequired": false,
+      "components": [
+        "10 Stone: selected verified-material piece",
+        "Al Mutalib: finished floral-profile attar, only if available"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-007",
+      "title": {
+        "en": "Wife’s Jewellery & Attar",
+        "ar": "الزوجة: مجوهرات وعطر"
+      },
+      "audience": "wife",
+      "sizeSelectionRequired": false,
+      "components": [
+        "10 Stone: jewellery chosen by size",
+        "Al Mutalib: wearable attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-008",
+      "title": {
+        "en": "Wife’s Abaya Celebration",
+        "ar": "الزوجة: عباية للمناسبة"
+      },
+      "audience": "wife",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: chosen abaya and optional matching sheila",
+        "10 Stone: optional accessory"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-009",
+      "title": {
+        "en": "Husband’s Oud Oil & Tasbih",
+        "ar": "الزوج: دهن عود ومسبحة"
+      },
+      "audience": "husband",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: verified oud oil",
+        "Tasbih: verified count/material"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-010",
+      "title": {
+        "en": "Husband’s Two-Scent Gift",
+        "ar": "الزوج: عطران مختاران"
+      },
+      "audience": "husband",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: two finished wearable fragrances with distinct labelled profiles"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-011",
+      "title": {
+        "en": "Sister’s Jalabiya & Jewellery",
+        "ar": "الأخت: جلابية ومجوهرات"
+      },
+      "audience": "sister",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: chosen-size jalabiya",
+        "10 Stone: matching jewellery"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-012",
+      "title": {
+        "en": "Sister’s Accessory Gift",
+        "ar": "الأخت: إكسسوار وهديّة صغيرة"
+      },
+      "audience": "sister",
+      "sizeSelectionRequired": false,
+      "components": [
+        "10 Stone: pendant or earring with material specification",
+        "Al Mutalib: optional attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-013",
+      "title": {
+        "en": "Brother’s Attar Discovery",
+        "ar": "الأخ: مجموعة عطور"
+      },
+      "audience": "brother",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: finished wearable attar selection"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-014",
+      "title": {
+        "en": "Brother’s Tasbih & Attar",
+        "ar": "الأخ: مسبحة وعطر"
+      },
+      "audience": "brother",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Tasbih: bead specs",
+        "Al Mutalib: wearable attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-015",
+      "title": {
+        "en": "Friend’s Fragrance Pair",
+        "ar": "الصديق: عطران"
+      },
+      "audience": "friend",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: two finished fragrance formats with actual use directions"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-016",
+      "title": {
+        "en": "Best Friend’s Jewellery & Fragrance",
+        "ar": "الصديقة: مجوهرات وعطر"
+      },
+      "audience": "friend",
+      "sizeSelectionRequired": false,
+      "components": [
+        "10 Stone: suitable jewellery",
+        "Al Mutalib: preferred attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-017",
+      "title": {
+        "en": "Grandmother’s Thoughtful Set",
+        "ar": "الجدة: هدية بسيطة"
+      },
+      "audience": "grandmother",
+      "sizeSelectionRequired": true,
+      "components": [
+        "10 Stone: easy-to-wear jewellery OR Al Rida: selected garment",
+        "Greeting card"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-018",
+      "title": {
+        "en": "Grandfather’s Tasbih",
+        "ar": "الجد: مسبحة"
+      },
+      "audience": "grandfather",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Tasbih: familiar bead count and size",
+        "Optional scent only if wanted"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-019",
+      "title": {
+        "en": "Host Appreciation Gift",
+        "ar": "المضيف: هدية شكر"
+      },
+      "audience": "host",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: finished fragrance OR clearly measured oud",
+        "Personal card"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-020",
+      "title": {
+        "en": "Neighbour’s Thank-you Set",
+        "ar": "الجيران: طقم شكر"
+      },
+      "audience": "neighbour",
+      "sizeSelectionRequired": false,
+      "components": [
+        "One small clearly labelled finished attar OR non-scent accessory",
+        "Greeting card"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-021",
+      "title": {
+        "en": "Abaya & Attar Signature",
+        "ar": "عباية وعطر"
+      },
+      "audience": "for-her",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: size-selected abaya",
+        "Al Mutalib: attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-022",
+      "title": {
+        "en": "Jalabiya & Attar Signature",
+        "ar": "جلابية وعطر"
+      },
+      "audience": "for-her",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: size-selected jalabiya",
+        "Al Mutalib: attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-023",
+      "title": {
+        "en": "Jalabiya & Necklace Signature",
+        "ar": "جلابية وقلادة"
+      },
+      "audience": "for-her",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: size-selected jalabiya",
+        "10 Stone: necklace with chain length"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-024",
+      "title": {
+        "en": "Abaya & Bracelet Signature",
+        "ar": "عباية وسوار"
+      },
+      "audience": "for-her",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: size-selected abaya",
+        "10 Stone: bracelet with measured fit"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-025",
+      "title": {
+        "en": "Jewellery & Attar Signature",
+        "ar": "مجوهرات وعطر"
+      },
+      "audience": "for-her",
+      "sizeSelectionRequired": false,
+      "components": [
+        "10 Stone: one selected jewellery SKU",
+        "Al Mutalib: wearable attar"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-026",
+      "title": {
+        "en": "Pure Attar Discovery",
+        "ar": "اكتشاف العطور الزيتية"
+      },
+      "audience": "fragrance",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: 3 finished attars of verified profiles and volumes"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-027",
+      "title": {
+        "en": "Dehn al Oud Discovery",
+        "ar": "مجموعة دهن العود"
+      },
+      "audience": "oud",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: verified small dehn al oud oils, only when actually stocked"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-028",
+      "title": {
+        "en": "Agarwood Chips Selection",
+        "ar": "رقائق عود مختارة"
+      },
+      "audience": "home",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: measured/identified oud chips"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-029",
+      "title": {
+        "en": "Bakhoor & Host Set",
+        "ar": "بخور للضيافة"
+      },
+      "audience": "host",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: identified bakhoor, if actually stocked",
+        "Optional separately qualified burner"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-030",
+      "title": {
+        "en": "Attar & Tasbih Compact",
+        "ar": "عطر ومسبحة صغيرة"
+      },
+      "audience": "compact",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: single wearable attar",
+        "Tasbih: stated bead count/material"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-031",
+      "title": {
+        "en": "Fragrance & Jewellery Compact",
+        "ar": "عطر ومجوهرات صغيرة"
+      },
+      "audience": "compact",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: wearable attar",
+        "10 Stone: small selected piece"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-032",
+      "title": {
+        "en": "Two-Person Gift Box",
+        "ar": "هدية لشخصين"
+      },
+      "audience": "couple",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: separately labelled scent for each person",
+        "Separate notes"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-033",
+      "title": {
+        "en": "Mother & Daughter Coordinated",
+        "ar": "الأم والبنت: هدايا منسقة"
+      },
+      "audience": "family",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: independently size-selected garments",
+        "10 Stone: separately specified accessories"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-034",
+      "title": {
+        "en": "Family Visit Collection",
+        "ar": "مجموعة زيارة عائلية"
+      },
+      "audience": "family",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: finished fragrance/wood",
+        "Selected individually packaged accessories",
+        "Recipient labels"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-035",
+      "title": {
+        "en": "Corporate Attar Favour",
+        "ar": "توزيعات عطور للشركات"
+      },
+      "audience": "corporate",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: fixed wearable attar size",
+        "Print-approved corporate sleeve"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-036",
+      "title": {
+        "en": "Corporate Tasbih Favour",
+        "ar": "توزيعات مسابح للشركات"
+      },
+      "audience": "corporate",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Tasbih: fixed documented type/count",
+        "Print-approved corporate card"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-037",
+      "title": {
+        "en": "Corporate Mixed Appreciation",
+        "ar": "هدايا تقدير متنوعة للشركات"
+      },
+      "audience": "corporate",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Al Mutalib: one scent choice or non-scent alternative",
+        "Recipient-labelled sets"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-038",
+      "title": {
+        "en": "Eid Jewellery Edition",
+        "ar": "مجوهرات العيد"
+      },
+      "audience": "eid",
+      "sizeSelectionRequired": false,
+      "components": [
+        "10 Stone: recipient-selected jewellery",
+        "Eid removable greeting sleeve"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-039",
+      "title": {
+        "en": "Eid Jalabiya Edition",
+        "ar": "جلابية العيد"
+      },
+      "audience": "eid",
+      "sizeSelectionRequired": true,
+      "components": [
+        "Al Rida: correct-size jalabiya",
+        "Eid greeting sleeve"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    },
+    {
+      "id": "GIFT-IDEA-040",
+      "title": {
+        "en": "Diwali Father Gift (separate occasion)",
+        "ar": "هدية ديوالي للأب"
+      },
+      "audience": "diwali",
+      "sizeSelectionRequired": false,
+      "components": [
+        "Selected genuine fragrance OR tasbih OR accessory as appropriate",
+        "Diwali-specific card"
+      ],
+      "status": "CONCEPT_NOT_FOR_SALE",
+      "price": null,
+      "stock": null,
+      "productSlug": null,
+      "merchantApprovalRequired": true
+    }
+  ],
+  "editorialRules": [
+    "Do not publish a gift set as purchasable until all component variant IDs, stock, VAT-inclusive price treatment, delivery terms and refund rules are verified.",
+    "Do not claim 'gold', 'silver', 'pure', 'CITES certified', 'same-day', 'hypoallergenic', or origin-specific wood without documentation.",
+    "Keep an unscented option and size-unknown path; avoid assumptions about faith, age or gender.",
+    "Do not cross-label Diwali and Ramadan or treat the dates as interchangeable.",
+    "Once approved, render one real product record for each set, with stock reservations drawn from component variant inventory.",
+    "Arabic and English product/metadata/structured data must describe the identical SKU and offer."
+  ]
+}
