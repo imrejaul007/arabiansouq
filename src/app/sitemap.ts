@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "",
         "/shop",
         "/gifts",
+        "/ramadan-gifts",
         "/brands",
         "/journal",
         ...categories.map((category) => `/collections/${category.id}`),
