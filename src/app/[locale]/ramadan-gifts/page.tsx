@@ -188,11 +188,7 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
           </div>
           <div className="product-grid">
             {realProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                locale={locale}
-                product={product}
-              />
+              <ProductCard key={product.id} locale={locale} product={product} />
             ))}
           </div>
         </section>
@@ -214,11 +210,7 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
           </div>
         </div>
         <nav
-          aria-label={text(
-            locale,
-            "Filter gift ideas",
-            "تصفية أفكار الهدايا",
-          )}
+          aria-label={text(locale, "Filter gift ideas", "تصفية أفكار الهدايا")}
           style={{
             display: "flex",
             gap: "0.85rem",
@@ -288,7 +280,9 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
             </Link>
           </article>
           <article className="info-card">
-            <h2>{text(locale, "Fashion and jewellery", "الأزياء والمجوهرات")}</h2>
+            <h2>
+              {text(locale, "Fashion and jewellery", "الأزياء والمجوهرات")}
+            </h2>
             <p>
               {text(
                 locale,
@@ -296,10 +290,7 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
                 "تحقق من قياسات الثوب وخامة المجوهرات وأبعادها الفعلية.",
               )}
             </p>
-            <Link
-              className="text-link"
-              href={`/${locale}/collections/fashion`}
-            >
+            <Link className="text-link" href={`/${locale}/collections/fashion`}>
               {text(locale, "Explore fashion", "استكشف الأزياء")}
             </Link>
           </article>

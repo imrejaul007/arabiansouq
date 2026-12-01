@@ -26,7 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "",
         "/shop",
         "/gifts",
-        ...(availableGifts.some((gift) => !gift.sample) ? ["/ramadan-gifts"] : []),
+        ...(availableGifts.some((gift) => !gift.sample)
+          ? ["/ramadan-gifts"]
+          : []),
         "/brands",
         "/journal",
         ...categories.map((category) => `/collections/${category.id}`),
