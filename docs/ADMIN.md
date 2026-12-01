@@ -2,6 +2,8 @@
 
 The studio is part of Arabian SouQ and stores its catalogue, inventory, orders, settings, sessions and audit trail in the project’s PostgreSQL database. It is an owner-operated interface; no external commerce administration service is required.
 
+The database is the dedicated Arabian SouQ Neon project connected under Rejaul; the application remains in ReZ on Vercel. Both branches have verified migrations and four-brand baselines, with no owner credentials created at that checkpoint. Production runtime grants, the pooled connection variable and one-time setup activation are configured; Preview authentication remains disabled. Verify the new deployed application before handing off setup, because the previous READY deployment predates these variables. See [DATABASE.md](DATABASE.md). A store-owner login is an application account, not a database-owner credential.
+
 ## Implemented operations
 
 - Create and edit products with Arabic/English titles, descriptions, stories, specifications, fragrance notes, badges and image galleries; assign their house and collection; set draft, active or archived status.
@@ -19,18 +21,22 @@ The dashboard displays actual database counts, including low-stock options, paid
 
 Required deployment variables:
 
-| Variable                 | Purpose                                                                                                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DATABASE_URL`           | Private PostgreSQL connection with TLS outside localhost.                                                                                                                                  |
-| `ADMIN_AUTH_ENABLED`     | Exact `true` enables the authentication system once the database and credentials are ready.                                                                                                |
-| `ADMIN_SESSION_SECRET`   | Independent random secret of at least 32 non-whitespace characters; rotating it invalidates all sessions.                                                                                  |
-| `ADMIN_SETUP_TOKEN_HASH` | Optional SHA-256 hex digest of a cryptographically random one-time setup token, used for the initial owner form. Never put the plaintext token in source, URLs or public status responses. |
-| `ADMIN_PASSWORD_HASH`    | Optional deployment-provided scrypt `salt:hash` override for controlled provisioning/recovery. Normally the first-owner setup stores the hash in the database instead.                     |
-| `APP_URL`                | Verified HTTPS storefront origin.                                                                                                                                                          |
+| Variable                 | Purpose                                                                                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`           | Private PostgreSQL connection with TLS outside localhost.                                                                                                                                            |
+| `ADMIN_AUTH_ENABLED`     | Exact `true` enables the authentication system once the database and credentials are ready.                                                                                                          |
+| `ADMIN_SESSION_SECRET`   | Independent random secret of at least 32 non-whitespace characters; rotating it invalidates all sessions.                                                                                            |
+| `ADMIN_SETUP_TOKEN_HASH` | SHA-256 digest of the private one-time setup token. Never put the plaintext token in source, query strings, public links, screenshots or status responses. A private `#setup=` handoff is supported. |
+| `ADMIN_PASSWORD_HASH`    | Optional deployment-provided scrypt `salt:hash` override for controlled provisioning/recovery. Normally the first-owner setup stores the hash in the database instead.                               |
+| `APP_URL`                | Verified HTTPS storefront origin.                                                                                                                                                                    |
 
-Apply migrations through `003_admin.sql`. For first setup, securely generate a random token and store only its digest in `ADMIN_SETUP_TOKEN_HASH`. Give the plaintext token privately to the owner. The owner opens `/en/admin` or `/ar/admin`, enters that token and chooses a password of at least 14 characters. Setup is protected by exact same-origin validation and the shared database rate limiter. An advisory lock and unique singleton credential row prevent simultaneous first-owner claims. Once an owner exists, the token no longer works and the setup form disappears; remove the setup-token environment variable afterward.
+Verify migrations through `003_admin.sql` on the production branch using the migration operator identity. The Vercel runtime uses the restricted `arabian_app` role, with only its required table and sequence privileges. For first setup, securely generate a random token and store only its digest in `ADMIN_SETUP_TOKEN_HASH`. Give the plaintext token privately to the owner after the production database and exact HTTPS deployment are verified. The owner opens `/en/admin` or `/ar/admin`, enters that token and chooses a password of at least 14 characters. Setup is protected by exact same-origin validation and the shared database rate limiter. An advisory lock and unique singleton credential row prevent simultaneous first-owner claims. Once an owner exists, the token no longer works and the setup form disappears; verify sign-out/sign-in and remove the setup-token environment variable afterward.
 
 The application never chooses or displays an owner password. Use a password manager. The setup form sends the password only to the same-origin authenticated setup endpoint over HTTPS. Passwords use scrypt N=32768, r=8, p=3 with a unique 16-byte salt and 64-byte result.
+
+The private handoff can use `/en/admin#setup=<private-token>` or `/ar/admin#setup=<private-token>`. The client prefills the masked token only while setup is available and removes the fragment from the address bar immediately. A fragment is not sent in the HTTP request URL, and the client does not save the token to browser storage. A token for unavailable setup is ignored. Keep the private link confidential, and never use a query parameter or publish it in source, screenshots or public messages. Manual token entry remains available.
+
+Production and development require separate setup tokens, owner passwords and session secrets. Do not copy production authentication records or credentials into an accessible Preview environment. The intended production handoff is the one-time setup flow; the password-hash override below is a controlled recovery alternative, not a default login supplied by the release.
 
 For trusted recovery or deployment provisioning, `node scripts/hash-admin-password.mjs` reads a password from hidden terminal input or secure stdin and prints only the salt:hash. It rejects command-line passwords. Do not commit credentials or save them in shell history. Rotating the password hash invalidates existing sessions. The deployment override deliberately takes precedence over database credentials; remove it to return to the database owner password.
 

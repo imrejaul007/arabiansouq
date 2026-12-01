@@ -4,6 +4,8 @@
 
 The native PostgreSQL database is the source of truth for published brands, products, variants, inventory and editable store information. When a database is configured, an empty or unavailable native catalogue is not silently replaced with sample offers. Without a database, the application can render its built-in design collection for review.
 
+Both Neon production and development are verified with the three project migrations and four founding brands, with zero products, orders and owner credentials at that checkpoint. This intentionally empty catalogue is the starting point for merchant data, not a missing sample import. The production runtime connection variable and permissions are configured; connectivity from the new deployment is tracked separately in [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
+
 The built-in collection contains 16 **design sample** products: four fragrance concepts, two oud/bakhoor concepts, four fashion concepts, three jewellery concepts and three gift concepts. Each has `sample: true` and unavailable variants. Indicative AED prices and editorial images are layout material, not approved selling offers or verified SKU photographs. Paid checkout must reject sample records.
 
 The default seed command adds founding brands only. Optional `--samples` creates draft sample products with zero inventory. It preserves existing records and never overwrites merchant edits. Real catalogue entries must be reviewed in both languages before activation.

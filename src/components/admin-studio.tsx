@@ -340,6 +340,8 @@ export function AdminStudio({
   const [brand, setBrand] = useState<BrandInput | null>(null);
   const [editingBrand, setEditingBrand] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
+  const [setupLinkReady, setSetupLinkReady] = useState(false);
+  const setupTokenInput = useRef<HTMLInputElement | null>(null);
   const controller = useRef<AbortController | null>(null);
   const nav: { id: Tab; icon: typeof Package; en: string; ar: string }[] = [
     { id: "overview", icon: LayoutDashboard, en: "Overview", ar: "نظرة عامة" },
@@ -466,6 +468,22 @@ export function AdminStudio({
     if (!authenticated) clearPrivate();
   }, [authenticated, clearPrivate]);
   useEffect(() => {
+    const fragment = window.location.hash;
+    if (!fragment.startsWith("#setup=")) return;
+    const token = /^#setup=([A-Za-z0-9_-]{32,128})$/.exec(fragment)?.[1];
+    // The fragment never goes to the server; remove it from this history entry
+    // even if it is invalid or owner setup has already been completed.
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+    if (setupAvailable && !authConfigured && token && setupTokenInput.current) {
+      setupTokenInput.current.value = token;
+      setSetupLinkReady(true);
+    }
+  }, [setupAvailable, authConfigured]);
+  useEffect(() => {
     if (signedIn) void load();
     return () => controller.current?.abort();
   }, [signedIn, load]);
@@ -507,6 +525,7 @@ export function AdminStudio({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || "Unable to sign in.");
       form.reset();
+      setSetupLinkReady(false);
       setSignedIn(true);
       router.refresh();
     } catch (cause) {
@@ -863,6 +882,7 @@ export function AdminStudio({
                   <label className="field-label">
                     {text(locale, "Private setup token", "رمز الإعداد الخاص")}
                     <input
+                      ref={setupTokenInput}
                       name="setupToken"
                       type="password"
                       autoComplete="off"
@@ -870,6 +890,15 @@ export function AdminStudio({
                       minLength={32}
                       maxLength={512}
                     />
+                    {setupLinkReady && (
+                      <small role="status">
+                        {text(
+                          locale,
+                          "Your private setup link has filled this field. Choose your owner password below.",
+                          "ملأ رابط الإعداد الخاص هذا الحقل. اختر كلمة مرور المالك أدناه.",
+                        )}
+                      </small>
+                    )}
                   </label>
                 )}
                 <label className="field-label">

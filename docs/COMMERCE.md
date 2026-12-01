@@ -2,6 +2,8 @@
 
 Arabian SouQ owns its catalogue, brand registry, inventory reservations, customer order records, policies, and operational audit log in PostgreSQL. The Next.js application runs on Vercel. Product images are stored in the connected public Blob store. A direct payment adapter sends the final server-calculated amount to a hosted payment page; the application never receives card numbers.
 
+The database service is the dedicated Arabian SouQ Neon PostgreSQL 18 project, connected under Rejaul in AWS `us-east-1`. Production and development both have verified migrations and four founding brands, with no products/orders/owners at that checkpoint. The restricted production role and pooled Vercel connection are configured. New-deployment connectivity remains a separate check; the previous READY deployment predates the environment change. See [DATABASE.md](DATABASE.md) and [VERIFICATION.md](VERIFICATION.md).
+
 ## Configuration and launch gates
 
 | Variable                    | Purpose                                                                                                                                                                                               |
@@ -17,7 +19,7 @@ Arabian SouQ owns its catalogue, brand registry, inventory reservations, custome
 | `LAUNCH_READY`              | Independent public indexing gate; defaults to false.                                                                                                                                                  |
 | `SUPPORT_EMAIL`             | Verified customer support address. No automatic email delivery is implied.                                                                                                                            |
 
-Run `npm run db:migrate` and `npm run db:seed` against the intended database. The seed adds founding brands only. Optional `--samples` creates zero-stock draft examples; it does not invent sellable inventory.
+Use the migration operator identity for `npm run db:migrate` and initial seeding against the intended branch; the runtime `DATABASE_URL` uses the restricted `arabian_app` role's pooled connection. The verified development baseline already contains the three migrations and four founding brands. The seed preserves existing records and adds founding brands only. Optional `--samples` is for development and creates zero-stock draft examples; it does not invent sellable inventory. Keep production data and credentials out of Preview deployments.
 
 Checkout requires a configured database, HTTPS origin, signing secrets, payment credentials, the environment gate, enabled admin checkout settings, approved shipping/tax values, and published bilingual contact, delivery, returns, privacy, and terms pages. Each request rechecks current data. No guessed shipping fee, tax rate, delivery territory, or legal entity is applied automatically.
 
@@ -96,6 +98,8 @@ Fulfillment updates are permitted only for paid orders, from unfulfilled to proc
 Run the full test suite, typecheck, and production build before deployment. Tests include actual temporary PostgreSQL migrations, native order transactions, stock constraints, idempotency, payment replay, cancellation, refunds, and authentication. PGlite serializes its embedded connection; those tests validate real SQL behavior and invariants but do not claim to load-test multi-instance production locking.
 
 Before enabling sales, complete a real processor test-mode purchase in English and Arabic on a mobile device. Verify exact variant/size, stock changes, tax and shipping, failed payment, abandoned payment expiry, replayed webhook, tracking access, fulfillment, and refund synchronization. Then configure matching live credentials and review the merchant's final policies and product data. Database backups, retention, and recovery must be configured with the selected database service and validated for the actual merchant account.
+
+Use the development branch and environment-specific signing/access secrets for those test-mode purchases. The payment test key and webhook secret must belong to the same test environment; production uses its own matching live configuration only after acceptance. A provisioned Neon database or successful health query does not establish payment readiness. Real catalogue/inventory, bilingual merchant policies, delivery/tax decisions and payment-account inputs remain merchant prerequisites.
 
 ## Primary references
 
