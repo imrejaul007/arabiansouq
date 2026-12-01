@@ -15,7 +15,7 @@ The native backend includes bilingual product and variant management, stock adju
 
 Without a database configuration, the application supports a collection preview with 16 clearly labelled illustrative items that cannot create an order. A connected database starts with the brand registry; sample products are an explicit development seed and remain drafts with zero stock. An empty connected catalogue stays empty until the merchant adds real products. Prices, inventory, legal details, delivery terms, and sales are never inferred from preview content.
 
-Neon production and development are provisioned with the three exact migrations and four founding brand records, with no products, orders or owner credentials at the verified baseline. The restricted production runtime role, pooled Vercel connection variable and one-time owner setup are configured. The previous READY deployment predates those environment changes; connectivity and setup smoke checks belong to the next deployment. See [Database operations](docs/DATABASE.md) and [Verification](docs/VERIFICATION.md).
+Neon production and development are provisioned with the three exact migrations and four founding brand records, with no products, orders or owner credentials at the verified baseline. The production deployment from source commit `ebd8607` is READY, and public HTTP checks confirm the native database is reachable and one-time owner setup is available. The owner still needs to choose a password; the catalogue is intentionally empty, and checkout and indexing remain disabled until merchant setup is complete. See [Database operations](docs/DATABASE.md) and [Verification](docs/VERIFICATION.md) for the deployment evidence and remaining checks.
 
 ## Architecture
 
@@ -73,7 +73,7 @@ The tests cover input validation, private origin checks, exact monetary calculat
 
 ## Merchant activation
 
-1. Deploy with the verified production migrations, restricted runtime grants and production-scoped pooled `DATABASE_URL`, then verify database health and setup availability on that exact ReZ deployment. Infrastructure and environment configuration are complete; the new deployment smoke checks are separate release validation.
+1. Production deployment, restricted database access and public health/setup HTTP checks are complete for the recorded release. Browser interaction and authenticated owner operations remain separate verification steps.
 2. Receive the private one-time owner setup handoff. Open `/en/admin` or `/ar/admin` and choose the owner password yourself. The release does not generate a default password. See [Admin security](docs/ADMIN.md).
 3. Add real bilingual products, approved images, SKU variants, prices, and stock. Publish the contact, delivery, returns, privacy, and terms pages with the seller's actual information.
 4. Set the supported delivery countries, fees, and applicable tax settings in the admin. The code does not choose a seller location or tax registration.

@@ -71,7 +71,7 @@ The full suite includes actual SQL migrations and transactions using temporary P
 
 The ReZ project has a connected public Blob store for product images. Its production environment has the canonical application URL and distinct securely generated session, checkout-access, and reconciliation secrets. No owner password has been generated. Neon provisioning and the runtime/owner-setup verification steps are recorded below. The merchant payment keys/webhook secret, real catalogue inventory and approved merchant policies remain outstanding; enabling owner setup must not enable checkout or public indexing.
 
-The source schedules a daily authenticated reconciliation invocation at 03:00 UTC; requests skip cleanly while no database is configured. Production publication and browser results must be verified against the release deployment rather than inferred from this source record. The GitHub/Vercel commit and deployment evidence is recorded with the release handoff.
+The source schedules a daily authenticated reconciliation invocation at 03:00 UTC; requests skip cleanly while no database is configured. Production deployment and public HTTP evidence are recorded below. A successful scheduled invocation and browser interactions still require their own observed results.
 
 ## Neon infrastructure, schema and permission verification
 
@@ -84,12 +84,12 @@ The release operator confirmed that Neon is connected under **Rejaul** and provi
 | Seed/read-back on both branches         | 4 founding brands, 0 products, 0 orders, 0 owner credentials                                                                                             |
 | Restricted production runtime role      | `arabian_app` created; no superuser/create-role/create-database/replication/bypass-RLS flags, no memberships or schema CREATE                            |
 | Runtime grant checks                    | Required reads succeeded; audit edits, order deletion and migration-record writes are forbidden; exact grants recorded in `DATABASE.md`                  |
-| Production pooled Vercel `DATABASE_URL` | Stored as a sensitive production value; new-deployment runtime connectivity remains release validation                                                   |
+| Production pooled Vercel `DATABASE_URL` | Stored as a sensitive production value; deployed HTTP health now confirms configured and reachable native database                                       |
 | Production owner setup                  | Sensitive token hash stored and authentication enabled; Preview authentication disabled; owner chooses the password through the private one-time handoff |
 | Checkout and indexing                   | Both remain disabled                                                                                                                                     |
 | Payment and commercial launch           | Awaiting merchant account/credentials, approved catalogue, bilingual policies and delivery/tax inputs                                                    |
 
-The native release **`4da1d2b`** was **READY before the new database and setup environment values were saved**. Its observed health response remained `configured=false`, as expected for that unchanged deployment. Do not treat it as a failed test of the new connection or as proof the new connection works. The next deployment must independently report `database.configured=true` and `database.reachable=true`, verify required runtime operations and confirm owner-setup availability before handoff. No new-deployment health result is claimed here.
+The earlier native release **`4da1d2b`** was READY before the new database and setup environment values were saved and correctly reported the old unconfigured state. The subsequent deployment below includes those values and independently confirms production runtime connectivity and setup availability over HTTP.
 
 The restricted application role has narrowly assigned table/sequence grants, no `schema_migrations` privileges, and revoked broad defaults for future objects. The production runtime read-back confirmed the expected counts. Schema migration credentials remain outside normal Vercel runtime. Development/Preview must use the development branch, separate setup/signing secrets and matching payment test credentials. See [DATABASE.md](DATABASE.md) for the reproducible permission runbook and checksums. No connection strings or secret values are recorded here.
 
@@ -97,9 +97,33 @@ The isolated `npm test` launcher allowlists only runtime environment values, exc
 
 The Neon API reported **21,600 seconds (6 hours)** of history retention on the current free-plan project. No restore was performed or verified; the setting alone is not a recovery test.
 
+## Native production deployment and public HTTP smoke checks
+
+Deployment **`dpl_5GxEogxyzy3ApktB7QcGoWig932o`** is **READY**, built from source commit **`ebd860767dd20f685d0e798b7cf53e2d3c9815d6`**. Its aliases are `arabiansouq.vercel.app` and `arabiansouq-re-z.vercel.app`. The Next.js build completed in **49 seconds**, with the `npm run verify` build gate passing.
+
+| Public HTTP check                                                | Observed result                                                                                      |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/api/health`                                                    | 200; `ok=true`, native commerce configured, checkout disabled, database configured and reachable     |
+| `/api/admin/status`                                              | 200; `authConfigured=false`, `setupAvailable=true`, `databaseConfigured=true`, `authenticated=false` |
+| Admin products, orders and settings endpoints before owner setup | 503 `UNAVAILABLE`; closed without exposing private data                                              |
+| Reconciliation without authorization                             | 401                                                                                                  |
+| Catalogue endpoint                                               | 200 with `products=[]`; no invented inventory                                                        |
+| Commerce status                                                  | Configured, checkout disabled, currency AED, empty delivery-country list                             |
+| `/en` and `/ar`                                                  | 200 with correct English LTR / Arabic RTL document attributes and `noindex`                          |
+| `/en/admin` and `/ar/admin`                                      | 200 with setup forms                                                                                 |
+| Shop, brands and order-tracking pages                            | 200                                                                                                  |
+| Sitemap                                                          | Zero URLs while launch remains gated                                                                 |
+| Robots                                                           | Public crawling allowed to read `noindex`; API and admin paths disallowed                            |
+
+The health response was `{ok:true, commerce:{configured:true, checkoutEnabled:false, provider:"native"}, database:{configured:true, reachable:true}}`. Database connectivity is now observed from the deployed application, not inferred from configuration alone.
+
+The live desktop browser review also confirmed English and Arabic storefront rendering, language switching, the guest order-access page and the protected first-owner setup form. That review identified two empty-catalogue presentation issues: an unused featured-products section and a community link pointing to guest order tracking. The follow-up source hides the featured section until products exist and directs the inspiration link to the journal in both languages.
+
+The owner's password claim, authenticated product/content/order operations and mobile interaction are **not** claimed as completed here. The production catalogue remains empty, no owner password has been chosen by the release, and payment credentials, merchant policies, delivery/tax inputs and a complete processor test remain prerequisites for sales.
+
 ## Outstanding evidence for accepting real orders
 
-A test fixture is not an approved product, operational policy, customer record or merchant payment. Before real sales, record the actual native database connection/migrations, owner access setup, approved catalogue and bilingual policies, delivery/tax settings, payment account configuration, signed webhook processing, reservation reconciliation and complete processor test transaction.
+A test fixture is not an approved product, operational policy, customer record or merchant payment. Native production migrations and deployed database connectivity are now verified. Before real sales, complete owner access setup, authenticated browser checks, the approved catalogue and bilingual policies, delivery/tax settings, payment account configuration, signed webhook processing, reservation reconciliation and a complete processor test transaction.
 
 Verify the real cancellation and refund process, private guest-order access, stock changes and fulfilment operations. No automated order email service or registered shopper account system is claimed. Verify any external scheduler, backup policy, alerting or domain connection through its own platform rather than inferring it from source configuration.
 

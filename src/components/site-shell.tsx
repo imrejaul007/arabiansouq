@@ -331,24 +331,18 @@ export function SiteShell({
             </p>
           </div>
           <div className="newsletter-action">
+            <Link className="button outline" href={`/${locale}/journal`}>
+              {text(locale, "Explore the journal", "تصفّح المجلّة")}
+            </Link>
             {preview ? (
-              <>
-                <Link className="button outline" href={`/${locale}/journal`}>
-                  {text(locale, "Explore the journal", "تصفّح المجلّة")}
-                </Link>
-                <span>
-                  {text(
-                    locale,
-                    "Our collection is taking shape. Come explore.",
-                    "مجموعتنا تتشكّل. اكتشفها معنا.",
-                  )}
-                </span>
-              </>
-            ) : (
-              <Link className="button outline" href={`/${locale}/account`}>
-                {text(locale, "Join our community", "انضمّ إلى مجتمعنا")}
-              </Link>
-            )}
+              <span>
+                {text(
+                  locale,
+                  "Our collection is taking shape. Come explore.",
+                  "مجموعتنا تتشكّل. اكتشفها معنا.",
+                )}
+              </span>
+            ) : null}
           </div>
         </div>
       </section>

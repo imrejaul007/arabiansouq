@@ -171,28 +171,34 @@ export default async function Home({
           ))}
         </div>
       </section>
-      <section className="section section-soft">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">
-                {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
-              </p>
-              <h2>
-                {text(locale, "Pieces to make your own.", "قطعٌ تصبح جزءًا منك.")}
-              </h2>
+      {products.length > 0 ? (
+        <section className="section section-soft">
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">
+                  {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
+                </p>
+                <h2>
+                  {text(
+                    locale,
+                    "Pieces to make your own.",
+                    "قطعٌ تصبح جزءًا منك.",
+                  )}
+                </h2>
+              </div>
+              <Link className="text-link" href={`/${locale}/shop`}>
+                {text(locale, "Shop the edit", "تصفّح المختارات")}
+              </Link>
             </div>
-            <Link className="text-link" href={`/${locale}/shop`}>
-              {text(locale, "Shop the edit", "تصفّح المختارات")}
-            </Link>
+            <div className="product-grid">
+              {products.slice(0, 4).map((p) => (
+                <ProductCard key={p.id} product={p} locale={locale} />
+              ))}
+            </div>
           </div>
-          <div className="product-grid">
-            {products.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} locale={locale} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
       <section className="gift-feature">
         <div className="gift-feature-image">
           <Image
