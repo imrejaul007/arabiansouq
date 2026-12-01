@@ -8,3 +8,7 @@ src/lib/research/*.json
 docs/CONTENT_PLAN_105.md
 # Preserve machine-serialized historical demo data.
 data/demo-catalogue-batch-02.json
+# Ramadan draft corpus remains pending editorial and native-Arabic review.
+content/ramadan-2027/
+docs/RAMADAN-2027-EDITORIAL-105.md
+data/ramadan-gift-concepts-2027.json

@@ -55,6 +55,13 @@ export default async function Gifts({
               "لرمضان والعيد والمناسبات السعيدة، أو ليوم عادي يصبح مميّزًا. اكتشف مجموعات مختارة من علاماتنا.",
             )}
           </p>
+          <Link className="text-link" href={`/${locale}/ramadan-gifts`}>
+            {text(
+              locale,
+              "Explore Ramadan gift ideas",
+              "استكشف أفكار هدايا رمضان",
+            )}
+          </Link>
           <Link className="button light" href={`/${locale}/gift-builder`}>
             {text(locale, "Create your own selection", "كوّن اختياراتك")}
           </Link>
