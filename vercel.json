@@ -3,5 +3,11 @@
   "framework": "nextjs",
   "buildCommand": "npm run verify && npm run build",
   "installCommand": "npm ci",
-  "crons": [{ "path": "/api/commerce/reconcile", "schedule": "0 3 * * *" }]
+  "crons": [
+    {
+      "path": "/api/commerce/reconcile",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "regions": ["iad1"]
 }

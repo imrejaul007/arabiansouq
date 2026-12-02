@@ -1,4 +1,5 @@
 import type { Guide } from "./editorial";
+import type { Locale } from "./i18n";
 import ramadan from "./research/ramadan.json";
 import oud from "./research/oud.json";
 import fragrance from "./research/fragrance.json";
@@ -48,36 +49,4 @@ export const researchGroups = [
   },
 ] as const;
 
-export type ResearchGroupId = (typeof researchGroups)[number]["id"];
-export type ResearchArticle = Omit<Guide, "sources"> & {
-  topic: ResearchGroupId;
-  editorialStatus: "research_draft" | "reviewed";
-  sources: { label: string; url: string }[];
-  relatedGuides: string[];
-};
-
-export const researchGuides: ResearchArticle[] = researchGroups.flatMap(
-  (group) =>
-    group.articles.map((article) => ({
-      ...article,
-      topic: group.id,
-    })),
-) as unknown as ResearchArticle[];
-
-export function getResearchGuide(slug: string): ResearchArticle | undefined {
-  return researchGuides.find((article) => article.slug === slug);
-}
-
-export function getResearchGroup(topic: string) {
-  return researchGroups.find((group) => group.id === topic);
-}
-
-export function getReviewedResearchGuides(): ResearchArticle[] {
-  return researchGuides.filter(isReviewedResearchGuide);
-}
-
-export function isReviewedResearchGuide(
-  article: Pick<ResearchArticle, "editorialStatus">,
-): boolean {
-  return article.editorialStatus === "reviewed";
-}
+export type ResearchGroupId = (typeof researchGro¶»§q«^
