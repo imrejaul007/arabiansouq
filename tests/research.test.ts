@@ -24,9 +24,7 @@ test("research plan includes exactly 105 distinct guides across seven groups", (
 test("every guide contains bilingual advice, references and related links", () => {
   for (const guide of researchGuides) {
     assert.match(guide.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(
-      ["reviewed", "research_draft"].includes(guide.editorialStatus),
-    );
+    assert.ok(["reviewed", "research_draft"].includes(guide.editorialStatus));
     assert.ok(guide.title.en.length > 15);
     assert.ok(guide.title.ar.length > 10);
     assert.ok(guide.excerpt.en.length > 40);
@@ -52,10 +50,16 @@ test("every guide contains bilingual advice, references and related links", () =
       assert.ok(getResearchGuide(related));
     }
   }
-  assert.equal(getReviewedResearchGuides().length, 20);
-  assert.equal(researchGuides.filter((guide) => guide.editorialStatus === "research_draft").length, 85);
-  assert.equal(getReviewedResearchGuides().filter((guide) => guide.topic === "ramadan").length, 15);
-  assert.equal(getReviewedResearchGuides().filter((guide) => guide.topic === "oud").length, 5);
+  const reviewed = getReviewedResearchGuides();
+  assert.equal(reviewed.length, 20);
+  const draftCount = researchGuides.filter(
+    (guide) => guide.editorialStatus === "research_draft",
+  ).length;
+  assert.equal(draftCount, 85);
+  const ramadanReviewed = reviewed.filter((guide) => guide.topic === "ramadan");
+  const oudReviewed = reviewed.filter((guide) => guide.topic === "oud");
+  assert.equal(ramadanReviewed.length, 15);
+  assert.equal(oudReviewed.length, 5);
 });
 
 test("research descriptions remain unique within every subject group", () => {
@@ -67,7 +71,9 @@ test("research descriptions remain unique within every subject group", () => {
 });
 
 test("reviewed research can enter the production sitemap without commercial inventory", async () => {
-  const draft = researchGuides.find((guide) => guide.editorialStatus === "research_draft")!;
+  const draft = researchGuides.find(
+    (guide) => guide.editorialStatus === "research_draft",
+  )!;
   const reviewed = { ...draft, editorialStatus: "reviewed" as const };
   const staticPaths = [draft, reviewed]
     .filter(isReviewedResearchGuide)

@@ -86,15 +86,8 @@
         "featured": true,
         "isSample": false,
         "gifting": {
-          "occasions": [
-            "ramadan",
-            "eid"
-          ],
-          "recipients": [
-            "for-him",
-            "parents",
-            "hosts"
-          ],
+          "occasions": ["ramadan", "eid"],
+          "recipients": ["for-him", "parents", "hosts"],
           "productType": "oud",
           "sizeRequired": false,
           "giftPackagingIncluded": false
@@ -250,15 +243,8 @@
         "featured": true,
         "isSample": false,
         "gifting": {
-          "occasions": [
-            "ramadan",
-            "eid"
-          ],
-          "recipients": [
-            "for-him",
-            "parents",
-            "hosts"
-          ],
+          "occasions": ["ramadan", "eid"],
+          "recipients": ["for-him", "parents", "hosts"],
           "productType": "oud",
           "sizeRequired": false,
           "giftPackagingIncluded": false
