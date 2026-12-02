@@ -1178,6 +1178,16 @@ export function AdminStudio({
                           "مراجعة إعدادات الإطلاق",
                         )}
                       </button>
+                      <Link
+                        className="button outline"
+                        href={`/${locale}/admin/seo`}
+                      >
+                        {text(
+                          locale,
+                          "Search & product readiness",
+                          "جاهزية البحث والمنتجات",
+                        )}
+                      </Link>
                     </div>
                     {overview && overview.counts.samples > 0 && (
                       <p className="preview-note">
