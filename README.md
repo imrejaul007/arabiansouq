@@ -2,7 +2,7 @@
 
 An independent Arabic and English commerce portal for **Al Mutalib** fragrances, **10 Stone** jewellery, **Al Rida** clothing, gifting, and future Arabian brands. The application owns its catalogue, inventory, orders, policies, and administration in PostgreSQL.
 
-- Website: [arabiansouq.vercel.app](https://arabiansouq.vercel.app)
+- Website and SEO canonical: [www.arabiansouq.online](https://www.arabiansouq.online) (the apex `arabiansouq.online` redirects to `www`). The `vercel.app` alias remains a deployment alias, not the canonical.
 - Repository: [imrejaul007/arabiansouq](https://github.com/imrejaul007/arabiansouq)
 - Hosting: the existing **ReZ** Vercel project `arabiansouq`.
 - Database: the dedicated **Arabian SouQ** Neon PostgreSQL 18 project, connected under **Rejaul**, with separate production and development branches.
