@@ -51,10 +51,13 @@ and [the search checklist](docs/SEARCH-CHECKLIST-2026-12-02.md).
 4. **Content:** deduplicate the CMS drafts, 105 static research entries and
    105 bilingual Markdown manuscript pairs. Review facts, sources,
    original examples and Arabic; publish distinct useful guides only.
-5. **Infrastructure:** deploy the latest CI-verified commit to the ReZ Vercel
-   production project after GitHub API throttling clears. At this update the
-   deployment endpoint returned HTTP 429, so deployment of this commit
-   is **not confirmed**. Leave domain and DNS settings untouched.
+5. **Infrastructure:** Vercel's ReZ project `arabiansouq` is not
+   currently listed among Git-linked projects. The production deployment API
+   still returns GitHub HTTP 429 when asked to build a source commit.
+   Connect the **existing** project to `imrejaul007/arabiansouq` in the
+   Vercel project's Git settings, select `main`, and verify the exact
+   commit after a successful build. Do not create a new Vercel project or
+   change domain, DNS, canonical URLs or production secrets as a workaround.
 6. **Release QA:** verify exact deployed commit, HTTPS homepage, robots,
    sitemap, 20+ linked editorial URLs, two product pages, mobile Arabic and
    English variants, metadata, structured data and runtime errors.
@@ -68,3 +71,16 @@ Do not fill missing inventory with fictional stock, invent seller or
 delivery policies, publish draft articles automatically, or treat generated
 concept artwork as photography of a specific real SKU. Do not disclose
 production credentials in Git, logs, reports or public metadata.
+
+## Additional content and gift preparation
+
+- Twenty proposed Ramadan combinations were inserted as bilingual **DRAFT**
+  sample products with disabled zero-stock variants. They are editable in
+  the owner studio, but they are not offers and cannot enter the sitemap.
+- The owner-only `/en/admin/seo` and `/ar/admin/seo` pages report live product,
+  photo, stock, policy and editorial readiness checks. A zero-priced sample
+  is labelled as awaiting approval instead of appearing free.
+- All 105 structured research slugs are also present as CMS **draft** guides.
+  Publishing a CMS guide that duplicates an already-reviewed research URL
+  is now rejected; the editorial strategy must choose one canonical page
+  rather than publishing both versions.
