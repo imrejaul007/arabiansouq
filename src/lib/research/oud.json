@@ -14,7 +14,7 @@
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": [],
+    "relatedProducts": ["zura-yaumi"],
     "relatedGuides": [
       "select-oud-for-majlis",
       "heating-oud-safely-at-home",
@@ -208,7 +208,7 @@
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": [],
+    "relatedProducts": ["seyufi-salla-naqwah"],
     "relatedGuides": [
       "reading-oud-grades",
       "oud-wood-gift-packaging",
@@ -402,7 +402,7 @@
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": [],
+    "relatedProducts": ["zura-yaumi", "seyufi-salla-naqwah"],
     "relatedGuides": [
       "oud-packs-12g-60g-250g",
       "oud-origin-claims-assam-cambodia",
@@ -596,7 +596,7 @@
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": [],
+    "relatedProducts": ["seyufi-salla-naqwah"],
     "relatedGuides": [
       "beginner-oud-buying",
       "sustainable-agarwood-questions",
@@ -790,7 +790,7 @@
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": [],
+    "relatedProducts": ["zura-yaumi", "seyufi-salla-naqwah"],
     "relatedGuides": [
       "heating-oud-safely-at-home",
       "store-oud-chips",

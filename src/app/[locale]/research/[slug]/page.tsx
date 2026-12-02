@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
+import { getStoreProduct } from "@/lib/store-catalog";
 import {
   getResearchGuide,
   getResearchGroup,
@@ -46,6 +47,18 @@ export default async function ResearchArticlePage({ params }: Props) {
     const item = getResearchGuide(handle);
     return item ? [item] : [];
   });
+  const linkedProducts = (
+    await Promise.all(
+      guide.relatedProducts.map(async (productSlug) => {
+        try {
+          return await getStoreProduct(productSlug, locale);
+        } catch {
+          // Nonessential cross-links must not take an independent guide offline.
+          return null;
+        }
+      }),
+    )
+  ).filter((product) => product !== null && !product.sample);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -129,6 +142,39 @@ export default async function ResearchArticlePage({ params }: Props) {
           ))}
         </ul>
       </section>
+      {linkedProducts.length > 0 && (
+        <aside
+          className="prose-card"
+          aria-labelledby="research-related-products"
+        >
+          <h2 id="research-related-products">
+            {text(
+              locale,
+              "Relevant oud products",
+              "منتجات العود ذات الصلة",
+            )}
+          </h2>
+          <p>
+            {text(
+              locale,
+              "Check exact size and stock before planning a gift. A product link is not a promise of availability.",
+              "تحقق من الوزن والمخزون الفعلي قبل التخطيط للهدية. وجود رابط للمنتج لا يضمن توفره.",
+            )}
+          </p>
+          <ul>
+            {linkedProducts.map((product) => (
+              <li key={product.id}>
+                <Link
+                  className="text-link"
+                  href={`/${locale}/products/${product.slug}`}
+                >
+                  {product.name[locale]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
       <aside className="prose-card" aria-labelledby="research-related">
         <h2 id="research-related">
           {text(locale, "Read related guides", "اقرأ أدلة ذات صلة")}

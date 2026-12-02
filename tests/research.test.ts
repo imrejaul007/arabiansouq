@@ -153,3 +153,19 @@ test("second ten researched Ramadan and oud guides meet bilingual depth requirem
     assert.ok(arabic.trim().split(/\s+/).length >= 700, slug);
   }
 });
+
+
+test("verified oud buying guides link only first-party source products", () => {
+  const expected = ["zura-yaumi", "seyufi-salla-naqwah"];
+  const reviewedOud = getReviewedResearchGuides().filter(
+    (guide) => guide.topic === "oud",
+  );
+  assert.equal(reviewedOud.length, 5);
+  for (const guide of reviewedOud) {
+    assert.ok(guide.relatedProducts.length > 0, guide.slug);
+    assert.ok(
+      guide.relatedProducts.every((slug) => expected.includes(slug)),
+      guide.slug,
+    );
+  }
+});
