@@ -53,8 +53,8 @@ export function inspectProductSeo(row: ProductRow): ProductSeoGap {
 }
 
 export async function getOwnerSeoReadiness() {
-  const [counts, products, infoSlugs, commercialIndexReady, cmsDrafts] = await Promise.all(
-    [
+  const [counts, products, infoSlugs, commercialIndexReady, cmsDrafts] =
+    await Promise.all([
       query<{
         samples: number;
         draftProducts: number;
@@ -89,8 +89,7 @@ export async function getOwnerSeoReadiness() {
       query<{ slug: string }>(
         "SELECT slug FROM editorial_entries WHERE kind='guide' AND status='draft'",
       ),
-    ],
-  );
+    ]);
   const existingPages = new Set(infoSlugs);
   const researchSlugs = new Set(researchGuides.map((guide) => guide.slug));
   return {
