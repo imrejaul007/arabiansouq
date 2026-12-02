@@ -1,0 +1,336 @@
+{
+  "batch": "merchant-catalogue-batch-01-2026-12-02",
+  "status": "PUBLISHED_OUT_OF_STOCK",
+  "currency": "AED",
+  "items": [
+    {
+      "sourceUrl": "https://ae.almutalib.com/products/zura-yaumi",
+      "sourceVendor": "Al Mutalib",
+      "sourcePriceCheckedOn": "2026-12-02",
+      "priceApproval": "PENDING_FINAL_CONFIRMATION",
+      "stockVerified": false,
+      "readyForCheckout": false,
+      "imageProvenance": "Previously uploaded source product image in the existing Arabian SouQ Vercel Blob store",
+      "payload": {
+        "slug": "zura-yaumi",
+        "name": {
+          "en": "Zura Yaumi",
+          "ar": "زورا يومي"
+        },
+        "description": {
+          "en": "Zura Yaumi is an Al Mutalib oud-wood selection offered in four exact net weights. Choose a 12 g discovery portion or larger 60 g, 120 g and 250 g packs for use with a suitable oud burner. Compare the cut, actual batch and fragrance character before purchasing or choosing it as a Ramadan or Eid gift.",
+          "ar": "زورا يومي من اختيارات خشب العود لدى المطالب، ويُعرض بأربعة أوزان صافية: ١٢ و٦٠ و١٢٠ و٢٥٠ غراماً. اختر الكمية المناسبة للتبخير في مبخرة ملائمة، وراجع تفاصيل الدفعة وطابع الرائحة قبل الشراء أو تقديمه هدية في رمضان أو العيد."
+        },
+        "story": {
+          "en": "Product details and size prices were checked against Al Mutalib's published UAE listing on 2 December 2026. Its supplier description is not independent certification of age, origin or fragrance performance. Arabian SouQ will accept orders only after real stock, final selling price, packaging and delivery policy have been approved.",
+          "ar": "تمت مطابقة اسم المنتج والأحجام والأسعار المرجعية مع صفحة المطالب الإماراتية بتاريخ ٢ ديسمبر ٢٠٢٦. وصف المورد لا يُعد شهادة مستقلة للعمر أو المنشأ أو ثبات الرائحة. لن تُقبل الطلبات في السوق العربي قبل اعتماد المخزون الفعلي والسعر النهائي والتغليف وسياسة التوصيل."
+        },
+        "brandId": "al-mutalib",
+        "category": "oud",
+        "status": "ACTIVE",
+        "image": "https://knzhju6nfivzifwj.public.blob.vercel-storage.com/products/1eb8c3bb-f57c-42a1-a453-13ec48d51764-NUfiKStT7gq9QOrn5IJWqv4Gl3BuXN.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Oud wood chips for a compatible incense burner",
+              "ar": "قطع خشب عود للتبخير في مبخرة مناسبة"
+            }
+          },
+          {
+            "label": {
+              "en": "Net weight options",
+              "ar": "خيارات الوزن الصافي"
+            },
+            "value": {
+              "en": "12 g · 60 g · 120 g · 250 g",
+              "ar": "١٢ غ · ٦٠ غ · ١٢٠ غ · ٢٥٠ غ"
+            }
+          },
+          {
+            "label": {
+              "en": "Product source",
+              "ar": "مصدر بيانات المنتج"
+            },
+            "value": {
+              "en": "ae.almutalib.com/products/zura-yaumi",
+              "ar": "ae.almutalib.com/products/zura-yaumi"
+            }
+          },
+          {
+            "label": {
+              "en": "Origin information",
+              "ar": "معلومات المنشأ"
+            },
+            "value": {
+              "en": "Assam, India (source-stated; batch evidence pending)",
+              "ar": "آسام، الهند بحسب المصدر، مع انتظار وثائق الدفعة"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Availability is pending a physical stock count; no orders are accepted for this item yet.",
+            "ar": "التوفر مرتبط بجرد المخزون الفعلي، ولا تُقبل طلبات هذا المنتج حالياً."
+          },
+          {
+            "en": "Displayed AED size prices follow the Al Mutalib reference listing and are subject to merchant confirmation.",
+            "ar": "الأسعار المرجعية بالدرهم مستندة إلى متجر المطالب وتخضع لاعتماد التاجر النهائي."
+          }
+        ],
+        "badge": null,
+        "featured": true,
+        "isSample": false,
+        "gifting": {
+          "occasions": [
+            "ramadan",
+            "eid"
+          ],
+          "recipients": [
+            "for-him",
+            "parents",
+            "hosts"
+          ],
+          "productType": "oud",
+          "sizeRequired": false,
+          "giftPackagingIncluded": false
+        },
+        "variants": [
+          {
+            "sku": "ASQ-AM-ZY-12G",
+            "label": {
+              "en": "12 g",
+              "ar": "12 غ"
+            },
+            "priceMinor": 12500,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 12
+            }
+          },
+          {
+            "sku": "ASQ-AM-ZY-60G",
+            "label": {
+              "en": "60 g",
+              "ar": "60 غ"
+            },
+            "priceMinor": 50000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 60
+            }
+          },
+          {
+            "sku": "ASQ-AM-ZY-120G",
+            "label": {
+              "en": "120 g",
+              "ar": "120 غ"
+            },
+            "priceMinor": 90000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 120
+            }
+          },
+          {
+            "sku": "ASQ-AM-ZY-250G",
+            "label": {
+              "en": "250 g",
+              "ar": "250 غ"
+            },
+            "priceMinor": 165000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 250
+            }
+          }
+        ]
+      }
+    },
+    {
+      "sourceUrl": "https://ae.almutalib.com/products/seyufi-salla-naqwah",
+      "sourceVendor": "Al Mutalib",
+      "sourcePriceCheckedOn": "2026-12-02",
+      "priceApproval": "PENDING_FINAL_CONFIRMATION",
+      "stockVerified": false,
+      "readyForCheckout": false,
+      "imageProvenance": "Previously uploaded source product image in the existing Arabian SouQ Vercel Blob store",
+      "payload": {
+        "slug": "seyufi-salla-naqwah",
+        "name": {
+          "en": "Seyufi Salla Naqwah",
+          "ar": "سيوفي سلا نقوة"
+        },
+        "description": {
+          "en": "Seyufi Salla Naqwah is a named Al Mutalib oud-wood selection, described on the source listing with a warm, saffron-like aromatic character. Available reference pack sizes are 12 g, 60 g, 120 g and 250 g. Select by actual net weight and confirm the batch characteristics rather than relying on grade words alone.",
+          "ar": "سيوفي سلا نقوة من اختيارات خشب العود المعروضة لدى المطالب. يصفه المتجر المصدر بطابع عطري دافئ يميل إلى الزعفران. الأحجام المرجعية هي ١٢ و٦٠ و١٢٠ و٢٥٠ غراماً. تُختار الكمية وفق الوزن الصافي ومواصفات الدفعة، وليس حسب مسمى الدرجة وحده."
+        },
+        "story": {
+          "en": "Product details and size prices were checked against Al Mutalib's published UAE listing on 2 December 2026. Its supplier description is not independent certification of age, origin or fragrance performance. Arabian SouQ will accept orders only after real stock, final selling price, packaging and delivery policy have been approved.",
+          "ar": "تمت مطابقة اسم المنتج والأحجام والأسعار المرجعية مع صفحة المطالب الإماراتية بتاريخ ٢ ديسمبر ٢٠٢٦. وصف المورد لا يُعد شهادة مستقلة للعمر أو المنشأ أو ثبات الرائحة. لن تُقبل الطلبات في السوق العربي قبل اعتماد المخزون الفعلي والسعر النهائي والتغليف وسياسة التوصيل."
+        },
+        "brandId": "al-mutalib",
+        "category": "oud",
+        "status": "ACTIVE",
+        "image": "https://knzhju6nfivzifwj.public.blob.vercel-storage.com/products/dc2b5259-7e46-446d-b445-f1340a72501b-lCoPw7iVKQdFFiUxdz8bD8aTd1oGwh.webp",
+        "gallery": [],
+        "specs": [
+          {
+            "label": {
+              "en": "Product format",
+              "ar": "صيغة المنتج"
+            },
+            "value": {
+              "en": "Oud wood chips for a compatible incense burner",
+              "ar": "قطع خشب عود للتبخير في مبخرة مناسبة"
+            }
+          },
+          {
+            "label": {
+              "en": "Net weight options",
+              "ar": "خيارات الوزن الصافي"
+            },
+            "value": {
+              "en": "12 g · 60 g · 120 g · 250 g",
+              "ar": "١٢ غ · ٦٠ غ · ١٢٠ غ · ٢٥٠ غ"
+            }
+          },
+          {
+            "label": {
+              "en": "Product source",
+              "ar": "مصدر بيانات المنتج"
+            },
+            "value": {
+              "en": "ae.almutalib.com/products/seyufi-salla-naqwah",
+              "ar": "ae.almutalib.com/products/seyufi-salla-naqwah"
+            }
+          },
+          {
+            "label": {
+              "en": "Origin information",
+              "ar": "معلومات المنشأ"
+            },
+            "value": {
+              "en": "Batch origin documentation pending",
+              "ar": "وثائق منشأ الدفعة قيد المراجعة"
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Availability is pending a physical stock count; no orders are accepted for this item yet.",
+            "ar": "التوفر مرتبط بجرد المخزون الفعلي، ولا تُقبل طلبات هذا المنتج حالياً."
+          },
+          {
+            "en": "Displayed AED size prices follow the Al Mutalib reference listing and are subject to merchant confirmation.",
+            "ar": "الأسعار المرجعية بالدرهم مستندة إلى متجر المطالب وتخضع لاعتماد التاجر النهائي."
+          }
+        ],
+        "badge": null,
+        "featured": true,
+        "isSample": false,
+        "gifting": {
+          "occasions": [
+            "ramadan",
+            "eid"
+          ],
+          "recipients": [
+            "for-him",
+            "parents",
+            "hosts"
+          ],
+          "productType": "oud",
+          "sizeRequired": false,
+          "giftPackagingIncluded": false
+        },
+        "variants": [
+          {
+            "sku": "ASQ-AM-SSN-12G",
+            "label": {
+              "en": "12 g",
+              "ar": "12 غ"
+            },
+            "priceMinor": 20000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 12
+            }
+          },
+          {
+            "sku": "ASQ-AM-SSN-60G",
+            "label": {
+              "en": "60 g",
+              "ar": "60 غ"
+            },
+            "priceMinor": 90000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 60
+            }
+          },
+          {
+            "sku": "ASQ-AM-SSN-120G",
+            "label": {
+              "en": "120 g",
+              "ar": "120 غ"
+            },
+            "priceMinor": 150000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 120
+            }
+          },
+          {
+            "sku": "ASQ-AM-SSN-250G",
+            "label": {
+              "en": "250 g",
+              "ar": "250 غ"
+            },
+            "priceMinor": 250000,
+            "stockOnHand": 0,
+            "active": true,
+            "soldIndividually": true,
+            "inventoryMode": "standalone",
+            "components": [],
+            "attributes": {
+              "weightG": 250
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "notice": "Only first-party Al Mutalib source listings with matched photographs were promoted. Zero stock and disabled checkout are deliberate until real merchant approval; all other demo and other-vendor items stay unchanged."
+}
