@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 1,
+  "created": "2026-12-02",
+  "purpose": "Twenty non-purchasable, non-indexable preview gift sets for merchant selection and pricing",
+  "status": "DRAFT_SAMPLE_NOT_FOR_SALE",
+  "rights": "Concept illustration only, not physical SKU photography",
+  "records": [
+    {
+      "idx": 1,
+      "slug": "concept-ramadan-four-dehn-al-oud-discovery",
+      "title": {
+        "en": "Four Dehn al Oud Discovery Gift Set",
+        "ar": "طقم اكتشاف أربعة أنواع من دهن العود"
+      },
+      "proposedContents": {
+        "en": "Four individually identified dehn al oud oils, subject to verified formulation and volume",
+        "ar": "أربعة زيوت دهن عود مختلفة، مع توثيق التركيبة والحجم لكل عبوة"
+      },
+      "recipients": [
+        "for-him",
+        "parents"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 2,
+      "slug": "concept-ramadan-four-oud-wood-selection",
+      "title": {
+        "en": "Four Oud Wood Selection Gift Set",
+        "ar": "طقم مختارات من أربعة أنواع من خشب العود"
+      },
+      "proposedContents": {
+        "en": "Four distinct oud-wood selections with documented weight and origin where verified",
+        "ar": "أربعة أصناف مختلفة من خشب العود مع وزن كل صنف والمنشأ إذا ثبت"
+      },
+      "recipients": [
+        "for-him",
+        "parents",
+        "hosts"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 3,
+      "slug": "concept-ramadan-oud-wood-and-dehn-al-oud",
+      "title": {
+        "en": "Oud Wood and Dehn al Oud Gift Set",
+        "ar": "طقم خشب العود ودهن العود"
+      },
+      "proposedContents": {
+        "en": "Oud chips and a separate dehn al oud oil with individually approved specifications",
+        "ar": "قطع خشب عود وعبوة دهن عود منفصلة بمواصفات معتمدة لكل منهما"
+      },
+      "recipients": [
+        "for-him",
+        "parents",
+        "hosts"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 4,
+      "slug": "concept-ramadan-abaya-and-attar",
+      "title": {
+        "en": "Abaya and Attar Gift Set",
+        "ar": "طقم عباية وعطر زيتي"
+      },
+      "proposedContents": {
+        "en": "A size-selected Al Rida abaya and a skin-appropriate finished Al Mutalib attar",
+        "ar": "عباية من الرضا بمقاس محدد وعطر زيتي جاهز للاستخدام من المطالب"
+      },
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 5,
+      "slug": "concept-ramadan-abaya-and-wearable-fragrance-oil",
+      "title": {
+        "en": "Abaya and Wearable Fragrance Oil Set",
+        "ar": "طقم عباية وزيت عطري جاهز للاستخدام"
+      },
+      "proposedContents": {
+        "en": "A verified-size Al Rida abaya and a finished wearable fragrance oil, not a raw concentrate",
+        "ar": "عباية من الرضا بمقاس معتمد وزيت عطري نهائي مخصص للتعطر وليس زيتاً خاماً مركزاً"
+      },
+      "recipients": [
+        "for-her"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 6,
+      "slug": "concept-ramadan-abaya-and-perfume",
+      "title": {
+        "en": "Abaya and Perfume Gift Set",
+        "ar": "طقم عباية وعطر بخاخ"
+      },
+      "proposedContents": {
+        "en": "An Al Rida abaya in the recipient's chosen size and a finished Al Mutalib perfume",
+        "ar": "عباية من الرضا بمقاس مناسب للمستلمة وعطر بخاخ نهائي من المطالب"
+      },
+      "recipients": [
+        "for-her"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 7,
+      "slug": "concept-ramadan-abaya-jewellery-and-perfume",
+      "title": {
+        "en": "Abaya, Jewellery and Perfume Gift Set",
+        "ar": "طقم عباية ومجوهرات وعطر"
+      },
+      "proposedContents": {
+        "en": "An Al Rida abaya, one specified 10 Stone jewellery item and finished perfume",
+        "ar": "عباية من الرضا وقطعة مجوهرات محددة من 10 ستون وعطر نهائي"
+      },
+      "recipients": [
+        "for-her"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 8,
+      "slug": "concept-ramadan-jalabiya-and-attar",
+      "title": {
+        "en": "Jalabiya and Attar Gift Set",
+        "ar": "طقم جلابية وعطر زيتي"
+      },
+      "proposedContents": {
+        "en": "An Al Rida jalabiya selected by measurements and an Al Mutalib finished attar",
+        "ar": "جلابية من الرضا بمقاسات معروفة وعطر زيتي نهائي من المطالب"
+      },
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 9,
+      "slug": "concept-ramadan-jalabiya-and-necklace",
+      "title": {
+        "en": "Jalabiya and Necklace Gift Set",
+        "ar": "طقم جلابية وقلادة"
+      },
+      "proposedContents": {
+        "en": "A measured Al Rida jalabiya with a 10 Stone necklace of specified material and length",
+        "ar": "جلابية من الرضا بقياسات محددة وقلادة من 10 ستون بخامة وطول معلومين"
+      },
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 10,
+      "slug": "concept-ramadan-jewellery-and-attar",
+      "title": {
+        "en": "Jewellery and Attar Gift Set",
+        "ar": "طقم مجوهرات وعطر زيتي"
+      },
+      "proposedContents": {
+        "en": "A selected 10 Stone jewellery piece and wearable Al Mutalib attar in protective packaging",
+        "ar": "قطعة مجوهرات مختارة من 10 ستون وعطر زيتي مناسب للاستخدام من المطالب بتغليف واقٍ"
+      },
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 11,
+      "slug": "concept-ramadan-oud-and-bakhoor-hospitality",
+      "title": {
+        "en": "Oud and Bakhoor Hospitality Set",
+        "ar": "طقم العود والبخور للضيافة"
+      },
+      "proposedContents": {
+        "en": "Identified oud wood chips and clearly specified bakhoor for a household that uses incense",
+        "ar": "قطع عود معروفة وبخور موضح التركيب للاستخدام المنزلي عند ملاءمته"
+      },
+      "recipients": [
+        "hosts",
+        "parents"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 12,
+      "slug": "concept-ramadan-oud-wood-and-burner",
+      "title": {
+        "en": "Oud Wood and Burner Gift Set",
+        "ar": "طقم خشب العود والمبخرة"
+      },
+      "proposedContents": {
+        "en": "Measured oud wood and a compatible burner with separately verified safety instructions",
+        "ar": "خشب عود بوزن محدد ومبخرة مناسبة مع تعليمات استخدام وسلامة معتمدة"
+      },
+      "recipients": [
+        "hosts",
+        "for-him"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 13,
+      "slug": "concept-ramadan-dehn-al-oud-and-tasbih",
+      "title": {
+        "en": "Dehn al Oud and Tasbih Gift Set",
+        "ar": "طقم دهن العود والمسبحة"
+      },
+      "proposedContents": {
+        "en": "One specified dehn al oud oil and a tasbih with verified bead count and material",
+        "ar": "عبوة دهن عود محددة ومسبحة بعدد خرز وخامة موثقين"
+      },
+      "recipients": [
+        "for-him",
+        "parents"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 14,
+      "slug": "concept-ramadan-three-attar-discovery",
+      "title": {
+        "en": "Three Attar Discovery Gift Set",
+        "ar": "طقم اكتشاف ثلاثة عطور زيتية"
+      },
+      "proposedContents": {
+        "en": "Three distinct finished attars with verified profiles, volumes and skin-use suitability",
+        "ar": "ثلاثة عطور زيتية نهائية مختلفة مع تحديد الروائح والأحجام وملاءمة الاستخدام"
+      },
+      "recipients": [
+        "for-her",
+        "for-him",
+        "parents"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 15,
+      "slug": "concept-ramadan-attar-and-tasbih",
+      "title": {
+        "en": "Attar and Tasbih Gift Set",
+        "ar": "طقم عطر زيتي ومسبحة"
+      },
+      "proposedContents": {
+        "en": "A finished wearable attar and a tasbih with stated material and bead count",
+        "ar": "عطر زيتي نهائي للتعطر ومسبحة موضحة الخامة وعدد الخرز"
+      },
+      "recipients": [
+        "for-him",
+        "parents"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 16,
+      "slug": "concept-ramadan-two-perfume-pair",
+      "title": {
+        "en": "Two Perfumes Gift Set",
+        "ar": "طقم هدية من عطرين"
+      },
+      "proposedContents": {
+        "en": "Two finished perfumes, individually named and sized for separate recipients or personal use",
+        "ar": "عطران نهائيان باسم وحجم معروفين لكل عبوة للاستخدام الشخصي أو الإهداء"
+      },
+      "recipients": [
+        "for-her",
+        "for-him"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 17,
+      "slug": "concept-ramadan-bracelet-and-perfume",
+      "title": {
+        "en": "Bracelet and Perfume Gift Set",
+        "ar": "طقم سوار وعطر"
+      },
+      "proposedContents": {
+        "en": "A size-appropriate 10 Stone bracelet with a finished Al Mutalib perfume",
+        "ar": "سوار من 10 ستون بمقاس مناسب وعطر بخاخ نهائي من المطالب"
+      },
+      "recipients": [
+        "for-her"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 18,
+      "slug": "concept-ramadan-mother-daughter-coordinated-garments",
+      "title": {
+        "en": "Mother and Daughter Coordinated Gift Set",
+        "ar": "طقم ملابس متناسقة للأم والبنت"
+      },
+      "proposedContents": {
+        "en": "Two independently measured Al Rida garments, with accessories only when selected and verified",
+        "ar": "قطعتا ملابس من الرضا بمقاس مستقل لكل شخص وإكسسوارات اختيارية بعد اعتمادها"
+      },
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "sizeRequired": true,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 19,
+      "slug": "concept-ramadan-corporate-attar-favours",
+      "title": {
+        "en": "Corporate Attar Gift Favours",
+        "ar": "توزيعات عطور زيتية للشركات"
+      },
+      "proposedContents": {
+        "en": "Individually labelled finished attars with an approved optional corporate sleeve",
+        "ar": "عبوات عطور زيتية نهائية بملصقات منفصلة وتغليف مؤسسي اختياري بعد الاعتماد"
+      },
+      "recipients": [
+        "corporate"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    },
+    {
+      "idx": 20,
+      "slug": "concept-ramadan-corporate-mixed-appreciation",
+      "title": {
+        "en": "Corporate Mixed Appreciation Gift Set",
+        "ar": "طقم هدايا تقدير متنوع للشركات"
+      },
+      "proposedContents": {
+        "en": "A defined mix of verified gift items with optional recipient labelling and approved packaging",
+        "ar": "مجموعة محددة من هدايا موثقة مع ملصقات للمستلمين وتغليف معتمد عند توفره"
+      },
+      "recipients": [
+        "corporate"
+      ],
+      "sizeRequired": false,
+      "status": "DRAFT",
+      "isSample": true,
+      "stock": 0,
+      "priceMinor": 0,
+      "image": "/images/gifting.webp",
+      "merchantApprovalRequired": true
+    }
+  ]
+}
