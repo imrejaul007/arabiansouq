@@ -151,6 +151,13 @@ export default async function SeoReadinessPage({
           </p>
           <p>
             {t(
+              "CMS drafts duplicating research slugs:",
+              "مسودات المقالات ذات الموضوعات المتكررة:",
+            )}{" "}
+            {report.review.duplicateCmsDrafts}
+          </p>
+          <p>
+            {t(
               "Deduplicate article topics and review sources and UAE Arabic before changing any publication status.",
               "راجع التكرار والمصادر والصياغة الإماراتية قبل تعديل حالة أي مقال.",
             )}
