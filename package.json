@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "next build --webpack",
+    "build": "node scripts/generate-gift-concepts.mjs && next build --webpack",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test.mjs",
@@ -16,7 +16,8 @@
     "verify": "npm test && npm run typecheck",
     "db:seed:editorial": "node --conditions=react-server --import tsx scripts/seed-editorial.ts",
     "content:audit": "node scripts/audit-ramadan-content.mjs",
-    "seo:smoke": "node scripts/audit-public-seo.mjs"
+    "seo:smoke": "node scripts/audit-public-seo.mjs",
+    "images:gift-concepts": "node scripts/generate-gift-concepts.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",
