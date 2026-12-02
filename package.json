@@ -14,7 +14,8 @@
     "db:migrate": "node --conditions=react-server --import tsx scripts/migrate.ts",
     "db:seed": "node --conditions=react-server --import tsx scripts/seed.ts",
     "verify": "npm test && npm run typecheck",
-    "db:seed:editorial": "node --conditions=react-server --import tsx scripts/seed-editorial.ts"
+    "db:seed:editorial": "node --conditions=react-server --import tsx scripts/seed-editorial.ts",
+    "content:audit": "node scripts/audit-ramadan-content.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

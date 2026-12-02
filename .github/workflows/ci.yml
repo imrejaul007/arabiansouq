@@ -60,6 +60,9 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      - name: Audit bilingual Ramadan content pairs
+        run: npm run content:audit
+
       - name: Generate route types
         run: npm exec -- next typegen
 
