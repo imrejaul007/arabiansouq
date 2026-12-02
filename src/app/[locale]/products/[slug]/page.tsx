@@ -1,15 +1,17 @@
+import { BuyingGuides } from "@/components/buying-guides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { cache } from "react";
 import {
   categories,
+  formatPrice,
   isLocale,
   localize,
   type Locale,
   type Product,
 } from "@/lib/catalog";
-import { checkoutConfiguration } from "@/lib/commerce/settings";
+import { checkoutDetails } from "@/lib/commerce/settings";
 import { getStoreBrand } from "@/lib/brands";
 import { getCatalog, getStoreProduct } from "@/lib/store-catalog";
 import { ProductDetail } from "@/components/product-detail";
@@ -121,9 +123,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
   )
     redirect(`/${locale}${productPath(product)}`);
   const variant = selectedProductVariant(product, requestedVariant);
-  const [brand, candidates] = await Promise.all([
+  const [brand, candidates, checkout] = await Promise.all([
     getStoreBrand(product.brand),
     getCatalog(locale, 5, `product_type:${product.category}`).catch(() => []),
+    product.sample ? null : checkoutDetails(),
   ]);
   const category = categories.find((item) => item.id === product.category)!;
   const canonical = productUrl(product, locale);
@@ -132,6 +135,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
       (item) => item.id !== product.id && item.category === product.category,
     )
     .slice(0, 4);
+
+  const shippingZones = checkout?.configuration.checkoutEnabled
+    ? checkout.settings?.shippingZones
+    : undefined;
+  const countryNames = new Intl.DisplayNames([locale], { type: "region" });
 
   const breadcrumbs = {
     "@context": "https://schema.org",
@@ -164,6 +172,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
     getSiteUrl(),
     variant?.id,
     brand?.name,
+    checkout?.settings?.taxShipping &&
+      checkout.settings.taxRateBps > 0 &&
+      !checkout.settings.pricesIncludeTax
+      ? []
+      : shippingZones,
   );
 
   return (
@@ -187,6 +200,46 @@ export default async function ProductPage({ params, searchParams }: Props) {
           locale={locale}
           selectedVariantId={variant?.id}
         />
+        {!!shippingZones?.length && (
+          <aside className="prose-card" aria-labelledby="product-delivery">
+            <h2 id="product-delivery">
+              {text(
+                locale,
+                "Delivery destinations and fees",
+                "وجهات التوصيل والرسوم",
+              )}
+            </h2>
+            <ul>
+              {shippingZones.map((zone) => (
+                <li key={zone.country}>
+                  {countryNames.of(zone.country)} ·{" "}
+                  {formatPrice(zone.feeMinor / 100, locale)}
+                </li>
+              ))}
+            </ul>
+            <p>
+              {text(
+                locale,
+                "Checkout shows the final total with any applicable tax.",
+                "يظهر المبلغ النهائي مع أي ضريبة مطبقة عند إتمام الطلب.",
+              )}
+            </p>
+            <Link href={`/${locale}/delivery`}>
+              {text(locale, "Delivery terms", "شروط التوصيل")}
+            </Link>
+            {" · "}
+            <Link href={`/${locale}/returns`}>
+              {text(locale, "Returns policy", "سياسة الإرجاع")}
+            </Link>
+          </aside>
+        )}
+        {!product.sample && (
+          <BuyingGuides
+            category={product.category}
+            locale={locale}
+            productSlug={product.slug}
+          />
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbs) }}
@@ -194,7 +247,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         {launchReady() &&
           productSchema &&
           !product.sample &&
-          (await checkoutConfiguration()).checkoutEnabled && (
+          checkout?.configuration.checkoutEnabled && (
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}

@@ -1,3 +1,4 @@
+import { BuyingGuides } from "@/components/buying-guides";
 import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { categories, isLocale, localize } from "@/lib/catalog";
@@ -57,6 +58,7 @@ export default async function Collection({ params, searchParams }: Props) {
         pageInfo={result.pageInfo}
         fixedCategory={category}
       />
+      <BuyingGuides category={c.id} locale={locale} />
     </section>
   );
 }

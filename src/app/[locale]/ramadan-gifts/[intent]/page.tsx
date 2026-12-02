@@ -1,6 +1,6 @@
 import { cache } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isLocale, localize, type Locale } from "@/lib/catalog";
 import { getPublishedLanding } from "@/lib/editorial-store";
 import { landingGiftRecipient } from "@/lib/gifting";
@@ -53,11 +53,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
       { image: page.image, includeLanguageAlternates: !continued },
     ),
     robots: {
-      index:
-        ready &&
-        result.products.length > 0 &&
-        !result.cursorReset &&
-        Object.keys(search).every((key) => key === "after"),
+      index: ready && result.products.length > 0 && !result.cursorReset,
       follow: launchReady(),
     },
   };
@@ -75,7 +71,8 @@ export default async function RamadanCollection({
   const data = await readCollection(locale, intent, after);
   if (!data) notFound();
   const { page, result } = data;
-  const continued = !!after && !result.cursorReset;
+  if (result.cursorReset) redirect(`/${locale}${page.path}`);
+  const continued = !!after;
   return (
     <section className="container page-section">
       <nav

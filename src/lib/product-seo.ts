@@ -62,6 +62,7 @@ export function productStructuredData(
   base: string,
   variantId?: string,
   brandName?: Localized,
+  shippingZones: readonly { country: string; feeMinor: number }[] = [],
 ) {
   const variant = selectedProductVariant(product, variantId);
   if (product.sample || !variant || !validVariant(variant)) return null;
@@ -123,6 +124,22 @@ export function productStructuredData(
         url,
         price: item.price,
         priceCurrency: "AED",
+        ...(shippingZones.length
+          ? {
+              shippingDetails: shippingZones.map((zone) => ({
+                "@type": "OfferShippingDetails",
+                shippingDestination: {
+                  "@type": "DefinedRegion",
+                  addressCountry: zone.country,
+                },
+                shippingRate: {
+                  "@type": "MonetaryAmount",
+                  value: zone.feeMinor / 100,
+                  currency: "AED",
+                },
+              })),
+            }
+          : {}),
         availability: item.available
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",

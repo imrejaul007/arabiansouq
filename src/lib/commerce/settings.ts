@@ -96,20 +96,27 @@ export async function getCommerceSettings(): Promise<CommerceSettings | null> {
     return null;
   }
 }
-export async function checkoutConfiguration() {
+export async function checkoutDetails() {
   const status = getCommerceStatus();
   const settings = await getCommerceSettings();
   const policiesReady =
     status.configured && (await hasPublishedSalesPolicies());
   return {
-    ...status,
-    checkoutEnabled: Boolean(
-      status.checkoutEnabled &&
-      settings?.enabled &&
-      settings.policiesApproved &&
-      policiesReady,
-    ),
-    currency: "AED" as const,
-    countries: settings?.shippingZones.map((zone) => zone.country) || [],
+    configuration: {
+      ...status,
+      checkoutEnabled: Boolean(
+        status.checkoutEnabled &&
+        settings?.enabled &&
+        settings.policiesApproved &&
+        policiesReady,
+      ),
+      currency: "AED" as const,
+      countries: settings?.shippingZones.map((zone) => zone.country) || [],
+    },
+    settings,
   };
+}
+
+export async function checkoutConfiguration() {
+  return (await checkoutDetails()).configuration;
 }

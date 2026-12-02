@@ -32,7 +32,11 @@ export async function generateMetadata({ params, searchParams }: Props) {
     getPublishedLanding("/ramadan-gifts"),
   ]);
   const index =
-    launchReady() && published.length > 0 && Object.keys(search).length === 0;
+    launchReady() &&
+    published.length > 0 &&
+    ["recipient", "type", "budget", "size", "after"].every(
+      (key) => !search[key],
+    );
   return {
     ...pageMetadata(
       locale,

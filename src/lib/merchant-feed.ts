@@ -2,10 +2,7 @@ import "server-only";
 import type { Locale } from "./catalog";
 import { launchReady, getSiteUrl } from "./site";
 import { isStoreIndexable } from "./site-indexing";
-import {
-  checkoutConfiguration,
-  getCommerceSettings,
-} from "./commerce/settings";
+import { checkoutDetails } from "./commerce/settings";
 import { getCatalogPage } from "./store-catalog";
 import {
   buildGoogleFeed,
@@ -15,10 +12,9 @@ import {
 
 export async function getGoogleMerchantFeed(locale: Locale): Promise<string> {
   if (!launchReady()) throw new MerchantFeedUnavailable();
-  const [indexable, checkout, settings] = await Promise.all([
+  const [indexable, { configuration: checkout, settings }] = await Promise.all([
     isStoreIndexable(),
-    checkoutConfiguration(),
-    getCommerceSettings(),
+    checkoutDetails(),
   ]);
   const shipping = settings?.shippingZones.find(
     (zone) => zone.country === "AE",

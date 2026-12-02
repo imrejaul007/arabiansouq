@@ -34,9 +34,13 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     infoSlugs,
     landings,
   );
-  staticPaths.push(
-    ...getReviewedResearchGuides().map((guide) => `/research/${guide.slug}`),
-  );
+  const reviewed = getReviewedResearchGuides();
+  if (reviewed.length > 0) {
+    staticPaths.push(
+      "/research",
+      ...reviewed.map((guide) => `/research/${guide.slug}`),
+    );
+  }
   if (builder?.products.some((product) => !product.sample))
     staticPaths.push("/gift-builder");
   return buildStoreSitemap({

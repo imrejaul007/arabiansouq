@@ -240,6 +240,23 @@ test("product selection, card price, exact SKU schema and social photos agree", 
     schema.offers.url,
     `${base}${productVariantPath(product, "small", "en")}`,
   );
+  assert.equal("shippingDetails" in schema.offers, false);
+  const withShipping = productStructuredData(
+    product,
+    "en",
+    base,
+    "small",
+    undefined,
+    [{ country: "AE", feeMinor: 2250 }],
+  )!;
+  assert.equal(withShipping["@type"], "Product");
+  assert.deepEqual(withShipping.offers?.shippingDetails, [
+    {
+      "@type": "OfferShippingDetails",
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "AE" },
+      shippingRate: { "@type": "MonetaryAmount", value: 22.5, currency: "AED" },
+    },
+  ]);
   assert.equal("gtin" in schema, false);
   assert.equal(
     productStructuredData({ ...product, sample: true }, "en", base),

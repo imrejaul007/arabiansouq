@@ -95,14 +95,19 @@ export async function getPublishedLandingPages(): Promise<
   const pages = await readPublished("landing");
   const checked = await Promise.all(
     pages.map(async (page) => {
-      const { products } = await findRamadanGifts(
-        "en",
-        { recipient: landingGiftRecipient(page.path!) },
-        1,
-        undefined,
-        page.productQuery,
+      const preferences = { recipient: landingGiftRecipient(page.path!) };
+      const results = await Promise.all(
+        (["en", "ar"] as const).map((locale) =>
+          findRamadanGifts(
+            locale,
+            preferences,
+            1,
+            undefined,
+            page.productQuery,
+          ),
+        ),
       );
-      return products.length > 0
+      return results.every((result) => result.products.length > 0)
         ? { path: page.path!, updatedAt: page.updatedAt ?? undefined }
         : null;
     }),

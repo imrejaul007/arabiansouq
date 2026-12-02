@@ -18,7 +18,11 @@ export async function generateMetadata({
   const page = await getBrowsePage(locale, await searchParams);
   return catalogueMetadata(
     locale,
-    text(locale, "The collection", "المجموعة"),
+    text(
+      locale,
+      "Shop Arabian fragrances, oud, fashion and gifts",
+      "تسوّق العطور العربية والعود والأزياء والهدايا",
+    ),
     text(
       locale,
       "Explore Arabian fragrance, fashion, jewellery and meaningful gifts.",
@@ -54,8 +58,8 @@ export default async function Shop({
             ? text(locale, "Find your next favourite.", "اكتشف مفضّلتك القادمة.")
             : text(
                 locale,
-                "Beautiful things. Thoughtfully chosen.",
-                "أشياء جميلة. اختيرت بعناية.",
+                "Shop Arabian fragrances, oud, fashion and gifts",
+                "تسوّق العطور العربية والعود والأزياء والهدايا",
               )}
         </h1>
         <p>

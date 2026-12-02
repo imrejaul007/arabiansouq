@@ -45,7 +45,10 @@ export default async function ResearchArticlePage({ params }: Props) {
   const url = `${base}/${locale}/research/${guide.slug}`;
   const related = guide.relatedGuides.flatMap((handle) => {
     const item = getResearchGuide(handle);
-    return item ? [item] : [];
+    return item &&
+      (isReviewedResearchGuide(item) || !isReviewedResearchGuide(guide))
+      ? [item]
+      : [];
   });
   const linkedProducts = (
     await Promise.all(
@@ -148,13 +151,13 @@ export default async function ResearchArticlePage({ params }: Props) {
           aria-labelledby="research-related-products"
         >
           <h2 id="research-related-products">
-            {text(locale, "Relevant oud products", "منتجات العود ذات الصلة")}
+            {text(locale, "Related products", "المنتجات ذات الصلة")}
           </h2>
           <p>
             {text(
               locale,
-              "Check exact size and stock before planning a gift. A product link is not a promise of availability.",
-              "تحقق من الوزن والمخزون الفعلي قبل التخطيط للهدية. وجود رابط للمنتج لا يضمن توفره.",
+              "Check the product page for available sizes and current stock.",
+              "راجع صفحة المنتج لمعرفة الأحجام المتاحة والمخزون الحالي.",
             )}
           </p>
           <ul>

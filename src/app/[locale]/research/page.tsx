@@ -5,9 +5,9 @@ import { isLocale } from "@/lib/catalog";
 import {
   getResearchGroup,
   researchGroups,
-  researchGuides,
+  getReviewedResearchGuides,
 } from "@/lib/research-library";
-import { pageMetadata, text } from "@/lib/site";
+import { launchReady, pageMetadata, text } from "@/lib/site";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -16,8 +16,8 @@ type Props = {
 
 const PAGE_SIZE = 12;
 
-export async function generateMetadata({ params }: Props) {
-  const { locale } = await params;
+export async function generateMetadata({ params, searchParams }: Props) {
+  const [{ locale }, query] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) return {};
   return {
     ...pageMetadata(
@@ -30,7 +30,14 @@ export async function generateMetadata({ params }: Props) {
       ),
       "/research",
     ),
-    robots: { index: false, follow: true },
+    robots: {
+      index:
+        launchReady() &&
+        !query.topic &&
+        !query.page &&
+        getReviewedResearchGuides().length > 0,
+      follow: launchReady(),
+    },
   };
 }
 
@@ -43,6 +50,7 @@ export default async function ResearchLibraryPage({
 
   const group = getResearchGroup(query.topic || "");
   const selected = group?.id || "all";
+  const researchGuides = getReviewedResearchGuides();
   const filtered =
     selected === "all"
       ? researchGuides
@@ -55,7 +63,10 @@ export default async function ResearchLibraryPage({
       : 1;
   const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const hrefFor = (topic: string, number: number) =>
-    `/${locale}/research?topic=${encodeURIComponent(topic)}&page=${number}`;
+    `/${locale}/research` +
+    (topic === "all" && number === 1
+      ? ""
+      : `?topic=${encodeURIComponent(topic)}&page=${number}`);
 
   return (
     <section className="container page-section">
@@ -73,8 +84,8 @@ export default async function ResearchLibraryPage({
         <p>
           {text(
             locale,
-            "105 source-linked, bilingual guides. These are prelaunch editorial drafts for review, not claims that products are stocked, approved or available to order.",
-            "١٠٥ أدلة بحثية بالعربية والإنجليزية، وهي مسودات تحريرية للمراجعة قبل الإطلاق وليست إثباتاً لتوفر المنتجات أو اعتمادها للبيع.",
+            "Browse reviewed buying guides on oud, fragrances and gifts, with sources and practical checks before you order.",
+            "تصفّح أدلة الشراء المراجعة عن العود والعطور والهدايا، مع المصادر ونصائح عملية قبل الطلب.",
           )}
         </p>
         <p>
@@ -90,11 +101,15 @@ export default async function ResearchLibraryPage({
         <Link href={hrefFor("all", 1)}>
           {text(locale, "All subjects", "جميع الموضوعات")}
         </Link>
-        {researchGroups.map((item) => (
-          <Link key={item.id} href={hrefFor(item.id, 1)}>
-            {item.title[locale]}
-          </Link>
-        ))}
+        {researchGroups
+          .filter((item) =>
+            researchGuides.some((guide) => guide.topic === item.id),
+          )
+          .map((item) => (
+            <Link key={item.id} href={hrefFor(item.id, 1)}>
+              {item.title[locale]}
+            </Link>
+          ))}
       </nav>
       <p className="eyebrow">
         {filtered.length} {text(locale, "guides", "دليلاً")} ·{" "}
