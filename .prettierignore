@@ -15,3 +15,6 @@ data/ramadan-gift-concepts-2027.json
 docs/SEO-AEO-GEO-CONTENT-STRATEGY-2026-12-02.md
 # Historical merchant-editable draft seed; raw source is separately validated.
 data/ramadan-gift-draft-batch-2027.json
+# Generated Ramadan product seed and merchandising reference (data audited at import).
+data/ramadan-gifts-20-concepts.json
+docs/RAMADAN-GIFT-SET-BATCH-20.md
