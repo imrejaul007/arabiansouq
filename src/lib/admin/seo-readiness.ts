@@ -53,7 +53,7 @@ export function inspectProductSeo(row: ProductRow): ProductSeoGap {
 }
 
 export async function getOwnerSeoReadiness() {
-  const [counts, products, infoSlugs, commercialIndexReady] = await Promise.all(
+  const [counts, products, infoSlugs, commercialIndexReady, cmsDrafts] = await Promise.all(
     [
       query<{
         samples: number;
@@ -86,13 +86,20 @@ export async function getOwnerSeoReadiness() {
         ORDER BY p.category,p.slug LIMIT 200`),
       getPublishedInfoSlugs({ strict: true }),
       isStoreIndexable(),
+      query<{ slug: string }>(
+        "SELECT slug FROM editorial_entries WHERE kind='guide' AND status='draft'",
+      ),
     ],
   );
   const existingPages = new Set(infoSlugs);
+  const researchSlugs = new Set(researchGuides.map((guide) => guide.slug));
   return {
     counts: counts.rows[0],
     review: {
       reviewedResearch: getReviewedResearchGuides().length,
+      duplicateCmsDrafts: cmsDrafts.rows.filter((row) =>
+        researchSlugs.has(row.slug),
+      ).length,
       unreviewedResearch:
         researchGuides.length - getReviewedResearchGuides().length,
     },
