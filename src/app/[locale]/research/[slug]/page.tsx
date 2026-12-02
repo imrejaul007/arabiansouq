@@ -5,6 +5,7 @@ import { isLocale, type Product } from "@/lib/catalog";
 import { getStoreProduct } from "@/lib/store-catalog";
 import {
   getResearchGuide,
+  getResearchStructuredData,
   getResearchGroup,
   isReviewedResearchGuide,
 } from "@/lib/research-library";
@@ -62,24 +63,15 @@ export default async function ResearchArticlePage({ params }: Props) {
       }),
     )
   ).filter((p): p is Product => p !== null && !p.sample);
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "@id": `${url}#article`,
-    headline: guide.title[locale],
-    description: guide.excerpt[locale],
-    inLanguage: locale,
-    url,
-    image: new URL(guide.image, base).toString(),
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    publisher: { "@id": `${base}#organization` },
-  };
+  const schema = getResearchStructuredData(guide, locale, base);
   return (
     <article className="container prose-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
-      />
+      {schema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
+        />
+      )}
       <nav
         className="breadcrumbs"
         aria-label={text(locale, "Breadcrumb", "مسار التصفّح")}
@@ -89,6 +81,8 @@ export default async function ResearchArticlePage({ params }: Props) {
         <Link href={`/${locale}/research`}>
           {text(locale, "Research library", "المكتبة البحثية")}
         </Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{guide.title[locale]}</span>
       </nav>
       <header className="page-intro">
         <p className="eyebrow">

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getResearchGuide,
+  getResearchStructuredData,
   getReviewedResearchGuides,
   isReviewedResearchGuide,
   researchGroups,
@@ -169,4 +170,22 @@ test("verified oud buying guides link only first-party source products", () => {
       guide.slug,
     );
   }
+});
+
+test("reviewed research emits citations and breadcrumbs but drafts do not", () => {
+  const base = "https://www.arabiansouq.online";
+  const article = getReviewedResearchGuides()[0];
+  const schema = getResearchStructuredData(article, "ar", base);
+  assert.ok(schema);
+  const graph = schema["@graph"] as Array<Record<string, unknown>>;
+  assert.deepEqual(graph.map((node) => node["@type"]), ["Article", "BreadcrumbList"]);
+  assert.equal(graph[0].headline, article.title.ar);
+  assert.deepEqual(graph[0].citation, article.sources.map((source) => source.url));
+  assert.equal((graph[0].publisher as { "@id": string })["@id"], `${base}#organization`);
+  assert.equal("author" in graph[0], false);
+  const crumbs = graph[1].itemListElement as Array<Record<string, unknown>>;
+  assert.deepEqual(crumbs.map((crumb) => crumb.position), [1, 2, 3]);
+  assert.equal(crumbs[2].name, article.title.ar);
+  const draft = researchGuides.find((entry) => entry.editorialStatus === "research_draft")!;
+  assert.equal(getResearchStructuredData(draft, "en", base), null);
 });

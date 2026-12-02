@@ -1,4 +1,5 @@
 import type { Guide } from "./editorial";
+import type { Locale } from "./i18n";
 import ramadan from "./research/ramadan.json";
 import oud from "./research/oud.json";
 import fragrance from "./research/fragrance.json";
@@ -80,4 +81,41 @@ export function isReviewedResearchGuide(
   article: Pick<ResearchArticle, "editorialStatus">,
 ): boolean {
   return article.editorialStatus === "reviewed";
+}
+
+/** Only reviewed research guides may emit publication structured data. */
+export function getResearchStructuredData(
+  article: ResearchArticle,
+  locale: Locale,
+  base: string,
+) {
+  if (!isReviewedResearchGuide(article)) return null;
+  const url = `${base}/${locale}/research/${encodeURIComponent(article.slug)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: article.title[locale],
+        description: article.excerpt[locale],
+        inLanguage: locale,
+        url,
+        image: new URL(article.image, base).toString(),
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        publisher: { "@id": `${base}#organization` },
+        isPartOf: { "@id": `${base}#website` },
+        citation: article.sources.map((source) => source.url),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: locale === "ar" ? "الرئيسية" : "Home", item: `${base}/${locale}` },
+          { "@type": "ListItem", position: 2, name: locale === "ar" ? "المكتبة البحثية" : "Research library", item: `${base}/${locale}/research` },
+          { "@type": "ListItem", position: 3, name: article.title[locale], item: url },
+        ],
+      },
+    ],
+  };
 }
