@@ -246,6 +246,13 @@ test("sitemap includes only usable live product image URLs and no editorial fall
     "http://images.example/item.jpg",
     "https://images.example/item.webp",
   ];
+  imageProduct.variants = imageProduct.variants.map((variant) => ({
+    ...variant,
+    attributes: {
+      ...variant.attributes,
+      image: "https://catalogue.public.blob.vercel-storage.com/variant.webp",
+    },
+  }));
   const entries = await buildStoreSitemap({
     base,
     enabled: true,
@@ -257,7 +264,7 @@ test("sitemap includes only usable live product image URLs and no editorial fall
     entries.find((entry) => entry.url.endsWith("/with-photo"))?.images,
     [
       "https://catalogue.public.blob.vercel-storage.com/item.webp",
-      `${base}/images/fragrance.webp`,
+      "https://catalogue.public.blob.vercel-storage.com/variant.webp",
     ],
   );
   assert.equal(

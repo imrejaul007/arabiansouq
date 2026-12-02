@@ -92,7 +92,9 @@ test("reviewed research can enter the production sitemap without commercial inve
   };
   const entries = await buildStoreSitemap(options);
   assert.deepEqual(entries.map((entry) => entry.url).sort(), [
+    `${options.base}/ar`,
     `${options.base}/ar/research/${reviewed.slug}`,
+    `${options.base}/en`,
     `${options.base}/en/research/${reviewed.slug}`,
   ]);
   assert.deepEqual(await buildStoreSitemap({ ...options, enabled: false }), []);

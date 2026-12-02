@@ -178,7 +178,7 @@ test("approved editorial can launch without inventory while samples and empty co
     includeCatalogueNavigation: true,
     readPage: async () => emptyPage,
   });
-  assert.equal(entries.length, 8);
+  assert.equal(entries.length, 10);
   assert.ok(
     entries.every(
       (entry) =>

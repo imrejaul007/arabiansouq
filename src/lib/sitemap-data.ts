@@ -52,15 +52,16 @@ type SitemapProduct = {
 
 function productImages(product: Product, base: string): string[] {
   // Category concept images are not photographs of a live SKU.
-  const source = product.gallery.length
-    ? product.gallery
-    : product.image.startsWith("/images/")
-      ? []
-      : [product.image];
+  const source = [
+    product.image,
+    ...product.gallery,
+    ...product.variants.map((variant) => variant.attributes?.image),
+  ];
   return [
     ...new Set(
       source.flatMap((value) => {
-        if (!isProductImageUrl(value)) return [];
+        if (!value || value.startsWith("/images/") || !isProductImageUrl(value))
+          return [];
         try {
           const url = new URL(value, base);
           if (!isPublicSiteOrigin(url.origin) || url.username || url.password)
@@ -145,6 +146,7 @@ export async function buildStoreSitemap({
 
   const entries: MetadataRoute.Sitemap = [];
   const paths = new Set(staticPaths);
+  if (includeEditorialWithoutProducts) paths.add("");
   if (includeCatalogueNavigation && (ar.length || en.length)) {
     paths.add("");
     paths.add("/shop");

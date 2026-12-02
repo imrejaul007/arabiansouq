@@ -18,7 +18,11 @@ test("site sitemap URLs use the canonical custom domain", async () => {
       pageInfo: { hasNextPage: false, endCursor: null },
     }),
   });
-  assert.equal(sitemap.length, 2);
+  assert.deepEqual(
+    sitemap.map(({ url }) => url),
+    [`${base}/ar/journal`, `${base}/en/journal`, `${base}/ar`, `${base}/en`],
+  );
+  assert.equal(sitemap[3].alternates?.languages?.ar, `${base}/ar`);
   const xml = sitemapXml(sitemap);
   assert.ok(sitemap.every((entry) => entry.url.startsWith(base)));
   assert.match(xml, /www\.arabiansouq\.online/);

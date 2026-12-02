@@ -16,9 +16,13 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const metadata = pageMetadata(
+  return pageMetadata(
     locale,
-    text(locale, "The art of Arabian living", "فنّ الحياة العربية"),
+    text(
+      locale,
+      "Arabian fragrance, oud, fashion and gifts",
+      "العطور العربية والعود والأزياء والهدايا",
+    ),
     text(
       locale,
       "Discover fragrances, fashion, jewellery and thoughtful gifts from Al Mutalib, 10 Stone and Al Rida.",
@@ -27,10 +31,6 @@ export async function generateMetadata({
     "",
     { absoluteTitle: true },
   );
-  return {
-    ...metadata,
-    robots: { index: await isStoreIndexable(), follow: true },
-  };
 }
 export default async function Home({
   params,
