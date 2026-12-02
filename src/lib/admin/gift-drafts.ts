@@ -14,6 +14,9 @@ export type GiftDraftRecord = {
   pricedVariants: number;
   stockedVariants: number;
   linkedComponents: number;
+  unverifiedComponents: number;
+  unpricedComponents: number;
+  referenceSubtotalMinor: string | number;
 };
 
 export type GiftDraftGap =
@@ -23,7 +26,8 @@ export type GiftDraftGap =
   | "variant"
   | "price"
   | "stock"
-  | "components";
+  | "components"
+  | "approval";
 
 /** An owner checklist, not a certification of supplier or merchant approval. */
 export function inspectGiftDraft(row: GiftDraftRecord): GiftDraftGap[] {
@@ -37,6 +41,7 @@ export function inspectGiftDraft(row: GiftDraftRecord): GiftDraftGap[] {
   if (row.stockedVariants === 0) gaps.push("stock");
   // Prepacked standalone products can be valid; this is a review reminder.
   if (row.linkedComponents === 0) gaps.push("components");
+  else if (row.unverifiedComponents > 0) gaps.push("approval");
   return gaps;
 }
 
@@ -51,7 +56,10 @@ export async function getOwnerGiftDrafts(
       "(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id) AS variants,",
       '(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.price_minor>0) AS "pricedVariants",',
       '(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.stock_on_hand>v.stock_reserved) AS "stockedVariants",',
-      '(SELECT count(*)::int FROM variant_components vc JOIN variants v ON v.id=vc.parent_variant_id WHERE v.product_id=p.id) AS "linkedComponents"',
+      '(SELECT count(*)::int FROM variant_components vc JOIN variants v ON v.id=vc.parent_variant_id WHERE v.product_id=p.id) AS "linkedComponents",',
+      '(SELECT count(*)::int FROM variant_components vc JOIN variants parent ON parent.id=vc.parent_variant_id JOIN variants component ON component.id=vc.component_variant_id JOIN products cp ON cp.id=component.product_id WHERE parent.product_id=p.id AND (cp.is_sample OR cp.status<>\'ACTIVE\' OR NOT component.active OR component.price_minor<=0 OR component.stock_on_hand<=component.stock_reserved)) AS "unverifiedComponents",',
+      '(SELECT count(*)::int FROM variant_components vc JOIN variants parent ON parent.id=vc.parent_variant_id JOIN variants component ON component.id=vc.component_variant_id WHERE parent.product_id=p.id AND component.price_minor<=0) AS "unpricedComponents",',
+      '(SELECT COALESCE(sum(component.price_minor*vc.quantity),0)::text FROM variant_components vc JOIN variants parent ON parent.id=vc.parent_variant_id JOIN variants component ON component.id=vc.component_variant_id WHERE parent.product_id=p.id) AS "referenceSubtotalMinor"',
       "FROM products p",
       "WHERE p.category='gifts' AND p.slug LIKE 'concept-ramadan-%'",
       "ORDER BY p.slug LIMIT 50",
