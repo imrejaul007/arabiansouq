@@ -72,6 +72,18 @@ delivery policies, publish draft articles automatically, or treat generated
 concept artwork as photography of a specific real SKU. Do not disclose
 production credentials in Git, logs, reports or public metadata.
 
+## Ramadan gift preparation in the owner studio
+
+After signing in at `/en/admin` or `/ar/admin`, open
+`/en/admin/gifts` or `/ar/admin/gifts`. This private table lists the
+20 `concept-ramadan-*` records and identifies missing product-specific
+photographs, AED prices, available inventory and the exact included
+components. Select **Open product editor** to load that box in the owner
+studio's product tab, filtered to its slug. The preview items remain
+unavailable for purchase until verified merchant data is entered and
+approved. The admin overview counts all sample gift listings, including
+DRAFT records, instead of reporting only active samples.
+
 ## Additional content and gift preparation
 
 - Twenty proposed Ramadan combinations were inserted as bilingual **DRAFT**
