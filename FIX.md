@@ -27,8 +27,11 @@ and [the search checklist](docs/SEARCH-CHECKLIST-2026-12-02.md).
 - The actual production migration ledger includes all eight migrations from
   `001_catalogue.sql` through `007_tax_price_mode.sql`, including both named
   `004_` migrations. **Do not reapply a migration without checking its ledger.**
-- There are 34 product records: 32 demonstration items and two active
-  non-sample oud products. No commercial variant currently has available stock.
+- There are 58 product records: 56 preview/demonstration items (including
+  the 20 draft Ramadan gift boxes and four new reference component products)
+  and two active non-sample oud products. No commercial variant currently
+  has available stock. The 20 draft boxes have 46 component reference lines
+  and 20 distinct illustrative images; these are **not** verified merchandise.
 - Ten CMS guides are published. The remaining 105 CMS guides and five recipient
   pages are still drafts; the separate research and Markdown corpora require
   editorial review, not mass publication.
@@ -96,3 +99,19 @@ DRAFT records, instead of reporting only active samples.
   Publishing a CMS guide that duplicates an already-reviewed research URL
   is now rejected; the editorial strategy must choose one canonical page
   rather than publishing both versions.
+
+## Gift-approval worksheets — owner-only next phase
+
+- `/en/admin/gifts` and `/ar/admin/gifts` now show exact preview
+  component SKUs, quantities, reference catalogue values, and missing stock
+  approvals. Every one of the 46 component references currently requires
+  merchant verification and none is available for checkout.
+- Two protected CSV exports are available from this page:
+  `/api/admin/gifts/export?kind=components` (46 lines) and
+  `/api/admin/gifts/export?kind=boxes` (20 lines). They include blank
+  merchant-approval fields for real SKU, unit cost, inventory, final box
+  price, packaging, actual imagery and signoff. All sample catalogue
+  figures are explicitly labelled **unapproved reference prices, not costs**.
+- Downloads are session-protected, private/no-store, and CSV text is escaped
+  against spreadsheet-formula injection. No CSV upload automatically
+  activates gifts or changes stock.
