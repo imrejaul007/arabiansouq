@@ -86,3 +86,31 @@ test("reviewed research can enter the production sitemap without commercial inve
   ]);
   assert.deepEqual(await buildStoreSitemap({ ...options, enabled: false }), []);
 });
+
+test("ten priority Ramadan guides contain substantial bilingual original guidance", () => {
+  const priority = [
+    "ramadan-2027-gift-planning-uae",
+    "iftar-host-gift-abu-dhabi",
+    "ramadan-gifts-for-emirati-families",
+    "ramadan-majlis-host-gifts",
+    "eid-al-fitr-gifts-for-parents",
+    "eid-gifts-for-newlyweds",
+    "ramadan-gift-box-contents-checklist",
+    "hagg-al-layla-childrens-gifts",
+    "meaningful-ramadan-gifts-on-budget",
+    "ramadan-gifts-for-non-muslim-friends"
+  ];
+  assert.equal(priority.length, 10);
+  for (const slug of priority) {
+    const guide = getResearchGuide(slug);
+    assert.ok(guide, `Missing priority guide: ${slug}`);
+    assert.equal(guide.editorialStatus, "research_draft");
+    const paragraphs = guide.sections.flatMap((section) => section.paragraphs);
+    const english = paragraphs.map((paragraph) => paragraph.en).join(" ");
+    const arabic = paragraphs.map((paragraph) => paragraph.ar).join(" ");
+    assert.ok(english.trim().split(/\s+/).length >= 1100, slug);
+    assert.ok(arabic.trim().split(/\s+/).length >= 740, slug);
+    assert.ok(guide.sources.length >= 2, slug);
+    assert.ok(guide.sections.length >= 10, slug);
+  }
+});

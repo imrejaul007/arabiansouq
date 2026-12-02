@@ -343,7 +343,7 @@ test("canonical redirects are restricted to explicit production storefront alias
   };
   const redirects = canonicalAliasRedirects(env);
   assert.equal(redirects.length, 3);
-  const pattern = new RegExp(`^${redirects[0].has[0].value}import assert from "node:assert/strict";
+  const escapedHostPattern = new RegExp(`^${redirects[0].has[0].value}import assert from "node:assert/strict";
 import test from "node:test";
 import { products, type Locale, type Product } from "../src/lib/catalog";
 import { getGuideStructuredData, guides } from "../src/lib/editorial";
@@ -688,8 +688,8 @@ test("canonical redirects are restricted to explicit production storefront alias
   };
   const redirects = canonicalAliasRedirects(env);
 );
-  assert.equal(pattern.test("old.example"), true);
-  assert.equal(pattern.test("oldXexample"), false);
+  assert.equal(escapedHostPattern.test("old.example"), true);
+  assert.equal(escapedHostPattern.test("oldXexample"), false);
   assert.equal(redirects[0].destination, `${base}/ar/:path*`);
   assert.equal(redirects[2].destination, `${base}/ar`);
   assert.deepEqual(
