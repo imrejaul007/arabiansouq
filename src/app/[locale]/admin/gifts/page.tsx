@@ -136,9 +136,7 @@ export default async function GiftDraftsPage({
           <span className="metric-label">
             {t("Component lines needing approval", "المكونات بانتظار الاعتماد")}
           </span>
-          <strong>
-            {components.filter(giftComponentNeedsReview).length}
-          </strong>
+          <strong>{components.filter(giftComponentNeedsReview).length}</strong>
         </div>
       </div>
       <section className="admin-panel">
