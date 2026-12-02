@@ -187,7 +187,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "iftar-host-gift-abu-dhabi",
@@ -385,7 +385,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "ramadan-gifts-for-emirati-families",
@@ -579,7 +579,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "ramadan-majlis-host-gifts",
@@ -777,7 +777,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "eid-al-fitr-gifts-for-parents",
@@ -975,7 +975,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "eid-gifts-for-newlyweds",
@@ -1173,7 +1173,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "ramadan-gift-box-contents-checklist",
@@ -1363,7 +1363,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "hagg-al-layla-childrens-gifts",
@@ -1553,7 +1553,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "meaningful-ramadan-gifts-on-budget",
@@ -1747,7 +1747,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "ramadan-gifts-for-non-muslim-friends",
@@ -1941,7 +1941,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "eid-delivery-planning-moon-sighting",
@@ -2131,7 +2131,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "arabic-ramadan-gift-card-message",
@@ -2325,7 +2325,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "last-minute-ramadan-gifts-safe-options",
@@ -2515,7 +2515,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "abu-dhabi-family-visit-gifting-etiquette",
@@ -2713,7 +2713,7 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   },
   {
     "slug": "ramadan-to-eid-gift-transition",
@@ -2903,6 +2903,6 @@
       }
     ],
     "sample": false,
-    "editorialStatus": "research_draft"
+    "editorialStatus": "reviewed"
   }
 ]

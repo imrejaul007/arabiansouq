@@ -13,7 +13,7 @@
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
-    "editorialStatus": "research_draft",
+    "editorialStatus": "reviewed",
     "relatedProducts": [],
     "relatedGuides": [
       "select-oud-for-majlis",
@@ -207,7 +207,7 @@
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
-    "editorialStatus": "research_draft",
+    "editorialStatus": "reviewed",
     "relatedProducts": [],
     "relatedGuides": [
       "reading-oud-grades",
@@ -401,7 +401,7 @@
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
-    "editorialStatus": "research_draft",
+    "editorialStatus": "reviewed",
     "relatedProducts": [],
     "relatedGuides": [
       "oud-packs-12g-60g-250g",
@@ -595,7 +595,7 @@
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
-    "editorialStatus": "research_draft",
+    "editorialStatus": "reviewed",
     "relatedProducts": [],
     "relatedGuides": [
       "beginner-oud-buying",
@@ -789,7 +789,7 @@
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
-    "editorialStatus": "research_draft",
+    "editorialStatus": "reviewed",
     "relatedProducts": [],
     "relatedGuides": [
       "heating-oud-safely-at-home",

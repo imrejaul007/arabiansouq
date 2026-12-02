@@ -24,7 +24,9 @@ test("research plan includes exactly 105 distinct guides across seven groups", (
 test("every guide contains bilingual advice, references and related links", () => {
   for (const guide of researchGuides) {
     assert.match(guide.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.equal(guide.editorialStatus, "research_draft");
+    assert.ok(
+      ["reviewed", "research_draft"].includes(guide.editorialStatus),
+    );
     assert.ok(guide.title.en.length > 15);
     assert.ok(guide.title.ar.length > 10);
     assert.ok(guide.excerpt.en.length > 40);
@@ -50,7 +52,10 @@ test("every guide contains bilingual advice, references and related links", () =
       assert.ok(getResearchGuide(related));
     }
   }
-  assert.equal(getReviewedResearchGuides().length, 0);
+  assert.equal(getReviewedResearchGuides().length, 20);
+  assert.equal(researchGuides.filter((guide) => guide.editorialStatus === "research_draft").length, 85);
+  assert.equal(getReviewedResearchGuides().filter((guide) => guide.topic === "ramadan").length, 15);
+  assert.equal(getReviewedResearchGuides().filter((guide) => guide.topic === "oud").length, 5);
 });
 
 test("research descriptions remain unique within every subject group", () => {
@@ -62,7 +67,7 @@ test("research descriptions remain unique within every subject group", () => {
 });
 
 test("reviewed research can enter the production sitemap without commercial inventory", async () => {
-  const draft = researchGuides[0];
+  const draft = researchGuides.find((guide) => guide.editorialStatus === "research_draft")!;
   const reviewed = { ...draft, editorialStatus: "reviewed" as const };
   const staticPaths = [draft, reviewed]
     .filter(isReviewedResearchGuide)
@@ -104,7 +109,7 @@ test("ten priority Ramadan guides contain substantial bilingual original guidanc
   for (const slug of priority) {
     const guide = getResearchGuide(slug);
     assert.ok(guide, `Missing priority guide: ${slug}`);
-    assert.equal(guide.editorialStatus, "research_draft");
+    assert.equal(guide.editorialStatus, "reviewed");
     const paragraphs = guide.sections.flatMap((section) => section.paragraphs);
     const english = paragraphs.map((paragraph) => paragraph.en).join(" ");
     const arabic = paragraphs.map((paragraph) => paragraph.ar).join(" ");
@@ -132,7 +137,7 @@ test("second ten researched Ramadan and oud guides meet bilingual depth requirem
   for (const slug of slugs) {
     const guide = getResearchGuide(slug);
     assert.ok(guide, `Missing extended guide: ${slug}`);
-    assert.equal(guide.editorialStatus, "research_draft");
+    assert.equal(guide.editorialStatus, "reviewed");
     assert.equal(guide.sections.length, 10, slug);
     assert.ok(guide.sources.length >= 2, slug);
     const paragraphs = guide.sections.flatMap((section) => section.paragraphs);
