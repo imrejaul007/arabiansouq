@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/lib/catalog";
+import { isLocale, type Product } from "@/lib/catalog";
 import { getStoreProduct } from "@/lib/store-catalog";
 import {
   getResearchGuide,
@@ -58,7 +58,7 @@ export default async function ResearchArticlePage({ params }: Props) {
         }
       }),
     )
-  ).filter((product) => product !== null && !product.sample);
+  ).filter((p): p is Product => p !== null && !p.sample);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
