@@ -2,7 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../content/ramadan-2027/", import.meta.url));
+const root = fileURLToPath(
+  new URL("../content/ramadan-2027/", import.meta.url),
+);
 const localeDir = (locale) => join(root, locale);
 const filenames = (locale) =>
   readdirSync(localeDir(locale))

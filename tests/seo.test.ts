@@ -338,7 +338,8 @@ test("canonical redirects are restricted to explicit production storefront alias
   const env = {
     APP_URL: base,
     VERCEL_ENV: "production",
-    STORE_ALIAS_HOSTS: "old.example,old.example,arabiansouq.vercel.app,evil.example/path",
+    STORE_ALIAS_HOSTS:
+      "old.example,old.example,arabiansouq.vercel.app,evil.example/path",
   };
   const redirects = canonicalAliasRedirects(env);
   assert.equal(redirects.length, 3);
