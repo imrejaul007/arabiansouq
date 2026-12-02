@@ -53,8 +53,8 @@ export function inspectProductSeo(row: ProductRow): ProductSeoGap {
 }
 
 export async function getOwnerSeoReadiness() {
-  const [counts, products, infoSlugs, commercialIndexReady] =
-    await Promise.all([
+  const [counts, products, infoSlugs, commercialIndexReady] = await Promise.all(
+    [
       query<{
         samples: number;
         draftProducts: number;
@@ -86,7 +86,8 @@ export async function getOwnerSeoReadiness() {
         ORDER BY p.category,p.slug LIMIT 200`),
       getPublishedInfoSlugs({ strict: true }),
       isStoreIndexable(),
-    ]);
+    ],
+  );
   const existingPages = new Set(infoSlugs);
   return {
     counts: counts.rows[0],

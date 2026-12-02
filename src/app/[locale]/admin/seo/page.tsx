@@ -71,31 +71,49 @@ export default async function SeoReadinessPage({
         {metrics.map((metric) => (
           <div className="metric" key={metric.label}>
             <span className="metric-label">{metric.label}</span>
-            <strong>{new Intl.NumberFormat(locale).format(metric.value)}</strong>
+            <strong>
+              {new Intl.NumberFormat(locale).format(metric.value)}
+            </strong>
           </div>
         ))}
       </div>
       <section className="admin-panel">
         <div className="admin-panel-body">
-          <h2>{t("Indexing and customer policies", "الفهرسة وسياسات العملاء")}</h2>
+          <h2>
+            {t("Indexing and customer policies", "الفهرسة وسياسات العملاء")}
+          </h2>
           <p>
             {t("Canonical website:", "الموقع الأساسي:")}{" "}
             <bdi>{report.canonical}</bdi>
           </p>
           <p>
             {report.launchReady
-              ? t("Editorial indexing flag is enabled.", "إعداد فهرسة المحتوى مفعّل.")
-              : t("Editorial indexing is disabled.", "فهرسة المحتوى غير مفعّلة.")}
+              ? t(
+                  "Editorial indexing flag is enabled.",
+                  "إعداد فهرسة المحتوى مفعّل.",
+                )
+              : t(
+                  "Editorial indexing is disabled.",
+                  "فهرسة المحتوى غير مفعّلة.",
+                )}
           </p>
           <p>
             {report.commercialIndexReady
-              ? t("Commercial indexing requirements are satisfied.", "متطلبات فهرسة المنتجات مستوفاة.")
+              ? t(
+                  "Commercial indexing requirements are satisfied.",
+                  "متطلبات فهرسة المنتجات مستوفاة.",
+                )
               : t(
                   "Commercial pages remain protected from indexing until their launch requirements are satisfied.",
                   "صفحات البيع محمية من الفهرسة إلى حين استيفاء متطلبات الإطلاق.",
                 )}
           </p>
-          <h3>{t("Required policy pages still unpublished", "صفحات السياسات المطلوبة وغير المنشورة")}</h3>
+          <h3>
+            {t(
+              "Required policy pages still unpublished",
+              "صفحات السياسات المطلوبة وغير المنشورة",
+            )}
+          </h3>
           {report.missingPolicies.length ? (
             <ul>
               {report.missingPolicies.map((slug) => (
@@ -103,7 +121,12 @@ export default async function SeoReadinessPage({
               ))}
             </ul>
           ) : (
-            <p>{t("All required pages published.", "جميع الصفحات المطلوبة منشورة.")}</p>
+            <p>
+              {t(
+                "All required pages published.",
+                "جميع الصفحات المطلوبة منشورة.",
+              )}
+            </p>
           )}
           <p>
             {t(
@@ -157,16 +180,31 @@ export default async function SeoReadinessPage({
                     </p>
                   )}
                   {!product.blocking.length && !product.improvements.length && (
-                    <p>{t("No automatic metadata gaps found.", "لا توجد نواقص تلقائية في البيانات.")}</p>
+                    <p>
+                      {t(
+                        "No automatic metadata gaps found.",
+                        "لا توجد نواقص تلقائية في البيانات.",
+                      )}
+                    </p>
                   )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p>{t("No real active products yet.", "لا توجد منتجات فعلية نشطة بعد.")}</p>
+            <p>
+              {t(
+                "No real active products yet.",
+                "لا توجد منتجات فعلية نشطة بعد.",
+              )}
+            </p>
           )}
           {report.products.length >= report.productLimit && (
-            <p>{t("Showing the first 200 products only.", "يتم عرض أول ٢٠٠ منتج فقط.")}</p>
+            <p>
+              {t(
+                "Showing the first 200 products only.",
+                "يتم عرض أول ٢٠٠ منتج فقط.",
+              )}
+            </p>
           )}
         </div>
       </section>
