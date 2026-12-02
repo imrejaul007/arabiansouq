@@ -12,6 +12,7 @@ import {
 import { text } from "@/lib/site";
 import {
   productCardPrice,
+  previewPricePending,
   productImageSources,
   productPath,
 } from "@/lib/product-presentation";
@@ -30,6 +31,7 @@ export function ProductCard({
   const priceVaries = product.priceRange
     ? price.from
     : (product.priceVaries ?? price.from);
+  const pendingPrice = previewPricePending(product, price.price);
   const href = `/${locale}${productPath(product)}`;
   return (
     <article className="product-card">
@@ -75,15 +77,16 @@ export function ProductCard({
           <Link href={href}>{localize(product.name, locale)}</Link>
         </h3>
         <div className="product-price">
-          {priceVaries && `${text(locale, "From", "ابتداءً من")} `}
-          {formatPrice(price.price, locale)}
+          {pendingPrice
+            ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
+            : `${priceVaries ? `${text(locale, "From", "ابتداءً من")} ` : ""}${formatPrice(price.price, locale)}`}
           {!product.sample &&
             !product.variants.some((variant) => variant.available) && (
               <span>
                 {text(locale, "Currently unavailable", "غير متوفر حالياً")}
               </span>
             )}
-          {product.sample && (
+          {product.sample && !pendingPrice && (
             <span>{text(locale, "Preview price", "سعر استرشادي")}</span>
           )}
         </div>

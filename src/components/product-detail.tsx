@@ -24,6 +24,7 @@ import {
   productImageSources,
   productVariantPath,
   selectedProductVariant,
+  previewPricePending,
 } from "@/lib/product-presentation";
 import styles from "./product-detail.module.css";
 import { VariantAttributes } from "./variant-attributes";
@@ -38,6 +39,7 @@ export function ProductDetail({
 }) {
   const variant = selectedProductVariant(product, selectedVariantId);
   const variantId = variant?.id || "";
+  const pendingPrice = previewPricePending(product, variant?.price ?? product.price);
   const images = productImageSources(product, variantId);
   const primaryImage = images[0] || product.image;
   const [quantity, setQuantity] = useState(1);
@@ -108,8 +110,10 @@ export function ProductDetail({
         </Link>
         <h1>{localize(product.name, locale)}</h1>
         <div className="pdp-price">
-          {formatPrice(variant?.price ?? product.price, locale)}
-          {product.sample && (
+          {pendingPrice
+            ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
+            : formatPrice(variant?.price ?? product.price, locale)}
+          {product.sample && !pendingPrice && (
             <span>
               {text(
                 locale,

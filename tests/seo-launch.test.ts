@@ -18,6 +18,7 @@ import {
 import { productStructuredData, productImages } from "../src/lib/product-seo";
 import {
   productCardPrice,
+  previewPricePending,
   productVariantPath,
   selectedProductVariant,
 } from "../src/lib/product-presentation";
@@ -346,4 +347,10 @@ test("ProductGroup is emitted only for complete, verified dimensions that identi
     assert.equal(fallback.offers.price, 150);
     assert.equal("variesBy" in fallback, false);
   }
+});
+
+test("unpriced planning samples never appear as free products", () => {
+  assert.equal(previewPricePending({ sample: true }, 0), true);
+  assert.equal(previewPricePending({ sample: true }, 150), false);
+  assert.equal(previewPricePending({ sample: false }, 0), false);
 });
