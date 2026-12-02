@@ -136,15 +136,9 @@ test("second ten researched Ramadan and oud guides meet bilingual depth requirem
     assert.equal(guide.sections.length, 10, slug);
     assert.ok(guide.sources.length >= 2, slug);
     const paragraphs = guide.sections.flatMap((section) => section.paragraphs);
-    assert.ok(
-      paragraphs.map((paragraph) => paragraph.en).join(" ").trim().split(/\s+/)
-        .length >= 1100,
-      slug,
-    );
-    assert.ok(
-      paragraphs.map((paragraph) => paragraph.ar).join(" ").trim().split(/\s+/)
-        .length >= 700,
-      slug,
-    );
+    const english = paragraphs.map((paragraph) => paragraph.en).join(" ");
+    const arabic = paragraphs.map((paragraph) => paragraph.ar).join(" ");
+    assert.ok(english.trim().split(/\s+/).length >= 1100, slug);
+    assert.ok(arabic.trim().split(/\s+/).length >= 700, slug);
   }
 });
