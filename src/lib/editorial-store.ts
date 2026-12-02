@@ -21,6 +21,20 @@ import type { Guide } from "./editorial";
 import { parseCatalogQuery } from "./store-catalog";
 import { findRamadanGifts } from "./gifting-store";
 import { landingGiftRecipient } from "./gifting";
+import { getReviewedResearchGuides } from "./research-library";
+
+/** Avoid publishing a second indexed URL for an already-reviewed research guide. */
+export function conflictsWithReviewedResearch(
+  input: Pick<EditorialInput, "kind" | "status" | "slug" | "title">,
+): boolean {
+  if (input.kind !== "guide" || input.status !== "published") return false;
+  const title = input.title.en.normalize("NFKC").trim().toLowerCase();
+  return getReviewedResearchGuides().some(
+    (guide) =>
+      guide.slug === input.slug ||
+      guide.title.en.normalize("NFKC").trim().toLowerCase() === title,
+  );
+}
 
 function entry(row: Record<string, unknown>): EditorialEntry {
   const parsed = editorialDocumentSchema.parse(row.document);
@@ -131,6 +145,8 @@ export async function saveEditorialTransaction(
   client: DatabaseClient,
   input: EditorialInput,
 ): Promise<EditorialEntry> {
+  if (conflictsWithReviewedResearch(input))
+    throw new AdminError("INVALID_INPUT", 400);
   if (input.productQuery) {
     try {
       parseCatalogQuery(input.productQuery);
