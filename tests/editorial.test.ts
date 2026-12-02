@@ -8,6 +8,7 @@ import {
 } from "../src/lib/editorial-model";
 import {
   saveEditorialTransaction,
+  conflictsWithReviewedResearch,
   getPublishedGuides,
 } from "../src/lib/editorial-store";
 import { AdminError } from "../src/lib/admin/errors";
@@ -304,5 +305,45 @@ test("gift discovery respects real stock, the recipient, budget and unknown sizi
   assert.deepEqual(
     parseGiftPreferences({ recipient: "bad", type: ["attar"], budget: "-1" }),
     {},
+  );
+});
+
+test("a CMS draft cannot create a second indexed page for an approved research topic", async () => {
+  const reviewedSlug = "ramadan-2027-gift-planning-uae";
+  const title = {
+    en: "Planning Ramadan 2027 Gifts in the UAE",
+    ar: "تخطيط هدايا رمضان ٢٠٢٧ في الإمارات",
+  };
+  const blocked = { ...fixture(), slug: reviewedSlug, title };
+  assert.equal(conflictsWithReviewedResearch(blocked), true);
+  assert.equal(
+    conflictsWithReviewedResearch({
+      ...blocked,
+      slug: "another-slug-for-the-same-article",
+    }),
+    true,
+  );
+  assert.equal(
+    conflictsWithReviewedResearch({ ...blocked, status: "draft" }),
+    false,
+  );
+  assert.equal(
+    conflictsWithReviewedResearch({
+      ...blocked,
+      slug: "unique-original-guide",
+      title: { en: "Distinct fully researched question", ar: "موضوع مختلف" },
+    }),
+    false,
+  );
+  await assert.rejects(
+    saveEditorialTransaction(
+      {
+        query: async () => {
+          throw new Error("Should reject before contacting the database.");
+        },
+      } as unknown as DatabaseClient,
+      blocked,
+    ),
+    isCode("INVALID_INPUT"),
   );
 });
