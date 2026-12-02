@@ -67,3 +67,56 @@ export async function getOwnerGiftDrafts(
   );
   return result.rows;
 }
+
+/** Private merchandising bill of materials. Never expose through customer routes. */
+export type GiftDraftComponent = {
+  giftSlug: string;
+  giftName: Localized;
+  giftSku: string;
+  componentSku: string;
+  componentName: Localized;
+  componentLabel: Localized;
+  componentBrand: string;
+  quantity: number;
+  unitReferenceMinor: string | number;
+  onHand: number;
+  availableStock: number;
+  componentActive: boolean;
+  componentProductStatus: "ACTIVE" | "DRAFT" | "ARCHIVED";
+  componentSample: boolean;
+};
+
+export function giftComponentNeedsReview(component: GiftDraftComponent): boolean {
+  return (
+    component.componentSample ||
+    component.componentProductStatus !== "ACTIVE" ||
+    !component.componentActive ||
+    Number(component.unitReferenceMinor) <= 0 ||
+    component.availableStock < component.quantity
+  );
+}
+
+/** A single bounded query for all 20 gift boxes; no per-component N+1 reads. */
+export async function getOwnerGiftDraftComponents(
+  database: DatabaseClient = { query },
+): Promise<GiftDraftComponent[]> {
+  const result = await database.query<GiftDraftComponent>(
+    `SELECT p.slug AS "giftSlug",p.name AS "giftName",
+      pv.sku AS "giftSku",cv.sku AS "componentSku",
+      cp.name AS "componentName",cv.label AS "componentLabel",
+      cp.brand_id AS "componentBrand",vc.quantity::int AS quantity,
+      cv.price_minor::text AS "unitReferenceMinor",
+      cv.stock_on_hand::int AS "onHand",
+      (cv.stock_on_hand-cv.stock_reserved)::int AS "availableStock",
+      cv.active AS "componentActive",cp.status AS "componentProductStatus",
+      cp.is_sample AS "componentSample"
+     FROM products p
+     JOIN variants pv ON pv.product_id=p.id
+     JOIN variant_components vc ON vc.parent_variant_id=pv.id
+     JOIN variants cv ON cv.id=vc.component_variant_id
+     JOIN products cp ON cp.id=cv.product_id
+     WHERE p.category='gifts' AND p.slug LIKE 'concept-ramadan-%'
+     ORDER BY p.slug,pv.sku,cv.sku LIMIT 150`,
+  );
+  return result.rows;
+}
