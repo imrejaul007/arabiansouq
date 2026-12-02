@@ -55,6 +55,9 @@ export function productCardPrice(product: Product) {
 }
 
 /** A planning sample with no approved price must never appear as an AED 0 offer. */
-export function previewPricePending(product: Pick<Product, "sample">, price: number) {
+export function previewPricePending(
+  product: Pick<Product, "sample">,
+  price: number,
+) {
   return product.sample && Number.isFinite(price) && price <= 0;
 }
