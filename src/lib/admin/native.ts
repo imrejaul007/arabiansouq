@@ -51,7 +51,58 @@ export async function getAdminOverview() {
       (SELECT count(*)::int FROM orders WHERE status='paid' AND fulfillment_status IN ('unfulfilled','processing')) AS "awaitingFulfillment",
       (SELECT count(*)::int FROM orders WHERE status='payment_review') AS "paymentReview",
       (SELECT count(*)::int FROM variants v JOIN products p ON p.id=v.product_id WHERE v.active AND p.status='ACTIVE' AND NOT p.is_sample AND ${variantAvailableStockSql("v")}<=3) AS "lowStock"`);
-    return { counts: result.rows[0], ordersWindowDays: 60 };
+
+    const [seasonal, policyReady, configured] = await Promise.all([
+      query(`SELECT
+        (SELECT count(*)::int FROM products WHERE category='gifts' AND is_sample) AS "sampleGiftConcepts",
+        (SELECT count(*)::int FROM products WHERE category='gifts' AND status='ACTIVE' AND NOT is_sample AND gifting->>'productType'='gift-set') AS "realGiftSets",
+        (SELECT count(*)::int FROM products WHERE status='ACTIVE' AND NOT is_sample AND gifting->'occasions' ? 'ramadan') AS "ramadanProducts",
+        (SELECT count(*)::int FROM variants v
+          JOIN products p ON p.id=v.product_id JOIN brands b ON b.id=p.brand_id
+          WHERE p.category='gifts' AND p.status='ACTIVE' AND NOT p.is_sample AND b.active
+            AND v.active AND v.sold_individually AND v.price_minor>0
+            AND ${variantAvailableStockSql("v")}>0) AS "availableGiftOptions",
+        (SELECT count(*)::int FROM editorial_entries WHERE kind='guide' AND status='published') AS "publishedGuides",
+        (SELECT count(*)::int FROM editorial_entries WHERE kind='landing' AND status='draft') AS "draftRecipientPages"`),
+      hasPublishedSalesPolicies({ strict: true }),
+      query("SELECT value FROM commerce_settings WHERE key='checkout'"),
+    ]);
+    let deliveryAE = false;
+    let checkoutConfigured = false;
+    try {
+      const settings = configured.rows[0]?.value
+        ? parseCommerceSettings(configured.rows[0].value)
+        : null;
+      deliveryAE = Boolean(
+        settings?.shippingZones.some((zone) => zone.country === "AE"),
+      );
+      checkoutConfigured = Boolean(
+        getCommerceStatus().checkoutEnabled &&
+        settings?.enabled &&
+        settings.policiesApproved &&
+        policyReady &&
+        deliveryAE,
+      );
+    } catch {
+      // Invalid merchant settings cannot be presented as launch-ready.
+    }
+    const data = seasonal.rows[0] ?? {};
+    return {
+      counts: result.rows[0],
+      ordersWindowDays: 60,
+      ramadan: {
+        sampleGiftConcepts: Number(data.sampleGiftConcepts ?? 0),
+        realGiftSets: Number(data.realGiftSets ?? 0),
+        ramadanProducts: Number(data.ramadanProducts ?? 0),
+        availableGiftOptions: Number(data.availableGiftOptions ?? 0),
+        publishedGuides: Number(data.publishedGuides ?? 0),
+        draftRecipientPages: Number(data.draftRecipientPages ?? 0),
+        policiesPublished: Boolean(policyReady),
+        deliveryAEConfigured: deliveryAE,
+        checkoutConfigured,
+        editorialIndexingEnabled: launchReady(),
+      },
+    };
   });
 }
 export async function listAdminProducts({
