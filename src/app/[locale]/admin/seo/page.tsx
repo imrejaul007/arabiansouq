@@ -1,0 +1,175 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { isLocale } from "@/lib/catalog";
+import { getCurrentAdminSession } from "@/lib/admin";
+import { getOwnerSeoReadiness } from "@/lib/admin/seo-readiness";
+import { text } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Search Readiness | Arabian SouQ",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer" as const,
+};
+
+export default async function SeoReadinessPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  if (!(await getCurrentAdminSession())) redirect(`/${locale}/admin`);
+  const report = await getOwnerSeoReadiness();
+  const t = (en: string, ar: string) => text(locale, en, ar);
+
+  const metrics = [
+    {
+      label: t("Real active products", "المنتجات الفعلية النشطة"),
+      value: report.counts?.realActiveProducts ?? 0,
+    },
+    {
+      label: t("Stocked variants", "الخيارات المتوفرة"),
+      value: report.counts?.availableVariants ?? 0,
+    },
+    {
+      label: t("Product drafts", "مسودات المنتجات"),
+      value: report.counts?.draftProducts ?? 0,
+    },
+    {
+      label: t("Sample products", "المنتجات التجريبية"),
+      value: report.counts?.samples ?? 0,
+    },
+    {
+      label: t("Published buying guides", "أدلة الشراء المنشورة"),
+      value: report.counts?.publishedGuides ?? 0,
+    },
+    {
+      label: t("Unreviewed research", "أبحاث بانتظار المراجعة"),
+      value: report.review.unreviewedResearch,
+    },
+  ];
+
+  return (
+    <section className="container page-section">
+      <header className="page-intro">
+        <p className="eyebrow">
+          {t("OWNER SEARCH AUDIT", "تدقيق البحث للمالك")}
+        </p>
+        <h1>{t("Search & product readiness", "جاهزية البحث والمنتجات")}</h1>
+        <p>
+          {t(
+            "Live read-only diagnostics. Drafts, samples, unverified stock and unpublished legal policies are never treated as purchasable inventory.",
+            "فحص مباشر للقراءة فقط. المسودات والعينات والمخزون غير المعتمد والسياسات غير المنشورة لا تُعد منتجات جاهزة للبيع.",
+          )}
+        </p>
+        <Link className="text-link" href={`/${locale}/admin`}>
+          {t("Return to Commerce Studio", "العودة إلى لوحة إدارة المتجر")}
+        </Link>
+      </header>
+      <div className="admin-metrics">
+        {metrics.map((metric) => (
+          <div className="metric" key={metric.label}>
+            <span className="metric-label">{metric.label}</span>
+            <strong>{new Intl.NumberFormat(locale).format(metric.value)}</strong>
+          </div>
+        ))}
+      </div>
+      <section className="admin-panel">
+        <div className="admin-panel-body">
+          <h2>{t("Indexing and customer policies", "الفهرسة وسياسات العملاء")}</h2>
+          <p>
+            {t("Canonical website:", "الموقع الأساسي:")}{" "}
+            <bdi>{report.canonical}</bdi>
+          </p>
+          <p>
+            {report.launchReady
+              ? t("Editorial indexing flag is enabled.", "إعداد فهرسة المحتوى مفعّل.")
+              : t("Editorial indexing is disabled.", "فهرسة المحتوى غير مفعّلة.")}
+          </p>
+          <p>
+            {report.commercialIndexReady
+              ? t("Commercial indexing requirements are satisfied.", "متطلبات فهرسة المنتجات مستوفاة.")
+              : t(
+                  "Commercial pages remain protected from indexing until their launch requirements are satisfied.",
+                  "صفحات البيع محمية من الفهرسة إلى حين استيفاء متطلبات الإطلاق.",
+                )}
+          </p>
+          <h3>{t("Required policy pages still unpublished", "صفحات السياسات المطلوبة وغير المنشورة")}</h3>
+          {report.missingPolicies.length ? (
+            <ul>
+              {report.missingPolicies.map((slug) => (
+                <li key={slug}>{slug}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("All required pages published.", "جميع الصفحات المطلوبة منشورة.")}</p>
+          )}
+          <p>
+            {t(
+              "Review seller identity, delivery, returns, privacy and terms with the merchant before publication.",
+              "يجب مراجعة هوية البائع والتوصيل والإرجاع والخصوصية والشروط قبل النشر.",
+            )}
+          </p>
+        </div>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-body">
+          <h2>{t("Editorial publication queue", "قائمة نشر المحتوى")}</h2>
+          <p>
+            {t("CMS guide drafts:", "مسودات الأدلة:")}{" "}
+            {report.counts?.draftGuides ?? 0}
+            {" · "}
+            {t("Recipient landing drafts:", "مسودات صفحات المستلمين:")}{" "}
+            {report.counts?.draftLandings ?? 0}
+            {" · "}
+            {t("Reviewed research:", "الأبحاث المراجعة:")}{" "}
+            {report.review.reviewedResearch}
+          </p>
+          <p>
+            {t(
+              "Deduplicate article topics and review sources and UAE Arabic before changing any publication status.",
+              "راجع التكرار والمصادر والصياغة الإماراتية قبل تعديل حالة أي مقال.",
+            )}
+          </p>
+        </div>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-body">
+          <h2>{t("Real product-page gaps", "ثغرات صفحات المنتجات الفعلية")}</h2>
+          {report.products.length ? (
+            <ul>
+              {report.products.map((product) => (
+                <li key={product.slug}>
+                  <strong>{product.name}</strong>{" "}
+                  <span>({product.category})</span>
+                  <div>{product.slug}</div>
+                  {product.blocking.length > 0 && (
+                    <p>
+                      {t("Must fix:", "يتطلب إصلاحاً:")}{" "}
+                      {product.blocking.join("; ")}
+                    </p>
+                  )}
+                  {product.improvements.length > 0 && (
+                    <p>
+                      {t("Improve:", "يحتاج تحسيناً:")}{" "}
+                      {product.improvements.join("; ")}
+                    </p>
+                  )}
+                  {!product.blocking.length && !product.improvements.length && (
+                    <p>{t("No automatic metadata gaps found.", "لا توجد نواقص تلقائية في البيانات.")}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("No real active products yet.", "لا توجد منتجات فعلية نشطة بعد.")}</p>
+          )}
+          {report.products.length >= report.productLimit && (
+            <p>{t("Showing the first 200 products only.", "يتم عرض أول ٢٠٠ منتج فقط.")}</p>
+          )}
+        </div>
+      </section>
+    </section>
+  );
+}
