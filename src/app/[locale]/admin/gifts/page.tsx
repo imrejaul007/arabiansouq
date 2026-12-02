@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getCurrentAdminSession } from "@/lib/admin";
@@ -44,6 +45,10 @@ const gapLabels: Record<GiftDraftGap, { en: string; ar: string }> = {
   components: {
     en: "Confirm exact included SKUs, or verify prepacked standalone contents",
     ar: "حدد المنتجات المضمنة أو تحقق من محتويات الطقم الجاهز",
+  },
+  approval: {
+    en: "Replace preview or unavailable components with approved, stocked SKUs",
+    ar: "استبدل المكونات التجريبية أو غير المتوفرة بمنتجات معتمدة ومخزونة",
   },
 };
 
@@ -127,8 +132,38 @@ export default async function GiftDraftsPage({
                   return (
                     <tr key={gift.slug}>
                       <td>
-                        <strong>{gift.name[locale]}</strong>
-                        <div>{gift.slug}</div>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: 12,
+                            alignItems: "center",
+                          }}
+                        >
+                          <div
+                            style={{
+                              position: "relative",
+                              width: 76,
+                              height: 76,
+                              flexShrink: 0,
+                              borderRadius: 8,
+                              overflow: "hidden",
+                            }}
+                          >
+                            <Image
+                              src={gift.image}
+                              alt={t(
+                                "Illustrative gift-box concept, not an actual product photograph",
+                                "تصور توضيحي للصندوق وليس صورة للمنتج الفعلي",
+                              )}
+                              fill
+                              sizes="76px"
+                            />
+                          </div>
+                          <div>
+                            <strong>{gift.name[locale]}</strong>
+                            <div>{gift.slug}</div>
+                          </div>
+                        </div>
                       </td>
                       <td>
                         {gift.status}
@@ -151,6 +186,33 @@ export default async function GiftDraftsPage({
                         )}
                       </td>
                       <td>
+                        {Number(gift.referenceSubtotalMinor) > 0 && (
+                          <p>
+                            {t(
+                              "Unapproved component reference subtotal:",
+                              "مجموع القيم المرجعية غير المعتمدة للمكونات:",
+                            )}{" "}
+                            {new Intl.NumberFormat(locale, {
+                              style: "currency",
+                              currency: "AED",
+                            }).format(Number(gift.referenceSubtotalMinor) / 100)}
+                            {gift.unpricedComponents > 0 && (
+                              <span>
+                                {" "}
+                                {t(
+                                  "(incomplete; excludes unpriced placeholder items)",
+                                  "(غير مكتمل؛ لا يشمل المكونات دون سعر)",
+                                )}
+                              </span>
+                            )}
+                          </p>
+                        )}
+                        <p className="preview-note">
+                          {t(
+                            "Planning values are not a selling price, and exclude packaging, labour, taxes and delivery.",
+                            "القيم المرجعية ليست سعر بيع ولا تشمل التغليف والعمل والضريبة والتوصيل.",
+                          )}
+                        </p>
                         <Link className="text-link" href={target}>
                           {t("Open product editor", "افتح محرر المنتج")}
                         </Link>
