@@ -195,7 +195,9 @@ export default async function GiftDraftsPage({
                             {new Intl.NumberFormat(locale, {
                               style: "currency",
                               currency: "AED",
-                            }).format(Number(gift.referenceSubtotalMinor) / 100)}
+                            }).format(
+                              Number(gift.referenceSubtotalMinor) / 100,
+                            )}
                             {gift.unpricedComponents > 0 && (
                               <span>
                                 {" "}
