@@ -11,10 +11,7 @@ export async function GET(
   const match = /^([1-9][0-9]{0,5})\.xml$/.exec(page);
   if (!match) return new Response("Not found", { status: 404 });
   try {
-    const entries = sitemapChunk(
-      await getPublishedSitemap(),
-      Number(match[1]),
-    );
+    const entries = sitemapChunk(await getPublishedSitemap(), Number(match[1]));
     if (!entries.length)
       return new Response("Not found", {
         status: 404,
