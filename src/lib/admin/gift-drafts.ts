@@ -48,7 +48,7 @@ export async function getOwnerGiftDrafts(
       "SELECT p.slug,p.name,p.description,p.status,",
       'p.is_sample AS "isSample",p.image,',
       'jsonb_array_length(p.gallery)::int AS "galleryCount",',
-      '(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id) AS variants,',
+      "(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id) AS variants,",
       '(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.price_minor>0) AS "pricedVariants",',
       '(SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.stock_on_hand>v.stock_reserved) AS "stockedVariants",',
       '(SELECT count(*)::int FROM variant_components vc JOIN variants v ON v.id=vc.parent_variant_id WHERE v.product_id=p.id) AS "linkedComponents"',

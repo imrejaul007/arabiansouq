@@ -85,11 +85,15 @@ export default async function GiftDraftsPage({
       </div>
       <div className="admin-metrics">
         <div className="metric">
-          <span className="metric-label">{t("Tracked concepts", "الأفكار المسجلة")}</span>
+          <span className="metric-label">
+            {t("Tracked concepts", "الأفكار المسجلة")}
+          </span>
           <strong>{drafts.length}</strong>
         </div>
         <div className="metric">
-          <span className="metric-label">{t("Still in preview", "ما زال قيد المعاينة")}</span>
+          <span className="metric-label">
+            {t("Still in preview", "ما زال قيد المعاينة")}
+          </span>
           <strong>{draftCount}</strong>
         </div>
       </div>
@@ -116,7 +120,9 @@ export default async function GiftDraftsPage({
                 {drafts.map((gift) => {
                   const gaps = inspectGiftDraft(gift);
                   const target =
-                    "/" + locale + "/admin?tab=products&q=" +
+                    "/" +
+                    locale +
+                    "/admin?tab=products&q=" +
                     encodeURIComponent(gift.slug);
                   return (
                     <tr key={gift.slug}>
