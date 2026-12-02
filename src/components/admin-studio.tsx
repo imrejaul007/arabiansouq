@@ -28,6 +28,10 @@ import type { CommerceSettings } from "@/lib/commerce/settings";
 import { Wordmark } from "./site-shell";
 import { AdminPages } from "./admin-pages";
 import { AdminEditorial } from "./admin-editorial";
+import {
+  RamadanLaunchReadiness,
+  type RamadanReadiness,
+} from "./admin-ramadan-launch";
 import ProductImageUpload from "./product-image-upload";
 import {
   ProductGiftingFields,
@@ -107,6 +111,7 @@ type Overview = {
     lowStock: number;
   };
   ordersWindowDays: number;
+  ramadan: RamadanReadiness;
 };
 type SettingsData = {
   commerce: CommerceSettings | null;
@@ -1185,6 +1190,15 @@ export function AdminStudio({
                     )}
                   </div>
                 </div>
+                {overview?.ramadan && (
+                  <RamadanLaunchReadiness
+                    locale={locale}
+                    data={overview.ramadan}
+                    onProducts={() => navigate("products")}
+                    onPolicies={() => navigate("content")}
+                    onSettings={() => navigate("settings")}
+                  />
+                )}
               </>
             )}
             {(tab === "products" || tab === "orders") && (
