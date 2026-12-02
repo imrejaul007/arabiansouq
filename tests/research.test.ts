@@ -114,3 +114,37 @@ test("ten priority Ramadan guides contain substantial bilingual original guidanc
     assert.ok(guide.sections.length >= 10, slug);
   }
 });
+
+test("second ten researched Ramadan and oud guides meet bilingual depth requirements", () => {
+  const slugs = [
+    "eid-delivery-planning-moon-sighting",
+    "arabic-ramadan-gift-card-message",
+    "last-minute-ramadan-gifts-safe-options",
+    "abu-dhabi-family-visit-gifting-etiquette",
+    "ramadan-to-eid-gift-transition",
+    "oud-chips-vs-bakhoor",
+    "oud-oil-vs-oud-chips",
+    "select-oud-for-majlis",
+    "reading-oud-grades",
+    "oud-packs-12g-60g-250g",
+  ];
+  assert.equal(slugs.length, 10);
+  for (const slug of slugs) {
+    const guide = getResearchGuide(slug);
+    assert.ok(guide, `Missing extended guide: ${slug}`);
+    assert.equal(guide.editorialStatus, "research_draft");
+    assert.equal(guide.sections.length, 10, slug);
+    assert.ok(guide.sources.length >= 2, slug);
+    const paragraphs = guide.sections.flatMap((section) => section.paragraphs);
+    assert.ok(
+      paragraphs.map((paragraph) => paragraph.en).join(" ").trim().split(/\s+/)
+        .length >= 1100,
+      slug,
+    );
+    assert.ok(
+      paragraphs.map((paragraph) => paragraph.ar).join(" ").trim().split(/\s+/)
+        .length >= 700,
+      slug,
+    );
+  }
+});
