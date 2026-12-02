@@ -39,7 +39,10 @@ export function ProductDetail({
 }) {
   const variant = selectedProductVariant(product, selectedVariantId);
   const variantId = variant?.id || "";
-  const pendingPrice = previewPricePending(product, variant?.price ?? product.price);
+  const pendingPrice = previewPricePending(
+    product,
+    variant?.price ?? product.price,
+  );
   const images = productImageSources(product, variantId);
   const primaryImage = images[0] || product.image;
   const [quantity, setQuantity] = useState(1);
