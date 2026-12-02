@@ -1,13 +1,70 @@
-# Arabian SouQ audit and release checklist
+# Arabian SouQ — release gaps and verification checklist
 
-The full code, security, checkout, admin and storefront findings are in [the 2 December 2026 audit](docs/AUDIT-2026-12-02.md).
+Updated: 2 December 2026. This is the current operational checklist, not a
+claim that unfinished products or payment acceptance are live.
 
-The source fixes preserve the independently added demonstration catalogue. The updated isolated suite has 109 passing tests, and the production dependency audit reports zero vulnerabilities.
+See [the full audit](docs/AUDIT-2026-12-02.md),
+[the SEO strategy](docs/SEO-AEO-GEO-CONTENT-STRATEGY-2026-12-02.md)
+and [the search checklist](docs/SEARCH-CHECKLIST-2026-12-02.md).
 
-## Required release order
+## Verified source improvements
 
-1. Apply `db/migrations/004_commerce_reconciliation.sql` through the existing controlled migration process, first in development and then production.
-2. Deploy this reviewed source. Refresh open admin tabs because settings and brand updates now require record revisions.
-3. Verify the deployed desktop/mobile flows and processor test-mode purchase before enabling sales.
+- GitHub CI passed for source commit `8f266d59cfd3`: formatting, content
+  validation, isolated tests, TypeScript and the production build.
+- Product and guide SEO include bilingual canonical URLs, language alternates,
+  verified product structured data, editorial indexing controls and a dynamic
+  sitemap that excludes demonstration stock.
+- Reviewed research articles now include genuine source citations and
+  breadcrumbs in structured data; research drafts do not claim publication.
+- The new `npm run seo:smoke` command checks publicly visible robots, sitemap,
+  canonical homepages and the reviewed/draft research indexing boundary.
+- The repository pins Vercel serverless region `iad1`, closer to its Neon
+  production database in AWS US East. Monitor actual post-deployment errors
+  before describing the intermittent connection timeouts as resolved.
 
-The audit did not deploy, apply live migrations, change credentials, create payable inventory, enable checkout or enable indexing. Daily recovery cadence, canonical-origin redirects, launch inputs and the sitemap scale limit are explicitly recorded in the full report.
+## Verified production database
+
+- The actual production migration ledger includes all eight migrations from
+  `001_catalogue.sql` through `007_tax_price_mode.sql`, including both named
+  `004_` migrations. **Do not reapply a migration without checking its ledger.**
+- There are 34 product records: 32 demonstration items and two active
+  non-sample oud products. No commercial variant currently has available stock.
+- Ten CMS guides are published. The remaining 105 CMS guides and five recipient
+  pages are still drafts; the separate research and Markdown corpora require
+  editorial review, not mass publication.
+- The five required store policy pages (contact, delivery, returns, privacy
+  and terms) have not been published. Search indexing for commercial pages is
+  intentionally withheld until those records and real products are ready.
+
+## Required before commercial search and checkout launch
+
+1. **Merchant content:** supply verified legal identity, monitored contact,
+   accurate shipping destinations and fees, returns, privacy and sales terms
+   in reviewed UAE Arabic and English. Publish them using the owner studio.
+2. **Real products:** approve SKU ownership, physical stock, AED prices,
+   tax treatment, actual photos, variant dimensions, care and product claims.
+   Keep demonstration records as non-purchasable samples.
+3. **Gift sets:** finalize exact component SKUs, compatible choices,
+   available components, inclusion list, real packaging and photos,
+   merchant-approved prices and delivery limits. The 40 planning concepts
+   are not sellable stock.
+4. **Content:** deduplicate the CMS drafts, 105 static research entries and
+   105 bilingual Markdown manuscript pairs. Review facts, sources,
+   original examples and Arabic; publish distinct useful guides only.
+5. **Infrastructure:** deploy the latest CI-verified commit to the ReZ Vercel
+   production project after GitHub API throttling clears. At this update the
+   deployment endpoint returned HTTP 429, so deployment of this commit
+   is **not confirmed**. Leave domain and DNS settings untouched.
+6. **Release QA:** verify exact deployed commit, HTTPS homepage, robots,
+   sitemap, 20+ linked editorial URLs, two product pages, mobile Arabic and
+   English variants, metadata, structured data and runtime errors.
+7. **Commerce QA:** test a real Stripe test-mode order, webhook,
+   stock reservation/reconciliation and returns/refund path before
+   enabling live payment acceptance or Google Merchant Center offers.
+
+## Safe publication rules
+
+Do not fill missing inventory with fictional stock, invent seller or
+delivery policies, publish draft articles automatically, or treat generated
+concept artwork as photography of a specific real SKU. Do not disclose
+production credentials in Git, logs, reports or public metadata.
