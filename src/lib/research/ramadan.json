@@ -1276,6 +1276,70 @@
             "ar": "في موضوع «قائمة التحقق من محتويات صندوق هدايا رمضان»، اجعل قرارك واضحاً وقابلاً للتحقق: اختر وفق الشخص والمناسبة وراجع المحتويات والموعد. لا تغني العادات العامة عن هذه الخطوات."
           }
         ]
+      },
+      {
+        "heading": {
+          "en": "Turn a gift-box photograph into an itemized list",
+          "ar": "حوّل صورة الصندوق إلى قائمة محتويات واضحة"
+        },
+        "paragraphs": [
+          {
+            "en": "A product photograph may show a bottle, prayer beads, a tray, ribbons and flowers in one attractive arrangement. It does not necessarily tell a shopper which objects will arrive. The first task is to convert the image into an exact itemized contents list: product name, supplier or brand, variant, size or net quantity, count, and packaging element if included. Separate functional items from props used only to style the photograph. A buyer should know whether the box includes the burner or just the oud, whether a sheyla accompanies an abaya, and whether a jewellery item comes with a case or a certificate tied to that item.",
+            "ar": "قد تُظهر الصورة قارورة ومسبحة وصينية وشرائط وزهوراً في ترتيب جميل، لكنها لا توضح بالضرورة ما سيصل للمشتري. الخطوة الأولى كتابة قائمة دقيقة: اسم كل منتج، والعلامة أو المورد، والخيار، والحجم أو الوزن، والعدد، وعنصر التغليف إذا كان مشمولاً. افصل السلع عن عناصر تزيين الصورة. ينبغي أن يعرف المشتري هل تشمل الهدية مبخرة أم عوداً فقط، وهل تأتي الشيلة مع العباية، وهل تتضمن المجوهرات علبة أو شهادة تخص القطعة."
+          },
+          {
+            "en": "Describe optional changes separately from fixed contents. If a customer can select between two attars or several colours of tasbih, the product page must show the selected option and price clearly. Do not describe a configurable box as though every pictured piece is included. If the wrapping, printed card or engraving adds a fee, show the fee before checkout. A robust buying experience remains understandable when the photographs are removed: the written specification alone should answer what the recipient will open. This is especially important for Arabic and English descriptions that must agree on quantities and names.",
+            "ar": "افصل الخيارات الاختيارية عن المحتويات الثابتة. إذا استطاع العميل الاختيار بين عطرين أو عدة ألوان للمسبحة، فيجب أن تظهر السلعة المختارة وسعرها بوضوح. لا تصف صندوقاً قابلاً للتخصيص كأن كل ما في الصورة مشمول فيه. وإذا كانت البطاقة أو التغليف أو النقش برسوم إضافية فأظهرها قبل الدفع. ينبغي أن يفهم المشتري المحتويات من النص وحده حتى دون رؤية الصور. ويتأكد ذلك مع الأوصاف العربية والإنجليزية التي يجب أن تتفق في الأسماء والكميات."
+          }
+        ]
+      },
+      {
+        "heading": {
+          "en": "Verify each category's essential information",
+          "ar": "راجع مواصفات كل فئة من السلع"
+        },
+        "paragraphs": [
+          {
+            "en": "For oud wood, record weight, cut or form, and any evidence for origin and treatment claims. Perfumed bakhoor and natural chips should not be presented as interchangeable. For a fragrance oil, identify the bottle volume, formulation or blend status and intended use; a pleasant-sounding note does not verify skin suitability. For clothing, state the selected finished-garment dimensions, material and exactly which layers or accessories are supplied. For jewellery, identify the base metal and finish, any stone, size and care needs. For a tasbih, confirm bead count and material rather than relying on a generic picture of prayer beads.",
+            "ar": "للعود سجل الوزن والشكل وأدلة المنشأ والمعالجة إن ذُكرت. لا تساوِ البخور المعطر بالقطع الطبيعية. وللزيت العطري حدد حجم العبوة والتركيبة أو كونها مزيجاً والاستخدام المقصود؛ النوتة الجميلة لا تثبت مناسبة البشرة. وللملابس اذكر أبعاد القطعة النهائية وخامتها والطبقات والملحقات المشمولة. وللمجوهرات وضح المعدن والطلاء والحجر إن وجد والمقاس والعناية. وللمسبحة راجع عدد الحبات وخامتها بدلاً من الاعتماد على صورة عامة."
+          },
+          {
+            "en": "Ask whether any claim depends on an independent document: '18K gold', 'natural silk', 'wild agarwood', 'single-origin oud oil' or 'hypoallergenic' are not interchangeable with style descriptions. Supplier evidence must match the actual item and batch where relevant. The UAE Government's consumer-protection information emphasizes correct product details for shoppers, including Arabic descriptions for registered UAE ecommerce businesses. Rather than inventing a grand narrative around a gift set, identify unknown facts honestly and hold that SKU from paid sale until the supplier has established them. A trustworthy gift may be modest, but its buyer should never have to guess essential materials.",
+            "ar": "اسأل عن المستند الذي يدعم ادعاءات مثل «ذهب عيار ١٨» أو «حرير طبيعي» أو «عود بري» أو «زيت أحادي المصدر» أو «مضاد للحساسية». هذه ليست مجرد أوصاف جمالية، ويجب أن يتطابق الدليل مع السلعة والدفعة عند اللزوم. تؤكد إرشادات حكومة الإمارات ضرورة المعلومات الصحيحة للمستهلك، بما فيها العربية للمتاجر المسجلة وفق الضوابط. لا تخترع رواية فخامة بدلاً من الحقائق؛ إذا غابت المواصفات فأبق السلعة خارج البيع إلى حين التحقق."
+          }
+        ]
+      },
+      {
+        "heading": {
+          "en": "Inventory should work at component level",
+          "ar": "اجعل المخزون مرتبطاً بكل مكوّن"
+        },
+        "paragraphs": [
+          {
+            "en": "A ready-assembled gift box can be represented as its own stocked SKU only when the warehouse actually holds that completed item. A build-your-own box is different. The system must check each selected component and prevent a shopper from buying a combination with one missing piece. Suppose a proposed box requires one oil, one tasbih and one piece of jewellery. Having twenty tasbihs is irrelevant if the chosen oil variant has zero stock. When two orders are placed at once, reservations must prevent selling the same last bottle twice. A photograph of a complete set is never evidence of its warehouse availability.",
+            "ar": "يمكن اعتبار صندوق جاهز سلعة مستقلة إذا كان المستودع يملك الصندوق مكتمل التجهيز فعلاً. أما الصندوق الذي يختار العميل مكوناته فيحتاج إلى فحص كل سلعة. إذا تطلب الصندوق زيتاً ومسبحة وقطعة مجوهرات، فلا تنفع عشرون مسبحة إن كان الزيت المختار دون مخزون. وعند وصول طلبين في الوقت نفسه يجب أن يمنع الحجز بيع آخر قارورة مرتين. صورة الصندوق المكتمل لا تثبت وجوده في المستودع."
+          },
+          {
+            "en": "Package-level details matter as well. If a fixed gift box consumes one prepacked unit, the retailer should not also deduct its individual components a second time. If the set is assembled after payment from components, it needs an accurate picking list and a plan for cancelled or partially failed orders. The merchant should verify whether personalised items can be substituted or returned and what happens if one component becomes unavailable after selection. Do not silently ship a different oil, jewellery finish or garment size to preserve a planned box price; obtain explicit buyer approval for any material change.",
+            "ar": "تؤثر تفاصيل إدارة الصندوق أيضاً في الحساب. إذا كان الطقم الجاهز وحدة مخزون مستقلة فلا ينبغي خصم مكوناته مرة ثانية. وإذا كان يجهز بعد الطلب فيحتاج إلى قائمة التقاط دقيقة وخطة للإلغاء أو الفشل الجزئي. يجب معرفة شروط استبدال السلع المخصصة وما يحدث عند نفاد مكوّن بعد الاختيار. لا ترسل زيتاً مختلفاً أو لون مجوهرات أو مقاس لباس آخر بصمت للحفاظ على السعر؛ اطلب موافقة المشتري على أي تغيير مهم."
+          }
+        ]
+      },
+      {
+        "heading": {
+          "en": "A buyer-side audit before placing an order",
+          "ar": "تدقيق المشتري قبل تأكيد الطلب"
+        },
+        "paragraphs": [
+          {
+            "en": "Use a simple final audit. Read the description without looking at the picture and name every item that will arrive. Confirm each selected variant, size, volume or weight, then check the final amount including box, card, taxes and delivery where applicable. Verify the delivery region and any promised date with the actual merchant. For fragile glass, jewellery or clothing, ask whether protective inner packaging is provided. Keep an order record showing the chosen options rather than only a generic box title. This makes it easier to resolve a missing piece or wrong variant later.",
+            "ar": "استخدم مراجعة نهائية بسيطة: اقرأ الوصف بعيداً عن الصورة وسمِّ كل قطعة ستصل. أكد الخيار والحجم أو الوزن، ثم راجع السعر النهائي مع الصندوق والبطاقة والضرائب والتوصيل عند انطباقها. تحقق من منطقة التسليم والموعد مع التاجر نفسه. واسأل عن الحماية الداخلية للزجاج والمجوهرات والملابس. احتفظ بملخص يبين الخيارات لا عنوان الصندوق العام فقط. يسهل ذلك التعامل مع قطعة ناقصة أو خيار خاطئ لاحقاً."
+          },
+          {
+            "en": "Try a three-component example: a 6 ml finished attar, 40 g of described bakhoor, and a 33-bead tasbih. These numbers are an illustrative specification, not an assurance that Arabian SouQ sells that combination today. Before it becomes a real offer, the retailer must identify the precise oil, fragrance instructions, incense composition, bead material, actual stock and approved price of the complete package. Until then, label the arrangement as an editorial concept. The distance between a gift idea and a purchasable product is the distance between an inspiring photograph and a verifiable order.",
+            "ar": "خذ مثالاً من ثلاثة مكونات: عطر زيتي جاهز بحجم ٦ مل وبخور موصوف بوزن ٤٠ غ ومسبحة من ٣٣ حبة. هذه أرقام توضيحية وليست وعداً بأن السوق العربي يبيع المجموعة حالياً. قبل طرحها للبيع يجب تحديد العطر الفعلي وتعليمات استخدامه وتركيبة البخور وخامة الحبات والمخزون والسعر المعتمد. إلى ذلك الحين اعرضها فكرة تحريرية. الفرق بين فكرة هدية ومنتج قابل للشراء هو الفرق بين صورة ملهمة وطلب يمكن التحقق من تفاصيله."
+          }
+        ]
       }
     ],
     "relatedProducts": [],
@@ -1292,6 +1356,10 @@
       {
         "label": "The National: Expected Ramadan 2027 dates",
         "url": "https://www.thenationalnews.com/news/uae/2026/09/09/ramadan-2027-dates-eid-al-fitr-holiday/"
+      },
+      {
+        "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection",
+        "label": "UAE Government — correct product information and ecommerce"
       }
     ],
     "sample": false,
