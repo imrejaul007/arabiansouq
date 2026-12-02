@@ -1,0 +1,853 @@
+[
+  {
+    "number": 1,
+    "slug": "ramadan-four-dehnal-oud-oils-gift-set",
+    "name": {
+      "en": "Four Dehnal Oud Oils Gift Box",
+      "ar": "علبة هدايا أربعة أنواع من دهن العود"
+    },
+    "description": {
+      "en": "Four separately selected dehnal oud oil bottles presented together. Exact grades and volumes to be confirmed. This is a visual concept, not a final stock or specification claim.",
+      "ar": "أربع زجاجات من دهن العود تُختار كل واحدة منها على حدة؛ تُحدّد الأنواع والأحجام النهائية لاحقاً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "4× dehnal oud oils",
+      "ar": "٤ × دهن عود"
+    },
+    "price_aed_provisional": 799,
+    "price_minor": 79900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "parents",
+        "for-him",
+        "corporate"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-01",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/01-four-dehnal-oud-oils.webp"
+  },
+  {
+    "number": 2,
+    "slug": "ramadan-four-premium-dehnal-oud-oils-gift-set",
+    "name": {
+      "en": "Dehnal Oud Reserve Quartet",
+      "ar": "مجموعة دهن العود المختارة من أربعة أنواع"
+    },
+    "description": {
+      "en": "A four-bottle dehnal oud presentation concept for a premium gift. Selection is provisional. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر لصندوق فاخر يضم أربع زجاجات دهن عود؛ تُعتمد الاختيارات لاحقاً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "4× selected premium dehnal oud oils",
+      "ar": "٤ × دهن عود مختار"
+    },
+    "price_aed_provisional": 1299,
+    "price_minor": 129900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "parents",
+        "for-him",
+        "corporate"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-02",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/02-four-premium-dehnal-oud-oils.webp"
+  },
+  {
+    "number": 3,
+    "slug": "ramadan-four-oud-woods-gift-set",
+    "name": {
+      "en": "Four Oud Woods Gift Box",
+      "ar": "علبة هدايا أربعة أنواع من خشب العود"
+    },
+    "description": {
+      "en": "Four separate portions of oud wood in a divided gift box; weights and origins pending. This is a visual concept, not a final stock or specification claim.",
+      "ar": "أربع حصص منفصلة من خشب العود داخل صندوق مقسّم؛ تُحدّد الأوزان والمناشئ لاحقاً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "4× oud wood portions",
+      "ar": "٤ × حصص خشب عود"
+    },
+    "price_aed_provisional": 599,
+    "price_minor": 59900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-him",
+        "parents",
+        "hosts",
+        "corporate"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-03",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/03-four-oud-woods.webp"
+  },
+  {
+    "number": 4,
+    "slug": "ramadan-oud-four-origins-gift-set",
+    "name": {
+      "en": "Oud Origins Discovery Box",
+      "ar": "صندوق اكتشاف مناشئ العود الأربعة"
+    },
+    "description": {
+      "en": "A curated four-origin oud-wood sampler concept; origins must be verified before sale. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر لمجموعة من أربعة مناشئ لخشب العود؛ تُتحقّق المناشئ قبل البيع. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "4× different-origin oud wood samples",
+      "ar": "٤ × عينات خشب عود مختلفة المنشأ"
+    },
+    "price_aed_provisional": 699,
+    "price_minor": 69900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-him",
+        "parents",
+        "hosts",
+        "corporate"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-04",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/04-oud-four-origins.webp"
+  },
+  {
+    "number": 5,
+    "slug": "ramadan-oud-and-dehnal-oud-gift-set",
+    "name": {
+      "en": "Oud Wood & Dehnal Oud Gift Box",
+      "ar": "علبة خشب العود ودهن العود"
+    },
+    "description": {
+      "en": "A complementary pairing of oud wood and oud oil in protective compartments. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تنسيق يجمع خشب العود ودهن العود في خانات منفصلة للحماية. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Oud wood + dehnal oud oil",
+      "ar": "خشب عود + دهن عود"
+    },
+    "price_aed_provisional": 649,
+    "price_minor": 64900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-him",
+        "parents",
+        "hosts"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-05",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/05-oud-and-dehnal-oud.webp"
+  },
+  {
+    "number": 6,
+    "slug": "ramadan-abaya-and-attar-gift-set",
+    "name": {
+      "en": "Abaya & Attar Gift Box",
+      "ar": "علبة العباية والعطر الزيتي"
+    },
+    "description": {
+      "en": "An Al Rida abaya and Al Mutalib attar combination, subject to garment size and oil choice. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تنسيق من عباية الرضا وعطر زيتي من المطالب؛ بحسب المقاس والعطر المتاحين. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida abaya + Al Mutalib attar",
+      "ar": "عباية الرضا + عطر زيتي من المطالب"
+    },
+    "price_aed_provisional": 549,
+    "price_minor": 54900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-06",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/06-abaya-and-attar.webp"
+  },
+  {
+    "number": 7,
+    "slug": "ramadan-abaya-and-fragrance-oil-gift-set",
+    "name": {
+      "en": "Abaya & Fragrance Oil Gift Box",
+      "ar": "علبة العباية والزيت العطري"
+    },
+    "description": {
+      "en": "A coordinated abaya and fragrance-oil concept; confirm intended product use and safety instructions. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر يجمع العباية والزيت العطري؛ تُعتمد طريقة الاستعمال وتعليمات السلامة أولاً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida abaya + fragrance oil",
+      "ar": "عباية الرضا + زيت عطري"
+    },
+    "price_aed_provisional": 499,
+    "price_minor": 49900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-07",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/07-abaya-and-fragrance-oil.webp"
+  },
+  {
+    "number": 8,
+    "slug": "ramadan-abaya-and-perfume-gift-set",
+    "name": {
+      "en": "Abaya & Perfume Gift Box",
+      "ar": "علبة العباية والعطر"
+    },
+    "description": {
+      "en": "A folded abaya with a finished personal perfume; exact scent and size are merchant-selected. This is a visual concept, not a final stock or specification claim.",
+      "ar": "عباية مطوية مع عطر شخصي جاهز للاستعمال؛ يُحدّد المقاس والعطر لاحقاً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida abaya + finished perfume",
+      "ar": "عباية الرضا + عطر شخصي"
+    },
+    "price_aed_provisional": 599,
+    "price_minor": 59900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-08",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/08-abaya-and-perfume.webp"
+  },
+  {
+    "number": 9,
+    "slug": "ramadan-abaya-jewellery-perfume-gift-set",
+    "name": {
+      "en": "Abaya, Jewellery & Perfume Gift Box",
+      "ar": "علبة العباية والمجوهرات والعطر"
+    },
+    "description": {
+      "en": "An outfit-led gift concept combining an abaya, 10 Stone jewellery and perfume. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر هدية يجمع عباية من الرضا ومجوهرات 10 ستون وعطراً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida abaya + 10 Stone jewellery + perfume",
+      "ar": "عباية الرضا + مجوهرات 10 ستون + عطر"
+    },
+    "price_aed_provisional": 899,
+    "price_minor": 89900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-09",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/09-abaya-jewellery-perfume.webp"
+  },
+  {
+    "number": 10,
+    "slug": "ramadan-abaya-and-dehnal-oud-gift-set",
+    "name": {
+      "en": "Abaya & Dehnal Oud Gift Box",
+      "ar": "علبة العباية ودهن العود"
+    },
+    "description": {
+      "en": "An abaya paired with a selected dehnal oud oil, pending garment and fragrance approval. This is a visual concept, not a final stock or specification claim.",
+      "ar": "عباية مع دهن عود مختار؛ يُعتمدان بعد تأكيد المقاس والعطر. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida abaya + dehnal oud oil",
+      "ar": "عباية الرضا + دهن عود"
+    },
+    "price_aed_provisional": 699,
+    "price_minor": 69900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-10",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/10-abaya-and-dehnal-oud.webp"
+  },
+  {
+    "number": 11,
+    "slug": "ramadan-abaya-tasbih-attar-gift-set",
+    "name": {
+      "en": "Abaya, Tasbih & Attar Gift Box",
+      "ar": "علبة العباية والمسبحة والعطر الزيتي"
+    },
+    "description": {
+      "en": "A coordinated gift concept with a folded abaya, tasbih and attar. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر هدية من عباية مطوية ومسبحة وعطر زيتي. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Abaya + tasbih + attar",
+      "ar": "عباية + مسبحة + عطر زيتي"
+    },
+    "price_aed_provisional": 699,
+    "price_minor": 69900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-11",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/11-abaya-tasbih-attar.webp"
+  },
+  {
+    "number": 12,
+    "slug": "ramadan-jalabiya-and-attar-gift-set",
+    "name": {
+      "en": "Jalabiya & Attar Gift Box",
+      "ar": "علبة الجلابية والعطر الزيتي"
+    },
+    "description": {
+      "en": "A jalabiya and oil perfume presentation for Ramadan and Eid family gatherings. This is a visual concept, not a final stock or specification claim.",
+      "ar": "جلابية مع عطر زيتي لتنسيق هدية للّقاءات العائلية في رمضان والعيد. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida jalabiya + attar",
+      "ar": "جلابية الرضا + عطر زيتي"
+    },
+    "price_aed_provisional": 529,
+    "price_minor": 52900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-12",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/12-jalabiya-and-attar.webp"
+  },
+  {
+    "number": 13,
+    "slug": "ramadan-jalabiya-and-perfume-gift-set",
+    "name": {
+      "en": "Jalabiya & Perfume Gift Box",
+      "ar": "علبة الجلابية والعطر"
+    },
+    "description": {
+      "en": "A festive jalabiya with an accompanying perfume bottle. This is a visual concept, not a final stock or specification claim.",
+      "ar": "جلابية للمناسبات مع زجاجة عطر مرافقة. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida jalabiya + perfume",
+      "ar": "جلابية الرضا + عطر"
+    },
+    "price_aed_provisional": 579,
+    "price_minor": 57900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-13",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/13-jalabiya-and-perfume.webp"
+  },
+  {
+    "number": 14,
+    "slug": "ramadan-jalabiya-jewellery-perfume-gift-set",
+    "name": {
+      "en": "Jalabiya, Jewellery & Perfume Gift Box",
+      "ar": "علبة الجلابية والمجوهرات والعطر"
+    },
+    "description": {
+      "en": "A three-piece combination of a jalabiya, jewellery accessory and personal perfume. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تنسيق من جلابية وقطعة مجوهرات وعطر شخصي. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Al Rida jalabiya + 10 Stone jewellery + perfume",
+      "ar": "جلابية الرضا + مجوهرات 10 ستون + عطر"
+    },
+    "price_aed_provisional": 929,
+    "price_minor": 92900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-14",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/14-jalabiya-jewellery-perfume.webp"
+  },
+  {
+    "number": 15,
+    "slug": "ramadan-jewellery-and-attar-gift-set",
+    "name": {
+      "en": "Jewellery & Attar Gift Box",
+      "ar": "علبة المجوهرات والعطر الزيتي"
+    },
+    "description": {
+      "en": "A 10 Stone jewellery piece paired with a personal attar oil in a gift presentation. This is a visual concept, not a final stock or specification claim.",
+      "ar": "قطعة مجوهرات من 10 ستون مع عطر زيتي في صندوق هدايا. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "10 Stone jewellery + attar",
+      "ar": "مجوهرات 10 ستون + عطر زيتي"
+    },
+    "price_aed_provisional": 399,
+    "price_minor": 39900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-15",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/15-jewellery-and-attar.webp"
+  },
+  {
+    "number": 16,
+    "slug": "ramadan-jewellery-and-fragrance-oil-gift-set",
+    "name": {
+      "en": "Jewellery & Fragrance Oil Gift Box",
+      "ar": "علبة المجوهرات والزيت العطري"
+    },
+    "description": {
+      "en": "A jewellery-and-fragrance-oil gifting concept, pending product-use verification. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر هدية من مجوهرات وزيت عطري بعد التحقّق من طريقة الاستعمال. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "10 Stone jewellery + fragrance oil",
+      "ar": "مجوهرات 10 ستون + زيت عطري"
+    },
+    "price_aed_provisional": 359,
+    "price_minor": 35900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-her"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-16",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/16-jewellery-and-fragrance-oil.webp"
+  },
+  {
+    "number": 17,
+    "slug": "ramadan-tasbih-and-dehnal-oud-gift-set",
+    "name": {
+      "en": "Tasbih & Dehnal Oud Gift Box",
+      "ar": "علبة المسبحة ودهن العود"
+    },
+    "description": {
+      "en": "A tasbih and dehnal oud oil, individually protected in the box. This is a visual concept, not a final stock or specification claim.",
+      "ar": "مسبحة ودهن عود موضوعان في خانات منفصلة للحماية. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Tasbih + dehnal oud oil",
+      "ar": "مسبحة + دهن عود"
+    },
+    "price_aed_provisional": 389,
+    "price_minor": 38900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "for-him",
+        "parents",
+        "hosts"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-17",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/17-tasbih-and-dehnal-oud.webp"
+  },
+  {
+    "number": 18,
+    "slug": "ramadan-oud-and-bakhoor-gift-set",
+    "name": {
+      "en": "Oud & Bakhoor Hospitality Box",
+      "ar": "علبة العود والبخور للضيافة"
+    },
+    "description": {
+      "en": "A home-fragrance pairing of oud wood and bakhoor; burner is not included. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تنسيق عطري للمنزل يجمع خشب العود والبخور؛ لا تشمل الهدية مبخرة. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Oud wood + bakhoor",
+      "ar": "خشب عود + بخور"
+    },
+    "price_aed_provisional": 349,
+    "price_minor": 34900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "hosts",
+        "for-him",
+        "parents"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-18",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/18-oud-and-bakhoor.webp"
+  },
+  {
+    "number": 19,
+    "slug": "ramadan-majlis-luxury-oud-gift-set",
+    "name": {
+      "en": "Majlis Oud Luxury Gift Box",
+      "ar": "علبة العود الفاخرة للمجلس"
+    },
+    "description": {
+      "en": "An oud-focused presentation for majlis hospitality, combining wood and a selected oil. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تنسيق يركّز على العود لضيافة المجلس، ويضم خشباً وزيتاً مختاراً. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Oud wood + dehnal oud oil",
+      "ar": "خشب عود + دهن عود"
+    },
+    "price_aed_provisional": 999,
+    "price_minor": 99900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "hosts",
+        "corporate",
+        "for-him"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": false,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-19",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/19-majlis-luxury-oud.webp"
+  },
+  {
+    "number": 20,
+    "slug": "ramadan-ramadan-family-deluxe-gift-set",
+    "name": {
+      "en": "Ramadan Family Deluxe Gift Box",
+      "ar": "علبة رمضان العائلية الفاخرة"
+    },
+    "description": {
+      "en": "A larger mixed gift-box concept with garment, fragrance, oud wood, jewellery and tasbih. This is a visual concept, not a final stock or specification claim.",
+      "ar": "تصوّر لصندوق هدايا عائلي يجمع لباساً وعطراً وخشب عود ومجوهرات ومسبحة. الصورة تصوّر مبدئي وليست عرضاً نهائياً للمخزون أو المواصفات."
+    },
+    "contents": {
+      "en": "Garment + perfume + oud + jewellery + tasbih",
+      "ar": "لباس + عطر + عود + مجوهرات + مسبحة"
+    },
+    "price_aed_provisional": 1499,
+    "price_minor": 149900,
+    "status": "ACTIVE",
+    "is_sample": true,
+    "available_stock": 0,
+    "brand_id": "arabian-souq",
+    "category": "gifts",
+    "gifting": {
+      "occasions": [
+        "ramadan",
+        "eid"
+      ],
+      "recipients": [
+        "parents",
+        "for-her",
+        "for-him",
+        "hosts",
+        "corporate"
+      ],
+      "productType": "gift-set",
+      "sizeRequired": true,
+      "giftPackagingIncluded": false
+    },
+    "sku": "CONCEPT-RAM27-20",
+    "variant_label": {
+      "en": "Gift box concept — contents subject to approval",
+      "ar": "تصوّر صندوق هدايا — المحتويات رهن الاعتماد"
+    },
+    "image": "/images/ramadan-gifts/20-ramadan-family-deluxe.webp"
+  }
+]
