@@ -126,6 +126,20 @@ export default async function GiftDraftsPage({
           </span>
           <strong>{draftCount}</strong>
         </div>
+        <div className="metric">
+          <span className="metric-label">
+            {t("Linked component lines", "أسطر المكونات المرتبطة")}
+          </span>
+          <strong>{components.length}</strong>
+        </div>
+        <div className="metric">
+          <span className="metric-label">
+            {t("Component lines needing approval", "المكونات بانتظار الاعتماد")}
+          </span>
+          <strong>
+            {components.filter(giftComponentNeedsReview).length}
+          </strong>
+        </div>
       </div>
       <section className="admin-panel">
         <div className="admin-panel-body">
