@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { canonicalAliasRedirects } from "./src/lib/site";
 
 const config: NextConfig = {
   poweredByHeader: false,
@@ -10,6 +11,7 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
+      ...canonicalAliasRedirects(),
       { source: "/", destination: "/ar", permanent: false },
       { source: "/admin", destination: "/en/admin", permanent: false },
     ];

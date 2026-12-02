@@ -3,6 +3,7 @@ import test from "node:test";
 import { products, type Locale, type Product } from "../src/lib/catalog";
 import { getGuideStructuredData, guides } from "../src/lib/editorial";
 import {
+  canonicalAliasRedirects,
   getSiteUrl,
   isPublicSiteOrigin,
   launchReady,
@@ -330,5 +331,44 @@ test("sitemap rejects catalogue failures and an incomplete over-budget catalogue
     }),
     /pagination budget/,
   );
-  assert.ok(counter <= 80);
+  assert.ok(counter <= 400);
+});
+
+
+test("canonical redirects are restricted to explicit production storefront aliases", () => {
+  const env = {
+    APP_URL: base,
+    VERCEL_ENV: "production",
+    STORE_ALIAS_HOSTS: "old.example,old.example,arabiansouq.vercel.app,evil.example/path",
+  };
+  const redirects = canonicalAliasRedirects(env);
+  assert.equal(redirects.length, 3);
+  assert.equal(redirects[0].destination, `${base}/ar/:path*`);
+  assert.equal(redirects[2].destination, `${base}/ar`);
+  assert.deepEqual(
+    canonicalAliasRedirects({ ...env, VERCEL_ENV: "preview" }),
+    [],
+  );
+});
+
+test("sitemap traverses beyond the former forty-page limit", async () => {
+  const entries = await buildStoreSitemap({
+    base,
+    enabled: true,
+    staticPaths: [],
+    readPage: async ({ after }) => {
+      const page = Number(after || 0);
+      const items = Array.from({ length: 50 }, (_, i) =>
+        liveProduct(`product-${page * 50 + i}`),
+      );
+      return {
+        products: items,
+        pageInfo: {
+          hasNextPage: page < 40,
+          endCursor: String(page + 1),
+        },
+      };
+    },
+  });
+  assert.equal(entries.length, 4100);
 });

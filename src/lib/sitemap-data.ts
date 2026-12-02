@@ -5,7 +5,7 @@ import { isPublicSiteOrigin } from "./site";
 import { isProductImageUrl } from "./media";
 
 const PAGE_SIZE = 50;
-const MAX_PAGES_PER_LOCALE = 40;
+const MAX_PAGES_PER_LOCALE = 200;
 
 export function publishedEditorialPaths(
   guides: readonly Pick<Guide, "slug" | "sample" | "status" | "updatedAt">[],

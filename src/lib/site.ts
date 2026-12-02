@@ -134,3 +134,30 @@ export function safeJsonLd(value: unknown) {
 export function text(locale: Locale, en: string, ar: string) {
   return locale === "ar" ? ar : en;
 }
+
+/** Only explicitly configured production aliases may redirect to the store. */
+export function canonicalAliasRedirects(env: SiteEnvironment = process.env) {
+  if (env.VERCEL_ENV !== "production") return [];
+  const base = getSiteUrl(env);
+  if (!isPublicSiteOrigin(base)) return [];
+  const canonical = new URL(base).hostname;
+  const aliases = new Set(
+    (env.STORE_ALIAS_HOSTS || "")
+      .split(",")
+      .map((host) => host.trim().toLowerCase())
+      .filter(
+        (host) =>
+          /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host) &&
+          isPublicSiteOrigin(`https://${host}`) &&
+          host !== canonical,
+      ),
+  );
+  return [...aliases].flatMap((host) =>
+    ["/ar/:path*", "/en/:path*", "/"].map((source) => ({
+      source,
+      has: [{ type: "host" as const, value: host.replace(/\./g, "\\\\.") }],
+      destination: source === "/" ? `${base}/ar` : `${base}${source}`,
+      permanent: false,
+    })),
+  );
+}
