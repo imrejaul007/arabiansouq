@@ -52,3 +52,18 @@ Product copy should use actual brand + included items + verified sizes, and mean
 - `src/lib/admin/gift-drafts.ts` — owner-only live diagnostics and provisional component values.
 - `scripts/generate-gift-concepts.mjs` — deterministic illustrative concept images, not real SKU photography.
 - `FIX.md` — release-wide dependencies and safeguard status.
+
+## Merchant approval exports
+
+The owner-only Ramadan dashboard provides two downloadable CSV worksheets.
+The **components** export contains the complete 46-line bill of materials
+with proposed SKU, quantity, sample/stock status and a separate blank field
+for the actual approved physical SKU. The **boxes** export includes one
+row per set with the preview reference total labelled non-cost/non-price,
+and empty fields for approved costs, final AED sale price, packaging,
+photography, shipping/tax review and merchant signoff.
+
+The exports are intended for offline internal review, **not** a ready-to-import
+stock or price feed. Existing catalogue prices in the worksheet are reference
+figures and must not be treated as procurement costs. Merchant changes are
+applied deliberately in the authenticated Commerce Studio after review.
