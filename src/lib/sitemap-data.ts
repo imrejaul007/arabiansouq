@@ -252,3 +252,26 @@ export async function sitemapResponse(
     });
   }
 }
+
+export const SITEMAP_CHUNK_SIZE = 1000;
+
+export function sitemapIndexXml(base: string, count: number): string {
+  if (!isPublicSiteOrigin(base)) throw new Error("Invalid sitemap origin");
+  const locations = Array.from(
+    { length: Math.ceil(count / SITEMAP_CHUNK_SIZE) },
+    (_, index) =>
+      `<sitemap><loc>${escapeXml(base)}/sitemaps/${index + 1}.xml</loc></sitemap>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${locations.join("")}</sitemapindex>`;
+}
+
+export function sitemapChunk(
+  entries: MetadataRoute.Sitemap,
+  page: number,
+): MetadataRoute.Sitemap {
+  if (!Number.isSafeInteger(page) || page < 1) return [];
+  return entries.slice(
+    (page - 1) * SITEMAP_CHUNK_SIZE,
+    page * SITEMAP_CHUNK_SIZE,
+  );
+}
