@@ -9,5 +9,7 @@
       "schedule": "0 3 * * *"
     }
   ],
-  "regions": ["iad1"]
+  "regions": [
+    "iad1"
+  ]
 }
