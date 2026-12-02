@@ -20,6 +20,9 @@ const draft: GiftDraftRecord = {
   pricedVariants: 0,
   stockedVariants: 0,
   linkedComponents: 0,
+  unverifiedComponents: 0,
+  unpricedComponents: 0,
+  referenceSubtotalMinor: "0",
 };
 
 test("gift draft checklists never pretend that samples are priced stock", () => {
@@ -36,6 +39,9 @@ test("gift draft checklists never pretend that samples are priced stock", () => 
       pricedVariants: 1,
       stockedVariants: 1,
       linkedComponents: 2,
+      unverifiedComponents: 0,
+      unpricedComponents: 0,
+      referenceSubtotalMinor: "50000",
       isSample: false,
       status: "ACTIVE",
     }),
@@ -61,6 +67,19 @@ test("the gift draft query is bounded and only selects the intended catalogue", 
   };
   assert.deepEqual(await getOwnerGiftDrafts(client), [draft]);
   assert.equal(calls, 1);
+});
+
+test("linked preview stock is never treated as merchant-approved components", () => {
+  assert.deepEqual(
+    inspectGiftDraft({
+      ...draft,
+      linkedComponents: 3,
+      unverifiedComponents: 3,
+      unpricedComponents: 1,
+      referenceSubtotalMinor: "40000",
+    }),
+    ["image", "price", "stock", "approval"],
+  );
 });
 
 test("the private owner editor allows safe deep links to gift products", () => {
