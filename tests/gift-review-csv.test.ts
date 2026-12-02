@@ -66,7 +66,7 @@ test("draft gift worksheets include real reference SKUs and blank merchant signo
 
 test("CSV serialization prevents spreadsheet formula execution and escapes special characters", () => {
   for (const candidate of [
-    "=HYPERLINK(\"https://evil.example\")",
+    '=HYPERLINK("https://evil.example")',
     "+3+4",
     "-cmd",
     "@SUM(1,2)",
@@ -77,8 +77,8 @@ test("CSV serialization prevents spreadsheet formula execution and escapes speci
       `Expected to neutralize: ${candidate}`,
     );
   }
-  assert.equal(safeCsvCell("Pearl \" Gold, Dubai"), "\"Pearl \"\" Gold, Dubai\"");
-  assert.equal(safeCsvCell("Safe Arabian text"), "\"Safe Arabian text\"");
+  assert.equal(safeCsvCell('Pearl " Gold, Dubai'), '"Pearl "" Gold, Dubai"');
+  assert.equal(safeCsvCell("Safe Arabian text"), '"Safe Arabian text"');
 });
 
 test("component availability never grants approval to a demo or missing-stock item", () => {
@@ -121,7 +121,9 @@ test("gift review CSV download refuses access without a secure owner session", a
   process.env.ADMIN_AUTH_ENABLED = "false";
   try {
     const response = await exportGifts(
-      new Request("https://arabiansouq.example/api/admin/gifts/export?kind=components"),
+      new Request(
+        "https://arabiansouq.example/api/admin/gifts/export?kind=components",
+      ),
     );
     assert.equal(response.status, 503);
     assert.match(response.headers.get("cache-control") || "", /no-store/);

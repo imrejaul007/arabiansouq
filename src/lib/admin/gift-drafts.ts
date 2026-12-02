@@ -86,7 +86,9 @@ export type GiftDraftComponent = {
   componentSample: boolean;
 };
 
-export function giftComponentNeedsReview(component: GiftDraftComponent): boolean {
+export function giftComponentNeedsReview(
+  component: GiftDraftComponent,
+): boolean {
   return (
     component.componentSample ||
     component.componentProductStatus !== "ACTIVE" ||

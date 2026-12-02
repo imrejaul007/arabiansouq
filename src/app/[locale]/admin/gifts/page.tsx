@@ -225,11 +225,14 @@ export default async function GiftDraftsPage({
                             <ul>
                               {giftComponents.map((component) => (
                                 <li key={component.componentSku}>
-                                  <strong>{component.componentName[locale]}</strong>
+                                  <strong>
+                                    {component.componentName[locale]}
+                                  </strong>
                                   {" · "}
                                   {component.componentLabel[locale]}
                                   {" · "}
-                                  {t("Quantity", "الكمية")}: {component.quantity}
+                                  {t("Quantity", "الكمية")}:{" "}
+                                  {component.quantity}
                                   <div>
                                     <code>{component.componentSku}</code>
                                   </div>

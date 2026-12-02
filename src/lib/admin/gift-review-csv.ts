@@ -1,17 +1,22 @@
 import type { GiftDraftComponent, GiftDraftRecord } from "./gift-drafts";
 
-export function safeCsvCell(value: string | number | boolean | null | undefined): string {
+export function safeCsvCell(
+  value: string | number | boolean | null | undefined,
+): string {
   const raw = value == null ? "" : String(value);
   // Spreadsheets interpret a leading =, +, -, @, tab or whitespace-prefixed
   // expression as a formula; never execute names or notes from merchant data.
-  const safe = /^[\s]*[=+@-]/.test(raw) || /^[\t\r]/.test(raw)
-    ? "'" + raw
-    : raw;
+  const safe =
+    /^[\s]*[=+@-]/.test(raw) || /^[\t\r]/.test(raw) ? "'" + raw : raw;
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 
 function csv(rows: (string | number | boolean | null | undefined)[][]): string {
-  return "\uFEFF" + rows.map((row) => row.map(safeCsvCell).join(",")).join("\r\n") + "\r\n";
+  return (
+    "\uFEFF" +
+    rows.map((row) => row.map(safeCsvCell).join(",")).join("\r\n") +
+    "\r\n"
+  );
 }
 
 function aed(minor: string | number): string {
@@ -21,7 +26,9 @@ function aed(minor: string | number): string {
     : "";
 }
 
-export function giftComponentReviewCsv(components: readonly GiftDraftComponent[]): string {
+export function giftComponentReviewCsv(
+  components: readonly GiftDraftComponent[],
+): string {
   const header = [
     "gift_slug",
     "gift_name_en",
