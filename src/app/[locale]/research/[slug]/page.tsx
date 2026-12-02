@@ -143,7 +143,10 @@ export default async function ResearchArticlePage({ params }: Props) {
         </ul>
       </section>
       {linkedProducts.length > 0 && (
-        <aside className="prose-card" aria-labelledby="research-related-products">
+        <aside
+          className="prose-card"
+          aria-labelledby="research-related-products"
+        >
           <h2 id="research-related-products">
             {text(locale, "Relevant oud products", "منتجات العود ذات الصلة")}
           </h2>
