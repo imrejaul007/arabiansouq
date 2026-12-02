@@ -5,6 +5,8 @@ import { isLocale } from "@/lib/catalog";
 import { getCurrentAdminSession } from "@/lib/admin";
 import {
   getOwnerGiftDrafts,
+  getOwnerGiftDraftComponents,
+  giftComponentNeedsReview,
   inspectGiftDraft,
   type GiftDraftGap,
 } from "@/lib/admin/gift-drafts";
@@ -61,7 +63,10 @@ export default async function GiftDraftsPage({
   if (!isLocale(locale)) notFound();
   if (!(await getCurrentAdminSession())) redirect("/" + locale + "/admin");
 
-  const drafts = await getOwnerGiftDrafts();
+  const [drafts, components] = await Promise.all([
+    getOwnerGiftDrafts(),
+    getOwnerGiftDraftComponents(),
+  ]);
   const t = (en: string, ar: string) => text(locale, en, ar);
   const draftCount = drafts.filter(
     (gift) => gift.status === "DRAFT" || gift.isSample,
@@ -86,6 +91,26 @@ export default async function GiftDraftsPage({
           <Link className="text-link" href={"/" + locale + "/admin/seo"}>
             {t("Back to search readiness", "العودة إلى جاهزية البحث")}
           </Link>
+        </p>
+        <p>
+          <a
+            className="button outline"
+            href="/api/admin/gifts/export?kind=components"
+          >
+            {t(
+              "Download component approval worksheet (CSV)",
+              "تنزيل جدول مراجعة مكونات الهدايا (CSV)",
+            )}
+          </a>{" "}
+          <a
+            className="button outline"
+            href="/api/admin/gifts/export?kind=boxes"
+          >
+            {t(
+              "Download final gift-box approval worksheet (CSV)",
+              "تنزيل جدول اعتماد صناديق الهدايا (CSV)",
+            )}
+          </a>
         </p>
       </div>
       <div className="admin-metrics">
@@ -124,6 +149,9 @@ export default async function GiftDraftsPage({
               <tbody>
                 {drafts.map((gift) => {
                   const gaps = inspectGiftDraft(gift);
+                  const giftComponents = components.filter(
+                    (item) => item.giftSlug === gift.slug,
+                  );
                   const target =
                     "/" +
                     locale +
@@ -186,6 +214,41 @@ export default async function GiftDraftsPage({
                         )}
                       </td>
                       <td>
+                        {giftComponents.length > 0 && (
+                          <details>
+                            <summary>
+                              {t(
+                                `View ${giftComponents.length} referenced components`,
+                                `عرض ${giftComponents.length} مكونات مرجعية`,
+                              )}
+                            </summary>
+                            <ul>
+                              {giftComponents.map((component) => (
+                                <li key={component.componentSku}>
+                                  <strong>{component.componentName[locale]}</strong>
+                                  {" · "}
+                                  {component.componentLabel[locale]}
+                                  {" · "}
+                                  {t("Quantity", "الكمية")}: {component.quantity}
+                                  <div>
+                                    <code>{component.componentSku}</code>
+                                  </div>
+                                  <div>
+                                    {giftComponentNeedsReview(component)
+                                      ? t(
+                                          "Requires real-SKU, price and stock verification",
+                                          "يتطلب اعتماد المنتج والسعر والمخزون الفعلي",
+                                        )
+                                      : t(
+                                          "Technical catalogue checks passed; merchant approval still required",
+                                          "اجتاز الفحص التقني؛ موافقة التاجر ما زالت مطلوبة",
+                                        )}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                         {Number(gift.referenceSubtotalMinor) > 0 && (
                           <p>
                             {t(
