@@ -1,0 +1,618 @@
+{
+  "version": 1,
+  "date": "2026-12-02",
+  "collection": "Ramadan & Eid 2027",
+  "usage": "INTERNAL MERCHANDISING ONLY — never show as sale offers",
+  "currency": "AED",
+  "sourceOfExistingSKUs": "Current Arabian SouQ preview/retail catalogue. Preview source prices do not establish real price or inventory.",
+  "artwork": "Illustrative AI concept mockups only. No final box or real SKU photographs are approved.",
+  "salePolicy": "All sets remain DRAFT and is_sample=true; variant price=0 stock=0 active=false. Replace reference SKUs and document traceable physical inventory before activation.",
+  "draftComponentPlaceholders": [
+    {
+      "slug": "sample-component-finished-perfume",
+      "name": {
+        "en": "Finished Perfume Options — Selection Pending",
+        "ar": "خيارات عطور بخاخ نهائية — بانتظار الاعتماد"
+      },
+      "category": "fragrance",
+      "brandId": "al-mutalib",
+      "image": "/images/fragrance.webp",
+      "variants": [
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "label": {
+            "en": "Spray perfume option A — volume and scent pending",
+            "ar": "عطر بخاخ أ — الحجم والرائحة قيد الاعتماد"
+          }
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-02",
+          "label": {
+            "en": "Spray perfume option B — volume and scent pending",
+            "ar": "عطر بخاخ ب — الحجم والرائحة قيد الاعتماد"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sample-component-attar-profiles",
+      "name": {
+        "en": "Additional Attar Profiles — Selection Pending",
+        "ar": "أنواع عطور زيتية إضافية — قيد الاختيار"
+      },
+      "category": "fragrance",
+      "brandId": "al-mutalib",
+      "image": "/images/fragrance.webp",
+      "variants": [
+        {
+          "sku": "CONCEPT-COMP-ATTAR-FLORAL",
+          "label": {
+            "en": "Floral attar reference — formula and volume pending",
+            "ar": "عطر زيتي زهري مرجعي — التركيبة والحجم قيد الاعتماد"
+          }
+        },
+        {
+          "sku": "CONCEPT-COMP-ATTAR-WOODY",
+          "label": {
+            "en": "Woody attar reference — formula and volume pending",
+            "ar": "عطر زيتي خشبي مرجعي — التركيبة والحجم قيد الاعتماد"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sample-component-incense-burner",
+      "name": {
+        "en": "Oud Burner — Model and Safety Pending",
+        "ar": "مبخرة عود — الموديل والسلامة قيد الاعتماد"
+      },
+      "category": "gifts",
+      "brandId": "arabian-souq",
+      "image": "/images/gifting.webp",
+      "variants": [
+        {
+          "sku": "CONCEPT-COMP-BURNER-01",
+          "label": {
+            "en": "Incense burner model pending confirmation",
+            "ar": "طراز المبخرة بانتظار الاعتماد"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sample-component-child-garment",
+      "name": {
+        "en": "Child Garment — Sizes and Fabric Pending",
+        "ar": "ملابس أطفال — المقاسات والقماش قيد الاعتماد"
+      },
+      "category": "fashion",
+      "brandId": "al-rida",
+      "image": "/images/fashion.webp",
+      "variants": [
+        {
+          "sku": "CONCEPT-COMP-CHILD-GARMENT-01",
+          "label": {
+            "en": "Child garment size and style to select",
+            "ar": "مقاس ونوع ملابس الأطفال قيد الاختيار"
+          }
+        }
+      ]
+    }
+  ],
+  "sets": [
+    {
+      "slug": "concept-ramadan-four-dehn-al-oud-discovery",
+      "index": 1,
+      "components": [
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-ROYAL-TRAT-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-SEYLANI-QADIM-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHEN-OUD-COMBODI-PURSAT-3ML",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "Four separate oil profiles, proposed in small discovery vials",
+        "ar": "أربع عينات منفصلة من زيوت العود بأصناف مختلفة"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-four-oud-wood-selection",
+      "index": 2,
+      "components": [
+        {
+          "sku": "DEMO-AM-MURI-DOUBLE-SUPER-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-BOL-MURI-NAQWAH-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "ASQ-AM-ZY-12G",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "Four separate wood portions with individual weights and batch labels",
+        "ar": "أربعة أنواع من قطع العود تُعبأ كل منها بوزنها وبيانات دفعتها"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-oud-wood-and-dehn-al-oud",
+      "index": 3,
+      "components": [
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A wood portion for incense use paired with a distinct oud oil vial",
+        "ar": "قطع عود للتبخير مع عبوة منفصلة من دهن العود"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-abaya-and-attar",
+      "index": 4,
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-M",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A fitted-size garment and a finished attar, subject to actual size and use verification",
+        "ar": "عباية بمقاس معتمد وعطر زيتي نهائي بعد تأكيد ملاءمة الاستعمال"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-abaya-and-wearable-fragrance-oil",
+      "index": 5,
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-SAND-M",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A sand-colour abaya concept and finished attar as a fragrance-oil reference, pending usage approval",
+        "ar": "تصوّر عباية بلون رملي وعطر زيتي مرجعي مع انتظار اعتماد الاستخدام"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-abaya-and-perfume",
+      "index": 6,
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-M",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "An abaya and a finished spray perfume selection; the spray formulation is not selected",
+        "ar": "عباية مع خيار عطر بخاخ نهائي لم تُعتمد تركيبته بعد"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-abaya-jewellery-and-perfume",
+      "index": 7,
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-M",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-02",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "An abaya, necklace and perfume, with exact metal and scent pending approval",
+        "ar": "عباية وقلادة وعطر بخاخ، مع انتظار اعتماد الخامة والرائحة"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-jalabiya-and-attar",
+      "index": 8,
+      "components": [
+        {
+          "sku": "DEMO-AR-JALABIYA-CRM-M",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A measured jalabiya reference with an attar option",
+        "ar": "جلابية بقياسات مرجعية مع خيار عطر زيتي"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-jalabiya-and-necklace",
+      "index": 9,
+      "components": [
+        {
+          "sku": "DEMO-AR-JALABIYA-CRM-M",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A size-specific jalabiya and selected necklace length",
+        "ar": "جلابية بمقاس محدد مع قلادة بالطول المناسب"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-jewellery-and-attar",
+      "index": 10,
+      "components": [
+        {
+          "sku": "DEMO-TS-BRACELET-GOLDTONE-17",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A bracelet and soft musk attar subject to composition and materials validation",
+        "ar": "سوار وعطر زيتي مسكي بعد مراجعة الخامة والتركيبة"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-oud-and-bakhoor-hospitality",
+      "index": 11,
+      "components": [
+        {
+          "sku": "ASQ-AM-ZY-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MAJLIS-40",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "Separate oud chips and bakhoor, each with heating and storage guidance",
+        "ar": "قطع عود وبخور منفصلان مع تعليمات التبخير والتخزين"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-oud-wood-and-burner",
+      "index": 12,
+      "components": [
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-BURNER-01",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "An oud portion and a compatible burner awaiting electrical and safety specifications",
+        "ar": "قطع عود ومبخرة مناسبة بعد اعتماد مواصفات السلامة"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-dehn-al-oud-and-tasbih",
+      "index": 13,
+      "components": [
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AS-TASBIH-BLK-33",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A Dehn al Oud vial and a 33-bead tasbih, with bead material pending verification",
+        "ar": "عبوة دهن عود ومسبحة من ٣٣ خرزة مع التحقق من مادة الخرز"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-three-attar-discovery",
+      "index": 14,
+      "components": [
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-ATTAR-FLORAL",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-ATTAR-WOODY",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "Three distinct finished attars, two still awaiting exact formulation selection",
+        "ar": "ثلاثة عطور زيتية نهائية مختلفة، اثنان منها بانتظار اختيار التركيبة"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-attar-and-tasbih",
+      "index": 15,
+      "components": [
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AS-TASBIH-BLK-33",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A finished attar reference and matching tasbih presentation",
+        "ar": "خيار عطر زيتي نهائي مع مسبحة وعبوة متناسقة"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-two-perfume-pair",
+      "index": 16,
+      "components": [
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-02",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "Two distinct spray perfume selections to be approved before bottle production",
+        "ar": "عطران بخاخان مختلفان يحتاجان اعتماد الاختيارات قبل الإنتاج"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-bracelet-and-perfume",
+      "index": 17,
+      "components": [
+        {
+          "sku": "DEMO-TS-BRACELET-GOLDTONE-17",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A size-selected bracelet with an unapproved finished perfume option",
+        "ar": "سوار بمقاس مختار وخيار عطر بخاخ بانتظار الاعتماد"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-mother-daughter-coordinated-garments",
+      "index": 18,
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-M",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-CHILD-GARMENT-01",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "One adult abaya and a separate child garment to be sized and fitted before approval",
+        "ar": "عباية للكبار وقطعة ملابس للأطفال يجب اعتماد مقاسها قبل الإطلاق"
+      },
+      "requiresSizeSelection": true,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-corporate-attar-favours",
+      "index": 19,
+      "components": [
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 5
+        }
+      ],
+      "proposedPresentation": {
+        "en": "A proposal of five individual attar favours; recipient count and decoration to be quoted",
+        "ar": "اقتراح لخمس عبوات عطر زيتي للتوزيعات مع تسعير العدد والتخصيص"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    },
+    {
+      "slug": "concept-ramadan-corporate-mixed-appreciation",
+      "index": 20,
+      "components": [
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AS-TASBIH-BLK-33",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-TS-BRACELET-GOLDTONE-17",
+          "quantity": 1
+        }
+      ],
+      "proposedPresentation": {
+        "en": "An attar, a tasbih and a bracelet for recipient-specific corporate gifting",
+        "ar": "عطر زيتي ومسبحة وسوار لهدايا الشركات بحسب المستلمين"
+      },
+      "requiresSizeSelection": false,
+      "componentSelectionStatus": "REFERENCE_ONLY_NOT_VERIFIED",
+      "priceStatus": "AWAITING_MERCHANT_APPROVAL",
+      "imageStatus": "ILLUSTRATIVE_CONCEPT_NOT_REAL_PHOTOGRAPH",
+      "physicalInventoryConfirmed": false,
+      "publicationAllowed": false
+    }
+  ],
+  "approvalChecklist": [
+    "Choose real product batch and option for every component",
+    "Confirm physical quantities and reservations",
+    "Photograph completed actual box and each product component",
+    "Approve final box dimensions, wrapping, personalization, and labels",
+    "Verify skin-use and incense-heating instructions",
+    "Confirm final selling price, tax, shipping and returns policies",
+    "Complete test purchase and payment/webhook checks",
+    "Approve English and UAE Arabic product copy"
+  ]
+}
