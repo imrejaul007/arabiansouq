@@ -111,9 +111,24 @@ export function getResearchStructuredData(
         "@type": "BreadcrumbList",
         "@id": `${url}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: locale === "ar" ? "الرئيسية" : "Home", item: `${base}/${locale}` },
-          { "@type": "ListItem", position: 2, name: locale === "ar" ? "المكتبة البحثية" : "Research library", item: `${base}/${locale}/research` },
-          { "@type": "ListItem", position: 3, name: article.title[locale], item: url },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: locale === "ar" ? "الرئيسية" : "Home",
+            item: `${base}/${locale}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: locale === "ar" ? "المكتبة البحثية" : "Research library",
+            item: `${base}/${locale}/research`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: article.title[locale],
+            item: url,
+          },
         ],
       },
     ],
