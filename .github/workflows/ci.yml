@@ -71,3 +71,8 @@ jobs:
 
       - name: Build production application
         run: npm run build
+
+      - name: Compute pinned source archive SHA-256 for release
+        run: |
+          curl --fail --location --silent --show-error --retry 3 "https://codeload.github.com/imrejaul007/arabiansouq/tar.gz/${GITHUB_SHA}" --output /tmp/arabiansouq-release.tar.gz
+          sha256sum /tmp/arabiansouq-release.tar.gz
