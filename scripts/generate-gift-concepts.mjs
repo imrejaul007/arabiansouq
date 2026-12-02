@@ -93,7 +93,7 @@ function svgFor(set, index) {
       ),
     )
     .slice(0, 6);
-  const cols = Math.min(types.length, 3);
+  const cols = types.length === 4 ? 2 : Math.min(types.length, 3);
   const rows = Math.ceil(types.length / cols);
   const slotW = cols === 1 ? 260 : cols === 2 ? 247 : 185;
   const slotH = rows === 1 ? 287 : 165;
