@@ -55,6 +55,7 @@ export async function getAdminOverview() {
     const [seasonal, policyReady, configured] = await Promise.all([
       query(`SELECT
         (SELECT count(*)::int FROM products WHERE category='gifts' AND is_sample) AS "sampleGiftConcepts",
+        (SELECT count(*)::int FROM products WHERE category='gifts' AND status='DRAFT' AND is_sample) AS "draftGiftConcepts",
         (SELECT count(*)::int FROM products WHERE category='gifts' AND status='ACTIVE' AND NOT is_sample AND gifting->>'productType'='gift-set') AS "realGiftSets",
         (SELECT count(*)::int FROM products WHERE status='ACTIVE' AND NOT is_sample AND gifting->'occasions' ? 'ramadan') AS "ramadanProducts",
         (SELECT count(*)::int FROM variants v
@@ -92,6 +93,7 @@ export async function getAdminOverview() {
       ordersWindowDays: 60,
       ramadan: {
         sampleGiftConcepts: Number(data.sampleGiftConcepts ?? 0),
+        draftGiftConcepts: Number(data.draftGiftConcepts ?? 0),
         realGiftSets: Number(data.realGiftSets ?? 0),
         ramadanProducts: Number(data.ramadanProducts ?? 0),
         availableGiftOptions: Number(data.availableGiftOptions ?? 0),

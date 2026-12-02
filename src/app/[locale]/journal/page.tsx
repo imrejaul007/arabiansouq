@@ -58,8 +58,8 @@ export default async function JournalPage({ params }: Props) {
           <Link href={`/${locale}/research`} className="text-link">
             {text(
               locale,
-              "Explore our 105 research guides",
-              "اكتشف ١٠٥ أدلة بحثية",
+              "Explore reviewed research guides",
+              "تصفّح الأدلة البحثية المراجعة",
             )}
           </Link>
         </p>

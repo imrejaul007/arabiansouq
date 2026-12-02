@@ -66,6 +66,10 @@ export default async function SeoReadinessPage({
         <Link className="text-link" href={`/${locale}/admin`}>
           {t("Return to Commerce Studio", "العودة إلى لوحة إدارة المتجر")}
         </Link>
+        {" · "}
+        <Link className="text-link" href={`/${locale}/admin/gifts`}>
+          {t("Prepare the 20 Ramadan gift sets", "تجهيز أطقم رمضان العشرين")}
+        </Link>
       </header>
       <div className="admin-metrics">
         {metrics.map((metric) => (

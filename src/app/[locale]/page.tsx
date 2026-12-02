@@ -357,6 +357,10 @@ export default async function Home({
           <Link className="text-link" href={`/${locale}/journal`}>
             {text(locale, "Read the journal", "اقرأ المجلّة")}
           </Link>
+          {" · "}
+          <Link className="text-link" href={`/${locale}/research`}>
+            {text(locale, "Reviewed buying guides", "أدلة شراء تمت مراجعتها")}
+          </Link>
         </div>
         <div className="journal-teaser-image">
           <Image

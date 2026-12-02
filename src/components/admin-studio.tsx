@@ -18,6 +18,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { text } from "@/lib/site";
+import type { AdminTab } from "@/lib/admin/admin-view";
 import type { Locale } from "@/lib/i18n";
 import type {
   ProductInput,
@@ -118,15 +119,7 @@ type SettingsData = {
   revision: string | null;
   readiness: Record<string, boolean>;
 };
-type Tab =
-  | "overview"
-  | "products"
-  | "orders"
-  | "brands"
-  | "content"
-  | "editorial"
-  | "settings"
-  | "audit";
+type Tab = AdminTab;
 const emptyText = (): Localized => ({ en: "", ar: "" });
 const emptyProduct = (): ProductInput => ({
   slug: "",
@@ -348,22 +341,26 @@ export function AdminStudio({
   databaseConfigured,
   authenticated,
   setupAvailable,
+  initialTab = "overview",
+  initialSearch = "",
 }: {
   locale: Locale;
   authConfigured: boolean;
   databaseConfigured: boolean;
   authenticated: boolean;
   setupAvailable: boolean;
+  initialTab?: Tab;
+  initialSearch?: string;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [signedIn, setSignedIn] = useState(authenticated);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [productPage, setProductPage] = useState<Page<Product> | null>(null);
   const [orderPage, setOrderPage] = useState<Page<Order> | null>(null);
@@ -1225,6 +1222,8 @@ export function AdminStudio({
               >
                 <input
                   name="q"
+                  defaultValue={search}
+                  key={tab + ":" + search}
                   placeholder={text(
                     locale,
                     tab === "products"

@@ -1,10 +1,12 @@
 "use client";
 import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { text } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 
 export type RamadanReadiness = {
   sampleGiftConcepts: number;
+  draftGiftConcepts: number;
   realGiftSets: number;
   ramadanProducts: number;
   availableGiftOptions: number;
@@ -121,14 +123,17 @@ export function RamadanLaunchReadiness({
         <p className="preview-note">
           {text(
             locale,
-            `${data.sampleGiftConcepts} demonstration gift listings and ${data.draftRecipientPages} draft recipient pages remain excluded from commercial indexing. Sample products do not count as live stock.`,
-            `${data.sampleGiftConcepts} نماذج هدايا تجريبية و${data.draftRecipientPages} صفحات مستلمين قيد المسودة مستبعدة من الفهرسة التجارية. المنتجات التجريبية ليست مخزوناً للبيع.`,
+            `${data.draftGiftConcepts} gift drafts (out of ${data.sampleGiftConcepts} sample gift listings) and ${data.draftRecipientPages} draft recipient pages remain excluded from commercial indexing. Sample products do not count as live stock.`,
+            `${data.draftGiftConcepts} مسودة هدايا من أصل ${data.sampleGiftConcepts} نموذج هدايا و${data.draftRecipientPages} صفحات مستلمين قيد المسودة مستبعدة من الفهرسة التجارية. النماذج التجريبية ليست مخزوناً للبيع.`,
           )}
         </p>
         <div
           style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 18 }}
         >
-          <button type="button" className="button dark" onClick={onProducts}>
+          <Link className="button dark" href={"/" + locale + "/admin/gifts"}>
+            {text(locale, "Review draft gift boxes", "مراجعة صناديق الهدايا")}
+          </Link>
+          <button type="button" className="button outline" onClick={onProducts}>
             {text(
               locale,
               "Prepare real gift products",
