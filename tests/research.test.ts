@@ -98,7 +98,7 @@ test("ten priority Ramadan guides contain substantial bilingual original guidanc
     "ramadan-gift-box-contents-checklist",
     "hagg-al-layla-childrens-gifts",
     "meaningful-ramadan-gifts-on-budget",
-    "ramadan-gifts-for-non-muslim-friends"
+    "ramadan-gifts-for-non-muslim-friends",
   ];
   assert.equal(priority.length, 10);
   for (const slug of priority) {
