@@ -155,7 +155,7 @@ export function canonicalAliasRedirects(env: SiteEnvironment = process.env) {
   return [...aliases].flatMap((host) =>
     ["/ar/:path*", "/en/:path*", "/"].map((source) => ({
       source,
-      has: [{ type: "host" as const, value: host.replace(/\./g, "\\\\.") }],
+      has: [{ type: "host" as const, value: host.replace(/\./g, "\\.") }],
       destination: source === "/" ? `${base}/ar` : `${base}${source}`,
       permanent: false,
     })),
