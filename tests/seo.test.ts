@@ -334,7 +334,6 @@ test("sitemap rejects catalogue failures and an incomplete over-budget catalogue
   assert.ok(counter <= 400);
 });
 
-
 test("canonical redirects are restricted to explicit production storefront aliases", () => {
   const env = {
     APP_URL: base,
