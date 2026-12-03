@@ -83,9 +83,15 @@ test("owner gift review saves are versioned, audited and never change commercial
       "008_gift_merchandising_reviews.sql",
     ])
       await pg.exec(
-        await readFile(new URL("../db/migrations/" + name, import.meta.url), "utf8"),
+        await readFile(
+          new URL("../db/migrations/" + name, import.meta.url),
+          "utf8",
+        ),
       );
-    const bilingual = JSON.stringify({ en: "Test Ramadan Gift", ar: "هدية رمضان" });
+    const bilingual = JSON.stringify({
+      en: "Test Ramadan Gift",
+      ar: "هدية رمضان",
+    });
     await pg.query(
       "INSERT INTO brands(id,name,wordmark) VALUES('arabian-souq',$1::jsonb,'TEST')",
       [bilingual],
@@ -94,19 +100,20 @@ test("owner gift review saves are versioned, audited and never change commercial
       "INSERT INTO products(slug,name,description,brand_id,category,status,is_sample) VALUES($1,$2::jsonb,$2::jsonb,'arabian-souq','gifts','DRAFT',true)",
       [valid().slug, bilingual],
     );
-    const adapt = (client: Pick<PGlite,"query">): DatabaseClient => ({
+    const adapt = (client: Pick<PGlite, "query">): DatabaseClient => ({
       query: async (sql, values = []) => {
         const result = await client.query(sql, values);
         return {
           ...result,
-          rowCount: result.rowCount ?? result.affectedRows ?? result.rows.length,
+          rowCount:
+            result.rowCount ?? result.affectedRows ?? result.rows.length,
         } as never;
       },
     });
     const database: AdminDatabase = {
       isConfigured: () => true,
       query: adapt(pg).query,
-      transaction: <T,>(fn: (client: DatabaseClient) => Promise<T>) =>
+      transaction: <T>(fn: (client: DatabaseClient) => Promise<T>) =>
         pg.transaction((tx) => fn(adapt(tx as never))),
     };
 
@@ -123,24 +130,29 @@ test("owner gift review saves are versioned, audited and never change commercial
       isCode("STALE_RECORD"),
     );
 
-    const second = await saveGiftMerchandisingReview({
-      ...valid(),
-      expectedRevision: 1,
-      stage: "costing",
-      packagingPlan: { en: "Rigid box", ar: "صندوق صلب" },
-      componentCostMinor: 20000,
-      packagingCostMinor: 1500,
-      laborCostMinor: 500,
-      proposedPriceMinor: 30000,
-      leadTimeDays: 5,
-    }, database);
+    const second = await saveGiftMerchandisingReview(
+      {
+        ...valid(),
+        expectedRevision: 1,
+        stage: "costing",
+        packagingPlan: { en: "Rigid box", ar: "صندوق صلب" },
+        componentCostMinor: 20000,
+        packagingCostMinor: 1500,
+        laborCostMinor: 500,
+        proposedPriceMinor: 30000,
+        leadTimeDays: 5,
+      },
+      database,
+    );
     assert.equal(second.revision, 2);
     const saved = await listGiftMerchandisingReviews(adapt(pg));
     assert.equal(saved[0].revision, 2);
+    assert.equal(saved[0].sourceChanged, false);
     assert.equal(saved[0].stage, "costing");
     assert.equal(Number(saved[0].componentCostMinor), 20000);
     const product = await pg.query<{
-      status: string; is_sample: boolean;
+      status: string;
+      is_sample: boolean;
     }>("SELECT status,is_sample FROM products WHERE slug=$1", [valid().slug]);
     assert.deepEqual(product.rows[0], { status: "DRAFT", is_sample: true });
     const logs = await pg.query<{ action: string }>(
@@ -149,9 +161,20 @@ test("owner gift review saves are versioned, audited and never change commercial
     assert.equal(logs.rows.length, 2);
     assert.ok(logs.rows.every((row) => row.action === "gift.review_saved"));
 
-    await pg.query("UPDATE products SET status='ACTIVE' WHERE slug=$1", [valid().slug]);
+    await pg.query(
+      "UPDATE products SET updated_at=now()+interval '1 minute' WHERE slug=$1",
+      [valid().slug],
+    );
+    const staleContent = await listGiftMerchandisingReviews(adapt(pg));
+    assert.equal(staleContent[0].sourceChanged, true);
+    await pg.query("UPDATE products SET status='ACTIVE' WHERE slug=$1", [
+      valid().slug,
+    ]);
     await assert.rejects(
-      saveGiftMerchandisingReview({ ...valid(), expectedRevision: 2 }, database),
+      saveGiftMerchandisingReview(
+        { ...valid(), expectedRevision: 2 },
+        database,
+      ),
       isCode("NOT_FOUND"),
     );
   } finally {
@@ -163,19 +186,21 @@ test("review endpoints deny unsigned access and cross-origin owner writes", asyn
   const old = process.env.ADMIN_AUTH_ENABLED;
   process.env.ADMIN_AUTH_ENABLED = "false";
   try {
-    const get = await getReviewRoute(new Request(
-      "https://www.arabiansouq.online/api/admin/gifts/reviews",
-    ));
+    const get = await getReviewRoute(
+      new Request("https://www.arabiansouq.online/api/admin/gifts/reviews"),
+    );
     assert.equal(get.status, 503);
     assert.match(get.headers.get("cache-control") || "", /no-store/);
-    const post = await saveReviewRoute(new Request(
-      "https://www.arabiansouq.online/api/admin/gifts/reviews",
-      {
+    const post = await saveReviewRoute(
+      new Request("https://www.arabiansouq.online/api/admin/gifts/reviews", {
         method: "POST",
-        headers: { origin: "https://attacker.example", "Content-Type": "application/json" },
+        headers: {
+          origin: "https://attacker.example",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(valid()),
-      },
-    ));
+      }),
+    );
     assert.equal(post.status, 403);
   } finally {
     if (old === undefined) delete process.env.ADMIN_AUTH_ENABLED;

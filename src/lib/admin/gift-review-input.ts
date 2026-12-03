@@ -36,11 +36,17 @@ const allowedKeys = [
 ];
 const control = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
-function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(
+  value: unknown,
+  keys: readonly string[],
+): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw invalid();
   const obj = value as Record<string, unknown>;
-  if (Object.keys(obj).length !== keys.length || Object.keys(obj).some((k) => !keys.includes(k)))
+  if (
+    Object.keys(obj).length !== keys.length ||
+    Object.keys(obj).some((k) => !keys.includes(k))
+  )
     throw invalid();
   return obj;
 }
@@ -56,20 +62,26 @@ function localized(value: unknown, limit: number): LocalizedReview {
 }
 function minor(value: unknown, max = 100_000_000): number | null {
   if (value === null) return null;
-  if (!Number.isSafeInteger(value) || (value as number) < 0 || (value as number) > max)
+  if (
+    !Number.isSafeInteger(value) ||
+    (value as number) < 0 ||
+    (value as number) > max
+  )
     throw invalid();
   return value as number;
 }
 export function parseGiftReviewInput(value: unknown): GiftReviewInput {
   const v = record(value, allowedKeys);
-  if (typeof v.slug !== "string" ||
+  if (
+    typeof v.slug !== "string" ||
     !/^concept-ramadan-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.slug) ||
     v.slug.length > 100 ||
     !Number.isSafeInteger(v.expectedRevision) ||
     (v.expectedRevision as number) < 0 ||
     (v.expectedRevision as number) > 1_000_000_000 ||
     !giftReviewStages.includes(v.stage as GiftReviewStage)
-  ) throw invalid();
+  )
+    throw invalid();
   const data: GiftReviewInput = {
     slug: v.slug,
     expectedRevision: v.expectedRevision as number,
@@ -82,25 +94,44 @@ export function parseGiftReviewInput(value: unknown): GiftReviewInput {
     proposedPriceMinor: minor(v.proposedPriceMinor),
     leadTimeDays: minor(v.leadTimeDays, 120),
   };
-  if (data.proposedPriceMinor === 0 ||
+  if (
+    data.proposedPriceMinor === 0 ||
     (data.stage === "signoff_pending" &&
-    (data.componentCostMinor === null ||
-      data.packagingCostMinor === null ||
-      data.laborCostMinor === null ||
-      data.proposedPriceMinor === null ||
-      data.leadTimeDays === null ||
-      !data.packagingPlan.en || !data.packagingPlan.ar))
-  ) throw invalid();
+      (data.componentCostMinor === null ||
+        data.packagingCostMinor === null ||
+        data.laborCostMinor === null ||
+        data.proposedPriceMinor === null ||
+        data.leadTimeDays === null ||
+        !data.packagingPlan.en ||
+        !data.packagingPlan.ar))
+  )
+    throw invalid();
   return data;
 }
-export function giftPlanningMargin(data: Pick<GiftReviewInput,
-  "componentCostMinor" | "packagingCostMinor" | "laborCostMinor" | "proposedPriceMinor">,
+export function giftPlanningMargin(
+  data: Pick<
+    GiftReviewInput,
+    | "componentCostMinor"
+    | "packagingCostMinor"
+    | "laborCostMinor"
+    | "proposedPriceMinor"
+  >,
 ): { profitMinor: number; marginPct: number } | null {
-  const { componentCostMinor: component, packagingCostMinor: packaging,
-    laborCostMinor: labor, proposedPriceMinor: price } = data;
-  if (component === null || packaging === null || labor === null ||
-    price === null || price <= 0 || ![component, packaging, labor, price].every(Number.isSafeInteger))
+  const {
+    componentCostMinor: component,
+    packagingCostMinor: packaging,
+    laborCostMinor: labor,
+    proposedPriceMinor: price,
+  } = data;
+  if (
+    component === null ||
+    packaging === null ||
+    labor === null ||
+    price === null ||
+    price <= 0 ||
+    ![component, packaging, labor, price].every(Number.isSafeInteger)
+  )
     return null;
   const profitMinor = price - component - packaging - labor;
-  return { profitMinor, marginPct: 100 * profitMinor / price };
+  return { profitMinor, marginPct: (100 * profitMinor) / price };
 }

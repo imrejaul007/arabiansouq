@@ -67,3 +67,25 @@ The exports are intended for offline internal review, **not** a ready-to-import
 stock or price feed. Existing catalogue prices in the worksheet are reference
 figures and must not be treated as procurement costs. Merchant changes are
 applied deliberately in the authenticated Commerce Studio after review.
+
+## Private gift-costing review ledger (owner only)
+
+The Commerce Studio Ramadan gift dashboard includes an editable review form
+for each `concept-ramadan-*` draft, backed by
+`gift_merchandising_reviews` (migration `008_gift_merchandising_reviews.sql`).
+The owner may save bilingual packaging plans and notes, a review stage
+(planning, supplier review, costing, or **awaiting signoff**), an estimated
+component cost, packaging cost, assembly labour, a **proposed** AED selling
+price, and estimated lead time.
+
+Every change is version checked and audited in the same PostgreSQL
+transaction. Concurrent stale edits cannot overwrite current reviews.
+If a product or its variants change after review, the owner dashboard
+warns that the review is out of date.
+
+The cost calculator displays a planning gross-margin scenario only when all
+figures are provided. These are explicitly **not verified supplier costs or
+live customer prices**: tax, payment fees, delivery and other overheads may
+change actual margins. Nothing in the review API changes `products`,
+`variants`, `variant_components`, checkout, sitemaps or customer offers.
+**Awaiting signoff is not merchant approval or product activation.**
