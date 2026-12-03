@@ -517,9 +517,41 @@ export function createStoreCatalog(
     );
     return result.rows[0] ? normalized(result.rows[0]) : null;
   }
-  return { getCatalogPage, getCatalog, getStoreProduct };
+  /**
+   * Only illustrative, non-purchasable 2027 gift concepts. Never use this
+   * method for quotes, recommendations, stock counts or product feeds.
+   * Genuine merchandise always comes from the stock-gated catalogue.
+   */
+  async function getRamadanConceptPreviews(locale: Locale): Promise<Product[]> {
+    if (!isLocale(locale)) throw new CommerceError("INVALID_INPUT");
+    if (!configured()) return [];
+    const result = await database.query(
+      `SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,
+       ${requiresSizeSql} AS requires_size,
+       ${variantProjection("p", false)}
+       FROM products p JOIN brands b ON b.id=p.brand_id
+       JOIN LATERAL (${pricingSql()}) pricing ON pricing.min_price IS NOT NULL
+       WHERE p.category='gifts' AND p.status='ACTIVE' AND p.is_sample=true
+         AND b.active=true AND p.slug LIKE 'ramadan-%'
+         AND p.gifting->>'productType'='gift-set'
+         AND p.gifting->'occasions' @> '["ramadan"]'::jsonb
+         AND EXISTS(
+           SELECT 1 FROM variants v WHERE v.product_id=p.id
+             AND v.active=true AND v.sku LIKE 'CONCEPT-RAM27-%'
+         )
+       ORDER BY p.slug LIMIT 20`,
+    );
+    return result.rows.map((row) => unavailableSample(normalized(row)));
+  }
+  return {
+    getCatalogPage,
+    getCatalog,
+    getStoreProduct,
+    getRamadanConceptPreviews,
+  };
 }
 const catalog = createStoreCatalog();
 export const getCatalogPage = catalog.getCatalogPage;
 export const getCatalog = catalog.getCatalog;
 export const getStoreProduct = catalog.getStoreProduct;
+export const getRamadanConceptPreviews = catalog.getRamadanConceptPreviews;
