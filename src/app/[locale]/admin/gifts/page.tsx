@@ -146,7 +146,9 @@ export default async function GiftDraftsPage({
           <span className="metric-label">
             {t("Owner review records saved", "مراجعات المالك المحفوظة")}
           </span>
-          <strong>\n            {reviews.filter((review) => review.revision > 0).length}\n          </strong>
+          <strong>
+            {reviews.filter((review) => review.revision > 0).length}
+          </strong>
         </div>
       </div>
       <section className="admin-panel">
