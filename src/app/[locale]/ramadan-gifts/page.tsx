@@ -15,6 +15,8 @@ import {
   parseGiftPreferences,
 } from "@/lib/gifting";
 import { findRamadanGifts } from "@/lib/gifting-store";
+import { getRamadanConceptPreviews } from "@/lib/store-catalog";
+import { RamadanConceptGallery } from "@/components/ramadan-concept-gallery";
 import { launchReady, pageMetadata, text } from "@/lib/site";
 import { ProductCard } from "@/components/product-card";
 import { GuideContent } from "@/components/guide-content";
@@ -69,7 +71,7 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
     getPublishedGuides(),
     getPublishedLanding("/ramadan-gifts"),
   ]);
-  const [result, landingPages] = await Promise.all([
+  const [result, landingPages, concepts] = await Promise.all([
     findRamadanGifts(locale, preferences, 12, after, hub?.productQuery)
       .then((data) => ({ ...data, unavailable: false }))
       .catch(() => {
@@ -83,6 +85,10 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
         };
       }),
     getPublishedLandingPages().catch(() => []),
+    getRamadanConceptPreviews(locale).catch(() => {
+      console.error("Ramadan concept previews are temporarily unavailable.");
+      return [];
+    }),
   ]);
   const t = (en: string, ar: string) => text(locale, en, ar);
   const choiceCards = [
@@ -181,6 +187,11 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
             <a className="text-link" href="#gift-finder">
               {t("Find a gift", "ابحث عن هدية")}
             </a>
+            {!!concepts.length && (
+              <a className="text-link" href="#gift-concepts">
+                {t("View gift-box designs", "شاهد تصاميم صناديق الهدايا")}
+              </a>
+            )}
           </div>
         </div>
         <div className="ramadan-hero-image">
@@ -239,6 +250,7 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
           <EditorialRelated entry={hub} locale={locale} />
         </section>
       )}
+      <RamadanConceptGallery concepts={concepts} locale={locale} />
       <section className="container section" id="gift-finder">
         <div className="section-heading">
           <div>

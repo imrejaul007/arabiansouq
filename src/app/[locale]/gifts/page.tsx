@@ -82,6 +82,16 @@ export default async function Gifts({
               "اكتشف أفكار هدايا رمضان",
             )}
           </Link>
+          <Link
+            className="text-link"
+            href={`/${locale}/ramadan-gifts#gift-concepts`}
+          >
+            {text(
+              locale,
+              "Preview Ramadan gift-box designs",
+              "شاهد تصوّرات صناديق هدايا رمضان",
+            )}
+          </Link>
         </div>
         <div className="gift-feature-image">
           <Image
