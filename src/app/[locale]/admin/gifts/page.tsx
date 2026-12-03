@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
+import { GiftReviewEditor } from "@/components/gift-review-editor";
+import { listGiftMerchandisingReviews } from "@/lib/admin/gift-review-store";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getCurrentAdminSession } from "@/lib/admin";
@@ -63,10 +65,12 @@ export default async function GiftDraftsPage({
   if (!isLocale(locale)) notFound();
   if (!(await getCurrentAdminSession())) redirect("/" + locale + "/admin");
 
-  const [drafts, components] = await Promise.all([
+  const [drafts, components, reviews] = await Promise.all([
     getOwnerGiftDrafts(),
     getOwnerGiftDraftComponents(),
+    listGiftMerchandisingReviews(),
   ]);
+  const reviewBySlug = new Map(reviews.map((review) => [review.slug, review]));
   const t = (en: string, ar: string) => text(locale, en, ar);
   const draftCount = drafts.filter(
     (gift) => gift.status === "DRAFT" || gift.isSample,
@@ -137,6 +141,12 @@ export default async function GiftDraftsPage({
             {t("Component lines needing approval", "المكونات بانتظار الاعتماد")}
           </span>
           <strong>{components.filter(giftComponentNeedsReview).length}</strong>
+        </div>
+        <div className="metric">
+          <span className="metric-label">
+            {t("Owner review records saved", "مراجعات المالك المحفوظة")}
+          </span>
+          <strong>{reviews.filter((review) => review.revision > 0).length}</strong>
         </div>
       </div>
       <section className="admin-panel">
@@ -296,6 +306,13 @@ export default async function GiftDraftsPage({
                         <Link className="text-link" href={target}>
                           {t("Open product editor", "افتح محرر المنتج")}
                         </Link>
+                        {gift.status === "DRAFT" && gift.isSample && (
+                          <GiftReviewEditor
+                            slug={gift.slug}
+                            locale={locale}
+                            initial={reviewBySlug.get(gift.slug)}
+                          />
+                        )}
                       </td>
                     </tr>
                   );
