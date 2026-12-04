@@ -108,7 +108,8 @@ test("gift composition export query is bounded and tied to private gift concepts
       called++;
       assert.match(sql, /variant_components/);
       assert.match(sql, /concept-ramadan-%/);
-      assert.match(sql, /LIMIT 150/);
+      assert.match(sql, /CONCEPT-RAM27-%/);
+      assert.match(sql, /LIMIT 500/);
       return { rows: [component], rowCount: 1 } as never;
     },
   };

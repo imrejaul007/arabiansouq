@@ -37,8 +37,9 @@ export function inspectGiftDraft(row: GiftDraftRecord): GiftDraftGap[] {
     gaps.push("description");
   if (!row.image || row.image.startsWith("/images/")) gaps.push("image");
   if (row.variants === 0) gaps.push("variant");
-  if (row.pricedVariants === 0) gaps.push("price");
-  if (row.stockedVariants === 0) gaps.push("stock");
+  if (row.pricedVariants === 0 || (row.isSample && row.status === "ACTIVE"))
+    gaps.push("price");
+  if (row.stockedVariants === 0 || row.isSample) gaps.push("stock");
   // Prepacked standalone products can be valid; this is a review reminder.
   if (row.linkedComponents === 0) gaps.push("components");
   else if (row.unverifiedComponents > 0) gaps.push("approval");
@@ -61,8 +62,12 @@ export async function getOwnerGiftDrafts(
       '(SELECT count(*)::int FROM variant_components vc JOIN variants parent ON parent.id=vc.parent_variant_id JOIN variants component ON component.id=vc.component_variant_id WHERE parent.product_id=p.id AND component.price_minor<=0) AS "unpricedComponents",',
       '(SELECT COALESCE(sum(component.price_minor*vc.quantity),0)::text FROM variant_components vc JOIN variants parent ON parent.id=vc.parent_variant_id JOIN variants component ON component.id=vc.component_variant_id WHERE parent.product_id=p.id) AS "referenceSubtotalMinor"',
       "FROM products p",
-      "WHERE p.category='gifts' AND p.slug LIKE 'concept-ramadan-%'",
-      "ORDER BY p.slug LIMIT 50",
+      `WHERE p.category='gifts' AND p.is_sample=true AND
+      (p.slug LIKE 'concept-ramadan-%' OR
+        (p.slug LIKE 'ramadan-%' AND EXISTS (
+          SELECT 1 FROM variants sv
+          WHERE sv.product_id=p.id AND sv.sku LIKE 'CONCEPT-RAM27-%'
+        ))) ORDER BY p.slug LIMIT 100`,
     ].join(" "),
   );
   return result.rows;
@@ -117,8 +122,13 @@ export async function getOwnerGiftDraftComponents(
      JOIN variant_components vc ON vc.parent_variant_id=pv.id
      JOIN variants cv ON cv.id=vc.component_variant_id
      JOIN products cp ON cp.id=cv.product_id
-     WHERE p.category='gifts' AND p.slug LIKE 'concept-ramadan-%'
-     ORDER BY p.slug,pv.sku,cv.sku LIMIT 150`,
+     WHERE p.category='gifts' AND p.is_sample=true AND
+      (p.slug LIKE 'concept-ramadan-%' OR
+        (p.slug LIKE 'ramadan-%' AND EXISTS (
+          SELECT 1 FROM variants sv
+          WHERE sv.product_id=p.id AND sv.sku LIKE 'CONCEPT-RAM27-%'
+        )))
+     ORDER BY p.slug,pv.sku,cv.sku LIMIT 500`,
   );
   return result.rows;
 }

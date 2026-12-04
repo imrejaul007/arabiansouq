@@ -87,8 +87,8 @@ export default async function GiftDraftsPage({
         </h1>
         <p>
           {t(
-            "Live checks for the proposed gift combinations. This page does not activate products, accept payment or certify stock. Review each selection and then edit its real components, images and price.",
-            "فحوصات مباشرة لأطقم الهدايا المقترحة. هذه الصفحة لا تفعّل المنتجات أو تقبل الدفع ولا تثبت المخزون. راجع كل طقم ثم عدّل مكوناته وصوره وسعره الفعلي.",
+            "Private reference-SKU checks for both sets of 20 Ramadan gift concepts. Linking a sample SKU does not certify inventory, packaging, pricing or safety. The page does not activate sales or payment.",
+            "فحوصات مرجعية خاصة لمنتجات مجموعتي هدايا رمضان، عشرين صندوقاً في كل مجموعة. ربط منتج تجريبي لا يثبت المخزون أو التغليف أو السعر أو السلامة، ولا تُفعّل هذه الصفحة البيع أو الدفع.",
           )}
         </p>
         <p>
@@ -308,7 +308,7 @@ export default async function GiftDraftsPage({
                         <Link className="text-link" href={target}>
                           {t("Open product editor", "افتح محرر المنتج")}
                         </Link>
-                        {gift.status === "DRAFT" && gift.isSample && (
+                        {gift.isSample && (
                           <GiftReviewEditor
                             slug={gift.slug}
                             locale={locale}

@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "season": "Ramadan & Eid 2027",
+  "status": "REFERENCE_ONLY_NOT_FOR_SALE",
+  "notes": [
+    "References match catalogue variant SKUs, not verified merchant-approved physical stock.",
+    "Every preview is_sample=true and stock_on_hand=0; do not activate checkout or approve photography, origin, safety, price or packaging from this list.",
+    "Garment references choose S solely as a placeholder; size variations must be physically verified before a customer can order.",
+    "Fragrance-oil entries reference a non-purchasable DRAFT placeholder because no verified wearable oil SKU was found.",
+    "Finished perfume entries also reference unpriced, inactive placeholders.",
+    "Any missing proof or non-zero stock requires merchant confirmation and updated actual physical SKU."
+  ],
+  "placeholder": {
+    "sku": "CONCEPT-COMP-FRAGRANCE-OIL-01",
+    "slug": "sample-component-fragrance-oil",
+    "brand": "al-mutalib",
+    "category": "fragrance",
+    "status": "DRAFT",
+    "isSample": true,
+    "priceMinor": 0,
+    "stockOnHand": 0,
+    "active": false,
+    "name": {
+      "en": "Fragrance Oil — Application and Safety Not Verified",
+      "ar": "زيت عطري — طريقة الاستخدام والسلامة غير معتمدتين"
+    },
+    "label": {
+      "en": "Selection and skin-safety verification pending",
+      "ar": "اختيار المنتج والتحقق من سلامة استخدامه قيد المراجعة"
+    }
+  },
+  "sets": [
+    {
+      "slug": "ramadan-four-dehnal-oud-oils-gift-set",
+      "giftSku": "CONCEPT-RAM27-01",
+      "components": [
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-ROYAL-TRAT-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-SEYLANI-QADIM-3ML",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHEN-OUD-COMBODI-PURSAT-3ML",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-four-premium-dehnal-oud-oils-gift-set",
+      "giftSku": "CONCEPT-RAM27-02",
+      "components": [
+        {
+          "sku": "DEMO2-AM-HINDIKHAAS-01",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO2-AM-TARATGADDIM-01",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO2-AM-TRATELITE-01",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO2-AM-HINDIGADIM-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-four-oud-woods-gift-set",
+      "giftSku": "CONCEPT-RAM27-03",
+      "components": [
+        {
+          "sku": "DEMO-AM-MURI-DOUBLE-SUPER-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-BOL-MURI-NAQWAH-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "ASQ-AM-ZY-12G",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-oud-four-origins-gift-set",
+      "giftSku": "CONCEPT-RAM27-04",
+      "components": [
+        {
+          "sku": "DEMO2-AM-VIETMALAKI-01",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO2-AM-TRATDUGGA-01",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO2-AM-ZURAIMPHAL-01",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MURI-DOUBLE-SUPER-12G",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-oud-and-dehnal-oud-gift-set",
+      "giftSku": "CONCEPT-RAM27-05",
+      "components": [
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-abaya-and-attar-gift-set",
+      "giftSku": "CONCEPT-RAM27-06",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-abaya-and-fragrance-oil-gift-set",
+      "giftSku": "CONCEPT-RAM27-07",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-FRAGRANCE-OIL-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-abaya-and-perfume-gift-set",
+      "giftSku": "CONCEPT-RAM27-08",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-abaya-jewellery-perfume-gift-set",
+      "giftSku": "CONCEPT-RAM27-09",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-abaya-and-dehnal-oud-gift-set",
+      "giftSku": "CONCEPT-RAM27-10",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-abaya-tasbih-attar-gift-set",
+      "giftSku": "CONCEPT-RAM27-11",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AS-TASBIH-BLK-33",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-jalabiya-and-attar-gift-set",
+      "giftSku": "CONCEPT-RAM27-12",
+      "components": [
+        {
+          "sku": "DEMO-AR-JALABIYA-GRN-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-jalabiya-and-perfume-gift-set",
+      "giftSku": "CONCEPT-RAM27-13",
+      "components": [
+        {
+          "sku": "DEMO-AR-JALABIYA-GRN-S",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-jalabiya-jewellery-perfume-gift-set",
+      "giftSku": "CONCEPT-RAM27-14",
+      "components": [
+        {
+          "sku": "DEMO-AR-JALABIYA-GRN-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-PERFUME-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-jewellery-and-attar-gift-set",
+      "giftSku": "CONCEPT-RAM27-15",
+      "components": [
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-jewellery-and-fragrance-oil-gift-set",
+      "giftSku": "CONCEPT-RAM27-16",
+      "components": [
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        },
+        {
+          "sku": "CONCEPT-COMP-FRAGRANCE-OIL-01",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-tasbih-and-dehnal-oud-gift-set",
+      "giftSku": "CONCEPT-RAM27-17",
+      "components": [
+        {
+          "sku": "DEMO-AS-TASBIH-BLK-33",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-oud-and-bakhoor-gift-set",
+      "giftSku": "CONCEPT-RAM27-18",
+      "components": [
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MAJLIS-40",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-majlis-luxury-oud-gift-set",
+      "giftSku": "CONCEPT-RAM27-19",
+      "components": [
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-DEHNAL-OUD-SEYLANI-QADIM-3ML",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    },
+    {
+      "slug": "ramadan-ramadan-family-deluxe-gift-set",
+      "giftSku": "CONCEPT-RAM27-20",
+      "components": [
+        {
+          "sku": "DEMO-AR-ABAYA-BLK-S",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AM-MUSK-6",
+          "quantity": 1
+        },
+        {
+          "sku": "ASQ-AM-SSN-12G",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-TS-NECKLACE-GOLDTONE-45",
+          "quantity": 1
+        },
+        {
+          "sku": "DEMO-AS-TASBIH-BLK-33",
+          "quantity": 1
+        }
+      ],
+      "physicalInventoryConfirmed": false,
+      "pricingApproved": false,
+      "merchandisingStatus": "REFERENCE_ONLY"
+    }
+  ]
+}

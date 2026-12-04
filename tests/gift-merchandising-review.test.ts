@@ -36,6 +36,13 @@ const isCode = (code: string) => (error: unknown) =>
 
 test("private gift review input requires exact bounded bilingual fields and integer AED fils", () => {
   assert.deepEqual(parseGiftReviewInput(valid()), valid());
+  assert.equal(
+    parseGiftReviewInput({
+      ...valid(),
+      slug: "ramadan-four-dehnal-oud-oils-gift-set",
+    }).slug,
+    "ramadan-four-dehnal-oud-oils-gift-set",
+  );
   const no = [
     { ...valid(), slug: "../admin" },
     { ...valid(), slug: "demo-musk-attar" },
@@ -170,9 +177,18 @@ test("owner gift review saves are versioned, audited and never change commercial
     await pg.query("UPDATE products SET status='ACTIVE' WHERE slug=$1", [
       valid().slug,
     ]);
+    // An active sample preview can still be planned privately.
+    const third = await saveGiftMerchandisingReview(
+      { ...valid(), expectedRevision: 2, stage: "supplier_review" },
+      database,
+    );
+    assert.equal(third.revision, 3);
+    await pg.query("UPDATE products SET is_sample=false WHERE slug=$1", [
+      valid().slug,
+    ]);
     await assert.rejects(
       saveGiftMerchandisingReview(
-        { ...valid(), expectedRevision: 2 },
+        { ...valid(), expectedRevision: 3 },
         database,
       ),
       isCode("NOT_FOUND"),

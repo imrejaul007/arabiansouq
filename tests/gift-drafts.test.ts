@@ -61,7 +61,8 @@ test("the gift draft query is bounded and only selects the intended catalogue", 
       calls++;
       assert.match(sql, /category='gifts'/);
       assert.match(sql, /concept-ramadan-%/);
-      assert.match(sql, /LIMIT 50/);
+      assert.match(sql, /CONCEPT-RAM27-%/);
+      assert.match(sql, /LIMIT 100/);
       return { rows: [draft], rowCount: 1 } as never;
     },
   };
