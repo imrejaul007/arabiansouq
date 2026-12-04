@@ -43,8 +43,13 @@ export async function listGiftMerchandisingReviews(
          SELECT 1 FROM variants v WHERE v.product_id=p.id
            AND v.updated_at > r.updated_at)) END AS "sourceChanged"
     FROM products p LEFT JOIN gift_merchandising_reviews r ON r.product_id=p.id
-    WHERE p.category='gifts' AND p.slug LIKE 'concept-ramadan-%'
-    ORDER BY p.slug LIMIT 50`);
+    WHERE p.category='gifts' AND p.is_sample=true AND
+      (p.slug LIKE 'concept-ramadan-%' OR
+        (p.slug LIKE 'ramadan-%' AND EXISTS (
+          SELECT 1 FROM variants sv
+          WHERE sv.product_id=p.id AND sv.sku LIKE 'CONCEPT-RAM27-%'
+        )))
+    ORDER BY p.slug LIMIT 100`);
   return result.rows;
 }
 
@@ -61,7 +66,12 @@ export async function saveGiftMerchandisingReview(
           "arabian:gift-review:" + input.slug,
         ]);
         const product = await client.query<{ id: string }>(
-          "SELECT id FROM products WHERE slug=$1 AND category='gifts' AND status='DRAFT' AND is_sample=true FOR SHARE",
+          `SELECT id FROM products p WHERE p.slug=$1 AND p.category='gifts' AND p.is_sample=true AND
+      (p.slug LIKE 'concept-ramadan-%' OR
+        (p.slug LIKE 'ramadan-%' AND EXISTS (
+          SELECT 1 FROM variants sv
+          WHERE sv.product_id=p.id AND sv.sku LIKE 'CONCEPT-RAM27-%'
+        ))) AND p.status IN ('DRAFT','ACTIVE') FOR SHARE`,
           [input.slug],
         );
         const id = product.rows[0]?.id;

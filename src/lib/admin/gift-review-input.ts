@@ -74,7 +74,7 @@ export function parseGiftReviewInput(value: unknown): GiftReviewInput {
   const v = record(value, allowedKeys);
   if (
     typeof v.slug !== "string" ||
-    !/^concept-ramadan-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.slug) ||
+    !/^(?:concept-ramadan|ramadan)-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.slug) ||
     v.slug.length > 100 ||
     !Number.isSafeInteger(v.expectedRevision) ||
     (v.expectedRevision as number) < 0 ||
