@@ -1,3 +1,4 @@
+import { GiftBoxReadingNotes } from "@/components/gift-box-reading-notes";
 import { BuyingGuides } from "@/components/buying-guides";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -200,6 +201,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
           locale={locale}
           selectedVariantId={variant?.id}
         />
+        {product.sample && (
+          <GiftBoxReadingNotes product={product} locale={locale} />
+        )}
         {!!shippingZones?.length && (
           <aside className="prose-card" aria-labelledby="product-delivery">
             <h2 id="product-delivery">

@@ -13,9 +13,30 @@ The gift directory lives at `/en/gifts` and `/ar/gifts`. Each entry below has a 
 | Occasions (7)                      | Birthday, graduation, anniversary, housewarming, thank-you, Eid, engagement                                                                                                 |
 | Shopping constraints (3)           | Under AED 250, unknown clothing size, someone who doesn't wear perfume                                                                                                      |
 
-These 35 guides sit alongside the existing Ramadan destination and corporate gifting page. Each guide has its own introduction, gift comparisons, two answered questions, locale-specific page title and related destinations. No order, size, price or stock edits are required to publish the editorial content.
+The first 35 guides were published alongside the existing Ramadan destination and corporate gifting page. The initial edition included an introduction, gift comparisons, two answered questions, a locale-specific page title and related destinations for each guide. No order, size, price or stock edits are required to publish the editorial content.
 
 The catalogue queries match merchant-entered product types, enforce availability for offers, and exclude samples. Out-of-stock public product specifications can be linked as comparison material. The budget page uses a strict item-price ceiling and explains delivery separately. When no qualifying offer exists it lists no product as available below the ceiling.
+
+## Gift content edition, 5 December 2026
+
+The evergreen directory now includes 53 distinct guides in English and Arabic. All 35 earlier topics were expanded. The 18 additions cover nieces, nephews, sisters-in-law, brothers-in-law, gifts for her and him, teenagers, a bride, a groom, retirement, a new job or promotion, a first salary, pooled gifts, someone who has everything, a sender living abroad, a visitor to the UAE, someone moving away and a last-minute gift. Each has its own search description, opening answer, at least two gift choices, two worked situations and three answered questions. Related links connect neighbouring decisions. Wedding-day gifts for one partner have their own guides; a shared present for married partners belongs to the newlyweds guide.
+
+The gift hub explains how one shared household present differs from multiple gifts divided among siblings. The five existing product collections use the terms customers need to compare items, including the dimensions of jewellery, abaya sleeve and hem measurements, the format of a wearable fragrance, the weight of oud and the actual contents of a box. These sections appear below the catalogue on the main collection view. Stock, prices, delivery promises and product-specific claims continue to come from verified catalogue and fulfilment data.
+
+The 20 public Ramadan box illustrations have individual notes about the person who might enjoy the combination and the detail to confirm before choosing it. Design previews retain their public preview disclosure. The editorial copy adds no product reviews or endorsements on behalf of a customer.
+
+### Editorial sources and decisions
+
+| Source                                                                                                                        | How it informed the writing                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Experience Abu Dhabi, Majlis](https://visitabudhabi.ae/en/plan-your-trip/culture-and-traditions/majlis)                      | Household and host scenarios distinguish a shared gathering from the individual host’s own preferences.                                      |
+| [Visit Dubai, Souvenirs](https://www.visitdubai.com/articles/take-home-these-unique-dubai-souvenirs)                          | A visitor’s keepsake calls for a different guide from sending a gift to a person living in the UAE.                                          |
+| [Ajmal UAE, Compose your gift](https://en-ae.ajmal.com/gift-sets/compose-your-gift)                                           | Comparing the actual number and identity of bottles is more informative than calling every illustrated selection a family set.               |
+| [Floward UAE, Retirement gifts](https://floward.com/en-ae/dubai/order-gifts-for-retirement-online)                            | The retirement guide focuses on one individual’s transition and memories; the colleague guide retains the office etiquette and team context. |
+| [AVEL, Size guide](https://www.avel.ae/en) and [Mega Star Jewellers, Size guide](https://www.megastarjewellers.ae/size-guide) | Garment and jewellery comparisons name the relevant measurements. The retailer’s own chart remains the reference for an individual item.     |
+| [Google Search Central, Helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)     | Commission a new URL when the buyer’s decision changes. Handle ordinary synonyms within the same page.                                       |
+
+These sources establish regional context, product vocabulary and examples of retailer navigation. They supply no Arabian Souq stock figures or first-party search volumes. Evaluate results per canonical URL and language using the measurement plan below.
 
 ## From guide to availability enquiry
 

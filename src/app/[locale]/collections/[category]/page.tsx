@@ -1,7 +1,14 @@
+import Link from "next/link";
+import { collectionGiftCopy } from "@/lib/content/gift-collections";
+import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
 import { BuyingGuides } from "@/components/buying-guides";
-import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
+import {
+  browseCanonicalPath,
+  isIndexableBrowse,
+  type BrowseParams,
+} from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
-import { categories, isLocale, localize } from "@/lib/catalog";
+import { categories, isLocale } from "@/lib/catalog";
 import { getBrowsePage } from "@/lib/catalogue-page";
 import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
@@ -18,8 +25,8 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const page = await getBrowsePage(locale, await searchParams, { category });
   return catalogueMetadata(
     locale,
-    localize(c.name, locale),
-    localize(c.description, locale),
+    collectionGiftCopy[c.id].title[locale],
+    collectionGiftCopy[c.id].description[locale],
     `/collections/${category}`,
     page,
     { category },
@@ -40,14 +47,15 @@ export default async function Collection({ params, searchParams }: Props) {
         category,
       }),
     );
+  const copy = collectionGiftCopy[c.id];
   return (
     <section className="container page-section">
       <div className="page-intro">
         <p className="eyebrow">
           {text(locale, "EXPLORE THE COLLECTION", "اكتشف المجموعة")}
         </p>
-        <h1>{localize(c.name, locale)}</h1>
-        <p>{localize(c.description, locale)}</p>
+        <h1>{copy.title[locale]}</h1>
+        <p>{copy.description[locale]}</p>
       </div>
       <Catalogue
         key={JSON.stringify(options)}
@@ -58,6 +66,33 @@ export default async function Collection({ params, searchParams }: Props) {
         pageInfo={result.pageInfo}
         fixedCategory={category}
       />
+      {!options.after && isIndexableBrowse(options, { category }) && (
+        <section
+          className="prose-card"
+          id="gift-buying-advice"
+          aria-labelledby="collection-gift-heading"
+        >
+          <h2 id="collection-gift-heading">{copy.heading[locale]}</h2>
+          {copy.sections.map((section) => (
+            <div key={section.title.en}>
+              <h3>{section.title[locale]}</h3>
+              <p>{section.body[locale]}</p>
+            </div>
+          ))}
+          <ul>
+            {copy.guides
+              .map(getGiftGuide)
+              .filter((guide) => !!guide)
+              .map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={`/${locale}${giftGuidePath(guide.slug)}`}>
+                    {guide.title[locale]}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
       <BuyingGuides category={c.id} locale={locale} />
     </section>
   );

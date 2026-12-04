@@ -5,6 +5,9 @@ import { familyGiftGuides } from "./content/gift-family";
 import { socialGiftGuides } from "./content/gift-social";
 import { preferenceGiftGuides } from "./content/gift-preferences";
 
+import { additionalGiftGuides } from "./content/gift-more";
+import { occasionAndRecipientGuides } from "./content/gift-occasions-and-recipients";
+
 export const giftGuideGroups: { id: GiftGuideGroup; title: Localized }[] = [
   { id: "family", title: { en: "Family", ar: "العائلة" } },
   {
@@ -25,6 +28,8 @@ export const giftGuides = [
   ...familyGiftGuides,
   ...socialGiftGuides,
   ...preferenceGiftGuides,
+  ...additionalGiftGuides,
+  ...occasionAndRecipientGuides,
 ];
 export const giftGuidePath = (slug: string) => `/gifts/${slug}`;
 export const getGiftGuide = (slug: string) =>

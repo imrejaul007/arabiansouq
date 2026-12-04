@@ -128,3 +128,23 @@
     aspect-ratio: 2.6/1;
   }
 }
+
+.scenarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.5rem 3rem;
+}
+.scenarios > div {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.85rem;
+}
+.scenarios h3 {
+  color: var(--forest);
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+.scenarios p {
+  max-width: 60ch;
+  margin: 0;
+  line-height: 1.75;
+}

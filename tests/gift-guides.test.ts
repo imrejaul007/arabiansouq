@@ -7,6 +7,8 @@ import {
 } from "../src/lib/gift-guides";
 import { getGiftGuideProducts } from "../src/lib/gift-guide-store";
 import { products, type Localized } from "../src/lib/catalog";
+import { collectionGiftCopy } from "../src/lib/content/gift-collections";
+import { giftHubCopy } from "../src/lib/content/gift-hub";
 import { giftProductTypes } from "../src/lib/gifting";
 import type {
   CatalogPageOptions,
@@ -18,7 +20,24 @@ test("gift directory links unique, complete bilingual guides and valid related p
   for (const slug of ["for-sister", "for-siblings", "for-family"])
     assert.ok(getGiftGuide(slug));
   assert.equal(getGiftGuide("not-a-real-guide"), undefined);
+  for (const source of [
+    ...Object.values(collectionGiftCopy).map((entry) => entry.guides),
+    ...giftHubCopy.situations.map((entry) => entry.links),
+  ]) {
+    assert.ok(
+      source.every((slug) => getGiftGuide(slug)),
+      "A shopping guide links to an unknown topic",
+    );
+  }
   for (const locale of ["en", "ar"] as const) {
+    assert.equal(
+      new Set(giftGuides.map((g) => g.summary[locale])).size,
+      giftGuides.length,
+    );
+    const situations = giftGuides.flatMap((g) =>
+      g.scenarios.map((s) => s.body[locale]),
+    );
+    assert.equal(new Set(situations).size, situations.length);
     assert.equal(
       new Set(giftGuides.map((g) => g.title[locale])).size,
       giftGuides.length,
@@ -30,11 +49,22 @@ test("gift directory links unique, complete bilingual guides and valid related p
   }
   for (const guide of giftGuides) {
     assert.match(guide.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(guide.choices.length >= 2 && guide.questions.length >= 2);
+    assert.ok(
+      guide.choices.length >= 2 &&
+        guide.questions.length >= 3 &&
+        guide.scenarios.length >= 2,
+    );
     assert.ok(
       guide.related.every((slug) => slug !== guide.slug && getGiftGuide(slug)),
     );
-    const fields: Localized[] = [guide.label, guide.title, guide.intro];
+    const fields: Localized[] = [
+      guide.label,
+      guide.title,
+      guide.intro,
+      guide.summary,
+    ];
+    for (const scenario of guide.scenarios)
+      fields.push(scenario.title, scenario.body);
     for (const choice of guide.choices) {
       assert.ok(giftProductTypes.includes(choice.type));
       fields.push(choice.title, choice.body);

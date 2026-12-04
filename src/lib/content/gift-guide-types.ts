@@ -8,6 +8,8 @@ export type GiftGuide = {
   label: Localized;
   title: Localized;
   intro: Localized;
+  summary: Localized;
+  scenarios: { title: Localized; body: Localized }[];
   choices: { title: Localized; body: Localized; type: GiftProductType }[];
   questions: { q: Localized; a: Localized }[];
   related: string[];

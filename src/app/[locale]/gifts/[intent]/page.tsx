@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
     ...pageMetadata(
       locale,
       guide.title[locale],
-      guide.intro[locale],
+      guide.summary[locale],
       giftGuidePath(intent),
       {
         image: categories.find(
@@ -83,7 +83,7 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
         "@type": "WebPage",
         "@id": url,
         name: guide.title[locale],
-        description: guide.intro[locale],
+        description: guide.summary[locale],
         inLanguage: locale,
         isPartOf: { "@id": `${getSiteUrl()}#website` },
         breadcrumb: { "@id": `${url}#breadcrumb` },
@@ -204,6 +204,19 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
         </div>
       </section>
       <GiftGuideConcepts guide={guide} locale={locale} />
+      <section className={styles.block} aria-labelledby="gift-situations">
+        <h2 id="gift-situations">
+          {t("Choosing for your situation", "كيف تختار ما يناسبك؟")}
+        </h2>
+        <div className={styles.scenarios}>
+          {guide.scenarios.map((scenario) => (
+            <div key={scenario.title.en}>
+              <h3>{scenario.title[locale]}</h3>
+              <p>{scenario.body[locale]}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <GiftEnquiry
         locale={locale}
         guide={guide}

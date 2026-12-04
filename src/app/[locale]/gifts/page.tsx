@@ -2,7 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import styles from "./gift-guides.module.css";
-import { giftGuideGroups, giftGuides, giftGuidePath } from "@/lib/gift-guides";
+import { giftHubCopy } from "@/lib/content/gift-hub";
+import {
+  giftGuideGroups,
+  giftGuides,
+  giftGuidePath,
+  getGiftGuide,
+} from "@/lib/gift-guides";
 import { isLocale, type Locale } from "@/lib/catalog";
 import { isDatabaseConfigured } from "@/lib/db";
 import { getCatalogPage } from "@/lib/store-catalog";
@@ -37,16 +43,8 @@ export async function generateMetadata({
   return {
     ...pageMetadata(
       locale,
-      text(
-        locale,
-        "Gift ideas by recipient, occasion and budget",
-        "أفكار هدايا حسب الشخص والمناسبة والميزانية",
-      ),
-      text(
-        locale,
-        "Choose a gift for your sister, siblings, parents, friends or a whole family. Compare oud, attar, jewellery and Arabian dress for birthdays, Eid and family visits.",
-        "اختر هدية لأختك أو لإخوتك أو لوالديك أو للعائلة كلها. قارن بين العود والعطور الزيتية والمجوهرات والأزياء العربية لأعياد الميلاد والعيد والزيارات العائلية.",
-      ),
+      giftHubCopy.title[locale],
+      giftHubCopy.summary[locale],
       "/gifts",
     ),
     robots: { index: launchReady(), follow: launchReady() },
@@ -64,14 +62,8 @@ export default async function Gifts({
     <>
       <section className="gift-feature">
         <div className="gift-feature-copy">
-          <h1>{text(locale, "Who is your gift for?", "لمن تختار الهدية؟")}</h1>
-          <p>
-            {text(
-              locale,
-              "Choose something for your sister, a friend or a family you’re visiting. Start with the person, the occasion or the budget you have in mind.",
-              "لأختك أو لصديق عزيز أو لعائلة تزورها، ابدأ بمن ستُهديه، أو اختر المناسبة والميزانية التي تناسبك.",
-            )}
-          </p>
+          <h1>{giftHubCopy.heading[locale]}</h1>
+          <p>{giftHubCopy.intro[locale]}</p>
           <a className="button light" href="#gift-ideas">
             {text(locale, "Find a gift idea", "ابحث عن فكرة هدية")}
           </a>
@@ -148,16 +140,7 @@ export default async function Gifts({
       <section className="section container">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              {text(locale, "THOUGHTFULLY TOGETHER", "اختيارات تتكامل")}
-            </p>
-            <h2>
-              {text(
-                locale,
-                "The curated gift collection.",
-                "مجموعة الهدايا المختارة.",
-              )}
-            </h2>
+            <h2>{text(locale, "Gift sets", "مجموعات الهدايا")}</h2>
           </div>
           <Link className="text-link" href={`/${locale}/collections/gifts`}>
             {text(locale, "All gift sets", "كلّ مجموعات الهدايا")}
@@ -189,51 +172,46 @@ export default async function Gifts({
           </p>
         )}
       </section>
+      <section
+        id="gift-by-situation"
+        className="section container"
+        aria-labelledby="gift-by-situation-title"
+      >
+        <h2 id="gift-by-situation-title">
+          {giftHubCopy.situationsTitle[locale]}
+        </h2>
+        <div className={styles.scenarios}>
+          {giftHubCopy.situations.map((item) => (
+            <div key={item.title.en}>
+              <h3>{item.title[locale]}</h3>
+              <p>{item.body[locale]}</p>
+              <div className={styles.links}>
+                {item.links
+                  .map(getGiftGuide)
+                  .filter((g) => !!g)
+                  .map((g) => (
+                    <Link
+                      key={g.slug}
+                      href={`/${locale}${giftGuidePath(g.slug)}`}
+                    >
+                      {g.title[locale]}
+                    </Link>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="container info-grid" style={{ paddingBottom: 70 }}>
-        <div className="info-card">
-          <p className="eyebrow">{text(locale, "PERSONAL", "شخصيّة")}</p>
-          <h2>{text(locale, "A note that matters.", "رسالة لها معنى.")}</h2>
-          <p>
-            {text(
-              locale,
-              "Bring your favourite pieces together and plan a personal note to go with them.",
-              "اجمع القطع التي تحبّها وفكّر في كلمات ترافق هديتك.",
-            )}
-          </p>
-          <Link className="text-link" href={`/${locale}/gift-builder`}>
-            {text(locale, "Build a gift selection", "كوّن اختياراتك")}
-          </Link>
-        </div>
-        <div className="info-card">
-          <p className="eyebrow">{text(locale, "CONSIDERED", "مدروسة")}</p>
-          <h2>{text(locale, "Their size. Their style.", "مقاسهم. ذوقهم.")}</h2>
-          <p>
-            {text(
-              locale,
-              "Choose the right garment size and jewellery option for each piece.",
-              "اختر مقاس الملابس وخيار المجوهرات المناسب لكلّ قطعة.",
-            )}
-          </p>
-          <Link className="text-link" href={`/${locale}/size-guide`}>
-            {text(locale, "Explore sizing", "اكتشف المقاسات")}
-          </Link>
-        </div>
-        <div className="info-card">
-          <p className="eyebrow">
-            {text(locale, "FOR YOUR BUSINESS", "لشركتك")}
-          </p>
-          <h2>{text(locale, "A meaningful gesture.", "لفتة تحمل التقدير.")}</h2>
-          <p>
-            {text(
-              locale,
-              "Explore the planning details for gifts to colleagues, clients and teams.",
-              "تعرّف إلى تفاصيل تخطيط الهدايا للزملاء والعملاء والفِرق.",
-            )}
-          </p>
-          <Link className="text-link" href={`/${locale}/corporate-gifting`}>
-            {text(locale, "Corporate gifting", "هدايا الشركات")}
-          </Link>
-        </div>
+        {giftHubCopy.tools.map((item) => (
+          <div className="info-card" key={item.path}>
+            <h2>{item.title[locale]}</h2>
+            <p>{item.body[locale]}</p>
+            <Link className="text-link" href={`/${locale}${item.path}`}>
+              {item.label[locale]}
+            </Link>
+          </div>
+        ))}
       </section>
     </>
   );
