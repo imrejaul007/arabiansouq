@@ -12,7 +12,11 @@ import {
   type Product,
   type Locale,
 } from "@/lib/catalog";
-import { browseHref, type BrowseOptions } from "@/lib/browse";
+import {
+  browseHref,
+  searchQueryMaxLength,
+  type BrowseOptions,
+} from "@/lib/browse";
 import { text } from "@/lib/site";
 
 export function Catalogue({
@@ -22,6 +26,7 @@ export function Catalogue({
   pageInfo,
   fixedCategory,
   fixedBrand,
+  hasGiftGuidance = false,
   brands = previewBrands,
 }: {
   products: Product[];
@@ -30,6 +35,7 @@ export function Catalogue({
   pageInfo: { hasNextPage: boolean; endCursor: string | null };
   fixedCategory?: string;
   fixedBrand?: string;
+  hasGiftGuidance?: boolean;
   brands?: Pick<Brand, "id" | "name">[];
 }) {
   const path = usePathname();
@@ -127,7 +133,7 @@ export function Catalogue({
                 {text(locale, "Search the collection", "ابحث في المجموعة")}
                 <input
                   type="search"
-                  maxLength={60}
+                  maxLength={searchQueryMaxLength}
                   value={draft.q}
                   onChange={(e) => setDraft({ ...draft, q: e.target.value })}
                   placeholder={text(locale, "Search…", "ابحث…")}
@@ -228,11 +234,17 @@ export function Catalogue({
             <div className="empty-state">
               <Search size={36} strokeWidth={1} />
               <h2>
-                {text(
-                  locale,
-                  "A different discovery awaits.",
-                  "اكتشاف آخر ينتظرك.",
-                )}
+                {hasGiftGuidance
+                  ? text(
+                      locale,
+                      "No matching products",
+                      "لا توجد منتجات مطابقة",
+                    )
+                  : text(
+                      locale,
+                      "A different discovery awaits.",
+                      "اكتشاف آخر ينتظرك.",
+                    )}
               </h2>
               <p>
                 {text(

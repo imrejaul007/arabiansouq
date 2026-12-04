@@ -233,11 +233,23 @@ export default async function Home({
             <em>{text(locale, "say everything.", "تقول كلّ شيء.")}</em>
           </h2>
           <p>
+            {text(locale, "Choose a gift for ", "اختر هدية ")}
+            <Link href={`/${locale}/gifts/for-sister`}>
+              {text(locale, "your sister", "لأختك")}
+            </Link>
+            {text(locale, ", compare ideas for ", "، أو قارن بين أفكار ")}
+            <Link href={`/${locale}/gifts/for-siblings`}>
+              {text(locale, "several siblings", "لهدايا الإخوة والأخوات")}
+            </Link>
             {text(
               locale,
-              "For a celebration, a thank you, or just because. Bring together fragrance, jewellery and style in a gift that could only be from you.",
-              "لمناسبة سعيدة، لكلمة شكر، أو لمجرّد المحبّة. اجمع العطر والمجوهرات والأناقة في هدية تعبّر عنك.",
+              ", or find one present for ",
+              "، أو ابحث عن هدية واحدة ",
             )}
+            <Link href={`/${locale}/gifts/for-family`}>
+              {text(locale, "the whole family", "للعائلة كلها")}
+            </Link>
+            {"."}
           </p>
           <div className="hero-buttons">
             <Link className="button light" href={`/${locale}/gifts`}>

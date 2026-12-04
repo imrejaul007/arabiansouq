@@ -13,6 +13,12 @@ const config: NextConfig = {
     return [
       ...canonicalAliasRedirects(),
       { source: "/", destination: "/ar", permanent: false },
+      { source: "/gifts", destination: "/ar/gifts", permanent: true },
+      {
+        source: "/gifts/:intent",
+        destination: "/ar/gifts/:intent",
+        permanent: true,
+      },
       { source: "/admin", destination: "/en/admin", permanent: false },
     ];
   },

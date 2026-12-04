@@ -1,5 +1,7 @@
 import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
 import Image from "next/image";
+import Link from "next/link";
+import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { isLocale, localize } from "@/lib/catalog";
@@ -9,6 +11,12 @@ import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { Catalogue } from "@/components/catalogue";
 import { text } from "@/lib/site";
 const loadBrand = cache(getStoreBrand);
+const brandGuideSlugs = new Map([
+  ["al-mutalib", "for-oud-lovers"],
+  ["10-stone", "for-the-bride"],
+  ["al-rida", "for-sister"],
+  ["arabian-souq", "for-family"],
+]);
 type Props = {
   params: Promise<{ locale: string; brand: string }>;
   searchParams: Promise<BrowseParams>;
@@ -48,6 +56,7 @@ export default async function Brand({ params, searchParams }: Props) {
         },
       ),
     );
+  const guide = getGiftGuide(brandGuideSlugs.get(b.id) ?? "");
   return (
     <>
       <section className="brand-hero">
@@ -70,6 +79,14 @@ export default async function Brand({ params, searchParams }: Props) {
           )}
           <h1>{localize(b.name, locale)}</h1>
           <p>{localize(b.description, locale)}</p>
+          {guide && (
+            <Link
+              className="text-link"
+              href={`/${locale}${giftGuidePath(guide.slug)}`}
+            >
+              {guide.title[locale]}
+            </Link>
+          )}
         </div>
         <div className="brand-hero-image">
           <Image

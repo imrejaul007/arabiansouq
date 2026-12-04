@@ -1,5 +1,7 @@
 import { categories } from "./catalog";
 
+export const searchQueryMaxLength = 200;
+
 export type BrowseParams = Record<string, string | string[] | undefined>;
 export interface BrowseOptions {
   q: string;
@@ -27,7 +29,8 @@ export function browseOptions(
       .replace(/[\u0000-\u001f\\"():*]/g, " ")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 60),
+      .slice(0, searchQueryMaxLength)
+      .toWellFormed(),
     category: categories.some((item) => item.id === category)
       ? category
       : "all",

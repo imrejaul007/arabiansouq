@@ -1,0 +1,172 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { giftGuides } from "../src/lib/gift-guides";
+import {
+  giftSearchDestination,
+  searchGiftGuides,
+} from "../src/lib/gift-search";
+
+const slugs = (query: string, limit?: number) =>
+  searchGiftGuides(query, limit).map((guide) => guide.slug);
+
+test("each published guide resolves from its exact English or Arabic title, label and canonical slug", () => {
+  for (const guide of giftGuides) {
+    for (const query of [
+      guide.slug,
+      guide.title.en,
+      guide.title.ar,
+      guide.label.en,
+      guide.label.ar,
+    ]) {
+      assert.equal(slugs(query)[0], guide.slug, query);
+    }
+  }
+});
+
+test("recipient, occasion and constraint can all contribute distinct answers", () => {
+  assert.deepEqual(
+    slugs("What's a birthday gift for my sister under AED 250?"),
+    ["for-sister", "under-250-aed", "birthday"],
+  );
+  assert.deepEqual(slugs("ما أعرف مقاس أختي، شو أهديها للعيد؟"), [
+    "for-sister",
+    "without-knowing-their-size",
+    "eid",
+  ]);
+  assert.deepEqual(slugs("Eid gift for أختي", 2), ["for-sister", "eid"]);
+  assert.deepEqual(
+    slugs("I need a graduation gift for my sister who has everything", 1),
+    ["for-sister"],
+  );
+});
+
+test("Gulf Arabic inflections, Arabic numerals, combining marks and English misspellings are supported", () => {
+  const cases: [string, string][] = [
+    ["هَدِيَّة لِأُخْتِي", "for-sister"],
+    ["ابي هديه حق اخواني", "for-siblings"],
+    ["هدية لزوجة أخي", "for-sister-in-law"],
+    ["وش أهديه لأخوي؟", "for-brother"],
+    ["هدايا لإخوتي", "for-siblings"],
+    ["هدايا للعائلة", "for-family"],
+    ["ماذا نهديهم بمناسبة التقاعد؟", "retirement"],
+    ["بأقل من ٢٥٠ درهم أبغى هدية", "under-250-aed"],
+    ["هدية أقل من ۲۵۰ درهم", "under-250-aed"],
+    ["first-paycheque present", "first-salary"],
+    ["gift for my neice", "for-niece"],
+    ["gift for a sibiling", "for-siblings"],
+    ["a sitser gift", "for-sister"],
+    ["brithday present", "birthday"],
+  ];
+  for (const [query, expected] of cases)
+    assert.equal(slugs(query)[0], expected, query);
+});
+
+test("long kinship expressions and the giver's name do not leak unrelated recipient pages", () => {
+  const cases: [string, string][] = [
+    ["gift for my sister-in-law", "for-sister-in-law"],
+    ["gift for my husband's sister", "for-sister-in-law"],
+    ["هدية لأخت زوجي", "for-sister-in-law"],
+    ["هدية لزوج أختي", "for-brother-in-law"],
+    ["هديه لبنت اخوي", "for-niece"],
+    ["هديه لولد اختي", "for-nephew"],
+    ["ماذا أهدي بنت خالتي؟", "for-cousin"],
+    ["هدية لأم زوجي", "for-in-laws"],
+    ["gifts for my daughter-in-law", "for-in-laws"],
+    ["gift for my son in law", "for-in-laws"],
+    ["gifts for mum and dad", "for-parents"],
+    ["هدية لأمي وأبوي", "for-parents"],
+    ["a present for my sister from my brother", "for-sister"],
+    ["gift for my brother and my sister", "for-siblings"],
+    ["new mum gift", "for-new-mother"],
+    ["عيد ميلاد", "birthday"],
+    ["أبي هدية لأختي", "for-sister"],
+    ["هدية لأبي", "for-father"],
+  ];
+  for (const [query, expected] of cases)
+    assert.deepEqual(slugs(query), [expected], query);
+});
+
+test("fragrance preferences and the AED ceiling match the scope of the actual guides", () => {
+  const perfume = "for-someone-who-doesnt-wear-perfume";
+  assert.ok(slugs("A fragrance-free birthday gift").includes(perfume));
+  assert.ok(slugs("non perfume gift for a sister").includes(perfume));
+  assert.ok(slugs("أبغى هدية لزميلتي ما تحب العطور").includes(perfume));
+  assert.deepEqual(slugs("a smoke-free gift for an oud lover"), [
+    "for-oud-lovers",
+  ]);
+  assert.deepEqual(slugs("smoke-free gift"), []);
+  for (const query of [
+    "gifts under AED 100",
+    "under 250 USD gift",
+    "present under $250",
+    "هدايا أقل من 250 ريال",
+    "gifts under 2500",
+    "هدية بمئة درهم",
+  ]) {
+    assert.ok(!slugs(query).includes("under-250-aed"), query);
+  }
+});
+
+test("unmatched buying intents use the right directory and precise product queries retain catalogue search", () => {
+  const destinations: [string, string][] = [
+    ["gifts", "/gifts"],
+    ["هدايا", "/gifts"],
+    ["هدايا للأطفال", "/gifts"],
+    ["هدية بمئة درهم", "/gifts"],
+    ["gift for my neighbour", "/gifts"],
+    ["هدايا نجاح", "/gifts"],
+    ["Christmas gifts", "/gifts"],
+    ["corporate gifts for Ramadan", "/corporate-gifting"],
+    ["هدايا للشركات في رمضان", "/corporate-gifting"],
+    ["gifts for employees", "/corporate-gifting"],
+    ["iftar gifts", "/ramadan-gifts"],
+    ["رمضان", "/ramadan-gifts"],
+    ["افكار هدايا رمضانية", "/ramadan-gifts"],
+    ["Ramadan gift for mum", "/ramadan-gifts"],
+  ];
+  for (const [query, expected] of destinations) {
+    assert.equal(giftSearchDestination(query), expected, query);
+    assert.equal(
+      giftSearchDestination(query, slugs(query).length > 0),
+      expected,
+      query,
+    );
+  }
+  const products = [
+    "",
+    "    ",
+    "oud oil",
+    "Indian oud wood 12g",
+    "عطر عود هندي",
+    "دهن العود",
+    "عباية سوداء",
+    "10 Stone jewellery",
+    "mother of pearl necklace",
+    "attar gift set",
+    "gift card balance",
+    "gift wrapping paper",
+    "تغليف الهدايا",
+    "عطر رجالي",
+    "perfume for her",
+    "wedding ring",
+    "AS-FAMILY-205",
+    "ramadan-family-deluxe-gift-set",
+    "ابحث عن عطر",
+  ];
+  for (const query of products) {
+    assert.deepEqual(slugs(query), [], query);
+    assert.equal(giftSearchDestination(query), undefined, query);
+  }
+});
+
+test("limit and input bounds are consistent for search and destinations", () => {
+  for (const n of [0, -1, NaN, Infinity])
+    assert.deepEqual(slugs("birthday gift", n), []);
+  assert.deepEqual(slugs("gift for my sister for Eid", 1.9), ["for-sister"]);
+  const query = "x".repeat(200) + " gift for my sister";
+  assert.deepEqual(slugs(query), []);
+  assert.equal(giftSearchDestination(query), undefined);
+  const chatty =
+    "I would like to buy something a little more personal this year and I have already settled the occasion: what is a nice gift for my sister?";
+  assert.deepEqual(slugs(chatty), ["for-sister"]);
+});

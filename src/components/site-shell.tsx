@@ -17,17 +17,17 @@ import {
 import { useCart } from "./cart-provider";
 import type { Locale } from "@/lib/catalog";
 import { text } from "@/lib/site";
-import { languageSearch } from "@/lib/browse";
+import { languageSearch, searchQueryMaxLength } from "@/lib/browse";
 import { localeNavigationHref } from "@/lib/locale-navigation";
 
 const nav = [
   { slug: "shop", en: "Discover", ar: "اكتشف" },
+  { slug: "gifts", en: "Gift ideas", ar: "أفكار الهدايا" },
   { slug: "ramadan-gifts", en: "Ramadan gifts", ar: "هدايا رمضان" },
   { slug: "collections/fragrance", en: "Fragrance", ar: "العطور" },
   { slug: "collections/oud", en: "Oud & bakhoor", ar: "العود والبخور" },
   { slug: "collections/fashion", en: "Fashion", ar: "الأزياء" },
   { slug: "collections/jewellery", en: "Jewellery", ar: "المجوهرات" },
-  { slug: "gifts", en: "The gift edit", ar: "عالم الهدايا" },
   { slug: "brands", en: "Our houses", ar: "علاماتنا" },
 ];
 export function Wordmark() {
@@ -148,13 +148,17 @@ export function SiteShell({
             <Search size={18} />
             <input
               type="search"
-              maxLength={60}
+              maxLength={searchQueryMaxLength}
               name="q"
-              aria-label={text(locale, "Search products", "ابحث عن المنتجات")}
+              aria-label={text(
+                locale,
+                "Search products and gift guides",
+                "ابحث في المنتجات وأدلة الهدايا",
+              )}
               placeholder={text(
                 locale,
-                "Find something meaningful…",
-                "ابحث عمّا يشبهك…",
+                "Search products or gift ideas…",
+                "ابحث عن منتج أو فكرة هدية…",
               )}
             />
             <kbd>⌕</kbd>
@@ -297,8 +301,12 @@ export function SiteShell({
           <Search />
           <input
             autoFocus
-            aria-label={text(locale, "Search products", "ابحث عن المنتجات")}
-            maxLength={60}
+            aria-label={text(
+              locale,
+              "Search products and gift guides",
+              "ابحث في المنتجات وأدلة الهدايا",
+            )}
+            maxLength={searchQueryMaxLength}
             type="search"
             name="q"
             value={query}
@@ -317,15 +325,17 @@ export function SiteShell({
           {text(locale, "A little inspiration", "بعض الإلهام")}
         </p>
         <div className="search-suggestions">
-          {nav.slice(1, 6).map((n) => (
-            <Link
-              key={n.slug}
-              href={`/${locale}/${n.slug}`}
-              onClick={() => setSearch(false)}
-            >
-              {locale === "ar" ? n.ar : n.en}
-            </Link>
-          ))}
+          {nav
+            .filter((n) => n.slug !== "shop" && n.slug !== "brands")
+            .map((n) => (
+              <Link
+                key={n.slug}
+                href={`/${locale}/${n.slug}`}
+                onClick={() => setSearch(false)}
+              >
+                {locale === "ar" ? n.ar : n.en}
+              </Link>
+            ))}
         </div>
       </dialog>
       <main id="main-content">{children}</main>
@@ -393,11 +403,13 @@ export function SiteShell({
           </div>
           <div>
             <h3>{text(locale, "Explore", "اكتشف")}</h3>
-            {nav.slice(1, 6).map((n) => (
-              <Link key={n.slug} href={`/${locale}/${n.slug}`}>
-                {locale === "ar" ? n.ar : n.en}
-              </Link>
-            ))}
+            {nav
+              .filter((n) => n.slug !== "shop" && n.slug !== "brands")
+              .map((n) => (
+                <Link key={n.slug} href={`/${locale}/${n.slug}`}>
+                  {locale === "ar" ? n.ar : n.en}
+                </Link>
+              ))}
           </div>
           <div>
             <h3>{text(locale, "We’re here to help", "نحن هنا لمساعدتك")}</h3>

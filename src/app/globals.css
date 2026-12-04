@@ -689,6 +689,10 @@ html[dir="rtl"] .eyebrow {
   line-height: 1.9;
   margin-bottom: 30px;
 }
+.gift-feature-copy p a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .gift-feature-copy .button {
   font-size: 0.77rem;
 }
@@ -3241,6 +3245,10 @@ html[dir="rtl"] .admin-topbar h1 {
   flex-wrap: wrap;
   gap: 20px;
   margin-top: 24px;
+}
+.gift-empty .text-link,
+.brand-hero-copy .text-link {
+  white-space: normal;
 }
 .gift-empty h3 {
   font-size: 2rem;

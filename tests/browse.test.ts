@@ -21,16 +21,43 @@ test("browse query bounds user input and preserves fixed collection scope", () =
     },
     { category: "fragrance" },
   );
-  assert.equal(options.q.length, 60);
+  assert.equal(options.q.length, 200);
   assert.equal(options.category, "fragrance");
   assert.equal(options.brand, "all");
   assert.equal(options.after, undefined);
-  assert.ok(browseQuery(options)!.length <= 200);
+  assert.ok(browseQuery(options)!.length <= 512);
   assert.ok(browseQuery(options)!.startsWith("category:fragrance"));
   assert.deepEqual(browseSort(options), {});
   const cleaned = browseOptions({ q: 'oud" OR vendor:*' });
   assert.equal(cleaned.q, "oud OR vendor");
   assert.equal(browseQuery(cleaned), '"oud OR vendor"');
+});
+
+test("long gift questions survive search links and stay within native catalogue bounds", () => {
+  const question =
+    "I want to take a gift on our first Abu Dhabi visit after Eid to celebrate my sister-in-law.";
+  const options = browseOptions({
+    q: question,
+    brand: "b".repeat(100),
+    category: "jewellery",
+    budget: "250to500",
+  });
+  const link = new URL(
+    browseHref("/en/shop", options),
+    "https://store.example",
+  );
+  assert.equal(link.searchParams.get("q"), question);
+  assert.equal(
+    browseOptions(Object.fromEntries(link.searchParams.entries())).q,
+    question,
+  );
+  const bounded = browseOptions({
+    ...Object.fromEntries(link.searchParams.entries()),
+    q: "a".repeat(199) + "🌙",
+  });
+  assert.equal(bounded.q.length, 200);
+  assert.ok(bounded.q.isWellFormed());
+  assert.ok(browseQuery(bounded)!.length <= 512);
 });
 
 test("browse links preserve filters while changing cursor and sort upstream", () => {

@@ -52,6 +52,35 @@ Before this release the live English gift hub returned HTTP 200 and `noindex, fo
 
 The Search Console connection available for this review listed 11 connected properties. It contained neither a domain property nor a URL-prefix property for arabiansouq.online. First-party gift-query impressions, clicks and rankings were therefore unavailable during research. Record these after the correct property is connected. Until then, use the published evidence and labelled test prompts below to choose what to test.
 
+## Gift search visibility baseline, 5 December 2026
+
+Four searches were run independently on ChatGPT’s public web-search retrieval surface. Each requested five web results, with no date filter or country override. The UAE context came from the prompt. The first result shown is recorded below so that someone can repeat the comparison.
+
+| Exact search text                                                         | First result returned                                                                                                      | Arabian Souq URLs among five |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `what should I gift my sister who likes oud for Eid in the UAE`           | [Al Fattah Perfume, UAE Eid gift guide](https://www.alfattahperfumes.com/journal/eid-perfume-gift-guide-uae)               | 0                            |
+| `one gift for a whole family for an iftar invitation in Abu Dhabi UAE`    | [Emery, Ramadan and Eid gifts by person and budget](https://emeryarabia.com/blogs/journal/ramadan-eid-gifts)               | 0                            |
+| `شو أهدي أختي للعيد في الإمارات إذا ما أعرف مقاسها هدية عود أو مجوهرات`   | [Jamal Al Muhra, هدايا الذهب في عيد الاتحاد الإماراتي](https://jamalalmuhra.com/ar/blogs/news/gold-gifts-uae-national-day) | 0                            |
+| `Arabian Souq arabiansouq.online gift guide gifts for sister هدايا للأخت` | [Splainer, gifts for sisters](https://splainer.in/sections/2026/Yeh-Dosti-Hum-Nahi-Todenge/buy)                            | 0                            |
+
+The observed result was zero appearances in 20 returned slots, including the five for the branded query. This measures one retrieval sample. Google rankings, the number of indexed pages, personalised results and citations in a generated ChatGPT answer require separate evidence.
+
+Three additional searches returned no results for `site:www.arabiansouq.online/gifts`, `site:www.arabiansouq.online/en/gifts` and `site:www.arabiansouq.online/ar/gifts`. The unprefixed `/gifts` path itself returned HTTP 404. The web-search reader could not open the two localized sister guides directly, while independent HTTP requests to both returned 200 with self-referencing canonicals and `index, follow`. Google’s URL Inspection report can establish its selected canonical and indexing status for an exact URL. [English sister guide](https://www.arabiansouq.online/en/gifts/for-sister) · [Arabic sister guide](https://www.arabiansouq.online/ar/gifts/for-sister) · [Google’s site-operator limitations](https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site)
+
+### Obtaining a comparable first-party baseline
+
+The requested 28-day window was **5 November–2 December 2026**, before the expanded guides were released. The connected Search Console account list still had no Arabian Souq property on 5 December. Clicks, impressions, CTR and average position for this window are unknown. An owner with access can export the report directly from Google.
+
+1. Open the verified `arabiansouq.online` domain property or `https://www.arabiansouq.online/` URL-prefix property. In **Performance → Search results**, select Web search and set the custom dates to 5 November–2 December 2026.
+2. Select clicks, impressions, CTR and average position. Add the United Arab Emirates country filter, then a **Page → URLs containing** filter for `/en/gifts`. Export the report, including its Queries and Pages tables, and repeat with `/ar/gifts`. Save the date range, country and page filter with each file. [Google’s Performance report and export guide](https://support.google.com/webmasters/answer/7576553)
+3. Repeat the same filters for **6 December 2026–2 January 2027**, the first 28 full dates after release, when the report has complete data. Keep that first post-release window as the reference for future 28-day comparisons. For the four search prompts above, repeat the exact wording, result depth and interface and record the date, returned domains and any Arabian Souq URL. If testing generated AI answers, record the model, search setting, answer and cited URL separately.
+
+## On-site gift search and entry points
+
+Before this change the live searches “gift for my sister”, “هدية لأختي” and “Eid gift for the whole family” displayed an empty product search with no links to their published guides. The gift hub, header and mobile search now send queries to the same localized shop search. Its editorial section can show up to three relevant existing guides, the seasonal or corporate destination for an applicable query, and a route to the full directory. Product counts and inventory come from the existing catalogue query. Filtered catalogue pages retain their product scope. Internal search URLs stay outside the sitemap and carry a noindex directive. The clean English and Arabic guide URLs are the search-engine destinations.
+
+The short paths `/gifts` and `/gifts/<intent>` now use the site's default Arabic locale. A shopper coming from the homepage, a brand, the Ramadan finder or the footer can also follow a direct editorial link in their current language.
+
 ## What the evidence supports
 
 | Evidence                                                                                                                                                                                                                                                        | What it tells Arabian Souq                                                                                                                                                                                                                                                                                                                                            |

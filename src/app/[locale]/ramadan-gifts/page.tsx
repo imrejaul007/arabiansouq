@@ -13,7 +13,9 @@ import {
   giftProductTypes,
   giftProductTypeLabels,
   parseGiftPreferences,
+  type GiftRecipient,
 } from "@/lib/gifting";
+import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
 import { findRamadanGifts } from "@/lib/gifting-store";
 import { getRamadanConceptPreviews } from "@/lib/store-catalog";
 import { RamadanConceptGallery } from "@/components/ramadan-concept-gallery";
@@ -21,6 +23,13 @@ import { launchReady, pageMetadata, text } from "@/lib/site";
 import { ProductCard } from "@/components/product-card";
 import { GuideContent } from "@/components/guide-content";
 import { EditorialRelated } from "@/components/editorial-related";
+
+const recipientGuideSlugs: Partial<Record<GiftRecipient, string>> = {
+  "for-her": "for-her",
+  "for-him": "for-him",
+  parents: "for-parents",
+  hosts: "for-hosts",
+};
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -91,6 +100,25 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
     }),
   ]);
   const t = (en: string, ar: string) => text(locale, en, ar);
+  const recipientGuide =
+    preferences.recipient && recipientGuideSlugs[preferences.recipient];
+  const guide = getGiftGuide(
+    recipientGuide ??
+      (preferences.sizeKnown === false ? "without-knowing-their-size" : ""),
+  );
+  const helpLink = {
+    path: guide ? giftGuidePath(guide.slug) : "/gifts",
+    label: guide
+      ? guide.title[locale]
+      : t("Browse gift ideas by recipient", "تصفّح أفكار الهدايا حسب الشخص"),
+  };
+  if (preferences.recipient === "corporate") {
+    helpLink.path = "/corporate-gifting";
+    helpLink.label = t(
+      "Plan gifts for clients and teams",
+      "خطّط لهدايا العملاء وفريق العمل",
+    );
+  }
   const choiceCards = [
     {
       title: t("An abaya chosen for her", "عباية تختارها لها"),
@@ -365,12 +393,19 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
                   : "لا توجد حالياً منتجات متاحة تطابق هذه الاختيارات. اقرأ الأدلة أدناه أو قلّل عوامل التصفية للاطلاع على أي خيارات أخرى متاحة.",
               )}
             </p>
-            <Link
-              className="text-link"
-              href={`/${locale}/ramadan-gifts#gift-finder`}
-            >
-              {t("Clear gift preferences", "مسح تفضيلات الهدية")}
-            </Link>
+            <div className="gift-recipient-links">
+              <Link className="text-link" href={`/${locale}${helpLink.path}`}>
+                {helpLink.label}
+              </Link>
+              {(Object.keys(preferences).length > 0 || after) && (
+                <Link
+                  className="text-link"
+                  href={`/${locale}/ramadan-gifts#gift-finder`}
+                >
+                  {t("Clear gift preferences", "مسح تفضيلات الهدية")}
+                </Link>
+              )}
+            </div>
           </div>
         )}
         {!!landingPages.length && (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import styles from "./gift-guides.module.css";
+import { searchQueryMaxLength } from "@/lib/browse";
 import { giftHubCopy } from "@/lib/content/gift-hub";
 import {
   giftGuideGroups,
@@ -107,6 +108,38 @@ export default async function Gifts({
         <h2 id="gift-directory-title">
           {text(locale, "Browse gift ideas", "تصفّح أفكار الهدايا")}
         </h2>
+        <form
+          role="search"
+          aria-label={text(locale, "Find a gift guide", "ابحث عن دليل هدايا")}
+          className={styles.finder}
+          action={`/${locale}/shop`}
+        >
+          <label htmlFor="gift-guide-query">
+            {text(
+              locale,
+              "Who or what occasion do you have in mind?",
+              "لمن تختار الهدية، وما المناسبة؟",
+            )}
+          </label>
+          <div>
+            <input
+              id="gift-guide-query"
+              name="q"
+              type="search"
+              dir="auto"
+              maxLength={searchQueryMaxLength}
+              required
+              placeholder={text(
+                locale,
+                "For example, an Eid gift for my sister",
+                "مثلاً: هدية العيد لأختي",
+              )}
+            />
+            <button className="button dark" type="submit">
+              {text(locale, "Find gift ideas", "ابحث عن أفكار")}
+            </button>
+          </div>
+        </form>
         <div className={styles.groups}>
           {giftGuideGroups.map((group) => (
             <section key={group.id} className={styles.group}>

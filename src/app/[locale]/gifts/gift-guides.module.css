@@ -148,3 +148,26 @@
   margin: 0;
   line-height: 1.75;
 }
+
+.finder {
+  max-width: 42rem;
+  margin-block: 0 1.8rem;
+}
+.finder label {
+  display: block;
+  margin-block-end: 0.45rem;
+  font-weight: 600;
+}
+.finder > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.finder input {
+  min-width: 0;
+  flex: 1 1 16rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font: inherit;
+}
