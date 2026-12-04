@@ -1,0 +1,942 @@
+import type { GiftGuide } from "./gift-guide-types";
+
+const words = (en: string, ar: string) => ({ en, ar });
+
+export const socialGiftGuides: GiftGuide[] = [
+  {
+    slug: "for-friend",
+    group: "people",
+    label: words("A friend", "صديق أو صديقة"),
+    title: words(
+      "Gift ideas for a friend or best friend",
+      "أفكار هدايا للصديق والصديقة المقرّبة",
+    ),
+    intro: words(
+      "A friend's offhand compliment can be a better gift list than anything they write down. If they always ask about your rose attar, look for that scent family. If they borrow the same necklace every time you go out, start with its length and finish.",
+      "أحياناً تكفي ملاحظة عابرة من صديقك لتعرف ماذا تهديه. إذا كان يسألك دائماً عن عطرك الزيتي برائحة الورد، فابدأ من هذه الرائحة. وإذا كانت صديقتك تستعير منك القلادة نفسها كلما خرجتما، فتذكّر طولها ولونها.",
+    ),
+    choices: [
+      {
+        type: "attar",
+        title: words("A scent from a shared memory", "عطر يذكّر بموقف بينكما"),
+        body: words(
+          "Think of a perfume shop you visited together or a scent they stopped to ask about. Match the note they liked and check that the oil is described as a finished personal fragrance.",
+          "تذكّر زيارة لكما إلى محل عطور أو رائحة توقف عندها صديقك ليسأل عنها. ابحث عن النغمة التي أعجبته وتأكد من أن الزيت عطر جاهز للاستعمال الشخصي.",
+        ),
+      },
+      {
+        type: "jewellery",
+        title: words(
+          "A piece that works with what they own",
+          "قطعة تنسجم مع حليّها اليومية",
+        ),
+        body: words(
+          "For a friend who layers jewellery, look at their usual chain lengths before adding another. If they wear just one piece every day, a similar silhouette in their favourite metal colour is a closer fit.",
+          "إذا كانت صديقتك تجمع بين عدة سلاسل، فانتبه إلى أطوالها عند اختيار سلسلة أخرى. أما إذا اعتادت ارتداء قطعة واحدة، فابحث عن شكل قريب منها باللون المعدني الذي تحبه.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "How can I make a small gift feel personal?",
+          "كيف أعطي هدية بسيطة معنى خاصاً؟",
+        ),
+        a: words(
+          "Write down the moment that led you to it. A line about the rose oil you tried on your last outing tells your friend why this particular bottle belongs to them.",
+          "اكتب السطر الذي يربط الهدية بذكرى بينكما. عبارة عن عطر الورد الذي جرّبتماه في آخر مشوار تبيّن لصديقك لماذا اخترت له هذه الزجاجة بالذات.",
+        ),
+      },
+      {
+        q: words(
+          "What can I give a best friend who buys their own perfume?",
+          "ماذا أهدي صديقتي المقرّبة إذا كانت تحب اختيار عطرها بنفسها؟",
+        ),
+        a: words(
+          "Invite them to shortlist two scents, then choose one as the surprise. If the fragrance itself has to stay their decision, choose a piece of jewellery you know they admired.",
+          "اطلب منها ترشيح رائحتين تحبهما ودع الاختيار الأخير مفاجأة. وإذا كانت تفضّل اختيار العطر بنفسها تماماً، فاختر لها قطعة حليّ سبق أن لفتت نظرها.",
+        ),
+      },
+    ],
+    related: ["birthday", "thank-you"],
+  },
+  {
+    slug: "for-colleague",
+    group: "people",
+    label: words("A colleague", "الزملاء"),
+    title: words(
+      "Gifts for a colleague or a team farewell",
+      "هدايا للزملاء وتوديع زميل العمل",
+    ),
+    intro: words(
+      "For an office farewell, a team card with one memory from each person gives a simple gift its meaning. Agree on a comfortable contribution first, then choose something your colleague has mentioned enjoying outside work.",
+      "في وداع زميل، اجمعوا في بطاقة واحدة ذكرى من كل فرد في الفريق. اتفقوا على مساهمة مريحة للجميع ثم اختاروا شيئاً سبق أن ذكر الزميل أنه يستمتع به خارج العمل.",
+    ),
+    choices: [
+      {
+        type: "bakhoor",
+        title: words(
+          "Bakhoor for someone who enjoys it at home",
+          "بخور لمن يحب تبخير بيته",
+        ),
+        body: words(
+          "If your colleague has talked about using a mabkhara at home, a bakhoor blend in a familiar style can make a considerate farewell gift. Give it unopened so they can try it in their own space.",
+          "إذا حدّثكم الزميل عن مبخرته في البيت، فاختاروا بخوراً قريباً من الرائحة التي وصفها لكم. قدّموه مغلقاً ليجرّبه في بيته وفي الوقت الذي يناسبه.",
+        ),
+      },
+      {
+        type: "gift-set",
+        title: words(
+          "One group gift everyone can explain",
+          "هدية مشتركة من الفريق",
+        ),
+        body: words(
+          "Choose a set when the team knows the recipient will use its contents. Read the item list together and let the person who knows the colleague best make the final choice.",
+          "اختاروا طقماً إذا كنتم تعرفون أن زميلكم سيستخدم محتوياته. راجعوا مكوّناته معاً واتركوا الاختيار الأخير لمن يعرف ذوقه أكثر.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "What is an appropriate budget for a colleague's gift?",
+          "كم نخصص لهدية زميل في العمل؟",
+        ),
+        a: words(
+          "Start with any workplace gift limit and the amount people are comfortable giving voluntarily. Set one total before shopping so nobody has to increase their contribution to cover a last-minute upgrade.",
+          "ابدؤوا بسقف الهدايا المعتمد إن وُجد، ثم اجمعوا المساهمات الاختيارية التي تناسب أصحابها. حدّدوا المبلغ النهائي قبل التسوق حتى لا يضطر أحد إلى زيادة مساهمته في آخر لحظة.",
+        ),
+      },
+      {
+        q: words(
+          "Is perfume a good gift for a manager?",
+          "هل يصلح العطر هدية للمدير؟",
+        ),
+        a: words(
+          "It makes sense if you know the scent they wear and the workplace allows gifts. If either detail is unclear, a signed team note about something they helped you achieve can stand on its own.",
+          "يناسب العطر من تعرفون رائحته المفضلة، بعد التأكد من أن جهة العمل تسمح بتقديم الهدية. وإن كان الأمر غير واضح، فتكفي رسالة موقّعة من الفريق تذكر إنجازاً ساعدكم المدير على تحقيقه.",
+        ),
+      },
+    ],
+    related: ["thank-you", "for-friend"],
+  },
+  {
+    slug: "for-teacher",
+    group: "people",
+    label: words("A teacher", "المعلّم أو المعلّمة"),
+    title: words(
+      "Thank-you gifts for a teacher",
+      "أفكار هدايا شكر للمعلّم والمعلّمة",
+    ),
+    intro: words(
+      "Start a teacher's thank-you gift with a sentence from the student about what they learned. If the school welcomes gifts, one small item or a single class gift can accompany that note at the end of term.",
+      "ابدأ هدية شكر المعلّم بكلمات من الطالب يذكر فيها شيئاً تعلّمه منه. وإذا كانت المدرسة تسمح بالهدايا، فيمكن إرفاق الرسالة بهدية بسيطة أو بهدية واحدة من الصف في نهاية الفصل.",
+    ),
+    choices: [
+      {
+        type: "gift-set",
+        title: words(
+          "A class gift with every student's name",
+          "هدية من الصف تحمل أسماء الطلاب",
+        ),
+        body: words(
+          "Ask one parent to confirm the school's policy and coordinate a modest set that suits a known interest. Leave room on the card for every student to sign, including those who didn't contribute money.",
+          "ليتولَّ أحد أولياء الأمور مراجعة سياسة المدرسة واختيار طقم بسيط يناسب اهتماماً معروفاً لدى المعلّم. اتركوا مكاناً في البطاقة لتوقيع كل طالب، سواء ساهم بمبلغ أم شارك بكلماته.",
+        ),
+      },
+      {
+        type: "attar",
+        title: words(
+          "A familiar attar from one family",
+          "عطر زيتي مألوف من الأسرة",
+        ),
+        body: words(
+          "A small personal fragrance can work when the teacher has already told you which attar they like. Check the exact scent name before choosing a bottle, and give the student the pleasure of writing the note.",
+          "يمكن اختيار زجاجة عطر زيتي صغيرة إذا سبق أن ذكر المعلّم اسم العطر الذي يحبه. تحقّق من الاسم ودع الطالب يكتب بطاقة الشكر بكلماته.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Can we give the teacher a gift before exams?",
+          "هل نهدي المعلّم قبل الامتحانات؟",
+        ),
+        a: words(
+          "Ask the school when it welcomes expressions of thanks. If you are unsure, save the gift for after assessments and let the student share a simple thank-you in the meantime.",
+          "اسألوا المدرسة عن الوقت المناسب لتقديم الشكر. وإذا لم يتضح الأمر، فأجّلوا الهدية إلى ما بعد التقييمات، وليعبّر الطالب عن شكره بكلمة طيبة في هذه الأثناء.",
+        ),
+      },
+      {
+        q: words(
+          "What should my child write on the card?",
+          "ماذا يكتب طفلي في بطاقة شكر المعلّمة؟",
+        ),
+        a: words(
+          "Ask for one example of something that used to feel difficult. A line such as ‘You helped me read my first whole story by myself’ gives the teacher a memory to keep.",
+          "اسأل طفلك عن شيء كان يصعب عليه ثم أتقنه بمساعدتها. عبارة مثل «بفضلك قرأت أول قصة كاملة وحدي» تمنح المعلّمة ذكرى تستحق الاحتفاظ بها.",
+        ),
+      },
+    ],
+    related: ["thank-you", "graduation"],
+  },
+  {
+    slug: "for-hosts",
+    group: "people",
+    label: words("A host", "أهل الضيافة"),
+    title: words(
+      "Gifts to bring when someone hosts you",
+      "هدايا لأهل البيت عند تلبية الدعوة",
+    ),
+    intro: words(
+      "When you're invited for dinner or coffee, bring something the hosts can put aside while they welcome guests. If you know they scent the majlis, a favourite bakhoor blend or a small selection of oud wood can be enjoyed on another evening.",
+      "عندما تُدعى إلى عشاء أو قهوة، اختر هدية يسهل على أهل البيت وضعها جانباً وهم يستقبلون الضيوف. وإذا كنت تعرف أنهم يحبون تبخير المجلس، فيمكنهم الاستمتاع ببخورهم المفضّل أو بكمية صغيرة من خشب العود في سهرة أخرى.",
+    ),
+    choices: [
+      {
+        type: "bakhoor",
+        title: words(
+          "The bakhoor you remember from their home",
+          "رائحة بخور تذكّرك ببيتهم",
+        ),
+        body: words(
+          "If you admired a blend on a previous visit, ask for its name. Choosing a similar blend shows you remember the welcome and gives the host something they already know how to use.",
+          "إذا أعجبتك رائحة بخور في زيارة سابقة، فاسأل عن اسمه. اختيار خلطة قريبة منه يذكّر أهل البيت بأنك قدّرت ضيافتهم ويهديهم شيئاً يعرفون كيف يستمتعون به.",
+        ),
+      },
+      {
+        type: "oud",
+        title: words(
+          "Wood chips for a host with a burner",
+          "قطع عود لمن لديه مبخرة",
+        ),
+        body: words(
+          "Choose oud wood when the host likes selecting pieces for their own burner. Compare the net weight and aroma description, especially if you're deciding between a familiar wood and something new to try.",
+          "اختر خشب العود إن كان المضيف يستمتع بانتقاء القطع لمبخرته. قارن الوزن الصافي ووصف الرائحة، خاصة إذا كنت تختار بين نوع مألوف وآخر يجربه للمرة الأولى.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Is the host expected to use my gift during dinner?",
+          "هل يُفترض أن يستخدم المضيف هديتي أثناء العشاء؟",
+        ),
+        a: words(
+          "You can take that pressure away with a short line when you hand it over, such as ‘This is for a quiet evening after all the guests go home.’ Let the host decide when to open it.",
+          "يمكنك أن تقول عند تقديمها «هذه لكم، تستمتعون بها على راحتكم بعد الزيارة». واترك لأهل البيت اختيار وقت فتحها.",
+        ),
+      },
+      {
+        q: words(
+          "What should I take on a first visit if I don't know whether they burn incense?",
+          "ماذا آخذ في أول زيارة إذا كنت لا أعرف إن كانوا يستخدمون البخور؟",
+        ),
+        a: words(
+          "Ask the person who invited you what the household enjoys. If you can't ask beforehand, a handwritten thank-you for the invitation is a warm gesture and leaves fragrance for a visit when you know them better.",
+          "اسأل من وجّه لك الدعوة عمّا يحبّه أهل البيت. وإذا تعذّر السؤال، فبطاقة بخط يدك تشكرهم فيها على الدعوة لفتة جميلة، ويمكنك اختيار العطر في زيارة لاحقة بعد أن تتعرّف إلى أذواقهم.",
+        ),
+      },
+    ],
+    related: ["housewarming", "for-family"],
+  },
+  {
+    slug: "for-couples",
+    group: "people",
+    label: words("A couple", "الزوجان"),
+    title: words(
+      "Gift ideas for a couple with different tastes",
+      "أفكار هدايا لزوجين تختلف أذواقهما",
+    ),
+    intro: words(
+      "For a joint gift, think of an activity both people enjoy or choose two small items that acknowledge their different tastes. A shared scent works especially well when you have heard both of them say they like it.",
+      "عند اختيار هدية للزوجين، فكّر في عادة يستمتعان بها معاً، أو اختر قطعتين صغيرتين تراعيان اختلاف ذوقيهما. وتنجح فكرة الرائحة المشتركة حين تكون قد سمعت كليهما يعبّر عن إعجابه بها.",
+    ),
+    choices: [
+      {
+        type: "gift-set",
+        title: words(
+          "Two favourites in one gift",
+          "اختياران مختلفان في هدية واحدة",
+        ),
+        body: words(
+          "Look through the contents of a set as if you were buying for each person separately. A pairing earns its place when you can name who would use each item and why.",
+          "تأمّل مكوّنات الطقم كما لو كنت تختار لكل واحد منهما هدية مستقلة. يكون الطقم مناسباً عندما تعرف من سيستخدم كل قطعة وما الذي سيعجبه فيها.",
+        ),
+      },
+      {
+        type: "bakhoor",
+        title: words("A scent for an evening together", "بخور لجلساتهما معاً"),
+        body: words(
+          "If both enjoy using incense when guests leave or friends come round, choose one blend they agree on. Their usual choice is a better guide than a fragrance described simply as a ‘couple's’ scent.",
+          "إذا كانا يستمتعان بتبخير البيت في جلساتهما أو عند استقبال الأصدقاء، فاختر خلطة يحبّانها معاً. ما يستخدمانه عادة أدق دليلاً على ذوقهما من وصف العطر بأنه «للزوجين».",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Do two gifts for a couple need to match?",
+          "هل يجب أن تتطابق الهديتان للزوجين؟",
+        ),
+        a: words(
+          "They can share a theme and still be different. If each wears perfume, choose each person's preferred scent and connect the two with a note addressed to both of them.",
+          "يمكنك اختيار هديتين تجمعهما فكرة واحدة وتختلفان في التفاصيل. فإذا كان كلاهما يتعطّر، فاختر لكل منهما رائحته المفضّلة وأرفق بهما رسالة موجّهة للاثنين.",
+        ),
+      },
+      {
+        q: words(
+          "What if I know one partner much better?",
+          "ماذا لو كنت أعرف ذوق أحد الزوجين أكثر من الآخر؟",
+        ),
+        a: words(
+          "Ask that partner about a habit they enjoy together. If the answer singles out one person, keep asking until you find something they actually share, such as scenting the guest room before friends arrive.",
+          "اسأل من تعرفه عن عادة يستمتعان بها معاً. وإذا كانت الإجابة تخص أحدهما، فابحث عن شيء يتشاركانه فعلاً، مثل تحضير رائحة المجلس قبل وصول الأصدقاء.",
+        ),
+      },
+    ],
+    related: ["anniversary", "for-newlyweds"],
+  },
+  {
+    slug: "for-newlyweds",
+    group: "people",
+    label: words("Newlyweds", "العروسان"),
+    title: words(
+      "Wedding gift ideas for newlyweds",
+      "أفكار هدايا زواج للعروسين",
+    ),
+    intro: words(
+      "For newlyweds, start with their wedding list or ask what the couple has already received. If they are moving or travelling just after the wedding, a gift they can enjoy once they settle in may suit them better on their return.",
+      "ابدأ بقائمة هدايا العروسين إن وُجدت، أو اسأل عمّا وصلهما بالفعل. وإذا كانا سيسافران أو سينتقلان بعيد الزواج، فقد يفضّلان تسلّم هدية البيت بعد عودتهما واستقرارهما.",
+    ),
+    choices: [
+      {
+        type: "oud",
+        title: words(
+          "Oud for their first gatherings at home",
+          "عود لأول جمعة في بيتهما",
+        ),
+        body: words(
+          "For a couple who already use a burner and enjoy hosting, choose a wood profile they have liked before. Check whether they have their burner at the new home before making oud the wedding gift.",
+          "إذا كان العروسان يحبّان الضيافة ويستخدمان المبخرة، فاختر خشب عود قريباً من روائح أحبّاها من قبل. واسأل إن كانت المبخرة قد وصلت إلى بيتهما الجديد.",
+        ),
+      },
+      {
+        type: "gift-set",
+        title: words(
+          "A wedding gift addressed to both names",
+          "طقم زواج باسم العروسين",
+        ),
+        body: words(
+          "Read the contents with their new routines in mind. For a joint present, a set with something both will enjoy makes more sense than several pieces chosen entirely for one partner.",
+          "راجع محتويات الطقم وفكّر في حياتهما بعد الزواج. إذا كانت الهدية باسميهما، فاختر ما سيستمتع به الاثنان ولا تكتفِ بعدة قطع تناسب أحدهما وحده.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Should I bring a boxed gift to the wedding venue?",
+          "هل آخذ صندوق الهدية معي إلى قاعة الزواج؟",
+        ),
+        a: words(
+          "Ask the couple or the person coordinating gifts about the easiest handover. If the couple is leaving for a trip, agree on a time and address after they return before arranging delivery.",
+          "اسأل العروسين أو من يتولى استلام الهدايا عن المكان الأنسب. وإذا كانا على سفر، فاتفق معهما على موعد وعنوان بعد العودة قبل ترتيب التوصيل.",
+        ),
+      },
+      {
+        q: words(
+          "Is a gift just for the bride appropriate at a wedding?",
+          "هل أستطيع تقديم هدية خاصة للعروس؟",
+        ),
+        a: words(
+          "If it celebrates your personal friendship with the bride, address it to her and explain the connection in the note. Address a shared wedding gift to both partners so the intention is clear.",
+          "إذا كانت الهدية تعبّر عن صداقتك بالعروس، فاكتب اسمها عليها واذكر في البطاقة ما تعنيه لك. أما هدية الزواج المشتركة فاكتب عليها اسمي العروسين.",
+        ),
+      },
+    ],
+    related: ["for-couples", "housewarming"],
+  },
+  {
+    slug: "for-neighbours",
+    group: "people",
+    label: words("Neighbours", "الجيران"),
+    title: words(
+      "Gift ideas for neighbours, new and familiar",
+      "أفكار هدايا للجيران الجدد وأهل الحي",
+    ),
+    intro: words(
+      "A first welcome to the neighbourhood is a chance to introduce yourself. A gift for the neighbour who has been collecting your parcels is more personal. Let the length of that relationship guide the size and style of the gesture.",
+      "تختلف هدية الترحيب بجار جديد عن هدية شكر لجار اعتاد استلام طرودك في غيابك. في الزيارة الأولى تكفي لفتة تعارف بسيطة، أما مع جار قديم فيمكنك اختيار شيء يعكس ما تعرفه عن ذوقه.",
+    ),
+    choices: [
+      {
+        type: "bakhoor",
+        title: words(
+          "A familiar blend for a long-time neighbour",
+          "بخور مألوف لجار تعرفه منذ زمن",
+        ),
+        body: words(
+          "If you have shared many coffees at their home and know the bakhoor they reach for, that familiar scent can accompany a note of thanks. It also avoids guessing their taste in personal perfume.",
+          "إذا جمعتكما جلسات قهوة كثيرة وعرفت البخور الذي يفضّله أهل البيت، فاختر رائحة مألوفة وأرفق بها بطاقة شكر. بهذه الطريقة تستند إلى ذوق تعرفه في بخور البيت.",
+        ),
+      },
+      {
+        type: "gift-set",
+        title: words(
+          "A welcome from several households",
+          "ترحيب مشترك من الجيران",
+        ),
+        body: words(
+          "For a group welcome, let one neighbour ask about preferences before choosing a set. Sign with your names and flat or house numbers so the new neighbours know who they have met.",
+          "عند تقديم هدية من عدة بيوت، كلّفوا أحد الجيران بالسؤال عن تفضيلات الأسرة الجديدة قبل اختيار الطقم. اكتبوا أسماءكم وأرقام الشقق أو المنازل ليسهل عليهم التعرّف إليكم لاحقاً.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "What should I give a neighbour I have never met?",
+          "ماذا أهدي جاراً لم أقابله من قبل؟",
+        ),
+        a: words(
+          "Begin with a note introducing yourself and offering a local tip, such as the nearest grocery. You can choose a small gift later once you know what the new neighbour likes.",
+          "ابدأ ببطاقة تعرّف فيها بنفسك وتشارك معلومة تنفع الجار الجديد، مثل موقع أقرب بقالة. ويمكنك اختيار هدية صغيرة لاحقاً عندما تعرف ما يحبه.",
+        ),
+      },
+      {
+        q: words(
+          "How can I thank the neighbour who looked after my home?",
+          "كيف أشكر جاري الذي اهتم ببيتي أثناء سفري؟",
+        ),
+        a: words(
+          "Mention the actual favour, whether they watered the plants or took in deliveries. If you know their household fragrance, add a little of that scent as a reminder of your appreciation.",
+          "اذكر المعروف نفسه، سواء سقى النباتات أو استلم الطرود. وإذا كنت تعرف العطر المنزلي الذي يحبّه، فأرفق بالبطاقة شيئاً من تلك الرائحة تعبيراً عن امتنانك.",
+        ),
+      },
+    ],
+    related: ["housewarming", "thank-you"],
+  },
+  {
+    slug: "for-oud-lovers",
+    group: "people",
+    label: words("An oud lover", "محبّو العود"),
+    title: words(
+      "Gifts for someone who loves oud",
+      "أفكار هدايا لمحبي العود ودهن العود",
+    ),
+    intro: words(
+      "Ask an oud lover one question before buying: do they wear oud oil, or choose wood for a mabkhara? A bottle measured in millilitres and a selection of chips weighed in grams offer quite different gifts, even when both carry the same origin name.",
+      "اسأل محبّ العود أولاً إن كان يفضّل التعطّر بالدهن أو تبخير المجلس بالخشب. فزجاجة الدهن التي تُقاس بالملليلتر وقطع العود التي تُوزن بالغرام هديتان مختلفتان، حتى عندما تحملان اسم المنشأ نفسه.",
+    ),
+    choices: [
+      {
+        type: "dehn-al-oud",
+        title: words("Dehn al oud for a wearer", "دهن عود لمن يتعطّر به"),
+        body: words(
+          "Find out what they enjoy in their current bottle, such as a woody opening or a softer finish. Compare the seller's aroma description and volume. Look for an explicit description of composition if pure oud oil matters to them.",
+          "اسأل عمّا يعجبهم في الدهن الذي يستخدمونه، مثل البداية الخشبية أو هدوء الرائحة بعد فترة. قارن وصف الرائحة وحجم الزجاجة، وراجع بيان التركيب إذا كان نقاء الدهن مهماً لهم.",
+        ),
+      },
+      {
+        type: "oud",
+        title: words(
+          "A small wood selection for a curious collector",
+          "كمية صغيرة من الخشب لهاوي المقارنة",
+        ),
+        body: words(
+          "Someone who enjoys comparing woods may appreciate a different batch in a smaller weight. Look for the seller's information on origin, net weight and the particular batch before buying a large quantity.",
+          "من يحب مقارنة أنواع الخشب قد يستمتع بتجربة دفعة مختلفة بوزن صغير. راجع ما يورده البائع عن المنشأ والوزن الصافي والدفعة المعروضة قبل التفكير في كمية أكبر.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "What can I give an oud collector who has several oils already?",
+          "ماذا أهدي هاوي عود لديه أكثر من دهن؟",
+        ),
+        a: words(
+          "Ask for the name of one favourite and one style they haven't tried. A modest amount with a clear description lets them explore that gap. An origin name alone tells you little about how two batches will compare.",
+          "اسأل عن دهن مفضّل وعن رائحة يودّ تجربتها. يمكنه استكشاف الفرق بكمية صغيرة لها وصف واضح، فاسم المنشأ وحده لا يكفي لتوقّع التشابه بين دفعتين.",
+        ),
+      },
+      {
+        q: words(
+          "Can I give oud wood to someone who has no burner?",
+          "هل يصلح خشب العود لمن لا يملك مبخرة؟",
+        ),
+        a: words(
+          "Wood sold for incense needs a suitable burner. If they prefer a wearable fragrance, look for an oud oil identified for personal use. If they want to try wood, ask about the equipment they plan to use.",
+          "يحتاج خشب العود المعدّ للتبخير إلى مبخرة ملائمة. لمن يفضّل التعطّر اختر دهناً مخصّصاً للاستعمال الشخصي. وإذا أراد تجربة الخشب، فاسأله عن المبخرة التي ينوي استخدامها.",
+        ),
+      },
+    ],
+    related: ["for-hosts", "eid"],
+  },
+  {
+    slug: "birthday",
+    group: "occasion",
+    label: words("Birthday", "عيد الميلاد"),
+    title: words(
+      "Birthday gifts that feel chosen for one person",
+      "أفكار هدايا عيد ميلاد على ذوق صاحب المناسبة",
+    ),
+    intro: words(
+      "A favourite scent, a necklace they wore all last year or the abaya they keep saving on their phone gives you a starting point for a birthday gift. Pick one clue and follow it through to the details they would choose for themselves.",
+      "لعلها رائحة يطلبها صاحب عيد الميلاد كل مرة، أو قلادة يكثر من ارتدائها، أو عباية احتفظ بصورتها. ابدأ من تفصيل لاحظته خلال السنة واختر هدية تحمل شيئاً من ذوقه الخاص.",
+    ),
+    choices: [
+      {
+        type: "attar",
+        title: words(
+          "Their signature scent, remembered",
+          "العطر الذي يعودون إليه دائماً",
+        ),
+        body: words(
+          "If the birthday person is close to finishing a bottle, take down the full name and version. If they'd like to try something different, stay near one note they already love and choose a smaller volume for a first wear.",
+          "إذا أوشكت زجاجة العطر المفضّل على النفاد، فدوّن الاسم والإصدار كاملين. ولمن يحب التجديد، اختر نغمة يعرفها ويحبها بكمية أصغر يجرّبها أولاً.",
+        ),
+      },
+      {
+        type: "abaya",
+        title: words(
+          "The abaya they've already picked out",
+          "العباية التي لفتت نظرها",
+        ),
+        body: words(
+          "A saved image gives you the sleeve shape, colour and cut to look for. Check length and bust measurements against an abaya that fits well. Surprise them with the occasion or the note if confirming the fit means asking first.",
+          "تدلّك الصورة المحفوظة على شكل الكمّ واللون والقصّة. قارن الطول ومحيط الصدر بعباية ترتاح صاحبتها لمقاسها. وحتى إذا احتجت إلى سؤالها عن المقاس، تظل طريقة تقديم الهدية ورسالتك مفاجأة.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "What birthday gift works if I only know their favourite colour?",
+          "ماذا أهدي في عيد الميلاد إذا كنت أعرف اللون المفضّل فقط؟",
+        ),
+        a: words(
+          "Use the colour as the start of a conversation. Ask whether they wear it in clothing or jewellery. If they only like it in small accents, put it in your birthday card and choose the gift using another clue.",
+          "اسأل إن كانوا يحبون ارتداء هذا اللون في الملابس أو الحليّ. وإذا كانوا يفضّلونه في التفاصيل الصغيرة فقط، فاستخدمه في بطاقة عيد الميلاد وابحث عن إشارة أخرى لاختيار الهدية.",
+        ),
+      },
+      {
+        q: words(
+          "How do I choose a milestone birthday gift on a modest budget?",
+          "كيف أختار هدية لعيد ميلاد مميز بميزانية محدودة؟",
+        ),
+        a: words(
+          "Choose one thing they'll use and pair it with a memory from the year or decade you're marking. For a group gift, collect the memories into one card and agree the total contribution before picking the item.",
+          "اختر شيئاً واحداً سيستفيد منه صاحب المناسبة، واكتب معه ذكرى من السنة أو السنوات التي تحتفلون بها. وإذا كانت الهدية جماعية، فاجمعوا الذكريات في بطاقة واحدة واتفقوا على الميزانية قبل الشراء.",
+        ),
+      },
+    ],
+    related: ["for-friend", "for-sister"],
+  },
+  {
+    slug: "graduation",
+    group: "occasion",
+    label: words("Graduation", "التخرّج"),
+    title: words(
+      "Graduation gift ideas for the ceremony and beyond",
+      "أفكار هدايا تخرّج للحفل وما بعده",
+    ),
+    intro: words(
+      "A graduation keepsake can recall the day of the ceremony or suit the graduate's next step. Choose jewellery that works with the outfit they have planned, or a familiar fragrance they can return to once the celebrations are over.",
+      "قد تكون هدية التخرّج قطعة ترافق الخريج يوم الحفل، أو عطراً يحمله معه إلى مرحلته المقبلة. اربط الاختيار بملابس الحفل أو بتفصيل يعرفه عن سنوات الدراسة ويحب أن يتذكّره.",
+    ),
+    choices: [
+      {
+        type: "jewellery",
+        title: words(
+          "A keepsake for graduation photos",
+          "قطعة تذكارية لصور التخرّج",
+        ),
+        body: words(
+          "Ask what will be visible under the graduation gown. A pendant may sit under a high neckline, while a bracelet depends on the gown's sleeves. If the piece is for the ceremony itself, check these details with the graduate.",
+          "اسأل عمّا سيظهر مع روب التخرّج. فقد تخفي الياقة العالية القلادة، وقد يغطي الكمّ السوار. وإذا كانت القطعة مخصّصة ليوم الحفل، فتحقّق من هذه التفاصيل مع الخريج أو الخرّيجة.",
+        ),
+      },
+      {
+        type: "attar",
+        title: words(
+          "A fragrance for their next chapter",
+          "عطر يرافق الخطوة المقبلة",
+        ),
+        body: words(
+          "For someone who already wears fragrance, a well-loved attar can travel with them from graduation to their first job or another course. Choose a bottle size that fits the way they normally use perfume.",
+          "لمن اعتاد التعطّر، يمكن أن يرافقه عطْره الزيتي المفضّل من يوم التخرّج إلى أول وظيفة أو برنامج دراسي جديد. اختر حجم الزجاجة بناءً على عادته في استخدام العطر.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Our friends are pooling money for a graduate. What should we choose?",
+          "نريد هدية تخرّج مشتركة من الأصدقاء. ماذا نختار؟",
+        ),
+        a: words(
+          "Ask one friend to find out what the graduate wishes they had for the ceremony or the months after it. Put everyone's names in a note about a moment you shared during the course.",
+          "اطلبوا من أحد الأصدقاء معرفة ما يتمناه الخريج للحفل أو للأشهر التي تليه. واكتبوا أسماءكم في بطاقة تذكر موقفاً جمعكم أيام الدراسة.",
+        ),
+      },
+      {
+        q: words(
+          "What should I write with a graduation gift?",
+          "ماذا أكتب مع هدية التخرّج؟",
+        ),
+        a: words(
+          "Name a piece of work you witnessed, such as practising a presentation or finishing a final project. ‘I remember your first sketch for that project. I can't wait to see what you design next’ makes the congratulations their own.",
+          "اذكر جهداً رأيته بنفسك، مثل التدريب على عرض أو إكمال مشروع التخرّج. يمكنك القول «أتذكّر أول رسم لمشروعك، ومتحمّس أشوف تصميمك القادم». هكذا ترتبط التهنئة بإنجازه هو.",
+        ),
+      },
+    ],
+    related: ["for-siblings", "for-friend"],
+  },
+  {
+    slug: "anniversary",
+    group: "occasion",
+    label: words("Anniversary", "ذكرى الزواج"),
+    title: words(
+      "Wedding anniversary gifts with a shared memory",
+      "هدايا لذكرى الزواج مستوحاة من ذكرياتكما",
+    ),
+    intro: words(
+      "For a wedding anniversary, start with something only the two of you would recognise. It might be the perfume your partner wore on your wedding day or the chain they bought on your first trip together.",
+      "في ذكرى الزواج، ابدأ بشيء لا يعرف معناه سواكما. قد يكون عطر يوم الزفاف، أو سلسلة اختارها شريكك خلال أول رحلة لكما معاً.",
+    ),
+    choices: [
+      {
+        type: "dehn-al-oud",
+        title: words(
+          "Oud oil that brings back an occasion",
+          "دهن عود يستحضر مناسبة بينكما",
+        ),
+        body: words(
+          "If oud was part of a particular memory, find out whether it was oil worn on the skin or wood used in the room. For an oil, check the exact bottle name or ask which part of its scent your partner remembers.",
+          "إذا ارتبط العود بذكرى بينكما، فحاول تذكّر إن كان دهناً تعطّر به أحدكما أو خشباً استُخدم في المكان. ولشراء الدهن، ابحث عن اسم الزجاجة أو اسأل شريكك عن الرائحة التي علقت بذاكرته.",
+        ),
+      },
+      {
+        type: "jewellery",
+        title: words(
+          "A piece to wear alongside an old favourite",
+          "قطعة تكمّل حليّاً لها ذكرى",
+        ),
+        body: words(
+          "Start with something your partner already treasures. A pendant can pick up the colour of a wedding band, while a second chain needs enough difference in length to sit beside the first.",
+          "ابدأ من قطعة حليّ يحتفظ بها شريكك ويحبّها. يمكن لاختيار القلادة أن ينسجم مع لون خاتم الزواج، أما السلسلة الثانية فتحتاج إلى طول مختلف حتى تظهر إلى جانب الأولى.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "What is a thoughtful first wedding anniversary gift?",
+          "ما الهدية المناسبة لأول ذكرى زواج؟",
+        ),
+        a: words(
+          "Choose a memory from the first year itself. If a particular fragrance reminds you of getting ready for your first celebration at home, give it with a note describing that evening.",
+          "اختر ذكرى من السنة الأولى نفسها. فإذا كان هناك عطر يذكّركما بالاستعداد لأول احتفال في بيتكما، فقدّمه مع كلمات تصف تلك الأمسية.",
+        ),
+      },
+      {
+        q: words(
+          "I'm buying an anniversary gift for my parents. Should I choose the same thing?",
+          "أختار هدية لذكرى زواج والديّ. كيف أجعلها مناسبة لكليهما؟",
+        ),
+        a: words(
+          "Think of a memory you share with both parents. If they enjoy hosting together, a scent they use for gatherings may suit them both. Ask which one they reach for before choosing it.",
+          "فكّر في ذكرى تجمعك بوالديك معاً. فإذا كانا يستمتعان باستضافة العائلة، فقد يناسبهما بخور يستخدمانه في الجمعات. اسأل عن الرائحة التي يفضّلانها قبل اختيارها.",
+        ),
+      },
+    ],
+    related: ["for-couples", "for-parents"],
+  },
+  {
+    slug: "housewarming",
+    group: "occasion",
+    label: words("Housewarming", "البيت الجديد"),
+    title: words(
+      "Housewarming gifts for a new home",
+      "هدايا البيت الجديد وأفكار لهدية المنزل",
+    ),
+    intro: words(
+      "For a new home, ask what has actually been unpacked. Once the hosts have their mabkhara out, oud or bakhoor can mark their first gathering. If they are still surrounded by boxes, offer to bring the gift on your next visit.",
+      "عند اختيار هدية بيت جديد، اسأل أهل المنزل عمّا جهّزوه بالفعل. إذا أخذت المبخرة مكانها في المجلس، يمكن للعود أو البخور أن يرافق أول جمعة فيه. أما إذا كانت الصناديق ما زالت مغلقة، فاعرض إحضار الهدية في زيارتك المقبلة.",
+    ),
+    choices: [
+      {
+        type: "bakhoor",
+        title: words(
+          "A familiar fragrance in a new setting",
+          "رائحة مألوفة في البيت الجديد",
+        ),
+        body: words(
+          "A blend the family used in their old home can make a new sitting room feel familiar. Ask about their favourite bakhoor and whether they plan to use it in the new space before choosing it.",
+          "قد تمنح خلطة اعتادت الأسرة استخدامها في بيتها السابق المجلس الجديد شيئاً من الألفة. اسأل عن بخورهم المفضّل وما إذا كانوا ينوون استخدامه في المكان الجديد.",
+        ),
+      },
+      {
+        type: "oud",
+        title: words("Oud wood for a new majlis", "خشب عود للمجلس الجديد"),
+        body: words(
+          "For a host setting up a majlis, a small weight of oud they enjoy gives them something for their first guests. Check the wood description and whether they already have a suitable burner at the new address.",
+          "لمن يجهّز مجلسه ويستقبل ضيوفه بالعود، يمكن اختيار كمية صغيرة من الخشب الذي يحبّه. راجع وصف الخشب وتحقّق من وجود مبخرة مناسبة في المنزل الجديد.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "What if the new apartment doesn't suit incense?",
+          "ماذا أختار إذا كانت الشقة الجديدة لا تناسب التبخير؟",
+        ),
+        a: words(
+          "Ask what the household has on its new-home list. If you'd still like to give a fragrance, choose a wearable scent only for a person whose taste you know, and address the gift to them.",
+          "اسأل أهل المنزل عمّا يحتاجونه من قائمة تجهيز البيت. وإذا أردت إهداء عطر، فاختر عطراً شخصياً لمن تعرف ذوقه واكتب اسمه على الهدية.",
+        ),
+      },
+      {
+        q: words(
+          "Can I send a housewarming gift before the move?",
+          "هل أرسل هدية المنزل قبل الانتقال؟",
+        ),
+        a: words(
+          "Agree on which address someone can receive it at and on what day. A move can split a family between two addresses, so confirming the handover is more helpful than making the delivery a surprise.",
+          "اتفق أولاً على العنوان الذي يوجد فيه شخص للاستلام وعلى اليوم المناسب. فقد يكون أفراد الأسرة موزّعين بين العنوانين أيام الانتقال، وتأكيد مكان الاستلام أسهل عليهم.",
+        ),
+      },
+    ],
+    related: ["for-hosts", "for-neighbours"],
+  },
+  {
+    slug: "thank-you",
+    group: "occasion",
+    label: words("Thank you", "الشكر والتقدير"),
+    title: words(
+      "Thank-you gift ideas for a favour, a visit or a kindness",
+      "أفكار هدايا شكر على معروف أو ضيافة",
+    ),
+    intro: words(
+      "Write the thank-you note first. Once you've named what the person did for you, it's easier to tell whether a small personal fragrance, a gift for their home or simply the note itself feels right.",
+      "اكتب رسالة الشكر أولاً. عندما تذكر المعروف الذي أسداه لك الشخص، يسهل عليك اختيار ما يليق به، سواء كان عطراً شخصياً بسيطاً أو هدية للبيت أو كلماتك وحدها.",
+    ),
+    choices: [
+      {
+        type: "bakhoor",
+        title: words("A thank-you for hospitality", "بخور تقديراً للضيافة"),
+        body: words(
+          "If a family made you welcome for several evenings, a bakhoor they use at home can recall that time together. Address the note to everyone who hosted you and mention one moment from your stay.",
+          "إذا استضافتك أسرة لعدة أمسيات، فاختر من البخور الذي اعتادت استخدامه في البيت. وجّه البطاقة إلى كل من شارك في ضيافتك واذكر موقفاً جميلاً من الزيارة.",
+        ),
+      },
+      {
+        type: "attar",
+        title: words("A thank-you for one person", "عطر لشخص وقف إلى جانبك"),
+        body: words(
+          "A little of a favourite attar can suit a friend who went out of their way for you. Keep the choice within your own budget. The specific detail in your note does much of the work.",
+          "قليل من عطر زيتي مفضّل قد يناسب صديقاً بذل من أجلك وقتاً أو جهداً. اختر ما يلائم ميزانيتك ودع كلماتك تبيّن له أثر ما فعله.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "How much should I spend to thank someone for a big favour?",
+          "كم أنفق لأشكر شخصاً على معروف كبير؟",
+        ),
+        a: words(
+          "You don't need to assign a cash value to their help. Set a budget you can comfortably afford and choose something they will use. Tell them exactly what their help allowed you to do.",
+          "لا تحتاج إلى تقدير قيمة المعروف بالمال. حدّد مبلغاً يناسبك واختر شيئاً سيستفيد منه الشخص، وأخبره تحديداً بما استطعت إنجازه بفضل مساعدته.",
+        ),
+      },
+      {
+        q: words(
+          "Can I still send a thank-you gift a few weeks later?",
+          "هل فات وقت هدية الشكر إذا مرّت أسابيع؟",
+        ),
+        a: words(
+          "A later note can be especially meaningful when you can share the outcome. Tell the person how the interview, move or family event went and where their help made a difference.",
+          "قد تحمل الرسالة المتأخرة معنى أجمل حين تخبر الشخص بالنتيجة. حدّثه عمّا جرى في المقابلة أو الانتقال أو المناسبة العائلية، واذكر أين أحدثت مساعدته فرقاً.",
+        ),
+      },
+    ],
+    related: ["for-teacher", "for-colleague"],
+  },
+  {
+    slug: "eid",
+    group: "occasion",
+    label: words("Eid", "العيد"),
+    title: words(
+      "Eid gifts for family visits and Eid morning",
+      "أفكار هدايا العيد للزيارات وصباح العيد",
+    ),
+    intro: words(
+      "For an Eid visit, choose between a gift addressed to the whole household and a personal gift for one relative. Oud for a family that scents its majlis can be shared, while a favourite attar can become part of someone's own Eid morning.",
+      "في زيارة العيد، قدّم هدية باسم البيت كله أو خصّ أحد أفراد العائلة بهدية على ذوقه. فالعود يصلح لأسرة تحب تبخير مجلسها، أما العطر الزيتي المفضّل فيمكن أن يرافق صاحبه وهو يستعد صباح العيد.",
+    ),
+    choices: [
+      {
+        type: "oud",
+        title: words("Oud for Eid gatherings", "عود لجمعات العيد"),
+        body: words(
+          "If your hosts already choose oud for their majlis, ask what wood they enjoy using when family visits. Pick a weight that fits your budget and write the family name on the card so they know it is for the household.",
+          "إذا كان مضيفوك يبخّرون المجلس بالعود، فاسأل عن الخشب الذي يفضّلونه وقت الجمعات. اختر وزناً يناسب ميزانيتك واكتب اسم العائلة على البطاقة ليعرفوا أن الهدية لهم جميعاً.",
+        ),
+      },
+      {
+        type: "attar",
+        title: words(
+          "A personal scent for Eid morning",
+          "عطر شخصي لصباح العيد",
+        ),
+        body: words(
+          "Choose an attar that suits the relative who will wear it, whether they prefer rose, musk or a woody profile. If you give gifts to several people, add a name and a short greeting to each one before the visits begin.",
+          "اختر العطر الزيتي بحسب ذوق القريب الذي سيتعطّر به، سواء أحب الورد أو المسك أو الروائح الخشبية. وعند تحضير عدة هدايا، اكتب على كل واحدة اسماً وتهنئة قصيرة قبل بدء الزيارات.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Can we give one Eid gift to the whole family?",
+          "هل تصلح هدية عيد واحدة للعائلة كلها؟",
+        ),
+        a: words(
+          "Yes. Choose something the adults in the household already enjoy together, such as the oud they use when gathering at home. If one person alone would wear or use the item, address it to that person instead.",
+          "نعم، اختر شيئاً يستمتع به أهل البيت معاً، مثل العود الذي يفضّلونه في جمعاتهم. وإذا كان شخص واحد فقط سيلبس الهدية أو يستخدمها، فاكتب اسمه عليها.",
+        ),
+      },
+      {
+        q: words(
+          "How do I plan several Eid gifts with one budget?",
+          "كيف أوزّع ميزانية واحدة على هدايا العيد؟",
+        ),
+        a: words(
+          "List homes you will visit separately from individuals you want to surprise. Set aside an amount for each home or person and allow for any delivery costs before choosing sizes and sets.",
+          "اكتب قائمة بالبيوت التي ستزورها وأخرى بالأشخاص الذين تودّ مفاجأتهم. خصّص مبلغاً لكل بيت أو شخص واحسب أي تكلفة للتوصيل قبل اختيار الأحجام والأطقم.",
+        ),
+      },
+    ],
+    related: ["for-family", "for-hosts"],
+  },
+  {
+    slug: "engagement",
+    group: "occasion",
+    label: words("Engagement", "الخطوبة"),
+    title: words(
+      "Engagement gifts for the couple or a close friend",
+      "أفكار هدايا خطوبة للخطيبين أو لصديقة مقرّبة",
+    ),
+    intro: words(
+      "Decide whether your engagement gift is a congratulations to the couple or a keepsake for a close friend. A gift addressed to both can mark the announcement, while a private note can tell your friend's side of the story.",
+      "قبل اختيار هدية الخطوبة، فكّر إن كنت تهنّئ الخطيبين معاً أم تحتفل بصديقة مقرّبة. الهدية المشتركة تحمل تهنئتك لهما، أما الهدية الخاصة فيمكن أن تحكي في بطاقتها شيئاً من صداقتكما.",
+    ),
+    choices: [
+      {
+        type: "jewellery",
+        title: words(
+          "A keepsake that works with the engagement ring",
+          "قطعة تنسجم مع خاتم الخطوبة",
+        ),
+        body: words(
+          "If you know the recipient wears jewellery, choose a pendant or bracelet that fits their usual style. Ask about metal colour and measurements so the gift feels easy to wear alongside a new ring.",
+          "إذا كنت تعرف أن صديقتك تحب الحليّ، فاختر قلادة أو سواراً يشبه ما ترتديه عادة. واسأل عن اللون المعدني والمقاس ليكون من السهل تنسيق الهدية مع خاتم الخطوبة.",
+        ),
+      },
+      {
+        type: "gift-set",
+        title: words(
+          "A shared gift for the announcement",
+          "طقم للتهنئة بإعلان الخطوبة",
+        ),
+        body: words(
+          "For a couple living at separate addresses, choose contents each can use now. A set intended for a future home is a better choice once they've said what they'd like for that home.",
+          "إذا كان الخطيبان يسكنان في بيتين مختلفين، فاختر طقماً يضم ما يستطيع كل منهما استخدامه الآن. أما هدية بيتهما المستقبلي فيسهل اختيارها عندما يحدّدان ما يرغبان فيه للبيت.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Do I need to buy an engagement gift and a wedding gift?",
+          "هل أحتاج إلى تقديم هدية للخطوبة وأخرى للزواج؟",
+        ),
+        a: words(
+          "Choose a gesture that suits your relationship and budget. A personal note or small keepsake at the engagement leaves room for a shared present when the couple celebrates the wedding.",
+          "اختر ما يناسب علاقتك بالخطيبين وميزانيتك. يمكن لرسالة خاصة أو تذكار بسيط في الخطوبة أن يترك مجالاً لهدية مشتركة يوم الزواج.",
+        ),
+      },
+      {
+        q: words(
+          "How can I keep a surprise if I don't know the jewellery size?",
+          "كيف أحافظ على المفاجأة إذا كنت لا أعرف مقاس الحليّ؟",
+        ),
+        a: words(
+          "Ask someone close to the recipient to compare lengths with a piece they wear. If you can't confirm a ring or bangle size, leave that purchase for a time when the recipient can participate.",
+          "اطلب من شخص قريب مقارنة الطول بقطعة ترتديها صاحبة الهدية. وإذا تعذّر التأكّد من مقاس خاتم أو سوار صلب، فأجّل اختيار تلك القطعة إلى وقت تستطيع فيه المشاركة بنفسها.",
+        ),
+      },
+    ],
+    related: ["for-couples", "for-newlyweds"],
+  },
+  {
+    slug: "for-new-mother",
+    group: "people",
+    label: words("A new mother", "الأم الجديدة"),
+    title: words(
+      "A gift for the new mother herself",
+      "أفكار هدايا للأم بعد الولادة",
+    ),
+    intro: words(
+      "At a new-baby visit, a gift addressed to the mother can recognise her as a person as well as a parent. A piece she has admired or a comfortable style she has asked for lets you celebrate her own taste.",
+      "في زيارة المولود، خصّ الأم بهدية تحمل اسمها وتراعي ما تحبه هي. قد تكون قطعة حليّ سبق أن أعجبتها، أو جلابية مريحة اختارت قصّتها بنفسها.",
+    ),
+    choices: [
+      {
+        type: "jewellery",
+        title: words(
+          "A keepsake for her to enjoy in her own time",
+          "قطعة تذكارية تختار وقت ارتدائها",
+        ),
+        body: words(
+          "If she is fond of jewellery, choose something in the finish she wears most. Let her decide when to wear it. A note with the baby's birth month or a memory of your friendship can tie the piece to the occasion.",
+          "إن كانت تحب الحليّ، فاختر قطعة باللون الذي تفضّله واترك لها اختيار وقت ارتدائها. واكتب في البطاقة ذكرى من صداقتكما أو الشهر الذي وُلد فيه طفلها ليبقى للقطعة ارتباط بالمناسبة.",
+        ),
+      },
+      {
+        type: "jalabiya",
+        title: words("A jalabiya she has chosen", "جلابية بالقصّة التي تختارها"),
+        body: words(
+          "Ask whether she'd enjoy something to wear at home or when receiving visitors. Let her choose the cut and current measurements. A saved style or a quick message gives a much better starting point than an old dress size.",
+          "اسألها إن كانت ترغب في جلابية للبيت أو لاستقبال الزائرات. دعها تحدّد القصّة والقياسات التي ترتاح لها الآن. صورة لموديل تحبّه أو رسالة قصيرة أدق من الاعتماد على مقاس قديم.",
+        ),
+      },
+    ],
+    questions: [
+      {
+        q: words(
+          "Should I bring a scented gift on my first visit to a newborn?",
+          "هل آخذ هدية معطّرة في أول زيارة للمولود؟",
+        ),
+        a: words(
+          "Ask the parents whether they would welcome fragrance in their home. If you don't know their preference, a card for the mother or a keepsake in her usual style is easy to give without opening or trying any scent.",
+          "اسأل الوالدين إن كانا يرغبان في هدية معطّرة للمنزل. وإذا لم تعرف تفضيلهما، فبطاقة باسم الأم أو تذكار يناسب ذوقها هدية يسهل تقديمها من دون فتح أي عطر أو تجربته.",
+        ),
+      },
+      {
+        q: words(
+          "How do I give her the gift if she's keeping visits short?",
+          "كيف أقدّم الهدية إذا كانت الأم تفضّل الزيارات القصيرة؟",
+        ),
+        a: words(
+          "Send a message asking when and where she would like to receive it. A note she can read later lets you share your congratulations without expecting the gift to be opened while you are there.",
+          "أرسل رسالة قصيرة تسألها عن الوقت والمكان المناسبين للاستلام. أرفق تهنئتك في بطاقة تستطيع قراءتها لاحقاً، واترك لها حرية فتح الهدية متى شاءت.",
+        ),
+      },
+    ],
+    related: ["for-friend", "for-family"],
+  },
+];

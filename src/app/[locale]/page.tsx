@@ -241,7 +241,7 @@ export default async function Home({
           </p>
           <div className="hero-buttons">
             <Link className="button light" href={`/${locale}/gifts`}>
-              {text(locale, "Discover gifting", "اكتشف الهدايا")}
+              {text(locale, "Find gifts by recipient", "اختر هدية حسب الشخص")}
             </Link>
             <Link
               className="text-link light-text"

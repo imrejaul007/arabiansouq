@@ -5,6 +5,7 @@ import {
   getPublishedGuides,
   getPublishedLandingPages,
 } from "./editorial-store";
+import { giftEditorialPaths } from "./gift-guides";
 import { getSiteUrl, launchReady } from "./site";
 import { getReviewedResearchGuides } from "./research-library";
 import { isStoreIndexable } from "./site-indexing";
@@ -34,6 +35,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     infoSlugs,
     landings,
   );
+  staticPaths.push(...giftEditorialPaths);
   const reviewed = getReviewedResearchGuides();
   if (reviewed.length > 0) {
     staticPaths.push(

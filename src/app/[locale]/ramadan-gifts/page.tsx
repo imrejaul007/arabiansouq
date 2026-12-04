@@ -435,6 +435,11 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
               {t("Find words for your gift card", "اختر كلمات بطاقة الإهداء")}
             </Link>
           )}
+          <p>
+            <Link className="text-link" href={`/${locale}/gifts`}>
+              {t("Find a gift by recipient", "اختر هدية حسب الشخص")}
+            </Link>
+          </p>
           <h3>{t("Planning gifts for a team?", "تخطّط لهدايا فريق؟")}</h3>
           <p>
             {t(
