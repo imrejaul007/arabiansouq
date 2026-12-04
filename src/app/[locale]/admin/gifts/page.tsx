@@ -92,6 +92,10 @@ export default async function GiftDraftsPage({
           )}
         </p>
         <p>
+          <Link className="text-link" href={`/${locale}/admin/gift-enquiries`}>
+            {t("Customer gift enquiries", "استفسارات العملاء عن الهدايا")}
+          </Link>
+          {" · "}
           <Link className="text-link" href={"/" + locale + "/admin/seo"}>
             {t("Back to search readiness", "العودة إلى جاهزية البحث")}
           </Link>

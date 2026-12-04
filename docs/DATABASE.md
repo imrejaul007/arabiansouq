@@ -63,6 +63,7 @@ GRANT SELECT, INSERT ON
 GRANT SELECT, INSERT, DELETE ON public.admin_sessions TO arabian_app;
 GRANT SELECT, INSERT, UPDATE ON public.editorial_entries TO arabian_app;
 GRANT SELECT, INSERT ON public.editorial_revisions TO arabian_app;
+GRANT SELECT, INSERT ON public.gift_enquiries TO arabian_app;
 GRANT SELECT, INSERT, DELETE ON public.variant_components TO arabian_app;
 GRANT SELECT, INSERT ON public.order_item_components, public.order_inventory TO arabian_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.rate_limits TO arabian_app;

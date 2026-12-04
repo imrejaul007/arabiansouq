@@ -30,10 +30,13 @@ export function commerceErrorResponse(error: unknown): Response {
 export async function readBoundedText(
   request: Request,
   maxBytes = MAX_BODY_BYTES,
+  contentType:
+    | "application/json"
+    | "application/x-www-form-urlencoded" = "application/json",
 ): Promise<string> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
-    "application/json"
+    contentType
   ) {
     throw new CommerceError("UNSUPPORTED_CONTENT_TYPE");
   }

@@ -15,13 +15,19 @@ import {
   safeJsonLd,
   text,
 } from "@/lib/site";
+import { isDatabaseConfigured } from "@/lib/db";
 import { productPath } from "@/lib/product-presentation";
+import { GiftGuideConcepts } from "@/components/gift-guide-concepts";
+import { GiftEnquiry } from "@/components/gift-enquiry";
 import { ProductCard } from "@/components/product-card";
 import styles from "../gift-guides.module.css";
 
-type Props = { params: Promise<{ locale: string; intent: string }> };
+type Props = {
+  params: Promise<{ locale: string; intent: string }>;
+  searchParams: Promise<{ enquiry?: string | string[] }>;
+};
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, intent } = await params;
   const guide = getGiftGuide(intent);
   if (!isLocale(locale) || !guide) notFound();
@@ -38,11 +44,14 @@ export async function generateMetadata({ params }: Props) {
         imageAlt: guide.title[locale],
       },
     ),
-    robots: { index: launchReady(), follow: launchReady() },
+    robots: {
+      index: launchReady() && (await searchParams).enquiry === undefined,
+      follow: launchReady(),
+    },
   };
 }
 
-export default async function GiftGuidePage({ params }: Props) {
+export default async function GiftGuidePage({ params, searchParams }: Props) {
   const { locale, intent } = await params;
   const guide = getGiftGuide(intent);
   if (!isLocale(locale) || !guide) notFound();
@@ -158,6 +167,11 @@ export default async function GiftGuidePage({ params }: Props) {
             {t(
               "There are no matching offers to show here. Explore the collections for product details and sizes.",
               "لا توجد عروض مطابقة لعرضها هنا حالياً. تصفّح المجموعات للتعرّف إلى تفاصيل القطع ومقاساتها.",
+            )}{" "}
+            {isDatabaseConfigured() && (
+              <a className="text-link" href="#gift-enquiry">
+                {t("Ask about availability", "استفسر عن التوفّر")}
+              </a>
             )}
           </p>
         )}
@@ -189,6 +203,12 @@ export default async function GiftGuidePage({ params }: Props) {
           ))}
         </div>
       </section>
+      <GiftGuideConcepts guide={guide} locale={locale} />
+      <GiftEnquiry
+        locale={locale}
+        guide={guide}
+        received={(await searchParams).enquiry === "received"}
+      />
       <section className={styles.block}>
         <h2>{t("Questions about this gift", "أسئلة عند اختيار الهدية")}</h2>
         <div className={styles.questions}>

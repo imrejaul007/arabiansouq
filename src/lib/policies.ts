@@ -90,16 +90,16 @@ export const infoPages: InfoPage[] = [
     title: { en: "A conversation starts here.", ar: "من هنا يبدأ الحديث." },
     eyebrow: { en: "Contact us", ar: "تواصل معنا" },
     intro: {
-      en: "Questions about a piece, a gift or the collection? Our verified contact details will appear here when the store is ready to welcome enquiries.",
-      ar: "هل لديك سؤال عن قطعة أو هدية أو المجموعة؟ ستظهر هنا بيانات التواصل المعتمدة عندما يصبح المتجر جاهزاً لاستقبال الاستفسارات.",
+      en: "Have a gift in mind? Choose a guide and ask us about a piece, a combination or its availability.",
+      ar: "هل تفكّر في هدية معيّنة؟ اختر دليلاً واستفسر عن قطعة أو تنسيق أو مدى توفّره.",
     },
     sections: [
       {
         heading: { en: "While you explore", ar: "أثناء الاستكشاف" },
         paragraphs: [
           {
-            en: "Our journal, size guide and collection pages explain the ideas behind Arabian SouQ. The preview does not include a working enquiry form or a monitored telephone number. We will not ask you to submit personal details to a form that cannot deliver your message.",
-            ar: "تشرح المجلّة ودليل المقاسات وصفحات المجموعات الأفكار التي يقوم عليها السوق العربي. لا تتضمّن المعاينة نموذج استفسار فعّالاً أو رقم هاتف مخصّصاً للمتابعة. ولن نطلب منك إدخال بيانات شخصية في نموذج لا يستطيع إيصال رسالتك.",
+            en: "For a question about fit, include the garment name. For oud, tell us whether the recipient prefers oil to wear or wood for their burner. A budget in AED can help us narrow the choices.",
+            ar: "إذا كان سؤالك عن المقاس، فاذكر اسم قطعة الملابس. وإذا كنت تفكّر في العود، فأخبرنا إن كان صاحب الهدية يفضّل الدهن للتعطّر أو الخشب للتبخير. ويساعدنا ذكر الميزانية بالدرهم في ترشيح اختيار مناسب.",
           },
         ],
       },

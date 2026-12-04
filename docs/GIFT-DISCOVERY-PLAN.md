@@ -17,6 +17,14 @@ These 35 guides sit alongside the existing Ramadan destination and corporate gif
 
 The catalogue queries match merchant-entered product types, enforce availability for offers, and exclude samples. Out-of-stock public product specifications can be linked as comparison material. The budget page uses a strict item-price ceiling and explains delivery separately. When no qualifying offer exists it lists no product as available below the ceiling.
 
+## From guide to availability enquiry
+
+A shopper can ask about availability directly from any gift guide. The bilingual contact page also offers a choice of guides. Each submission records the topic, language, reply email, optional message and date. It appears in the owner's **Gift enquiries** inbox at `/en/admin/gift-enquiries` or `/ar/admin/gift-enquiries`. The owner opens the reply link to respond by email. Enquiries neither reserve a SKU nor create an order.
+
+The sister, sibling and family guides can also show illustrations from the public Ramadan gallery. Each preview links to its design details and explains the recipient fit in Arabic and English. Previews appear only for curated matches with a public illustration. A budget ceiling, an unknown size or a preference to avoid perfume can rule out a box. Catalogue offers continue to use their own inventory and price checks.
+
+For merchandising reviews, count enquiries by guide and examine which products customers actually ask about. Keep customer email addresses and messages in the private inbox. Compare aggregate demand with verified stock before deciding which gift boxes to assemble.
+
 ## Starting position
 
 Before this release the live English gift hub returned HTTP 200 and `noindex, follow` on its canonical www address. Its indexing depended on gift-set inventory. The new gift directory is an editorial destination that follows the existing production publication setting independently of stock. Individual offers still depend on the catalogue.

@@ -1,0 +1,105 @@
+import "server-only";
+import { z } from "zod";
+import { query, transaction, type DatabaseClient } from "./db";
+import { getGiftGuide } from "./gift-guides";
+import { consumeRateLimit } from "./rate-limit";
+
+export const giftEnquiryUuid = z.uuidv4();
+const enquiry = z.strictObject({
+  requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
+  locale: z.enum(["ar", "en"]),
+  guide: z
+    .string()
+    .max(120)
+    .refine((slug) => Boolean(getGiftGuide(slug))),
+  email: z.email().max(254),
+  message: z
+    .string()
+    .default("")
+    .transform((text) => text.replace(/\r\n?/g, "\n"))
+    .refine(
+      (text) =>
+        Array.from(text).length <= 1000 &&
+        !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ud800-\udfff]/u.test(
+          text,
+        ),
+    ),
+});
+
+export type GiftEnquiry = z.output<typeof enquiry>;
+export function parseGiftEnquiry(input: unknown) {
+  const parsed = enquiry.safeParse(input);
+  return parsed.success ? parsed.data : null;
+}
+
+type SaveResult =
+  | { status: "received" | "conflict" }
+  | { status: "limited"; retryAfter: number };
+export async function saveGiftEnquiry(
+  input: GiftEnquiry,
+  clientAddress: string,
+  transact: typeof transaction = transaction,
+): Promise<SaveResult> {
+  return transact(async (db) => {
+    // Serialise retries for this UUID before spending a rate-limit token. A
+    // second transaction sees the committed row and never records a duplicate.
+    await db.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))",
+      [input.requestId],
+    );
+    const values = [
+      input.requestId,
+      input.locale,
+      input.guide,
+      input.email,
+      input.message,
+    ];
+    const existing = await db.query<{ matches: boolean }>(
+      `SELECT locale = $2 AND guide = $3 AND email = $4 AND message = $5 AS matches
+       FROM gift_enquiries WHERE request_id = $1`,
+      values,
+    );
+    if (existing.rows.length)
+      return { status: existing.rows[0].matches ? "received" : "conflict" };
+    const limit = await consumeRateLimit(
+      "gift-enquiries:" + clientAddress,
+      5,
+      600,
+      db,
+    );
+    if (!limit.allowed)
+      return { status: "limited", retryAfter: limit.retryAfterSeconds };
+    await db.query(
+      "INSERT INTO gift_enquiries (request_id, locale, guide, email, message) VALUES ($1,$2,$3,$4,$5)",
+      values,
+    );
+    return { status: "received" };
+  });
+}
+
+export type InboxCursor = { direction: "older" | "newer"; id: string };
+type InboxRow = GiftEnquiry & { createdAt: Date };
+const pageSize = 25;
+export async function listGiftEnquiries(
+  cursor?: InboxCursor,
+  db: DatabaseClient = { query },
+) {
+  const newer = cursor?.direction === "newer";
+  const direction = newer ? "ASC" : "DESC";
+  const filter = cursor
+    ? `WHERE (created_at, request_id) ${newer ? ">" : "<"} (SELECT created_at, request_id FROM gift_enquiries WHERE request_id = $1)`
+    : "";
+  const result = await db.query<InboxRow>(
+    `SELECT request_id AS "requestId", created_at AS "createdAt", locale, guide, email, message
+     FROM gift_enquiries ${filter} ORDER BY created_at ${direction}, request_id ${direction} LIMIT ${pageSize + 1}`,
+    cursor ? [cursor.id] : [],
+  );
+  const more = result.rows.length > pageSize;
+  const rows = result.rows.slice(0, pageSize);
+  if (newer) rows.reverse();
+  return {
+    rows,
+    newer: (newer ? more : Boolean(cursor)) ? rows[0]?.requestId : undefined,
+    older: newer || more ? rows.at(-1)?.requestId : undefined,
+  };
+}

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import styles from "./gift-guides.module.css";
 import { giftGuideGroups, giftGuides, giftGuidePath } from "@/lib/gift-guides";
 import { isLocale, type Locale } from "@/lib/catalog";
+import { isDatabaseConfigured } from "@/lib/db";
 import { getCatalogPage } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
 import { text, pageMetadata, launchReady } from "@/lib/site";
@@ -176,6 +177,14 @@ export default async function Gifts({
               locale,
               "There are no gift-set offers to show here at the moment.",
               "لا توجد عروض مجموعات هدايا لعرضها هنا حالياً.",
+            )}{" "}
+            {isDatabaseConfigured() && (
+              <Link
+                className="text-link"
+                href={`/${locale}/contact#gift-enquiry`}
+              >
+                {text(locale, "Ask about a gift", "استفسر عن هدية")}
+              </Link>
             )}
           </p>
         )}

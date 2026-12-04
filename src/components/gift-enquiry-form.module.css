@@ -1,0 +1,49 @@
+.panel {
+  margin-block: clamp(2rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--soft);
+  border-block-start: 2px solid var(--forest);
+  scroll-margin-block-start: 6rem;
+}
+.panel h2 {
+  margin: 0 0 1rem;
+}
+.panel p {
+  max-width: 68ch;
+}
+.panel form {
+  max-width: 38rem;
+}
+.panel label {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.9rem;
+  font-weight: 500;
+}
+.panel input:not([type="hidden"]),
+.panel select,
+.panel textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #94a599;
+  border-radius: 3px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+.panel textarea {
+  resize: vertical;
+}
+.topic {
+  font-weight: 600;
+  color: var(--forest);
+}
+.notice {
+  font-size: 0.9rem;
+}
+.notice a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

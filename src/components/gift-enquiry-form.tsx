@@ -1,0 +1,183 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
+import type { Locale } from "@/lib/i18n";
+import styles from "./gift-enquiry-form.module.css";
+
+type Topic = { slug: string; title: string };
+type Props = {
+  locale: Locale;
+  initialRequestId: string;
+  topic?: Topic;
+  topics?: Topic[];
+  received?: boolean;
+};
+
+export function GiftEnquiryForm({
+  locale,
+  initialRequestId,
+  topic,
+  topics,
+  received = false,
+}: Props) {
+  const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const [status, setStatus] = useState<"idle" | "sending" | "received">(
+    received ? "received" : "idle",
+  );
+  const [error, setError] = useState("");
+  const busy = useRef(false);
+  const lastAttempt = useRef<{ id: string; payload: string } | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current) return;
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      locale,
+      guide: String(form.get("guide") || ""),
+      email: String(form.get("email") || "").trim(),
+      message: String(form.get("message") || "").trim(),
+    };
+    const serialized = JSON.stringify(payload);
+    const previous = lastAttempt.current;
+    const id = !previous
+      ? initialRequestId
+      : previous.payload === serialized
+        ? previous.id
+        : crypto.randomUUID();
+    lastAttempt.current = { id, payload: serialized };
+    busy.current = true;
+    setError("");
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/gift-enquiries", {
+        method: "POST",
+        signal: AbortSignal.timeout(25000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: id, ...payload }),
+      });
+      if (res.ok && (await res.json()).received === true) {
+        lastAttempt.current = null;
+        setStatus("received");
+        return;
+      }
+      if (res.status === 409) {
+        lastAttempt.current = { id: crypto.randomUUID(), payload: serialized };
+      }
+      setError(
+        res.status === 429
+          ? t(
+              "You’ve sent several enquiries. Please try again later.",
+              "أرسلت عدة استفسارات. يرجى المحاولة لاحقاً.",
+            )
+          : res.status === 400
+            ? t(
+                "Please check the topic, email address and message.",
+                "يرجى مراجعة موضوع الاستفسار والبريد الإلكتروني والرسالة.",
+              )
+            : t(
+                "We couldn’t confirm receipt. Your details are still here so you can retry.",
+                "تعذّر تأكيد استلام استفسارك. بياناتك ما زالت في النموذج ويمكنك إعادة المحاولة.",
+              ),
+      );
+    } catch {
+      setError(
+        t(
+          "We couldn’t confirm receipt. Check your connection and try again.",
+          "تعذّر تأكيد الاستلام. تحقّق من اتصالك وحاول مرة أخرى.",
+        ),
+      );
+    } finally {
+      busy.current = false;
+    }
+    setStatus("idle");
+  }
+
+  return (
+    <section
+      className={styles.panel}
+      id="gift-enquiry"
+      aria-labelledby="gift-enquiry-title"
+    >
+      <h2 id="gift-enquiry-title">{t("Ask about a gift", "استفسر عن هدية")}</h2>
+      {status === "received" ? (
+        <p role="status">
+          {t(
+            "Your enquiry has reached Arabian Souq. The team can reply to the email address you provided.",
+            "وصل استفسارك إلى السوق العربي. يمكن للفريق الردّ على عنوان البريد الإلكتروني الذي أدخلته.",
+          )}
+        </p>
+      ) : (
+        <>
+          <p>
+            {t(
+              "Tell us what you have in mind. If you’ve seen a box you like, include its name so we can check the pieces and availability.",
+              "أخبرنا بالهدية التي تبحث عنها. إذا أعجبك صندوق معيّن، اذكر اسمه لنتمكّن من التحقّق من القطع وتوفّرها.",
+            )}
+          </p>
+          <form
+            method="post"
+            action="/api/gift-enquiries"
+            onSubmit={submit}
+            aria-busy={status === "sending"}
+          >
+            <input type="hidden" name="requestId" value={initialRequestId} />
+            <input type="hidden" name="locale" value={locale} />
+            {topic ? (
+              <>
+                <input type="hidden" name="guide" value={topic.slug} />
+                <p className={styles.topic}>{topic.title}</p>
+              </>
+            ) : (
+              <label>
+                {t("Which gift are you interested in?", "أي هدية تهمّك؟")}
+                <select name="guide" required defaultValue="">
+                  <option value="" disabled>
+                    {t("Choose a gift guide", "اختر دليل هدايا")}
+                  </option>
+                  {topics?.map((entry) => (
+                    <option key={entry.slug} value={entry.slug}>
+                      {entry.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              {t("Email for our reply", "البريد الإلكتروني للردّ")}
+              <input
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                dir="ltr"
+                maxLength={254}
+                required
+              />
+            </label>
+            <label>
+              {t("Your question (optional)", "سؤالك (اختياري)")}
+              <textarea name="message" dir="auto" rows={3} maxLength={1000} />
+            </label>
+            <p className={styles.notice}>
+              {t(
+                "Arabian Souq saves this enquiry to answer your question. No payment or reservation is involved.",
+                "يحفظ السوق العربي استفسارك للردّ على سؤالك. لا يترتّب على الاستفسار دفع أو حجز.",
+              )}{" "}
+              <Link href={`/${locale}/privacy#gift-enquiry-privacy`}>
+                {t("Privacy information", "معلومات الخصوصية")}
+              </Link>
+            </p>
+            {error && <p role="alert">{error}</p>}
+            <button className="button dark" disabled={status === "sending"}>
+              {status === "sending"
+                ? t("Sending…", "جارٍ الإرسال…")
+                : t("Send gift enquiry", "أرسل الاستفسار")}
+            </button>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}
