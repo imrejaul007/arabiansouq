@@ -1,3 +1,4 @@
+import { auditProducts } from "../src/lib/admin/seo-readiness";
 import { corporatePageWithEnquiries } from "../src/lib/content-store";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -325,6 +326,20 @@ test("indexing requires an active real bilingual product and priced variant from
       assert.equal(await hasIndexableProducts(connection), false);
       await database.query(restore);
     }
+    await database.query(
+      "INSERT INTO variants(product_id,sku,label,price_minor,sold_individually) VALUES($1,'INTERNAL',$2::jsonb,0,false)",
+      [product.rows[0].id, JSON.stringify({ en: "Internal", ar: "داخلي" })],
+    );
+    const first = (await auditProducts(connection, 1)).rows[0];
+    assert.equal(first.activeVariants, 1);
+    assert.equal(first.pricedVariants, 1);
+    assert.equal(first.stockedVariants, 0);
+    await database.query(
+      "INSERT INTO products(slug,name,brand_id,category,status,is_sample) SELECT 'audit-'||n,name,brand_id,category,status,false FROM products CROSS JOIN generate_series(1,200) n WHERE slug='test-item'",
+    );
+    const last = (await auditProducts(connection, 5)).rows;
+    assert.equal(last.length, 1);
+    assert.equal(last[0].slug, "test-item");
   } finally {
     await database.close();
   }

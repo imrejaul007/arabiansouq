@@ -45,3 +45,45 @@ test("owner SEO audit keeps a complete sold-out product informative", () => {
   assert.deepEqual(gaps.blocking, []);
   assert.deepEqual(gaps.improvements, ["No physical stock is available"]);
 });
+
+import { auditPage } from "../src/lib/admin/seo-readiness";
+test("owner audit supports later pages and rejects ambiguous offsets", () => {
+  assert.equal(auditPage(undefined), 1);
+  assert.equal(auditPage("7"), 7);
+  for (const value of [
+    "-1",
+    "0",
+    "01",
+    "2.1",
+    "1e3",
+    "999999999999",
+    ["1", "2"],
+  ])
+    assert.equal(auditPage(value), null);
+});
+test("owner audit flags inactive brands and non-catalogue image hosts in Arabic", () => {
+  const result = inspectProductSeo(
+    {
+      slug: "oud",
+      nameEn: "Oud",
+      nameAr: "عود",
+      descriptionEn: "Wood",
+      descriptionAr: "خشب",
+      category: "oud",
+      image: "https://example.org/wood.jpg",
+      brandActive: false,
+      galleryCount: 0,
+      activeVariants: 0,
+      pricedVariants: 0,
+      stockedVariants: 0,
+    },
+    "ar",
+  );
+  assert.equal(result.name, "عود");
+  assert.equal(result.blocking.length, 3);
+  assert.ok(
+    [...result.blocking, ...result.improvements].every((issue) =>
+      /[ا-ي]/.test(issue),
+    ),
+  );
+});

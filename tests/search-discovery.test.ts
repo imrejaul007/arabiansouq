@@ -41,3 +41,32 @@ test("glossary anchors are unique and point to bilingual published guides", () =
       );
   }
 });
+
+import { buildStoreSitemap } from "../src/lib/sitemap-data";
+test("only canonical research pagination is permitted in static sitemap paths", async () => {
+  const base = "https://www.arabiansouq.online";
+  const build = (path: string) =>
+    buildStoreSitemap({
+      base,
+      enabled: true,
+      includeEditorialWithoutProducts: true,
+      staticPaths: [path],
+      readPage: async () => ({
+        products: [],
+        pageInfo: { hasNextPage: false, endCursor: null },
+      }),
+    });
+  const pages = await build("/research?page=2");
+  assert.equal(
+    pages[0].alternates?.languages?.en,
+    base + "/en/research?page=2",
+  );
+  for (const path of [
+    "/research?page=1",
+    "/research?page=02",
+    "/research?topic=oud",
+    "/research?page=2&sort=x",
+    "/shop?page=2",
+  ])
+    await assert.rejects(build(path), /Invalid sitemap/);
+});

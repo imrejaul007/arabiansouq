@@ -121,6 +121,30 @@ export default async function JournalArticlePage({ params }: Props) {
           ))}
         </ol>
       </nav>
+      {guide.sections.length > 1 && (
+        <nav
+          className="prose-card"
+          aria-label={text(locale, "In this guide", "في هذا الدليل")}
+        >
+          <strong>{text(locale, "In this guide", "في هذا الدليل")}</strong>
+          <ol>
+            {guide.sections.map((section, index) => (
+              <li key={index}>
+                <a href={"#guide-section-" + index}>
+                  {localize(section.heading, locale)}
+                </a>
+              </li>
+            ))}
+            {Boolean(guide.sources?.length) && (
+              <li>
+                <a href="#journal-sources">
+                  {text(locale, "Sources", "المصادر")}
+                </a>
+              </li>
+            )}
+          </ol>
+        </nav>
+      )}
       <GuideContent sections={guide.sections} locale={locale} />
       {!!products.length && (
         <section>
@@ -169,7 +193,7 @@ export default async function JournalArticlePage({ params }: Props) {
         </aside>
       )}
       {!!guide.sources?.length && (
-        <section className="article-sources">
+        <section className="article-sources" id="journal-sources">
           <h2>
             {text(
               locale,

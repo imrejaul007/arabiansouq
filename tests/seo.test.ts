@@ -155,6 +155,15 @@ test("article semantic data matches visible localized content without invented a
   const data = getGuideStructuredData(guides[0], "ar", base);
   const article = data["@graph"].find((item) => "headline" in item)!;
   assert.equal(article.headline, guides[0].title.ar);
+  assert.equal(article.hasPart?.[0].name, guides[0].sections[0].heading.ar);
+  assert.equal(
+    article.hasPart?.[0]["@id"],
+    base + "/ar/journal/" + guides[0].slug + "#guide-section-0",
+  );
+  assert.deepEqual(
+    article.citation,
+    guides[0].sources?.map((s) => s.url),
+  );
   assert.equal(article.description, guides[0].excerpt.ar);
   assert.equal(article.inLanguage, "ar");
   assert.equal(article.image, `${base}${guides[0].image}`);

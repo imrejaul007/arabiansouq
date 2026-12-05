@@ -418,6 +418,15 @@ export function getGuideStructuredData(
         "@type": "Article",
         "@id": `${url}#article`,
         headline: guide.title[locale],
+        ...(guide.sources?.length
+          ? { citation: guide.sources.map((source) => source.url) }
+          : {}),
+        hasPart: guide.sections.map((section, index) => ({
+          "@type": "WebPageElement",
+          "@id": url + "#guide-section-" + index,
+          name: section.heading[locale],
+          inLanguage: locale,
+        })),
         description: guide.excerpt[locale],
         inLanguage: locale,
         url,

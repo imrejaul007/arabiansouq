@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getCurrentAdminSession } from "@/lib/admin";
-import { getOwnerSeoReadiness } from "@/lib/admin/seo-readiness";
+import { auditPage, getOwnerSeoReadiness } from "@/lib/admin/seo-readiness";
 import { text } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -14,13 +14,18 @@ export const metadata = {
 
 export default async function SeoReadinessPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ page?: string | string[] }>;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   if (!(await getCurrentAdminSession())) redirect(`/${locale}/admin`);
-  const report = await getOwnerSeoReadiness();
+  const page = auditPage((await searchParams).page);
+  if (page === null) notFound();
+  const report = await getOwnerSeoReadiness(page, locale);
+  if (page > report.totalPages) notFound();
   const t = (en: string, ar: string) => text(locale, en, ar);
 
   const metrics = [
@@ -112,6 +117,23 @@ export default async function SeoReadinessPage({
                   "صفحات البيع محمية من الفهرسة إلى حين استيفاء متطلبات الإطلاق.",
                 )}
           </p>
+          <p>
+            {report.eligibleProduct
+              ? t(
+                  "At least one product meets the catalogue indexing criteria.",
+                  "يوجد منتج واحد على الأقل يستوفي شروط فهرسة الكتالوج.",
+                )
+              : t(
+                  "Activate a real product under an active brand, add both language titles and enable a separately sold variant with a positive price.",
+                  "فعّل منتجاً فعلياً لعلامة نشطة، وأدخل اسمه باللغتين وفعّل خياراً يُباع منفرداً بسعر أكبر من صفر.",
+                )}
+          </p>
+          <p>
+            {t(
+              "Sold-out items can remain indexed. Check inventory and checkout separately before taking orders.",
+              "يمكن أن تبقى المنتجات النافدة مفهرسة. تأكّد من المخزون وإتمام الدفع قبل استقبال الطلبات.",
+            )}
+          </p>
           <h3>
             {t(
               "Required policy pages still unpublished",
@@ -121,7 +143,9 @@ export default async function SeoReadinessPage({
           {report.missingPolicies.length ? (
             <ul>
               {report.missingPolicies.map((slug) => (
-                <li key={slug}>{slug}</li>
+                <li key={slug}>
+                  <Link href={"/" + locale + "/" + slug}>{slug}</Link>
+                </li>
               ))}
             </ul>
           ) : (
@@ -160,6 +184,25 @@ export default async function SeoReadinessPage({
             )}{" "}
             {report.review.duplicateCmsDrafts}
           </p>
+          {report.review.overlaps.length > 0 && (
+            <details>
+              <summary>
+                {t(
+                  "Compare matching research pages",
+                  "قارن صفحات البحث المتطابقة",
+                )}
+              </summary>
+              <ul>
+                {report.review.overlaps.map((slug) => (
+                  <li key={slug}>
+                    <Link href={"/" + locale + "/research/" + slug}>
+                      {slug}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <p>
             {t(
               "Deduplicate article topics and review sources and UAE Arabic before changing any publication status.",
@@ -177,10 +220,12 @@ export default async function SeoReadinessPage({
                 <li key={product.slug}>
                   <strong>{product.name}</strong>{" "}
                   <span>({product.category})</span>
-                  <div>{product.slug}</div>
+                  <div>
+                    <bdi>{product.slug}</bdi>
+                  </div>
                   {product.blocking.length > 0 && (
                     <p>
-                      {t("Must fix:", "يتطلب إصلاحاً:")}{" "}
+                      {t("Review before release", "راجع قبل النشر")}{" "}
                       {product.blocking.join("; ")}
                     </p>
                   )}
@@ -209,13 +254,23 @@ export default async function SeoReadinessPage({
               )}
             </p>
           )}
-          {report.products.length >= report.productLimit && (
-            <p>
-              {t(
-                "Showing the first 200 products only.",
-                "يتم عرض أول ٢٠٠ منتج فقط.",
+          {report.totalPages > 1 && (
+            <nav
+              className="search-suggestions"
+              aria-label={t("Product audit pages", "صفحات تدقيق المنتجات")}
+            >
+              {page > 1 && (
+                <Link href={"?page=" + (page - 1)}>
+                  {t("Previous", "السابق")}
+                </Link>
               )}
-            </p>
+              <span>
+                {page} / {report.totalPages}
+              </span>
+              {page < report.totalPages && (
+                <Link href={"?page=" + (page + 1)}>{t("Next", "التالي")}</Link>
+              )}
+            </nav>
           )}
         </div>
       </section>

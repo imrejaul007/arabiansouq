@@ -158,7 +158,11 @@ export async function buildStoreSitemap({
     }
   }
   for (const path of paths) {
-    if (path !== "" && !/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path))
+    if (
+      path !== "" &&
+      !/^\/research\?page=(?:[2-9]|[1-9]\d+)$/.test(path) &&
+      !/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path)
+    )
       throw new Error("Invalid sitemap page path");
     const languages = {
       ar: `${base}/ar${path}`,

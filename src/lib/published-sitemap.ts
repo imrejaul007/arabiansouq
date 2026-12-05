@@ -16,7 +16,11 @@ import { giftBuyingPaths } from "./content/gift-buying";
 import { ramadanGuidebookPaths } from "./content/ramadan-guidebook";
 import { giftEditorialPaths } from "./gift-guides";
 import { getSiteUrl, launchReady } from "./site";
-import { getReviewedResearchGuides } from "./research-library";
+import {
+  researchListing,
+  researchPath,
+  getReviewedResearchGuides,
+} from "./research-library";
 import { isStoreIndexable } from "./site-indexing";
 import { buildStoreSitemap, publishedEditorialPaths } from "./sitemap-data";
 import { getCatalogPage } from "./store-catalog";
@@ -64,7 +68,9 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
   const reviewed = getReviewedResearchGuides();
   if (reviewed.length > 0) {
     staticPaths.push(
-      "/research",
+      ...Array.from({ length: researchListing({})!.totalPages }, (_, i) =>
+        researchPath("all", i + 1),
+      ),
       ...reviewed.map((guide) => `/research/${guide.slug}`),
     );
   }
