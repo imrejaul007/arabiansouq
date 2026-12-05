@@ -105,6 +105,13 @@ export function getResearchStructuredData(
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         publisher: { "@id": `${base}#organization` },
         isPartOf: { "@id": `${base}#website` },
+        articleSection: getResearchGroup(article.topic)?.title[locale],
+        hasPart: article.sections.map((section, i) => ({
+          "@type": "WebPageElement",
+          "@id": url + "#research-section-" + i,
+          name: section.heading[locale],
+          inLanguage: locale,
+        })),
         citation: article.sources.map((source) => source.url),
       },
       {
@@ -132,5 +139,43 @@ export function getResearchStructuredData(
         ],
       },
     ],
+  };
+}
+
+export function researchPath(topic = "all", page = 1) {
+  const query = new URLSearchParams();
+  if (topic !== "all") query.set("topic", topic);
+  if (page > 1) query.set("page", String(page));
+  return "/research" + (query.size ? "?" + query : "");
+}
+
+export function researchListing(query: {
+  topic?: string | string[];
+  page?: string | string[];
+}) {
+  const selected = query.topic ?? "all";
+  const raw = query.page ?? "1";
+  if (
+    typeof selected !== "string" ||
+    typeof raw !== "string" ||
+    !/^[1-9]\d*$/.test(raw)
+  )
+    return null;
+  const researchGuides = getReviewedResearchGuides();
+  const filtered = researchGuides.filter(
+    (g) => selected === "all" || g.topic === selected,
+  );
+  const page = Number(raw),
+    size = 12,
+    totalPages = Math.ceil(filtered.length / size);
+  if (page > totalPages) return null;
+  return {
+    selected,
+    page,
+    totalPages,
+    researchGuides,
+    filtered,
+    items: filtered.slice((page - 1) * size, page * size),
+    path: researchPath(selected, page),
   };
 }

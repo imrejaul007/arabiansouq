@@ -22,6 +22,17 @@ export function localeNavigationHref(
       // Keep the same resource path when alternate metadata is unavailable.
     }
   }
+  if (/^\/(ar|en)\/research$/.test(path)) {
+    const params = new URLSearchParams(search),
+      clean = new URLSearchParams();
+    const topic = params.get("topic"),
+      page = params.get("page");
+    if (topic && topic !== "all" && /^[a-z-]+$/.test(topic))
+      clean.set("topic", topic);
+    if (page && /^[1-9]\d*$/.test(page) && page !== "1")
+      clean.set("page", page);
+    return target + (clean.size ? "?" + clean : "") + hash;
+  }
   const context = path.includes("/products/")
     ? "product"
     : path.includes("/orders/")

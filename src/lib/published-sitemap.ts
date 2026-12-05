@@ -46,6 +46,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
   );
   staticPaths.push(
     "/locations",
+    "/glossary",
     ...giftBuyingPaths,
     ...giftEditorialPaths,
     ...ramadanGuidebookPaths,

@@ -157,6 +157,24 @@ export default async function ResearchArticlePage({ params }: Props) {
           sizes="(max-width: 850px) 100vw, 800px"
         />
       </div>
+      <nav
+        className="prose-card"
+        aria-label={text(locale, "In this guide", "في هذا الدليل")}
+      >
+        <strong>{text(locale, "In this guide", "في هذا الدليل")}</strong>
+        <ol>
+          {guide.sections.map((section, i) => (
+            <li key={i}>
+              <a href={"#research-section-" + i}>{section.heading[locale]}</a>
+            </li>
+          ))}
+          <li>
+            <a href="#research-references">
+              {text(locale, "Sources", "المصادر")}
+            </a>
+          </li>
+        </ol>
+      </nav>
       {guide.sections.map((section, index) => (
         <section key={index} aria-labelledby={`research-section-${index}`}>
           <h2 id={`research-section-${index}`}>{section.heading[locale]}</h2>

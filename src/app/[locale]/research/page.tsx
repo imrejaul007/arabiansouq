@@ -1,41 +1,53 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import {
   getResearchGroup,
   researchGroups,
-  getReviewedResearchGuides,
+  researchListing,
+  researchPath,
 } from "@/lib/research-library";
-import { launchReady, pageMetadata, text } from "@/lib/site";
+import {
+  getSiteUrl,
+  safeJsonLd,
+  launchReady,
+  pageMetadata,
+  text,
+} from "@/lib/site";
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ topic?: string; page?: string }>;
 };
 
-const PAGE_SIZE = 12;
-
 export async function generateMetadata({ params, searchParams }: Props) {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
-  if (!isLocale(locale)) return {};
+  const { locale } = await params;
+  const list = researchListing(await searchParams);
+  if (!isLocale(locale) || !list)
+    return { robots: { index: false, follow: false } };
+  const subject =
+    getResearchGroup(list.selected)?.title[locale] ??
+    text(
+      locale,
+      "Oud, Ramadan and Eid buying guides",
+      "أدلة شراء العود وهدايا رمضان والعيد",
+    );
+  const title =
+    subject +
+    (list.page > 1 ? text(locale, " – Page ", " – الصفحة ") + list.page : "");
   return {
     ...pageMetadata(
       locale,
-      text(locale, "Research library", "المكتبة البحثية"),
-      text(
-        locale,
-        "Source-linked guidance on Ramadan gifts, oud, attars, Emirati clothing and jewellery.",
-        "أدلة موثقة بالمصادر عن هدايا رمضان والعود والعطور والأزياء والمجوهرات.",
-      ),
-      "/research",
+      title,
+      list.items
+        .slice(0, 2)
+        .map((g) => g.title[locale])
+        .join(" · "),
+      list.path,
     ),
     robots: {
-      index:
-        launchReady() &&
-        !query.topic &&
-        !query.page &&
-        getReviewedResearchGuides().length > 0,
+      index: launchReady() && list.selected === "all",
       follow: launchReady(),
     },
   };
@@ -48,28 +60,38 @@ export default async function ResearchLibraryPage({
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) notFound();
 
-  const group = getResearchGroup(query.topic || "");
-  const selected = group?.id || "all";
-  const researchGuides = getReviewedResearchGuides();
-  const filtered =
-    selected === "all"
-      ? researchGuides
-      : researchGuides.filter((article) => article.topic === selected);
-  const rawPage = Number(query.page || 1);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const page =
-    Number.isSafeInteger(rawPage) && rawPage >= 1
-      ? Math.min(rawPage, totalPages)
-      : 1;
-  const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hrefFor = (topic: string, number: number) =>
-    `/${locale}/research` +
-    (topic === "all" && number === 1
-      ? ""
-      : `?topic=${encodeURIComponent(topic)}&page=${number}`);
-
+  const list = researchListing(query);
+  if (!list) notFound();
+  const { selected, page, totalPages, items, filtered, researchGuides, path } =
+    list;
+  if (query.topic === "all" || query.page === "1")
+    permanentRedirect("/" + locale + path);
+  const hrefFor = (topic: string, n: number) =>
+    "/" + locale + researchPath(topic, n);
+  const base = getSiteUrl();
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    url: base + "/" + locale + path,
+    inLanguage: locale,
+    isPartOf: { "@id": base + "#website" },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((g, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: g.title[locale],
+        url: base + "/" + locale + "/research/" + g.slug,
+      })),
+    },
+  };
   return (
     <section className="container page-section">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
+      />
       <div className="page-intro">
         <p className="eyebrow">
           {text(locale, "RESEARCH & BUYING GUIDES", "الأبحاث وأدلة الشراء")}
@@ -129,6 +151,7 @@ export default async function ResearchLibraryPage({
           <article className="journal-card" key={guide.slug}>
             <Link
               className="journal-card-image"
+              aria-label={guide.title[locale]}
               href={`/${locale}/research/${encodeURIComponent(guide.slug)}`}
               style={{ display: "block" }}
             >
@@ -164,12 +187,12 @@ export default async function ResearchLibraryPage({
         aria-label={text(locale, "Research pages", "صفحات البحث")}
       >
         {page > 1 && (
-          <Link href={hrefFor(selected, page - 1)}>
+          <Link rel="prev" href={hrefFor(selected, page - 1)}>
             {text(locale, "Previous page", "الصفحة السابقة")}
           </Link>
         )}
         {page < totalPages && (
-          <Link href={hrefFor(selected, page + 1)}>
+          <Link rel="next" href={hrefFor(selected, page + 1)}>
             {text(locale, "Next page", "الصفحة التالية")}
           </Link>
         )}

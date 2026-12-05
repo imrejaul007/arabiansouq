@@ -460,6 +460,8 @@ export function SiteShell({
               ["about", "Our story", "حكايتنا"],
               ["brands", "Our houses", "علاماتنا"],
               ["journal", "The journal", "المجلّة"],
+              ["research", "Research library", "المكتبة البحثية"],
+              ["glossary", "Arabian gift glossary", "دليل مصطلحات الهدايا"],
               ["corporate-gifting", "Corporate gifting", "هدايا الشركات"],
             ].map(([slug, en, ar]) => (
               <Link href={`/${locale}/${slug}`} key={slug}>

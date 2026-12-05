@@ -13,7 +13,8 @@ const report = [];
 async function request(path, optional = false) {
   const url = new URL(path, base);
   const response = await fetch(url, {
-    signal: AbortSignal.timeout(15000),
+    redirect: "manual",
+    signal: AbortSignal.timeout(60000),
     headers: { "user-agent": "ArabianSouqPublicSearchAudit/1.0" },
   });
   const body = await response.text();
@@ -73,7 +74,7 @@ for (const locale of ["ar", "en"]) {
   const page = await request(`/${locale}`);
   if (canonical(page.body) !== `${base.origin}/${locale}`)
     failures.push(`${locale} homepage canonical mismatch`);
-  if (!page.body.includes(`hrefLang="${locale}"`))
+  if (!page.body.toLowerCase().includes(`hreflang="${locale}"`))
     failures.push(`${locale} homepage missing language alternate`);
 }
 const reviewed = await request("/en/research/oud-chips-vs-bakhoor");
@@ -82,6 +83,87 @@ if (!/^index(?:,|\s|$)/.test(meta(reviewed.body, "robots")))
 const draft = await request("/en/research/build-your-own-ramadan-gift-set");
 if (!meta(draft.body, "robots").includes("noindex"))
   failures.push("draft research must remain noindex");
+
+if (process.argv.includes("--full")) {
+  const seenTitles = new Map(),
+    targets = new Set(urls),
+    queue = urls.filter((u) => u.startsWith(base.origin + "/"));
+  const alternates = new Map();
+  async function inspect(url) {
+    const { response, body } = await request(url);
+    if (response.status !== 200) return;
+    const fail = (reason) => failures.push(url + " " + reason);
+    if (
+      /noindex|none/i.test(
+        meta(body, "robots") +
+          " " +
+          (response.headers.get("x-robots-tag") || ""),
+      )
+    )
+      fail("blocked from indexing");
+    if (
+      canonical(body) !== url ||
+      (body.match(/rel="canonical"/gi) || []).length !== 1
+    )
+      fail("canonical mismatch");
+    if ((body.match(/<h1\b/gi) || []).length !== 1) fail("expected one H1");
+    if (!meta(body, "description").trim()) fail("missing description");
+    const title = body.match(/<title>(.*?)<\/title>/i)?.[1]?.trim();
+    if (!title) fail("missing title");
+    else if (seenTitles.has(title))
+      fail("same title as " + seenTitles.get(title));
+    else seenTitles.set(title, url);
+    const locale = new URL(url).pathname.split("/")[1];
+    if (!body.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1]?.startsWith(locale))
+      fail("document language mismatch");
+    const langs = new Map();
+    for (const [tag] of body.matchAll(/<link\b[^>]*>/gi)) {
+      const lang = tag.match(/\bhreflang="([^"]+)"/i)?.[1];
+      if (!lang) continue;
+      const href = tag.match(/\bhref="([^"]+)"/i)?.[1];
+      if (langs.has(lang) || !targets.has(href))
+        fail("duplicate or unlisted alternate " + lang);
+      langs.set(lang, href);
+    }
+    if (langs.get(locale) !== url || !langs.has("x-default"))
+      fail("missing self or default alternate");
+    alternates.set(url, langs);
+    const scripts = [
+      ...body.matchAll(
+        /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,
+      ),
+    ];
+    if (!scripts.length) fail("missing structured data");
+    for (const [, json] of scripts)
+      try {
+        JSON.parse(json);
+      } catch {
+        fail("invalid JSON-LD");
+      }
+  }
+  async function worker() {
+    while (queue.length) {
+      const url = queue.shift();
+      try {
+        await inspect(url);
+      } catch (error) {
+        failures.push(url + " " + error.message);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker));
+  for (const [url, langs] of alternates) {
+    for (const target of langs.values()) {
+      const reverse = alternates.get(target);
+      if (
+        !reverse ||
+        reverse.size !== langs.size ||
+        [...langs].some(([k, v]) => reverse.get(k) !== v)
+      )
+        failures.push(url + " inconsistent language cluster with " + target);
+    }
+  }
+}
 console.log(report.join("\n"));
 if (failures.length) {
   console.error(
