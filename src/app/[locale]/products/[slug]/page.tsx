@@ -201,6 +201,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <span aria-current="page">{localize(product.name, locale)}</span>
         </nav>
         <ProductDetail
+          whatsapp={
+            /^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
+              ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
+              : undefined
+          }
           key={`${product.id}:${variant?.id}`}
           product={product}
           locale={locale}

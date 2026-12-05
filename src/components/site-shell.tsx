@@ -1,4 +1,5 @@
 "use client";
+import { Measurement } from "./measurement";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -471,6 +472,7 @@ export function SiteShell({
         <div className="container footer-bottom">
           <span>© {new Date().getUTCFullYear()} Arabian SouQ</span>
           <div>
+            <Measurement />
             <Link href={`/${locale}/privacy`}>
               {text(locale, "Privacy", "الخصوصية")}
             </Link>

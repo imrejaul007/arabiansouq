@@ -1177,6 +1177,12 @@ export function AdminStudio({
                       </button>
                       <Link
                         className="button outline"
+                        href={`/${locale}/admin/analytics`}
+                      >
+                        {text(locale, "Store analytics", "تحليلات المتجر")}
+                      </Link>
+                      <Link
+                        className="button outline"
                         href={`/${locale}/admin/gift-enquiries`}
                       >
                         {text(locale, "Gift enquiries", "استفسارات الهدايا")}

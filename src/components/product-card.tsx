@@ -44,7 +44,7 @@ export function ProductCard({
     ? productVariantPath(product, selectedVariantId, locale)
     : `/${locale}${productPath(product)}`;
   return (
-    <article className="product-card">
+    <article data-product={product.slug} className="product-card">
       <div className="product-visual">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Image

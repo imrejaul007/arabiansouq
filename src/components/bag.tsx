@@ -104,7 +104,12 @@ export function Bag({
           </div>
         )}
         {items.map((item) => (
-          <article className="bag-item" key={item.key}>
+          <article
+            data-product={item.slug}
+            data-variant={item.variantId}
+            className="bag-item"
+            key={item.key}
+          >
             <Link
               className="bag-item-image"
               href={"/" + locale + "/products/" + item.slug}

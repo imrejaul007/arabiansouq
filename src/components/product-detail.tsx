@@ -29,11 +29,13 @@ import {
 import styles from "./product-detail.module.css";
 import { VariantAttributes } from "./variant-attributes";
 export function ProductDetail({
+  whatsapp,
   product,
   locale,
   selectedVariantId,
   giftBoxPreview,
 }: {
+  whatsapp?: string;
   product: Product;
   locale: Locale;
   selectedVariantId?: string;
@@ -72,7 +74,11 @@ export function ProductDetail({
     );
   }
   return (
-    <div className="pdp-grid">
+    <div
+      className="pdp-grid"
+      data-product={product.slug}
+      data-variant={variantId}
+    >
       <div className="pdp-gallery">
         <div className="pdp-main-image">
           <Image
@@ -249,6 +255,7 @@ export function ProductDetail({
                 </button>
               </div>
               <button
+                data-track="add to bag"
                 className="button dark add-bag"
                 onClick={add}
                 disabled={!variant || (!variant.available && !product.sample)}
@@ -281,6 +288,20 @@ export function ProductDetail({
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
+        {whatsapp && (
+          <a
+            className="button outline"
+            data-track="product WhatsApp"
+            rel="noreferrer"
+            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text(locale, "I would like to ask about ", "أود الاستفسار عن ") + localize(product.name, locale) + " — " + product.slug)}`}
+          >
+            {text(
+              locale,
+              "Ask about this product on WhatsApp",
+              "استفسر عن المنتج عبر واتساب",
+            )}
+          </a>
+        )}
         {!product.sample && (
           <div className="choices">
             <Link

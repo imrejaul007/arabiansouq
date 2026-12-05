@@ -1,4 +1,5 @@
 "use client";
+import { measure } from "./measurement";
 
 import { plannedTotal } from "@/lib/shopping";
 import Link from "next/link";
@@ -89,6 +90,7 @@ export function GiftEnquiryForm({
       });
       if (res.ok && (await res.json()).received === true) {
         lastAttempt.current = null;
+        measure("generate_lead");
         setStatus("received");
         return;
       }
