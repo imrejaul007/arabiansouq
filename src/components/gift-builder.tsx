@@ -18,12 +18,43 @@ import {
 } from "@/lib/product-presentation";
 import { VariantAttributes } from "./variant-attributes";
 export function GiftBuilder({
-  products,
+  products: initial,
+  cursors: initialCursors = {},
   locale,
 }: {
   products: Product[];
+  cursors?: Record<string, string | null>;
   locale: Locale;
 }) {
+  const [products, setProducts] = useState(initial);
+  const [cursors, setCursors] = useState(initialCursors);
+  const [loading, setLoading] = useState("");
+  const [failed, setFailed] = useState("");
+  async function more(category: string) {
+    const after = cursors[category];
+    if (!after || loading) return;
+    setLoading(category);
+    setFailed("");
+    try {
+      const response = await fetch(
+        "/api/gift-builder?" + new URLSearchParams({ locale, category, after }),
+        { cache: "no-store" },
+      );
+      if (!response.ok) throw Error();
+      const page = await response.json();
+      if (page.category !== category || page.next === after) throw Error();
+      setProducts((old) =>
+        Array.from(
+          new Map([...old, ...page.products].map((p) => [p.id, p])).values(),
+        ),
+      );
+      setCursors((old) => ({ ...old, [category]: page.next }));
+    } catch {
+      setFailed(category);
+    } finally {
+      setLoading("");
+    }
+  }
   const [selected, setSelected] = useState<
     Record<string, { product: Product; variantId: string }>
   >({});
@@ -122,8 +153,10 @@ export function GiftBuilder({
       ar: "أضف سبحة أو هدية أخرى",
       categories: ["gifts"],
     },
-  ].filter((group) =>
-    products.some((product) => group.categories.includes(product.category)),
+  ].filter(
+    (group) =>
+      cursors[group.id] ||
+      products.some((product) => group.categories.includes(product.category)),
   );
   const chosen = Object.values(selected);
   const total = chosen.reduce(
@@ -188,17 +221,16 @@ export function GiftBuilder({
             <div className="builder-options">
               {products
                 .filter((p) => group.categories.includes(p.category))
-                .slice(0, 12)
                 .map((p) => {
                   const price = productCardPrice(p);
-                  const selection =
-                    selected[p.id]?.product.id === p.id
-                      ? selected[p.id]
-                      : undefined;
+                  const [key, selection] =
+                    Object.entries(selected).find(
+                      ([, i]) => i.product.id === p.id,
+                    ) ?? [];
                   return (
                     <button
                       key={p.id}
-                      className={`builder-option ${selected[p.id]?.product.id === p.id ? "selected" : ""}`}
+                      className={`builder-option ${selection ? "selected" : ""}`}
                       disabled={
                         Boolean(pending) ||
                         !p.variants.some(
@@ -208,7 +240,7 @@ export function GiftBuilder({
                       aria-pressed={Boolean(selection)}
                       onClick={() => {
                         if (selection) {
-                          document.getElementById("choice-" + p.id)?.focus();
+                          document.getElementById("choice-" + key)?.focus();
                           return;
                         }
                         void choose(p.id, p);
@@ -232,13 +264,34 @@ export function GiftBuilder({
                         {price.from ? text(locale, "From ", "ابتداءً من ") : ""}
                         {formatPrice(price.price, locale)}
                       </span>
-                      {selected[p.id]?.product.id === p.id && (
-                        <Check className="builder-check" />
-                      )}
+                      {selection && <Check className="builder-check" />}
                     </button>
                   );
                 })}
             </div>
+            {cursors[group.id] && (
+              <button
+                className="button outline"
+                disabled={!!loading}
+                onClick={() => more(group.id)}
+              >
+                {loading === group.id
+                  ? text(locale, "Loading…", "جار التحميل…")
+                  : text(locale, "Show more pieces", "عرض المزيد من القطع")}
+              </button>
+            )}
+            <p role="status" className="bag-status">
+              {failed === group.id
+                ? text(
+                    locale,
+                    "Could not load more pieces. Try again.",
+                    "تعذّر تحميل المزيد. حاول مرة أخرى.",
+                  )
+                : text(locale, "Pieces shown", "القطع المعروضة") +
+                  " · " +
+                  products.filter((p) => group.categories.includes(p.category))
+                    .length}
+            </p>
             {products.some(
               (p) => p.id === pending && group.categories.includes(p.category),
             ) && (
@@ -303,7 +356,13 @@ export function GiftBuilder({
                               key={v.id}
                               value={v.id}
                               disabled={
-                                !v.available && !selected[group].product.sample
+                                !v.available ||
+                                chosen.some(
+                                  (i) =>
+                                    i.product.id === item.product.id &&
+                                    i !== item &&
+                                    i.variantId === v.id,
+                                )
                               }
                             >
                               {localize(v.label, locale)} ·{" "}
@@ -322,6 +381,44 @@ export function GiftBuilder({
                       />
                     </div>
                   )}
+                  {item.variantId &&
+                    !chosen.some(
+                      (i) => i.product.id === item.product.id && !i.variantId,
+                    ) &&
+                    item.product.variants.some(
+                      (v) =>
+                        v.available &&
+                        !chosen.some(
+                          (i) =>
+                            i.product.id === item.product.id &&
+                            i.variantId === v.id,
+                        ),
+                    ) && (
+                      <button
+                        type="button"
+                        className="text-link builder-extra"
+                        onClick={() => {
+                          const key = crypto.randomUUID();
+                          setSelected((old) => ({
+                            ...old,
+                            [key]: { product: item.product, variantId: "" },
+                          }));
+                          setAdded(false);
+                          requestAnimationFrame(() =>
+                            document
+                              .getElementById("choice-" + key)
+                              ?.querySelector("select")
+                              ?.focus(),
+                          );
+                        }}
+                      >
+                        {text(
+                          locale,
+                          "Add another size or option",
+                          "أضف مقاساً أو خياراً آخر",
+                        )}
+                      </button>
+                    )}
                   <span>
                     {localize(
                       item.product.variants.find((v) => v.id === item.variantId)

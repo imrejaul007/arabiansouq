@@ -149,5 +149,23 @@
       },
       "url": "https://abudhabiculture.ae/en/cultural-heritage/intangible/heritage-register/social-practices/zuhba"
     }
+  },
+  {
+    "slug": "gifting-across-northern-emirates",
+    "question": {
+      "en": "How do I plan separate gift deliveries across the Northern Emirates?",
+      "ar": "كيف أرتّب توصيل هدايا لعناوين مختلفة في الإمارات الشمالية؟"
+    },
+    "answer": {
+      "en": "List each district separately, even within one emirate. Ask for coverage, the fee per stop, dispatch time and the expected arrival window for each address. Confirm access instructions and a fallback if nobody answers. Share recipient details privately with permission. For a fixed gathering, arrange an earlier handover if timing is uncertain.",
+      "ar": "سجّل كل منطقة على حدة حتى لو كانت العناوين في الإمارة نفسها. اسأل عن التغطية ورسوم كل وجهة وموعد الإرسال وفترة الوصول المتوقعة. تأكّد من تعليمات الدخول والبديل إذا ما ردّ المستلم. شارك بياناته بشكل خاص وبإذنه. إذا كانت المناسبة بوقت محدّد والتوصيل غير مؤكّد، رتّب الاستلام قبلها."
+    },
+    "source": {
+      "label": {
+        "en": "UAE Government · Consumer protection",
+        "ar": "حكومة الإمارات · حماية المستهلك"
+      },
+      "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection"
+    }
   }
 ]

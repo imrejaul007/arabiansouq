@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import evidence from "../src/lib/content/gift-research-links.json";
+const pending = new Set(
+  Object.entries(evidence)
+    .filter(([, v]) => v.itemEvidence)
+    .map(([slug]) => slug),
+);
 import {
   giftBuyingPaths,
   giftBuyingChapters,
@@ -16,15 +22,15 @@ import { languageSearch } from "../src/lib/browse";
 
 test("each additional gift question has a sourced bilingual answer, a stable section and an exact search result", () => {
   const notes = giftBuyingChapters.flatMap((c) => c.topics);
-  assert.equal(notes.length, 22);
-  assert.equal(new Set(notes.map((t) => t.slug)).size, 22);
+  assert.equal(notes.length, 38);
+  assert.equal(new Set(notes.map((t) => t.slug)).size, 38);
   assert.equal(giftBuyingPaths.length, 6);
   for (const c of giftBuyingChapters)
     for (const t of c.topics) {
       const path = giftBuyingBase + "/" + c.slug + "#" + t.slug;
       assert.deepEqual(researchGiftLink(t.slug), {
         target: path,
-        itemEvidence: false,
+        itemEvidence: pending.has(t.slug),
       });
       assert.ok(t.sources?.length);
       for (const source of t.sources!) {
@@ -53,7 +59,15 @@ test("every draft research page has an applicable published answer or a path for
   const drafts = researchGuides.filter((g) => !isReviewedResearchGuide(g));
   const links = drafts.map((g) => researchGiftLink(g.slug));
   assert.equal(links.length, 85);
-  assert.ok(links.every((l) => l && (l.target || l.itemEvidence)));
+  assert.ok(links.every((l) => l?.target));
+  assert.equal(
+    researchGiftLink("gold-hallmarks-questions")?.target,
+    "/gift-buying/jewellery#gold-hallmarks-questions",
+  );
+  assert.equal(
+    researchGiftLink("gold-hallmarks-questions")?.itemEvidence,
+    true,
+  );
   assert.equal(links.filter((l) => l?.itemEvidence).length, 16);
   assert.equal(researchGiftLink("invalid"), undefined);
   for (const guide of researchGuides.filter(isReviewedResearchGuide))

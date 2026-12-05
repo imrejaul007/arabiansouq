@@ -52,7 +52,7 @@ for (const chapter of giftBuyingChapters) {
   for (const topic of chapter.topics) {
     researchLinks.set(topic.slug, {
       target: giftBuyingBase + "/" + chapter.slug + "#" + topic.slug,
-      itemEvidence: false,
+      itemEvidence: researchLinks.get(topic.slug)?.itemEvidence ?? false,
     });
   }
 }

@@ -4,40 +4,18 @@ import { GiftEnquiry } from "@/components/gift-enquiry";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { isLocale, type Locale } from "@/lib/catalog";
-import { getCatalogPage } from "@/lib/store-catalog";
+import { builderPage, builderCategories } from "@/lib/builder-page";
 import { GiftBuilder } from "@/components/gift-builder";
 import { text, pageMetadata, launchReady } from "@/lib/site";
 import { isStoreIndexable } from "@/lib/site-indexing";
 const builderProducts = cache(async (locale: Locale) => {
   const groups = await Promise.all(
-    ["fragrance", "oud", "jewellery", "fashion", "gifts"].map((category) =>
-      getCatalogPage({
-        locale,
-        first: 12,
-        query: `category:${category}`,
-        availableOnly: true,
-        includeVariants: true,
-        excludeGiftSets: true,
-      }),
-    ),
+    builderCategories.map((category) => builderPage(locale, category)),
   );
-  return groups
-    .flatMap((group) => group.products)
-    .map((product) => ({
-      ...product,
-      variants: product.variants.filter(
-        (variant) =>
-          variant.inventoryMode !== "components" &&
-          variant.available &&
-          variant.price > 0,
-      ),
-    }))
-    .filter(
-      (product) =>
-        !product.sample &&
-        product.gifting?.productType !== "gift-set" &&
-        product.variants.length > 0,
-    );
+  return {
+    products: groups.flatMap((g) => g.products),
+    cursors: Object.fromEntries(groups.map((g) => [g.category, g.next])),
+  };
 });
 type BuilderProps = {
   params: Promise<{ locale: string }>;
@@ -46,13 +24,13 @@ type BuilderProps = {
 export async function generateMetadata({ params, searchParams }: BuilderProps) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const [commercialReady, products] = await Promise.all([
+  const [commercialReady, inventory] = await Promise.all([
     isStoreIndexable(),
     builderProducts(locale),
   ]);
   const indexable =
     commercialReady &&
-    products.length > 0 &&
+    inventory.products.length > 0 &&
     Object.keys(await searchParams).length === 0;
   return {
     ...pageMetadata(
@@ -71,9 +49,9 @@ export async function generateMetadata({ params, searchParams }: BuilderProps) {
 export default async function Builder({ params, searchParams }: BuilderProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const products = (await isStoreIndexable())
+  const inventory = (await isStoreIndexable())
     ? await builderProducts(locale)
-    : [];
+    : null;
   return (
     <section className="container page-section">
       <div className="page-intro">
@@ -91,9 +69,11 @@ export default async function Builder({ params, searchParams }: BuilderProps) {
           )}
         </p>
       </div>
-      {products.length > 0 && (
-        <GiftBuilder locale={locale} products={products} />
-      )}
+      {inventory &&
+        (inventory.products.length > 0 ||
+          Object.values(inventory.cursors).some(Boolean)) && (
+          <GiftBuilder locale={locale} {...inventory} />
+        )}
       <Ideas locale={locale} />
       <GiftEnquiry
         locale={locale}

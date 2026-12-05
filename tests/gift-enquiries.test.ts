@@ -536,7 +536,11 @@ test("a design enquiry requires a current public illustrated box, retains its re
   );
 });
 
-import { currentQuotes, saveQuote } from "../src/lib/admin/gift-quotes";
+import {
+  currentQuotes,
+  saveQuote,
+  quoteHistory,
+} from "../src/lib/admin/gift-quotes";
 test("private quotes retain revisions, reject stale edits and validate AED inputs", async () => {
   const pg = new PGlite();
   try {
@@ -572,8 +576,41 @@ test("private quotes retain revisions, reject stale edits and validate AED input
       { status: 400 },
     );
     await saveQuote(
-      { ...first, revision: 1, details: { ...details, stage: "quoted" } },
+      {
+        ...first,
+        revision: 1,
+        details: {
+          ...details,
+          stage: "quoted",
+          owner: "Sales",
+          approvalRef: "proof-1",
+        },
+      },
       db,
+    );
+    const history = await quoteHistory(requestId, undefined, db);
+    assert.deepEqual(
+      history.rows.map((r) => r.revision),
+      [2, 1],
+    );
+    assert.equal(history.next, null);
+    assert.equal(history.rows[0].details.owner, "Sales");
+    assert.equal(history.rows[0].details.approvalRef, "proof-1");
+    assert.equal(history.rows[1].details.owner, undefined);
+    await assert.rejects(
+      saveQuote(
+        {
+          ...first,
+          revision: 2,
+          details: { ...details, owner: "x".repeat(101) },
+        },
+        db,
+      ),
+      { status: 400 },
+    );
+    assert.deepEqual(
+      (await quoteHistory(requestId, 2, db)).rows.map((r) => r.details.stage),
+      ["draft"],
     );
     assert.equal(
       (await currentQuotes([requestId], db))[0].details.stage,

@@ -25,6 +25,10 @@ export function QuoteDraft({
     [stage, setStage] = useState<string>(saved?.details.stage ?? "draft"),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
+  const [owner, setOwner] = useState(saved?.details.owner ?? "");
+  const [approvalRef, setApprovalRef] = useState(
+    saved?.details.approvalRef ?? "",
+  );
   async function save() {
     setBusy(true);
     setNotice("");
@@ -35,7 +39,16 @@ export function QuoteDraft({
         body: JSON.stringify({
           requestId,
           revision,
-          details: { description, qty, price, extra, terms, stage },
+          details: {
+            description,
+            qty,
+            price,
+            extra,
+            terms,
+            stage,
+            owner,
+            approvalRef,
+          },
         }),
       });
       if (response.status === 409) {
@@ -91,6 +104,42 @@ export function QuoteDraft({
         {t("Prepare quotation", "إعداد عرض سعر")}{" "}
         {revision > 0 && "#" + revision}
       </summary>
+      {enabled && revision > 0 && (
+        <a
+          className="text-link"
+          href={`/${locale}/admin/gift-enquiries/history?id=${requestId}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t(
+            "View saved revisions in a new tab",
+            "عرض الإصدارات المحفوظة في صفحة جديدة",
+          )}
+        </a>
+      )}
+      {enabled && (
+        <>
+          <label>
+            {t("Assigned to (internal)", "المسؤول عن الطلب (داخلي)")}
+            <input
+              maxLength={100}
+              value={owner}
+              onChange={(e) => setOwner(e.target.value)}
+            />
+          </label>
+          <label>
+            {t(
+              "Approval record reference (internal, excluded from customer copies)",
+              "مرجع الموافقة (داخلي، لا يظهر في نسخة العميل)",
+            )}
+            <input
+              maxLength={240}
+              value={approvalRef}
+              onChange={(e) => setApprovalRef(e.target.value)}
+            />
+          </label>
+        </>
+      )}
       {enabled && (
         <label>
           {t("Internal status", "الحالة الداخلية")}
@@ -178,6 +227,44 @@ export function QuoteDraft({
       {draft && (
         <>
           <p style={{ whiteSpace: "pre-wrap" }}>{draft}</p>
+          <button
+            type="button"
+            className="button outline"
+            onClick={() => {
+              const tab = window.open("", "_blank");
+              if (!tab) {
+                setNotice(
+                  t(
+                    "Allow a print window or download the draft.",
+                    "اسمح بفتح نافذة الطباعة أو نزّل المسودة.",
+                  ),
+                );
+                return;
+              }
+              tab.opener = null;
+              const doc = tab.document;
+              doc.title = "Arabian SouQ " + reference;
+              doc.documentElement.lang = locale;
+              doc.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+              const sheet = doc.createElement("main");
+              Object.assign(sheet.style, {
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+                font: "16px/1.8 sans-serif",
+                margin: "24mm auto",
+                maxWidth: "160mm",
+              });
+              sheet.textContent = draft;
+              doc.body.replaceChildren(sheet);
+              tab.focus();
+              tab.print();
+            }}
+          >
+            {t(
+              "Print draft or save as PDF",
+              "طباعة المسودة أو حفظها بصيغة PDF",
+            )}
+          </button>
           <a
             className="text-link"
             download={`Arabian-Souq-${reference}.txt`}

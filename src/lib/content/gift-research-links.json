@@ -76,7 +76,7 @@
     "itemEvidence": false
   },
   "oud-oil-batch-provenance": {
-    "target": "/ramadan-gifts/guidebook/oud#how-to-read-oud-origin-claims-on-a-gift",
+    "target": "/gift-buying/fragrance#oud-oil-batch-provenance",
     "itemEvidence": true
   },
   "compare-oud-oil-descriptions": {
@@ -88,7 +88,7 @@
     "itemEvidence": false
   },
   "oud-oil-origin-and-standards": {
-    "target": "/ramadan-gifts/guidebook/oud#how-to-read-oud-origin-claims-on-a-gift",
+    "target": "/gift-buying/fragrance#oud-oil-origin-and-standards",
     "itemEvidence": true
   },
   "build-your-own-ramadan-gift-set": {
@@ -96,15 +96,15 @@
     "itemEvidence": false
   },
   "cross-brand-gift-box-components": {
-    "target": "/research/ramadan-gift-box-contents-checklist",
+    "target": "/gift-buying/presentation#cross-brand-gift-box-components",
     "itemEvidence": true
   },
   "shipping-fragile-gift-sets": {
-    "target": "/journal/packing-fragrance-clothes-jewellery",
+    "target": "/gift-buying/presentation#shipping-fragile-gift-sets",
     "itemEvidence": true
   },
   "gift-box-component-inventory": {
-    "target": "/research/ramadan-gift-box-contents-checklist",
+    "target": "/gift-buying/presentation#gift-box-component-inventory",
     "itemEvidence": true
   },
   "personalised-ramadan-gift-note": {
@@ -136,7 +136,7 @@
     "itemEvidence": false
   },
   "returns-on-personalised-gifts": {
-    "target": "/ramadan-gifts/guidebook/fulfilment#approving-personalised-arabic-gift-details",
+    "target": "/gift-buying/presentation#returns-on-personalised-gifts",
     "itemEvidence": true
   },
   "gift-unboxing-less-waste": {
@@ -148,7 +148,7 @@
     "itemEvidence": false
   },
   "jewellery-materials-truthful-labels": {
-    "target": "/journal/choosing-jewellery-gift",
+    "target": "/gift-buying/jewellery#jewellery-materials-truthful-labels",
     "itemEvidence": true
   },
   "necklace-length-measurement": {
@@ -172,7 +172,7 @@
     "itemEvidence": false
   },
   "gold-hallmarks-questions": {
-    "target": null,
+    "target": "/gift-buying/jewellery#gold-hallmarks-questions",
     "itemEvidence": true
   },
   "minimalist-jewellery-eid-gifts": {
@@ -180,11 +180,11 @@
     "itemEvidence": false
   },
   "engraved-jewellery-returns": {
-    "target": "/journal/choosing-jewellery-gift",
+    "target": "/gift-buying/jewellery#engraved-jewellery-returns",
     "itemEvidence": true
   },
   "gemstone-treatments-buyer-questions": {
-    "target": "/ramadan-gifts/guidebook/jewellery#understanding-stones-and-crystals-in-jewellery-gifts",
+    "target": "/gift-buying/jewellery#gemstone-treatments-buyer-questions",
     "itemEvidence": true
   },
   "beginner-oud-buying": {
@@ -192,7 +192,7 @@
     "itemEvidence": false
   },
   "heating-oud-safely-at-home": {
-    "target": "/ramadan-gifts/guidebook/oud#an-oud-gift-with-a-burner-what-to-check",
+    "target": "/gift-buying/fragrance#heating-oud-safely-at-home",
     "itemEvidence": true
   },
   "oud-wood-gift-packaging": {
@@ -200,11 +200,11 @@
     "itemEvidence": false
   },
   "oud-origin-claims-assam-cambodia": {
-    "target": "/ramadan-gifts/guidebook/oud#how-to-read-oud-origin-claims-on-a-gift",
+    "target": "/gift-buying/fragrance#oud-origin-claims-assam-cambodia",
     "itemEvidence": true
   },
   "sustainable-agarwood-questions": {
-    "target": "/research/reading-oud-grades",
+    "target": "/gift-buying/fragrance#sustainable-agarwood-questions",
     "itemEvidence": true
   },
   "store-oud-chips": {
@@ -216,11 +216,11 @@
     "itemEvidence": false
   },
   "corporate-oud-gifts-uae": {
-    "target": "/journal/corporate-ramadan-gift-planning",
+    "target": "/gift-buying/presentation#corporate-oud-gifts-uae",
     "itemEvidence": true
   },
   "oud-authenticity-verification": {
-    "target": "/research/reading-oud-grades",
+    "target": "/gift-buying/fragrance#oud-authenticity-verification",
     "itemEvidence": true
   },
   "abu-dhabi-ramadan-gift-guide": {
@@ -228,7 +228,7 @@
     "itemEvidence": false
   },
   "gifting-across-northern-emirates": {
-    "target": "/ramadan-gifts/guidebook/abu-dhabi#shopping-for-extended-family-gifts-across-the-uae",
+    "target": "/gift-buying/uae-visits#gifting-across-northern-emirates",
     "itemEvidence": true
   },
   "abu-dhabi-corporate-ramadan-clients": {

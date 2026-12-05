@@ -91,5 +91,113 @@
       },
       "url": "https://ae.taifalemarat.com/products/oud-saffron"
     }
+  },
+  {
+    "slug": "oud-oil-batch-provenance",
+    "question": {
+      "en": "How do I trace a bottle of dehn al oud to its batch?",
+      "ar": "كيف أتتبّع دفعة دهن العود من رقم العبوة؟"
+    },
+    "answer": {
+      "en": "Start with the lot number on the bottle you will receive. Ask the seller to connect it to the filling record, distillation batch and wood supplier. If several batches were blended, ask which sources the description covers. Keep a dated label photo and a matching invoice. Mark any missing step as unknown when comparing offers.",
+      "ar": "ابدأ برقم التشغيلة على العبوة اللي بتستلمها. اطلب من البائع ربطه بسجل التعبئة ودفعة التقطير ومورّد الخشب. إذا خلطوا أكثر من دفعة، اسأل أي مصادر يشملها الوصف. احتفظ بصورة مؤرخة للملصق وفاتورة مطابقة وسجّل أي معلومة ناقصة عند مقارنة العروض."
+    },
+    "source": {
+      "label": {
+        "en": "CITES · Agarwood product terminology",
+        "ar": "سايتس · مصطلحات منتجات العود"
+      },
+      "url": "https://cites.org/sites/default/files/documents/E-PC27-25.pdf"
+    }
+  },
+  {
+    "slug": "oud-oil-origin-and-standards",
+    "question": {
+      "en": "Is this oud oil a finished perfume or a blending ingredient?",
+      "ar": "هل دهن العود عطر جاهز أو مكوّن للخلط؟"
+    },
+    "answer": {
+      "en": "Ask for the product label, intended use and directions for this exact formulation. If the seller cites a fragrance standard, ask which use category and formula the document covers. A regional name gives no application instructions. If skin use is unclear, choose a finished perfume with clear directions for the recipient.",
+      "ar": "اطلب ملصق المنتج والغرض منه وتعليمات استخدام التركيبة نفسها. إذا ذكر البائع معياراً للعطور، اسأله عن فئة الاستخدام والتركيبة المشمولة بالمستند. اسم المنطقة ما يحدّد طريقة الاستعمال. إذا ما كان الاستخدام على البشرة واضحاً، اختر للهدية عطراً جاهزاً بتعليمات واضحة."
+    },
+    "source": {
+      "label": {
+        "en": "IFRA Standards",
+        "ar": "معايير الاتحاد الدولي للعطور"
+      },
+      "url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards"
+    }
+  },
+  {
+    "slug": "heating-oud-safely-at-home",
+    "question": {
+      "en": "What should I check before gifting oud with a burner?",
+      "ar": "شو أتأكد منه قبل إهداء العود مع مبخرة؟"
+    },
+    "answer": {
+      "en": "Check that incense is welcome and permitted in the home. Match the material to the burner instructions. Use a stable heatproof surface away from curtains, children and pets. Stay with the burner throughout use and follow its shutdown instructions. Let it cool fully before moving it. If the household avoids smoke, choose a gift they can enjoy without heating.",
+      "ar": "تأكّد أن أهل البيت يناسبهم البخور وأن استخدامه مسموح. راجع تعليمات المبخرة ونوع البخور المناسب لها. ضعها على سطح ثابت مقاوم للحرارة بعيداً عن الستائر والأطفال والحيوانات الأليفة. راقبها طوال الاستخدام واتبع تعليمات إطفائها واتركها تبرد تماماً قبل نقلها. إذا يتجنبون الدخان، اختر هدية تُستخدم من دون تسخين."
+    },
+    "source": {
+      "label": {
+        "en": "Country Fire Authority · Incense safety",
+        "ar": "هيئة الإطفاء · السلامة عند استخدام البخور"
+      },
+      "url": "https://www.cfa.vic.gov.au/fire-safety/home-fire-safety/preventing-house-fires/candle-oil-burner-and-incense-safety"
+    }
+  },
+  {
+    "slug": "oud-origin-claims-assam-cambodia",
+    "question": {
+      "en": "Does Assam or Cambodian oud describe the wood or the scent?",
+      "ar": "هل العود الآسامي أو الكمبودي يدل على مصدر الخشب أو طابع الرائحة؟"
+    },
+    "answer": {
+      "en": "Ask the seller to complete three separate lines for the lot you are considering. Where was the wood grown, where was it distilled and where was the bottle filled? A place name may also describe a scent style. If only the style is confirmed, use that wording on the gift card and compare the oil by aroma and volume.",
+      "ar": "اسأل عن ثلاث معلومات للدفعة المعروضة. وين نما الخشب، ووين تم التقطير، ووين تعبّأ الدهن؟ أحياناً اسم المنطقة يصف طابع الرائحة. إذا كان المؤكد هو الطابع فقط، استخدم هالوصف في بطاقة الهدية وقارن الدهن حسب الرائحة والحجم."
+    },
+    "source": {
+      "label": {
+        "en": "CITES · Agarwood product terminology",
+        "ar": "سايتس · مصطلحات منتجات العود"
+      },
+      "url": "https://cites.org/sites/default/files/documents/E-PC27-25.pdf"
+    }
+  },
+  {
+    "slug": "sustainable-agarwood-questions",
+    "question": {
+      "en": "What supports a sustainable agarwood claim?",
+      "ar": "ما الدليل على استدامة مصدر العود؟"
+    },
+    "answer": {
+      "en": "Ask what the claim covers, who checked it and when. Request the species, harvest source and a record connecting this lot to the stated grower or collector. For an overseas gift, check current trade requirements for the exact material, route and quantity with the relevant authorities. Keep trade paperwork separate from evidence of farming practices.",
+      "ar": "اسأل عن معنى الاستدامة في العرض ومن تحقّق منها ومتى. اطلب اسم النوع ومصدر الحصاد وسجلاً يربط الدفعة بالمزارع أو الجامع المذكور. للهدية خارج الدولة، راجع الجهات المختصة بشأن متطلبات نقل المادة والكمية عبر مسار الشحنة. احتفظ بمستندات التجارة وأدلة ممارسات الزراعة كلّ على حدة."
+    },
+    "source": {
+      "label": {
+        "en": "CITES · Agarwood product terminology",
+        "ar": "سايتس · مصطلحات منتجات العود"
+      },
+      "url": "https://cites.org/sites/default/files/documents/E-PC27-25.pdf"
+    }
+  },
+  {
+    "slug": "oud-authenticity-verification",
+    "question": {
+      "en": "Can a scent test prove oud authenticity?",
+      "ar": "هل الرائحة تثبت أصالة العود؟"
+    },
+    "answer": {
+      "en": "A sample helps you judge preference. Ask whether it comes from the same lot as the full order. For a purity or species claim, request the test method, the sample identifier and the actual finding. Check that the result addresses that particular claim. If the link is missing, avoid paying a premium for the unverified description.",
+      "ar": "العينة تساعدك تعرف إذا الرائحة تناسبك. اسأل إذا كانت من دفعة الطلب نفسه. عند ادعاء النقاء أو تحديد النوع، اطلب طريقة الفحص ورقم العينة والنتيجة الفعلية. تأكّد أن الفحص يجيب عن سؤالك بالتحديد. إذا غاب الربط، تجنّب دفع زيادة مقابل وصف غير موثّق."
+    },
+    "source": {
+      "label": {
+        "en": "CITES · Agarwood product terminology",
+        "ar": "سايتس · مصطلحات منتجات العود"
+      },
+      "url": "https://cites.org/sites/default/files/documents/E-PC27-25.pdf"
+    }
   }
 ]

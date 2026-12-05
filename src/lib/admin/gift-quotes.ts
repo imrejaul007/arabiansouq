@@ -11,6 +11,18 @@ const note = z
   .refine((v) => !v.includes("\0") && v.isWellFormed());
 const details = z
   .strictObject({
+    owner: z
+      .string()
+      .trim()
+      .max(100)
+      .refine((v) => v.isWellFormed() && !v.includes("\0"))
+      .optional(),
+    approvalRef: z
+      .string()
+      .trim()
+      .max(240)
+      .refine((v) => v.isWellFormed() && !v.includes("\0"))
+      .optional(),
     description: note,
     terms: note,
     qty: z.string(),
@@ -58,4 +70,19 @@ export async function currentQuotes(
       [ids],
     )
   ).rows;
+}
+
+export async function quoteHistory(
+  requestId: string,
+  before = 2147483648,
+  db: DatabaseClient = { query },
+) {
+  const result = await db.query<SavedQuote & { created: Date }>(
+    `SELECT request_id AS "requestId",revision,details,created_at AS created FROM gift_quote_revisions WHERE request_id=$1 AND revision<$2::bigint ORDER BY revision DESC LIMIT 21`,
+    [requestId, before],
+  );
+  return {
+    rows: result.rows.slice(0, 20),
+    next: result.rows.length > 20 ? result.rows[19].revision : null,
+  };
 }

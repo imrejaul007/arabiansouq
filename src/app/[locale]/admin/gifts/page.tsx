@@ -1,3 +1,7 @@
+import {
+  giftBuyingChapters,
+  researchGiftLink,
+} from "@/lib/content/gift-buying";
 import Link from "next/link";
 import Image from "next/image";
 import { GiftReviewEditor } from "@/components/gift-review-editor";
@@ -100,6 +104,42 @@ export default async function GiftDraftsPage({
             {t("Back to search readiness", "العودة إلى جاهزية البحث")}
           </Link>
         </p>
+        <details>
+          <summary>
+            {t(
+              "Product claims that need evidence",
+              "معلومات تحتاج إلى إثبات قبل النشر",
+            )}
+          </summary>
+          <p>
+            {t(
+              "For each applicable claim, record the SKU or order, dated supplier document, reviewer and expiry in your approval records. These links explain what to check. Opening a guide leaves publication unchanged.",
+              "سجّل رمز المنتج أو الطلب ومستند المورّد المؤرخ واسم المراجع وتاريخ الصلاحية لكل معلومة معنية. الروابط توضّح ما يجب التحقق منه. فتح الدليل لا يغيّر حالة النشر.",
+            )}
+          </p>
+          {giftBuyingChapters.map((c) => {
+            const topics = c.topics.filter(
+              (q) => researchGiftLink(q.slug)?.itemEvidence,
+            );
+            return topics.length ? (
+              <section key={c.slug}>
+                <h2>{c.title[locale]}</h2>
+                <ul>
+                  {topics.map((q) => (
+                    <li key={q.slug}>
+                      <Link
+                        className="text-link"
+                        href={"/" + locale + researchGiftLink(q.slug)!.target}
+                      >
+                        {q.question[locale]}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })}
+        </details>
         <p>
           <a
             className="button outline"

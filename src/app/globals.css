@@ -3803,3 +3803,8 @@ html[dir="rtl"] .ramadan-concept-group-heading h3 {
   border-start-end-radius: 25px;
   border-end-end-radius: 25px;
 }
+.builder-summary-item .builder-extra {
+  display: block;
+  min-height: 44px;
+  text-align: start;
+}

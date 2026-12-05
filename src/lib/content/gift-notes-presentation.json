@@ -41,5 +41,95 @@
       },
       "url": "https://www.w3.org/WAI/tutorials/images/"
     }
+  },
+  {
+    "slug": "cross-brand-gift-box-components",
+    "question": {
+      "en": "Can pieces from several brands arrive in one gift box?",
+      "ar": "هل توصل قطع من علامات مختلفة في علبة هدية واحدة؟"
+    },
+    "answer": {
+      "en": "Ask for one packing list with brand, item, size and quantity on each line. Confirm who assembles the box, whether the pieces fit together and whether any original cases are removed. Request a packed photo and a total including assembly and delivery. Agree on substitutions before approving the order.",
+      "ar": "اطلب قائمة توضّح العلامة والقطعة والمقاس والكمية في كل سطر. تأكّد من المسؤول عن تجهيز العلبة واتساعها للقطع وبقاء العلب الأصلية معها. اطلب صورة بعد الترتيب وسعراً يشمل التجهيز والتوصيل، واتفق على البدائل قبل اعتماد الطلب."
+    },
+    "source": {
+      "label": {
+        "en": "UAE Government · Consumer protection",
+        "ar": "حكومة الإمارات · حماية المستهلك"
+      },
+      "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection"
+    }
+  },
+  {
+    "slug": "shipping-fragile-gift-sets",
+    "question": {
+      "en": "How should a fragile perfume gift travel with jewellery?",
+      "ar": "كيف أشحن علبة عطر قابلة للكسر مع مجوهرات؟"
+    },
+    "answer": {
+      "en": "Give the carrier the contents and destination before booking. Confirm acceptance of the fragrance. Ask the packer to secure the bottle against movement, isolate it from jewellery and protect the presentation box inside an outer carton. Agree who handles damage reports and which photos and packaging to keep on arrival.",
+      "ar": "أبلغ شركة الشحن بالمحتويات والوجهة وتأكد من قبول العطر قبل الحجز. اطلب تثبيت الزجاجة وفصلها عن المجوهرات وحماية علبة الهدية داخل كرتون خارجي. اتفق على جهة الإبلاغ عن التلف والصور ومواد التغليف المطلوب الاحتفاظ بها عند الاستلام."
+    },
+    "source": {
+      "label": {
+        "en": "DHL UAE · Packing",
+        "ar": "دي إتش إل الإمارات · التغليف"
+      },
+      "url": "https://www.dhl.com/ae-en/home/express/shipping-and-tracking/shipping/packing-and-supplies.html"
+    }
+  },
+  {
+    "slug": "gift-box-component-inventory",
+    "question": {
+      "en": "How many complete gift boxes can a seller reserve?",
+      "ar": "كم علبة هدية كاملة يقدر البائع يحجز؟"
+    },
+    "answer": {
+      "en": "Count the units needed per box, including packaging. For example, nine available oils and six empty boxes make at most four sets if each needs two oils. Ask the seller to deduct existing reservations, confirm the exact sizes and state when the hold expires. Recheck the total if another order uses the same pieces.",
+      "ar": "احسب عدد القطع المطلوبة لكل علبة مع التغليف. مثلاً، إذا توفرت تسع عبوات دهن وست علب فارغة وتحتاج كل هدية عبوتين، فالحد الأقصى أربع هدايا. اطلب خصم الحجوزات السابقة وتأكيد المقاسات ووقت انتهاء الحجز. راجع العدد إذا دخلت القطع نفسها في طلب آخر."
+    },
+    "source": {
+      "label": {
+        "en": "UAE Government · Consumer protection",
+        "ar": "حكومة الإمارات · حماية المستهلك"
+      },
+      "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection"
+    }
+  },
+  {
+    "slug": "returns-on-personalised-gifts",
+    "question": {
+      "en": "Can one part of a personalised gift box be exchanged?",
+      "ar": "هل أقدر أبدّل قطعة واحدة من علبة هدية مخصّصة؟"
+    },
+    "answer": {
+      "en": "Separate the printed sleeve, sealed products and any permanently customised pieces on the order. Ask which parts can be exchanged individually, whether the full set must come back and who covers collection. Confirm the deadline and ask separately how an error or damaged item is handled. Keep the approved design and receipt.",
+      "ar": "فصّل في الطلب الغلاف المطبوع والمنتجات المختومة والقطع المعدّلة بشكل دائم. اسأل عن تبديل كل قطعة على حدة، وهل يلزم إرجاع الطقم كاملاً ومن يتحمّل الاستلام. تأكّد من المهلة وإجراء معالجة الخطأ أو التلف، واحتفظ بالتصميم المعتمد والفاتورة."
+    },
+    "source": {
+      "label": {
+        "en": "UAE Government · Consumer protection",
+        "ar": "حكومة الإمارات · حماية المستهلك"
+      },
+      "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection"
+    }
+  },
+  {
+    "slug": "corporate-oud-gifts-uae",
+    "question": {
+      "en": "How do I approve a corporate oud order before a large run?",
+      "ar": "كيف أعتمد طلب هدايا عود للشركات قبل تجهيز الكمية؟"
+    },
+    "answer": {
+      "en": "Check the recipient organisation’s gift rules first. Approve one sample with the lot, net quantity, logo placement and bilingual card recorded. Request a quote separating the sample, units, setup, tax and each delivery stop. Name the person who can approve replacements and set a deadline for changes before production.",
+      "ar": "راجع أولاً ضوابط قبول الهدايا لدى الجهة المستلمة. اعتمد عينة وسجّل رقم الدفعة والكمية الصافية وموقع الشعار ونص البطاقة باللغتين. اطلب عرضاً يفصّل العينة والقطع والتجهيز والضريبة وكل وجهة توصيل. حدّد المسؤول عن اعتماد البدائل وآخر موعد للتعديل قبل التنفيذ."
+    },
+    "source": {
+      "label": {
+        "en": "UAE Government · Consumer protection",
+        "ar": "حكومة الإمارات · حماية المستهلك"
+      },
+      "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection"
+    }
   }
 ]

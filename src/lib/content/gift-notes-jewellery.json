@@ -84,5 +84,77 @@
       },
       "url": "https://4cs.gia.edu/en-us/blog/traveling-style-guide-traveling-jewelry/"
     }
+  },
+  {
+    "slug": "gold-hallmarks-questions",
+    "question": {
+      "en": "How do I check a gold hallmark against the invoice?",
+      "ar": "كيف أطابق دمغة الذهب مع الفاتورة؟"
+    },
+    "answer": {
+      "en": "Ask for a close photograph of the mark and a wider view showing its position on the piece. For a pendant with a detachable chain, check each separately. Ask the jeweller to identify the mark and record the metal, fineness, weight basis and item reference on the invoice. If the stamp is unclear or the descriptions differ, pause payment and request independent examination. A photo alone cannot authenticate the metal.",
+      "ar": "اطلب صورة واضحة للدمغة وصورة للقطعة كاملة تبيّن موقعها. إذا كانت التعليقة تنفصل عن السلسلة، تحقّق من كل قطعة على حدة. اطلب من الصائغ شرح الدمغة وتدوين المعدن والعيار والوزن وما يشمله ورقم القطعة في الفاتورة. إذا اختلف الوصف أو لم تتضح الدمغة، أجّل الدفع واطلب فحصاً مستقلاً. الصورة وحدها لا تثبت العيار."
+    },
+    "source": {
+      "label": {
+        "en": "UAE legislation on precious metal stamping",
+        "ar": "التشريعات الإماراتية لدمغ المعادن الثمينة"
+      },
+      "url": "https://uaelegislation.gov.ae/en/legislations/1055"
+    }
+  },
+  {
+    "slug": "jewellery-materials-truthful-labels",
+    "question": {
+      "en": "What metal is underneath a gold finish?",
+      "ar": "ما المعدن تحت طبقة الطلاء الذهبي؟"
+    },
+    "answer": {
+      "en": "Ask for the base metal and surface finish separately for the chain, clasp and pendant. A gold colour alone leaves all three uncertain. Compare the same length and thickness, then ask what ordinary wear may change, how to clean the finish and whether replating is offered at a charge. Keep the written description with the receipt.",
+      "ar": "اسأل عن معدن السلسلة والقفل والتعليقة وعن طلاء كل جزء. اللون الذهبي وحده ما يكفي لتعرف المعدن. قارن قطعتين بالطول والسماكة نفسيهما، واسأل عن تغيّر الطلاء مع الاستعمال وطريقة تنظيفه وتكلفة إعادة الطلاء إن توفرت الخدمة. احتفظ بالوصف مع الفاتورة."
+    },
+    "source": {
+      "label": {
+        "en": "UAE legislation on precious metal stamping",
+        "ar": "التشريعات الإماراتية لدمغ المعادن الثمينة"
+      },
+      "url": "https://uaelegislation.gov.ae/en/legislations/1055"
+    }
+  },
+  {
+    "slug": "engraved-jewellery-returns",
+    "question": {
+      "en": "Can I resize or return a ring after engraving?",
+      "ar": "هل أقدر أعدّل مقاس الخاتم أو أرجعه بعد النقش؟"
+    },
+    "answer": {
+      "en": "Confirm the size system and ask whether resizing would cut through the inscription. Approve a full-size proof with the exact Arabic spelling, orientation and placement. Ask for the last moment to change the order, the terms for a change of mind and the remedy if the finished engraving differs from the approved proof. Save that version.",
+      "ar": "تأكّد من نظام المقاسات واسأل إذا كان تعديل المقاس يمسّ النقش. راجع نموذجاً بالحجم الفعلي يبيّن كتابة الاسم بالعربي واتجاهه ومكانه. اسأل عن آخر موعد للتعديل وشروط الرجوع عن الشراء والإجراء إذا اختلف النقش عن النموذج المعتمد. احتفظ بنسخة الموافقة."
+    },
+    "source": {
+      "label": {
+        "en": "UAE Government · Consumer protection",
+        "ar": "حكومة الإمارات · حماية المستهلك"
+      },
+      "url": "https://u.ae/en/information-and-services/justice-safety-and-the-law/consumer-protection"
+    }
+  },
+  {
+    "slug": "gemstone-treatments-buyer-questions",
+    "question": {
+      "en": "How can I check whether a gemstone was treated?",
+      "ar": "كيف أعرف إذا خضع الحجر الكريم لمعالجة؟"
+    },
+    "answer": {
+      "en": "Ask whether the stone is natural, laboratory-grown or an imitation. Then ask separately about treatments such as heating, dyeing or filling. Match any laboratory report to the stone’s dimensions and description. Read the treatment findings and limitations. If the seller has no evidence, leave treatment status unknown. Ask for cleaning advice specific to that stone before gifting it.",
+      "ar": "اسأل عن نوع الحجر، طبيعي أو مزروع في المختبر أو مقلّد، ثم اسأل عن التسخين والصبغ وملء الشقوق. طابق الأبعاد والوصف مع تقرير المختبر واقرأ نتائج الفحص وحدوده. إذا ما توفّر دليل، تبقى المعالجة غير معلومة. اطلب تعليمات تنظيف مناسبة للحجر وأرفقها بالهدية."
+    },
+    "source": {
+      "label": {
+        "en": "GIA coloured stone reports",
+        "ar": "تقارير الأحجار الملونة من معهد الأحجار الكريمة"
+      },
+      "url": "https://www.gia.edu/analysis-grading-sample-report-colored-stone"
+    }
   }
 ]
