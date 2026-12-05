@@ -2,6 +2,8 @@
 
 **Created:** 2026-12-02. **Editorial state:** draft on GitHub, not automatic publication to the live storefront.
 
+**Guidebook edition, 5 December 2026.** All 105 subject IDs below now have individually written English and Arabic answers in the 15-chapter guidebook. The linked manuscripts preserve the original planning drafts. Use the [English guidebook](https://www.arabiansouq.online/en/ramadan-gifts/guidebook) or [Arabic guidebook](https://www.arabiansouq.online/ar/ramadan-gifts/guidebook) for the public copy. The [gift discovery plan](./GIFT-DISCOVERY-PLAN.md) records the release and measurement approach.
+
 ## Purpose
 Answer *different* consumer decisions for an Abu Dhabi reader, in English and Arabic, then connect useful recommendations to real Al Mutalib, Al Rida and 10 Stone stock. No Shopify. This corpus is an editorial starting point, not a guarantee of Google or AI citations.
 

@@ -229,3 +229,38 @@ test("limit and input bounds are consistent for search and destinations", () => 
     "I would like to buy something a little more personal this year and I have already settled the occasion: what is a nice gift for my sister?";
   assert.deepEqual(slugs(chatty), ["for-sister"]);
 });
+
+test("named calendar occasions resolve in both languages and preserve other product and holiday meanings", () => {
+  const cases = [
+    ["Mother’s Day gift for my mum in the UAE", "mothers-day"],
+    ["متى عيد الأم في الإمارات؟", "mothers-day"],
+    ["Father's Day gift for Dad", "fathers-day"],
+    ["أفكار هدايا لعيد الأب", "fathers-day"],
+    ["Valentine’s gift for my wife", "valentines-day"],
+    ["شو أهدي زوجي في عيد الحب؟", "valentines-day"],
+    ["gifts for my colleague on Emirati Women’s Day", "emirati-womens-day"],
+    ["هدية ليوم المرأة الإماراتية", "emirati-womens-day"],
+    ["Eid Al Etihad gift for a host", "uae-national-day"],
+    ["هدايا اليوم الوطني الإماراتي", "uae-national-day"],
+    ["Diwali gifts for neighbours", "diwali"],
+    ["هدايا ديوالي", "diwali"],
+    ["Xmas present for the whole family", "christmas"],
+    ["هدية للعائلة لعيد الميلاد المجيد", "christmas"],
+    ["office Secret Santa gift for my colleague", "secret-santa"],
+    ["هدية سيكرت سانتا لزميلتي", "secret-santa"],
+    ["هديه عيد ميلاد أمي", "for-mother"],
+    ["عيد الفطر", "eid"],
+    ["gift for my father", "for-father"],
+  ];
+  for (const [query, expected] of cases)
+    assert.equal(slugs(query)[0], expected, query);
+  for (const query of [
+    "Christmas candle",
+    "Mother’s Day perfume refill",
+    "مبخرة ديوالي",
+    "Saudi National Day gifts",
+    "International Women's Day present",
+  ]) {
+    assert.equal(slugs(query).length, 0, query);
+  }
+});

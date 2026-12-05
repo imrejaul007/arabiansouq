@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import {
+  briefLabels,
+  giftServices,
+  type GiftService,
+} from "@/lib/gift-services";
 import styles from "./gift-enquiry-form.module.css";
 
 type Topic = { slug: string; title: string };
@@ -10,9 +15,14 @@ type Props = {
   locale: Locale;
   initialRequestId: string;
   topic?: Topic &
-    ({ kind: "guide" } | { kind: "design"; exampleQuestion: string });
+    (
+      | { kind: "guide" }
+      | { kind: "design"; exampleQuestion: string }
+      | { kind: "service"; slug: GiftService }
+    );
   topics?: Topic[];
   received?: boolean;
+  initialMessage?: string;
 };
 
 export function GiftEnquiryForm({
@@ -21,9 +31,12 @@ export function GiftEnquiryForm({
   topic,
   topics,
   received = false,
+  initialMessage,
 }: Props) {
   const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const design = topic?.kind === "design" ? topic : undefined;
+  const service = topic?.kind === "service" ? topic.slug : undefined;
+  const corporate = service === "corporate-gifting";
   const topicField = topic?.kind ?? "guide";
   const [status, setStatus] = useState<"idle" | "sending" | "received">(
     received ? "received" : "idle",
@@ -41,6 +54,14 @@ export function GiftEnquiryForm({
       [topicField]: String(form.get(topicField) || ""),
       email: String(form.get("email") || "").trim(),
       message: String(form.get("message") || "").trim(),
+      ...(corporate
+        ? Object.fromEntries(
+            Object.keys(briefLabels).map((key) => [
+              key,
+              String(form.get(key) ?? "").trim(),
+            ]),
+          )
+        : {}),
     };
     const serialized = JSON.stringify(payload);
     const previous = lastAttempt.current;
@@ -104,9 +125,14 @@ export function GiftEnquiryForm({
       aria-labelledby="gift-enquiry-title"
     >
       <h2 id="gift-enquiry-title">
-        {design
-          ? t("Ask about this gift-box design", "استفسر عن تصميم صندوق الهدية")
-          : t("Ask about a gift", "استفسر عن هدية")}
+        {service
+          ? giftServices[service].title[locale]
+          : design
+            ? t(
+                "Ask about this gift-box design",
+                "استفسر عن تصميم صندوق الهدية",
+              )
+            : t("Ask about a gift", "استفسر عن هدية")}
       </h2>
       {design && <p className={styles.topic}>{design.title}</p>}
       {status === "received" ? (
@@ -119,15 +145,17 @@ export function GiftEnquiryForm({
       ) : (
         <>
           <p>
-            {design
-              ? t(
-                  "Which details would help you decide? The design name is included with your enquiry.",
-                  "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
-                )
-              : t(
-                  "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
-                  "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
-                )}
+            {service
+              ? giftServices[service].description[locale]
+              : design
+                ? t(
+                    "Which details would help you decide? The design name is included with your enquiry.",
+                    "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
+                  )
+                : t(
+                    "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
+                    "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
+                  )}
           </p>
           <form
             method="post"
@@ -140,7 +168,9 @@ export function GiftEnquiryForm({
             {topic ? (
               <>
                 <input type="hidden" name={topicField} value={topic.slug} />
-                {!design && <p className={styles.topic}>{topic.title}</p>}
+                {!design && !service && (
+                  <p className={styles.topic}>{topic.title}</p>
+                )}
               </>
             ) : (
               <label>
@@ -169,13 +199,49 @@ export function GiftEnquiryForm({
                 required
               />
             </label>
+            {corporate && (
+              <fieldset className={styles.brief}>
+                <legend>
+                  {t("Gift brief (optional)", "تفاصيل الهدية (اختياري)")}
+                </legend>
+                <label>
+                  {briefLabels.quantity[locale]}
+                  <input
+                    type="number"
+                    name="quantity"
+                    min="1"
+                    max="9999999"
+                    step="1"
+                  />
+                </label>
+                <label>
+                  {briefLabels.unitBudget[locale]}
+                  <input
+                    type="number"
+                    name="unitBudget"
+                    min="0.01"
+                    max="9999999.99"
+                    step="0.01"
+                  />
+                </label>
+                <label>
+                  {briefLabels.city[locale]}
+                  <input name="city" maxLength={90} dir="auto" />
+                </label>
+                <label>
+                  {briefLabels.requestedDate[locale]}
+                  <input name="requestedDate" type="date" />
+                </label>
+              </fieldset>
+            )}
             <label>
               {t("Your question (optional)", "سؤالك (اختياري)")}
               <textarea
                 name="message"
                 dir="auto"
                 rows={3}
-                maxLength={1000}
+                defaultValue={initialMessage}
+                maxLength={corporate ? 700 : 1000}
                 aria-describedby={
                   design ? "design-example-question" : undefined
                 }

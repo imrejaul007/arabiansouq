@@ -1,6 +1,7 @@
 import type { CategoryId, Localized } from "./catalog";
 import type { GiftProductType } from "./gifting";
 import type { GiftGuideGroup } from "./content/gift-guide-types";
+import { calendarGiftGuides } from "./content/gift-calendar";
 import { familyGiftGuides } from "./content/gift-family";
 import { socialGiftGuides } from "./content/gift-social";
 import { preferenceGiftGuides } from "./content/gift-preferences";
@@ -30,6 +31,7 @@ export const giftGuides = [
   ...preferenceGiftGuides,
   ...additionalGiftGuides,
   ...occasionAndRecipientGuides,
+  ...calendarGiftGuides,
 ];
 export const giftGuidePath = (slug: string) => `/gifts/${slug}`;
 export const getGiftGuide = (slug: string) =>

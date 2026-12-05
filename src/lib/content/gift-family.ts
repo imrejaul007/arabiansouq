@@ -101,6 +101,7 @@ export const familyGiftGuides: GiftGuide[] = [
       "for-her",
       "graduation",
       "without-knowing-their-size",
+      "emirati-womens-day",
     ],
   },
   {
@@ -383,7 +384,13 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-parents", "for-a-visitor-to-the-uae", "for-hosts", "eid"],
+    related: [
+      "for-parents",
+      "for-a-visitor-to-the-uae",
+      "for-hosts",
+      "eid",
+      "christmas",
+    ],
   },
   {
     slug: "for-mother",
@@ -473,7 +480,7 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-parents", "for-grandparents", "thank-you"],
+    related: ["for-parents", "for-grandparents", "thank-you", "mothers-day"],
   },
   {
     slug: "for-father",
@@ -566,7 +573,7 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-parents", "for-brother", "birthday"],
+    related: ["for-parents", "for-brother", "birthday", "fathers-day"],
   },
   {
     slug: "for-parents",

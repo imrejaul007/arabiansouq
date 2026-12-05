@@ -1,20 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { categories, isLocale, localize } from "@/lib/catalog";
 import { getStoreProduct } from "@/lib/store-catalog";
 import { getGuideStructuredData } from "@/lib/editorial";
-import { getPublishedGuide, getPublishedGuides } from "@/lib/editorial-store";
+import { getPublishedGuides } from "@/lib/editorial-store";
 import { getSiteUrl, pageMetadata, safeJsonLd, text } from "@/lib/site";
+import { resolveJournalArticle } from "@/lib/journal-route";
 import { GuideContent } from "@/components/guide-content";
 import { ProductCard } from "@/components/product-card";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+async function loadArticle(locale: string, slug: string) {
+  const route = await resolveJournalArticle(slug);
+  if (!route) notFound();
+  if (route.type === "redirect") redirect(`/${locale}${route.destination}`);
+  return route.guide;
+}
+
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const guide = await getPublishedGuide(slug);
-  if (!guide) return { robots: { index: false, follow: false } };
+  const guide = await loadArticle(locale, slug);
   return pageMetadata(
     locale,
     localize(guide.seoTitle ?? guide.title, locale),
@@ -30,8 +37,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function JournalArticlePage({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const guide = await getPublishedGuide(slug);
-  if (!guide) notFound();
+  const guide = await loadArticle(locale, slug);
   const category = categories.find((item) => item.id === guide.category)!;
   const [allGuides, productResults] = await Promise.all([
     getPublishedGuides(),

@@ -190,7 +190,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["retirement", "thank-you", "for-friend"],
+    related: ["retirement", "thank-you", "for-friend", "secret-santa"],
   },
   {
     slug: "for-teacher",
@@ -382,7 +382,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["last-minute", "housewarming", "for-family"],
+    related: ["last-minute", "housewarming", "for-family", "diwali"],
   },
   {
     slug: "for-couples",
@@ -475,7 +475,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["anniversary", "for-newlyweds"],
+    related: ["anniversary", "for-newlyweds", "valentines-day"],
   },
   {
     slug: "for-newlyweds",
@@ -667,7 +667,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["housewarming", "thank-you"],
+    related: ["housewarming", "thank-you", "uae-national-day"],
   },
   {
     slug: "for-oud-lovers",

@@ -1,3 +1,4 @@
+import { corporatePageWithEnquiries } from "../src/lib/content-store";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
@@ -327,4 +328,33 @@ test("indexing requires an active real bilingual product and priced variant from
   } finally {
     await database.close();
   }
+});
+
+test("only the retired corporate enquiry notice is replaced in published copy", async () => {
+  const release = JSON.parse(
+    await readFile(
+      new URL(
+        "../data/public-information-pages-2026-12-02.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const source = release.published.find(
+    (entry: { slug: string }) => entry.slug === "corporate-gifting",
+  ).body;
+  const copy = corporatePageWithEnquiries(source);
+  assert.match(copy.en, /Use the enquiry form/);
+  assert.match(copy.ar, /نموذج الاستفسار/);
+  assert.ok(!copy.en.includes("should appear only after"));
+  for (const locale of ["en", "ar"] as const)
+    assert.deepEqual(
+      copy[locale].split("\n\n").slice(0, -1),
+      source[locale].split("\n\n").slice(0, -1),
+    );
+  const edited = {
+    en: "A merchant's updated corporate brief.",
+    ar: "تفاصيل اعتمدها التاجر.",
+  };
+  assert.deepEqual(corporatePageWithEnquiries(edited), edited);
 });

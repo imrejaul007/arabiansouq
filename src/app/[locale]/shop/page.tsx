@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
+import { RamadanQuestionResults } from "@/components/ramadan-question-results";
+import {
+  browseOptions,
+  browseCanonicalPath,
+  type BrowseParams,
+} from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getBrowsePage } from "@/lib/catalogue-page";
 import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
-import { text } from "@/lib/site";
+import { isDatabaseConfigured } from "@/lib/db";
+import { text, launchReady } from "@/lib/site";
 import { searchGiftGuides, giftSearchDestination } from "@/lib/gift-search";
 import { giftGuidePath } from "@/lib/gift-guides";
 import styles from "./search.module.css";
@@ -19,7 +25,20 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const page = await getBrowsePage(locale, await searchParams);
+  const search = await searchParams;
+  if (search.scope === "ramadan-guidebook")
+    return {
+      title: text(
+        locale,
+        "Search the Ramadan gift guidebook",
+        "البحث في دليل هدايا رمضان",
+      ),
+      alternates: null,
+      openGraph: null,
+      twitter: null,
+      robots: { index: false, follow: launchReady() },
+    };
+  const page = await getBrowsePage(locale, search);
   return catalogueMetadata(
     locale,
     text(
@@ -45,10 +64,18 @@ export default async function Shop({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { options, result, resetCursor } = await getBrowsePage(
-    locale,
-    await searchParams,
-  );
+  const search = await searchParams;
+  if (search.scope === "ramadan-guidebook")
+    return (
+      <div className="container page-section">
+        <RamadanQuestionResults
+          locale={locale}
+          query={browseOptions(search).q}
+          scoped
+        />
+      </div>
+    );
+  const { options, result, resetCursor } = await getBrowsePage(locale, search);
   if (resetCursor) redirect(browseCanonicalPath(`/${locale}/shop`, options));
   const { q } = options;
   const showGuides =
@@ -122,8 +149,22 @@ export default async function Shop({
           <Link className="text-link" href={`/${locale}/gifts`}>
             {t("Browse all gift ideas", "تصفّح كل أفكار الهدايا")}
           </Link>
+          {!guides.length &&
+            destination === "/gifts" &&
+            isDatabaseConfigured() && (
+              <Link
+                className="text-link"
+                href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
+              >
+                {t(
+                  "Ask for help choosing this gift",
+                  "اطلب المساعدة في اختيار هذه الهدية",
+                )}
+              </Link>
+            )}
         </section>
       )}
+      {showGuides && <RamadanQuestionResults locale={locale} query={q} />}
       {hasGiftGuidance && (
         <h2 className={styles.productsTitle}>
           {t("Product results", "نتائج المنتجات")}

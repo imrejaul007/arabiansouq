@@ -1,5 +1,6 @@
 import type { GiftGuide } from "./content/gift-guide-types";
 import { giftGuides } from "./gift-guides";
+import { calendarGiftGuides } from "./content/gift-calendar";
 
 type GiftDestination = "/gifts" | "/ramadan-gifts" | "/corporate-gifting";
 
@@ -13,9 +14,8 @@ const aliases: Record<string, string> = {
   "for-family":
     "family|families|whole household|اهل البيت|اهل بيتي|اهلي|اهلنا|عائله|عائلتي|العيله|الاسره|اسرتي",
   "for-mother":
-    "mother|mom|mum|mama|mommy|mummy|mothers day|mother day|ام|امي|امنا|ماما|والدتي|الوالده|عيد الام",
-  "for-father":
-    "father|dad|papa|daddy|fathers day|father day|اب|والدي|الوالد|ابوي|لابي|بابا|يبه|عيد الاب",
+    "mother|mom|mum|mama|mommy|mummy|ام|امي|امنا|ماما|والدتي|الوالده",
+  "for-father": "father|dad|papa|daddy|اب|والدي|الوالد|ابوي|لابي|بابا|يبه",
   "for-parents":
     "parents|both parents|mum and dad|mom and dad|dad and mum|dad and mom|mother and father|father and mother|والدين|الوالدان|والديني|والدي الاثنين|امي وابوي|امي وابي|ابوي وامي|الام والاب",
   "for-grandparents":
@@ -49,6 +49,20 @@ const aliases: Record<string, string> = {
     "perfume lover|perfume lovers|fragrance lover|fragrance lovers|perfume enthusiast|fragrance enthusiast|perfume collector|fragrance collector|loves perfume|likes perfume|enjoys perfume|loves perfumes|likes perfumes|loves fragrance|likes fragrance|enjoys fragrance|collects perfumes|likes wearing perfume|perfume discovery set as a gift|محب العطور|محبي العطور|محبو العطور|محبه للعطور|عاشق العطور|عشاق العطور|يحب العطر|تحب العطر|يحب العطور|تحب العطور|يجمع العطور|تجمع العطور",
   "for-jewellery-lovers":
     "jewellery lover|jewellery lovers|jewelry lover|jewelry lovers|jewellery enthusiast|jewelry enthusiast|loves jewellery|likes jewellery|loves jewelry|likes jewelry|wears jewellery|wears jewelry|earrings or a necklace as a gift|jewellery gift without a ring size|jewelry gift without a ring size|محب المجوهرات|محبي المجوهرات|محبو المجوهرات|محبه للمجوهرات|عشاق المجوهرات|يحب المجوهرات|تحب المجوهرات|يحب الحلي|تحب الحلي|تحب الذهب|يحب الذهب|حلق او سلسال هديه",
+  "mothers-day": "mothers day|mother day|عيد الام|يوم الام|عيد الامهات",
+  "fathers-day":
+    "fathers day|father day|عيد الاب|يوم الاب|عيد الاباء|يوم الاباء",
+  "valentines-day":
+    "valentine|valentines|valentines day|valentine day|عيد الحب|يوم الحب|الفالنتاين|فلنتاين|فالنتين|فالنتاين",
+  "emirati-womens-day":
+    "emirati womens day|emirati women day|emirati womans day|emirati woman day|uae womens day|uae women day|يوم المراه الاماراتيه|عيد المراه الاماراتيه",
+  "uae-national-day":
+    "uae national day|emirates national day|emirati national day|national day in the uae|eid al etihad|eid al ittihad|eid al itihad|eid el etihad|عيد الاتحاد|يوم الاتحاد|عيد اتحاد الامارات|اليوم الوطني الاماراتي|العيد الوطني الاماراتي|اليوم الوطني لدوله الامارات",
+  diwali: "diwali|deepavali|dipavali|ديوالي|ديبافالي|ديبافيلي|عيد الديوالي",
+  christmas:
+    "christmas|xmas|christmas eve|x mas|كريسماس|كرسمس|كريسمس|عيد الميلاد المجيد|ميلاد المسيح",
+  "secret-santa":
+    "secret santa|office gift exchange|office gift swap|work gift exchange|workplace gift exchange|سيكرت سانتا|سيكريت سانتا|سانتا السري|سانتا سري|تبادل الهدايا في العمل|تبادل الهدايا في المكتب|تبادل الهدايا في الدوام|تبادل هدايا الموظفين|قرعه الهدايا في المكتب",
   birthday:
     "birthday|birthdays|bday|عيد ميلاد|عيد ميلادي|عيد ميلادها|عيد ميلاده|عيد ميلادهم|يوم ميلاد",
   graduation:
@@ -200,6 +214,11 @@ const shoppingQuestion =
 const foreignMoney =
   /(?:^| )(?:usd|dollars?|eur|euros?|gbp|pounds?|sar|qar|omr|kwd|bhd|inr|rupees?|riyals?|دولار|ريال|دينار|يورو)(?: |$)/u;
 const groupPriority = { family: 36, people: 32, preferences: 30, occasion: 27 };
+const calendarOccasions = new Set(
+  calendarGiftGuides.map((guide) => guide.slug),
+);
+const dateQuestion =
+  /(?:^| )(?:when is|what (?:date|day) is|متي|ما تاريخ|اي يوم)(?: |$)/u;
 const weakGender = new Set(["for-her", "for-him"]);
 
 const perfumeGuide = "for-perfume-lovers";
@@ -305,8 +324,21 @@ function rank(query: string) {
       recipientPrefix &&
       !weakGender.has(hit.slug) &&
       ["family", "people"].includes(guide.group);
-    if (!explicit && !allIntent && !specificallyAddressed) continue;
-    const base = weakGender.has(hit.slug) ? 1 : groupPriority[guide.group];
+    const calendarOccasion = calendarOccasions.has(hit.slug);
+    if (
+      !explicit &&
+      !allIntent &&
+      !specificallyAddressed &&
+      !(calendarOccasion && dateQuestion.test(query))
+    )
+      continue;
+    // A named event such as an office Secret Santa has different constraints
+    // from an ordinary gift for the same colleague.
+    const base = calendarOccasion
+      ? 52
+      : weakGender.has(hit.slug)
+        ? 1
+        : groupPriority[guide.group];
     const score =
       base +
       Math.min(4, hit.end - hit.start) +
@@ -377,3 +409,5 @@ export function giftSearchDestination(
     /(?:^| )(?:gift (?:cards?|wrap|wrapping|boxes|box|sets?|vouchers?|bags?|receipts?)|(?:بطاقات?|بطاقه|قسيمه|قسائم|تغليف|ورق|اكياس|علب|طقم|صندوق|بوكس) (?:ال)?(?:هدايا|هديه))(?: |$)/u;
   return cue && !productOrService.test(normalized) ? "/gifts" : undefined;
 }
+
+export { normalize as normalizeGiftText, readings as giftWordReadings };

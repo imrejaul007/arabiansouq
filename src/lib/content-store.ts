@@ -185,12 +185,37 @@ const readPublishedPages = cache(
   },
 );
 
+// A first-release corporate page in the CMS described enquiries as a future
+// feature. Replace just that original paragraph; other merchant copy is kept.
+const originalCorporateNotice = {
+  en: "The corporate collection is in preparation. A formal enquiry route and actual quote process should appear only after monitored contact channels and order fulfilment are available. Please do not treat suggested concepts or prices on this site as a binding quotation.",
+  ar: "ما زالت مجموعة هدايا الشركات قيد الإعداد. سنعرض قناة استفسار وآلية عرض أسعار فعليتين بعد توفير وسيلة تواصل تتم متابعتها وخدمة تنفيذ الطلبات. لا تُعتبر الأفكار أو الأسعار المقترحة على الموقع عرضاً تجارياً ملزماً.",
+};
+const currentCorporateNotice = {
+  en: "Use the enquiry form to send your gift brief to Arabian Souq. The team can review the quantity, budget and requested date and reply by email. An order requires a separate agreement on the items, price and delivery.",
+  ar: "أرسل تفاصيل الهدايا إلى السوق العربي عبر نموذج الاستفسار. يمكن للفريق مراجعة العدد والميزانية والموعد المطلوب والردّ عليك بالبريد الإلكتروني. ويحتاج تأكيد الطلب إلى اتفاق منفصل على القطع والسعر والتوصيل.",
+};
+export function corporatePageWithEnquiries(body: Localized): Localized {
+  const update = (locale: keyof Localized) =>
+    body[locale]
+      .split(/(\n\s*\n)/)
+      .map((part) =>
+        part === originalCorporateNotice[locale]
+          ? currentCorporateNotice[locale]
+          : part,
+      )
+      .join("");
+  return { en: update("en"), ar: update("ar") };
+}
 export async function getPublishedInfoPage(
   slug: InfoSlug,
   options: { strict?: boolean } = {},
 ): Promise<StoredPage | null> {
   const page = (await readPublishedPages(options.strict === true))[slug];
-  return page?.published ? page : null;
+  if (!page?.published) return null;
+  return slug === "corporate-gifting"
+    ? { ...page, body: corporatePageWithEnquiries(page.body) }
+    : page;
 }
 export async function getPublishedInfoSlugs(
   options: { strict?: boolean } = {},

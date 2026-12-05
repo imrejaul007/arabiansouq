@@ -233,6 +233,24 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
           ))}
         </div>
       </section>
+      {guide.sources?.length ? (
+        <section className={styles.block} aria-labelledby="occasion-sources">
+          <h2 id="occasion-sources">
+            {t("About this occasion", "عن هذه المناسبة")}
+          </h2>
+          <div className={styles.links}>
+            {guide.sources.map((source) => (
+              <a
+                href={source.url[locale] ?? source.url.en}
+                hrefLang={locale === "ar" && source.url.ar ? "ar" : "en"}
+                key={source.url.en}
+              >
+                {source.label[locale]}
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <nav className={styles.block} aria-labelledby="related-gift-guides">
         <h2 id="related-gift-guides">
           {t("More gift ideas", "المزيد من أفكار الهدايا")}

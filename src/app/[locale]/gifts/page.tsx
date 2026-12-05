@@ -77,6 +77,16 @@ export default async function Gifts({
           </Link>
           <Link
             className="text-link"
+            href={`/${locale}/ramadan-gifts/guidebook`}
+          >
+            {text(
+              locale,
+              "Ramadan gift questions and answers",
+              "أسئلة وأجوبة عن هدايا رمضان",
+            )}
+          </Link>
+          <Link
+            className="text-link"
             href={`/${locale}/ramadan-gifts#gift-concepts`}
           >
             {text(
@@ -197,7 +207,7 @@ export default async function Gifts({
             {isDatabaseConfigured() && (
               <Link
                 className="text-link"
-                href={`/${locale}/contact#gift-enquiry`}
+                href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
               >
                 {text(locale, "Ask about a gift", "استفسر عن هدية")}
               </Link>

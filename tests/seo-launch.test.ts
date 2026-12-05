@@ -105,6 +105,15 @@ test("language links restart pagination while preserving the relevant user selec
   assert.equal(query.has("after"), false);
   assert.equal(query.has("token"), false);
   assert.equal(
+    languageSearch("?scope=ramadan-guidebook&q=card"),
+    "?scope=ramadan-guidebook&q=card",
+  );
+  assert.equal(languageSearch("?scope=internal&q=card"), "?q=card");
+  assert.equal(
+    languageSearch("?topic=gift-advice&email=private", "contact"),
+    "?topic=gift-advice",
+  );
+  assert.equal(
     languageSearch("?variant=large&after=old", "product"),
     "?variant=large",
   );

@@ -1,3 +1,5 @@
+import { parseGiftPreferences } from "@/lib/gifting";
+import { finderEnquiryMessage } from "@/lib/gift-services";
 import { GiftEnquiry } from "@/components/gift-enquiry";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +8,10 @@ import { getInfoPage, infoSlugs } from "@/lib/policies";
 import { pageMetadata, text } from "@/lib/site";
 import { getPublishedInfoPage } from "@/lib/content-store";
 
-type Props = { params: Promise<{ locale: string; info: string }> };
+type Props = {
+  params: Promise<{ locale: string; info: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +33,7 @@ export function generateStaticParams() {
   );
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, info } = await params;
   const page = getInfoPage(info);
   if (!isLocale(locale) || !page) return {};
@@ -41,16 +46,20 @@ export async function generateMetadata({ params }: Props) {
       : localize(page.intro, locale),
     `/${page.slug}`,
   );
-  return published
+  const contextual =
+    (info === "corporate-gifting" || info === "contact") &&
+    Object.keys(await searchParams).length > 0;
+  return published && !contextual
     ? metadata
     : { ...metadata, robots: { index: false, follow: true } };
 }
 
-export default async function InformationPage({ params }: Props) {
+export default async function InformationPage({ params, searchParams }: Props) {
   const { locale, info } = await params;
   const page = getInfoPage(info);
   if (!isLocale(locale) || !page) notFound();
   const published = await getPublishedInfoPage(page.slug, { strict: true });
+  const search = await searchParams;
   const email =
     info === "contact" || info === "corporate-gifting"
       ? verifiedSupportEmail()
@@ -77,15 +86,47 @@ export default async function InformationPage({ params }: Props) {
             ))}
         </section>
       )}
-      {info === "contact" && <GiftEnquiry locale={locale} />}
+      {info === "corporate-gifting" && (
+        <GiftEnquiry
+          locale={locale}
+          service="corporate-gifting"
+          initialMessage={finderEnquiryMessage(
+            locale,
+            parseGiftPreferences(search),
+          )}
+          received={search.enquiry === "received"}
+        />
+      )}
+      {info === "contact" &&
+        (search.topic === "gift-advice" ? (
+          <GiftEnquiry
+            locale={locale}
+            service="gift-advice"
+            received={search.enquiry === "received"}
+          />
+        ) : (
+          <>
+            <Link
+              className="text-link"
+              href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
+            >
+              {text(
+                locale,
+                "Something else? Ask for gift advice",
+                "تبحث عن هدية أخرى؟ اطلب مساعدة في الاختيار",
+              )}
+            </Link>
+            <GiftEnquiry locale={locale} />
+          </>
+        ))}
       {info === "privacy" && (
         <section id="gift-enquiry-privacy">
           <h2>{text(locale, "Gift enquiries", "استفسارات الهدايا")}</h2>
           <p>
             {text(
               locale,
-              "When you submit a gift enquiry, Arabian Souq stores your reply email, the gift guide or box design you selected, your language, any message you enter and the submission date. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
-              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ ودليل الهدايا أو تصميم الصندوق الذي اخترته ولغتك والرسالة التي تكتبها وتاريخ الإرسال. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
+              "When you submit a gift enquiry, Arabian Souq stores your reply email, the guide, design or gift service you selected, your language, your message and the submission date. A corporate enquiry also includes any quantity, budget, city or requested date you supply. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
+              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ والدليل أو التصميم أو خدمة الهدايا التي اخترتها ولغتك ورسالتك وتاريخ الإرسال. ويشمل استفسار الشركات كذلك ما تذكره من عدد الهدايا والميزانية والمدينة والموعد المطلوب. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
             )}
           </p>
         </section>

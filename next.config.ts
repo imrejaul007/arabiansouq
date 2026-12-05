@@ -19,6 +19,21 @@ const config: NextConfig = {
         destination: "/ar/gifts/:intent",
         permanent: true,
       },
+      {
+        source: "/ramadan-gifts/:path*",
+        destination: "/ar/ramadan-gifts/:path*",
+        permanent: true,
+      },
+      {
+        source: "/gift-builder",
+        destination: "/ar/gift-builder",
+        permanent: true,
+      },
+      {
+        source: "/corporate-gifting",
+        destination: "/ar/corporate-gifting",
+        permanent: true,
+      },
       { source: "/admin", destination: "/en/admin", permanent: false },
     ];
   },

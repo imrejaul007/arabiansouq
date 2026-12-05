@@ -94,7 +94,9 @@ export function SiteShell({
               ? "order"
               : path.endsWith("/ramadan-gifts")
                 ? "gift"
-                : "browse",
+                : path.endsWith("/contact")
+                  ? "contact"
+                  : "browse",
         ),
         window.location.hash,
         alternate?.href,

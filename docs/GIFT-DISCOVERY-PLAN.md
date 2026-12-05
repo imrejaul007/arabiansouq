@@ -2,6 +2,26 @@
 
 **Market:** UAE, with Abu Dhabi as the first local market. **Languages:** English and Arabic. **Research reviewed:** 5 December 2026.
 
+## Current gift directory and Ramadan guidebook · 5 December 2026
+
+The directory covers 63 evergreen gift decisions per language. Eight occasion guides extend the previous 55. The Ramadan guidebook answers all 105 questions from the seasonal manuscript plan in 15 chapters per language. Every question has a stable section link that opens its answer. The 105 manuscript subjects and the separate product-research programme are different editorial collections.
+
+| When a shopper asks                                                                        | Where the answer belongs                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| “What can my siblings and I give the whole family?”                                        | Start with the family guide for one shared household gift, the sibling guide for several people, or the pooled-gift guide when several buyers contribute. Use occasion and budget links when they change the choice. |
+| “What should I take to a Diwali visit?” or “What can I give my teammate for Secret Santa?” | Each occasion has its own comparisons, shopping situations and answers. The other six additions cover Mother’s Day, Father’s Day, Valentine’s Day, Emirati Women’s Day, UAE National Day and Christmas.              |
+| “How can a Ramadan gift reach someone staying at a hotel?”                                 | Open the hotel question in the Abu Dhabi chapter. The English and Arabic guidebook indexes both offer text search and ordinary chapter links.                                                                        |
+| “Can we arrange gifts for 24 employees in Abu Dhabi?”                                      | The corporate page collects quantity, budget per gift in AED, destination and requested date. The private enquiry allows the merchant to confirm feasibility and terms.                                              |
+| “My recipient is missing” or “Can you source this illustrated box?”                        | General gift advice accepts a free-text request. The box page attaches its own design reference. The Ramadan finder carries the shopper’s selected criteria into an editable message.                                |
+
+Use the guide directory, Ramadan hub and journal to reach the chapters. When a historical journal slug has no published article, it leads to its original topic in the guidebook. The five seasonal recipient paths similarly prefer published collections and fall back to the filtered finder or corporate enquiry. Canonical guide and chapter URLs belong in the sitemap. Search result URLs and topic fragments represent ways into those pages.
+
+**Editorial references.** UAE occasion guides carry links to their regional sources. Experience Abu Dhabi documents local gifting traditions. The official search documentation informs discoverability and how to interpret performance. [UAE Mother’s Day reporting](https://www.wam.ae/en/article/bzary0z-mothers-day-minister-family-highlights-mothers) · [Visit Dubai festivals](https://www.visitdubai.com/en/articles/cultural-and-traditional-festivals-in-dubai) · [Experience Abu Dhabi Ramadan and Eid guide](https://visitabudhabi.ae/en/plan-your-trip/article-hub/ramadan-eid-shopping-guide) · [Google generative AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [OpenAI search crawler guidance](https://developers.openai.com/api/docs/bots)
+
+**Merchant handoff.** The stock worksheet covers 20 illustrated boxes, 23 distinct catalogue component references and 54 planned component lines. Record the physical SKU, verified sellable quantity and approved AED price for each box variant. Record a shared component’s stock once, then verify the quantity needed by each box. Use those figures, exact contents and approved images in the existing product review before displaying a purchasable offer.
+
+**First performance review.** Use a verified Search Console property for the production hostname. Review index coverage by English and Arabic canonical URL, then impressions, queries and clicks across comparable 28-day windows. Track gift enquiries and completed orders separately. For ChatGPT, keep a dated sample of the same shopper questions and the URLs cited. Log a missing or inaccurate answer by topic, correct the corresponding guide, then repeat the same query sample.
+
 ## What shoppers can open
 
 The gift directory lives at `/en/gifts` and `/ar/gifts`. Each entry below has a complete shopping guide in both languages. A sister's graduation, for example, has paths from both the sister guide and the graduation guide. The navigation uses ordinary links, so it also works with JavaScript turned off.

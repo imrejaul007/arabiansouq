@@ -66,8 +66,8 @@ export default async function GiftEnquiriesPage({
                 </th>
                 <th scope="col">
                   {t(
-                    "Gift guide or box design",
-                    "دليل الهدايا أو تصميم الصندوق",
+                    "Gift guide, design or service",
+                    "الدليل أو التصميم أو خدمة الهدايا",
                   )}
                 </th>
                 <th scope="col">{t("Reply address", "بريد الرد")}</th>

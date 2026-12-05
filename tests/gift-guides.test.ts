@@ -180,3 +180,34 @@ test("before sales are ready, real public product details remain references only
   assert.deepEqual(result.available, []);
   assert.deepEqual(result.references, [fixture]);
 });
+
+test("each calendar occasion has sources, an inbound guide and stable editorial routes", () => {
+  const calendar = [
+    "mothers-day",
+    "fathers-day",
+    "valentines-day",
+    "emirati-womens-day",
+    "uae-national-day",
+    "diwali",
+    "christmas",
+    "secret-santa",
+  ];
+  for (const slug of calendar) {
+    const guide = getGiftGuide(slug)!;
+    assert.equal(guide.group, "occasion");
+    assert.ok(giftEditorialPaths.includes("/gifts/" + slug));
+    assert.ok(
+      giftGuides.some(
+        (g) => !calendar.includes(g.slug) && g.related.includes(slug),
+      ),
+      slug,
+    );
+    assert.ok(guide.sources?.length);
+    for (const source of guide.sources) {
+      assert.equal(new URL(source.url.en).protocol, "https:");
+      if (source.url.ar)
+        assert.equal(new URL(source.url.ar).protocol, "https:");
+      assert.match(source.label.ar, /\p{Script=Arabic}/u);
+    }
+  }
+});

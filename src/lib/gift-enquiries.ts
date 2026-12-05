@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { query, transaction, type DatabaseClient } from "./db";
+import { briefLabels, isGiftService } from "./gift-services";
 import { getGiftEnquiryTopic } from "./gift-enquiry-topics";
 import { getGiftBoxReading } from "./content/gift-box-reading";
 import { createStoreCatalog } from "./store-catalog";
@@ -13,6 +14,23 @@ const enquiry = z
     locale: z.enum(["ar", "en"]),
     guide: z.string().max(120).optional(),
     design: z.string().max(120).optional(),
+    service: z.string().refine(isGiftService).optional(),
+    quantity: z
+      .string()
+      .regex(/^(?:[1-9][0-9]{0,6})?$/)
+      .optional(),
+    unitBudget: z
+      .string()
+      .regex(/^(?:[0-9]{1,7}(?:\.[0-9]{1,2})?)?$/)
+      .refine((v) => !v || Number(v) > 0)
+      .optional(),
+    city: z
+      .string()
+      .trim()
+      .max(90)
+      .regex(/^[^\p{C}\p{Zl}\p{Zp}]*$/u)
+      .optional(),
+    requestedDate: z.union([z.literal(""), z.iso.date()]).optional(),
     email: z.email().max(254),
     message: z
       .string()
@@ -26,7 +44,25 @@ const enquiry = z
           ),
       ),
   })
-  .refine((input) => Boolean(getGiftEnquiryTopic(input)));
+  .refine((input) => Boolean(getGiftEnquiryTopic(input)))
+  .refine(
+    (input) =>
+      input.service === "corporate-gifting" ||
+      (input.quantity === undefined &&
+        input.unitBudget === undefined &&
+        input.city === undefined &&
+        input.requestedDate === undefined),
+  )
+  .transform(({ quantity, unitBudget, city, requestedDate, ...input }) => {
+    if (input.service !== "corporate-gifting") return input;
+    const brief = { quantity, unitBudget, city, requestedDate };
+    const lines = (Object.keys(briefLabels) as (keyof typeof briefLabels)[])
+      .filter((key) => brief[key])
+      .map((key) => `${briefLabels[key][input.locale]} — ${brief[key]}`);
+    if (input.message) lines.push(input.message);
+    return { ...input, message: lines.join("\n") };
+  })
+  .refine((input) => Array.from(input.message).length <= 1000);
 
 export type GiftEnquiry = z.output<typeof enquiry>;
 export function parseGiftEnquiry(input: unknown) {
@@ -91,7 +127,7 @@ export async function saveGiftEnquiry(
 }
 
 export type InboxCursor = { direction: "older" | "newer"; id: string };
-type InboxRow = Omit<GiftEnquiry, "guide" | "design"> & {
+type InboxRow = Omit<GiftEnquiry, "guide" | "design" | "service"> & {
   createdAt: Date;
   topicKey: string;
 };

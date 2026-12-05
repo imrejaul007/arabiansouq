@@ -90,8 +90,8 @@ export const infoPages: InfoPage[] = [
     title: { en: "A conversation starts here.", ar: "من هنا يبدأ الحديث." },
     eyebrow: { en: "Contact us", ar: "تواصل معنا" },
     intro: {
-      en: "Have a gift in mind? Choose a guide and ask us about a piece, a combination or its availability.",
-      ar: "هل تفكّر في هدية معيّنة؟ اختر دليلاً واستفسر عن قطعة أو تنسيق أو مدى توفّره.",
+      en: "Have a gift in mind? Choose a guide or tell us who you are shopping for and what you would like to know.",
+      ar: "هل تفكّر في هدية معيّنة؟ اختر دليلاً أو أخبرنا لمن تختار الهدية وما الذي تودّ معرفته.",
     },
     sections: [
       {
@@ -577,8 +577,8 @@ export const infoPages: InfoPage[] = [
         },
         paragraphs: [
           {
-            en: "When our enquiry service opens, useful details will include the occasion, number of recipients, preferred product categories, budget per gift, destination and required arrival date. Any personalisation, branding or separate delivery addresses should be discussed explicitly.",
-            ar: "عند فتح خدمة الاستفسارات، تشمل التفاصيل المفيدة المناسبة وعدد المستفيدين وفئات المنتجات المفضّلة وميزانية كل هدية والوجهة وتاريخ الوصول المطلوب. وينبغي مناقشة أي تخصيص أو إضافة للهوية التجارية أو عناوين تسليم منفصلة بوضوح.",
+            en: "A useful brief includes the occasion, number of recipients, preferred product categories, budget per gift, destination and requested arrival date. Any personalisation, branding or separate delivery addresses should be discussed explicitly.",
+            ar: "تشمل التفاصيل المفيدة المناسبة وعدد المستفيدين وفئات المنتجات المفضّلة وميزانية كل هدية والوجهة وتاريخ الوصول المطلوب. وينبغي مناقشة أي تخصيص أو إضافة للهوية التجارية أو عناوين تسليم منفصلة بوضوح.",
           },
           {
             en: "Clothing and jewellery can involve individual sizing or preferences. A proposal should make those choices clear and list every included component, presentation item and applicable condition before it is approved.",
@@ -588,13 +588,13 @@ export const infoPages: InfoPage[] = [
       },
       {
         heading: {
-          en: "Currently a collection preview",
-          ar: "معاينة للمجموعة في الوقت الحالي",
+          en: "Agree the proposal before ordering",
+          ar: "راجع العرض قبل تأكيد الطلب",
         },
         paragraphs: [
           {
-            en: "Corporate ordering and quotation fulfilment are not connected in this preview. No minimum quantity, discount, production lead time or delivery date has been confirmed. A verified contact channel and approved commercial terms will be published before enquiries are accepted as orders.",
-            ar: "لم تُربط خدمة طلبات الشركات وتنفيذ عروض الأسعار في هذه المعاينة. ولم تُعتمد كمية دنيا أو خصم أو مدة تجهيز أو موعد توصيل. ستُنشر وسيلة تواصل معتمدة وشروط تجارية موافَق عليها قبل قبول الاستفسارات بوصفها طلبات.",
+            en: "Ask which items can be supplied in the required quantity. Review the price, any packaging or personalisation, the destination and the agreed delivery date before confirming a separate order.",
+            ar: "اسأل عن القطع التي يمكن توفيرها بالعدد المطلوب. راجع السعر والتغليف أو التخصيص والوجهة وموعد التوصيل المتفق عليه قبل تأكيد طلب منفصل.",
           },
         ],
       },

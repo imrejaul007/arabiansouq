@@ -117,10 +117,14 @@ export function isIndexableBrowse(
 /** Cursors are locale-bound; preserve only the context needed on the equivalent page. */
 export function languageSearch(
   search: string,
-  context: "browse" | "product" | "order" | "gift" = "browse",
+  context: "browse" | "product" | "order" | "gift" | "contact" = "browse",
 ): string {
   const source = new URLSearchParams(search);
   const result = new URLSearchParams();
+  if (context === "contact")
+    return source.get("topic") === "gift-advice" ? "?topic=gift-advice" : "";
+  if (context === "browse" && source.get("scope") === "ramadan-guidebook")
+    result.set("scope", "ramadan-guidebook");
   const allowed =
     context === "product"
       ? ["variant"]

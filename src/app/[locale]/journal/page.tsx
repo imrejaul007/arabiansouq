@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, isLocale, localize } from "@/lib/catalog";
+import { ramadanGuidebookBase } from "@/lib/content/ramadan-guidebook";
 import { getPublishedGuides } from "@/lib/editorial-store";
 import { launchReady, pageMetadata, text } from "@/lib/site";
 
@@ -53,6 +54,18 @@ export default async function JournalPage({ params }: Props) {
             "Practical guides to Ramadan gifts in Abu Dhabi: abayas, jalabiyas, jewellery, attar, oud and tasbih, with advice on fit, presentation and the words to include.",
             "أدلة عملية لاختيار هدايا رمضان في أبوظبي: العبايات والجلابيات والمجوهرات والعطور والعود والسبح، مع نصائح للمقاس والتغليف وكلمات الإهداء.",
           )}
+        </p>
+        <p>
+          <Link
+            className="text-link"
+            href={`/${locale}${ramadanGuidebookBase}`}
+          >
+            {text(
+              locale,
+              "Read the Ramadan gift questions",
+              "اقرأ الأسئلة عن هدايا رمضان",
+            )}
+          </Link>
         </p>
         <p>
           <Link href={`/${locale}/research`} className="text-link">

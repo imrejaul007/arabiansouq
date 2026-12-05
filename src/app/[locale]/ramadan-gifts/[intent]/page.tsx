@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isLocale, localize, type Locale } from "@/lib/catalog";
 import { getPublishedLanding } from "@/lib/editorial-store";
-import { landingGiftRecipient } from "@/lib/gifting";
+import { giftRecipients, landingGiftRecipient } from "@/lib/gifting";
 import { findRamadanGifts } from "@/lib/gifting-store";
 import { launchReady, pageMetadata, text } from "@/lib/site";
 import { isStoreIndexable } from "@/lib/site-indexing";
@@ -69,7 +69,12 @@ export default async function RamadanCollection({
   if (!isLocale(locale)) notFound();
   const after = typeof search.after === "string" ? search.after : undefined;
   const data = await readCollection(locale, intent, after);
-  if (!data) notFound();
+  if (!data) {
+    const recipient = giftRecipients.find((known) => known === intent);
+    if (!recipient) notFound();
+    if (recipient === "corporate") redirect(`/${locale}/corporate-gifting`);
+    redirect(`/${locale}/ramadan-gifts?recipient=${recipient}#gift-finder`);
+  }
   const { page, result } = data;
   if (result.cursorReset) redirect(`/${locale}${page.path}`);
   const continued = !!after;

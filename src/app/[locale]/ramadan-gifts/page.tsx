@@ -21,6 +21,8 @@ import { getRamadanConceptPreviews } from "@/lib/store-catalog";
 import { RamadanConceptGallery } from "@/components/ramadan-concept-gallery";
 import { launchReady, pageMetadata, text } from "@/lib/site";
 import { ProductCard } from "@/components/product-card";
+import { GiftEnquiry } from "@/components/gift-enquiry";
+import { finderEnquiryMessage } from "@/lib/gift-services";
 import { GuideContent } from "@/components/guide-content";
 import { EditorialRelated } from "@/components/editorial-related";
 
@@ -45,7 +47,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const index =
     launchReady() &&
     published.length > 0 &&
-    ["recipient", "type", "budget", "size", "after"].every(
+    ["recipient", "type", "budget", "size", "after", "enquiry"].every(
       (key) => !search[key],
     );
   return {
@@ -113,7 +115,13 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
       : t("Browse gift ideas by recipient", "تصفّح أفكار الهدايا حسب الشخص"),
   };
   if (preferences.recipient === "corporate") {
-    helpLink.path = "/corporate-gifting";
+    const briefQuery = new URLSearchParams({ recipient: "corporate" });
+    if (preferences.productType)
+      briefQuery.set("type", preferences.productType);
+    if (preferences.budget !== undefined)
+      briefQuery.set("budget", String(preferences.budget));
+    if (preferences.sizeKnown === false) briefQuery.set("size", "unknown");
+    helpLink.path = `/corporate-gifting?${briefQuery}#gift-enquiry`;
     helpLink.label = t(
       "Plan gifts for clients and teams",
       "خطّط لهدايا العملاء وفريق العمل",
@@ -215,6 +223,15 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
             <a className="text-link" href="#gift-finder">
               {t("Find a gift", "ابحث عن هدية")}
             </a>
+            <Link
+              className="text-link"
+              href={`/${locale}/ramadan-gifts/guidebook`}
+            >
+              {t(
+                "Read the Ramadan gift guidebook",
+                "اقرأ دليل اختيار هدايا رمضان",
+              )}
+            </Link>
             {!!concepts.length && (
               <a className="text-link" href="#gift-concepts">
                 {t("View gift-box designs", "شاهد تصاميم صناديق الهدايا")}
@@ -408,6 +425,12 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
             </div>
           </div>
         )}
+        <GiftEnquiry
+          locale={locale}
+          service="ramadan-gifts"
+          initialMessage={finderEnquiryMessage(locale, preferences)}
+          received={search.enquiry === "received"}
+        />
         {!!landingPages.length && (
           <nav
             className="gift-recipient-links"

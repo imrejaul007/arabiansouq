@@ -163,8 +163,8 @@ export function GiftBuilder({
         <p>
           {text(
             locale,
-            "Explore our gift ideas, or return later to choose from available pieces with their exact options and prices.",
-            "استكشف أفكار الهدايا، أو عُد لاحقاً للاختيار من القطع المتاحة بخياراتها وأسعارها المحددة.",
+            "Browse gift ideas by recipient and compare pieces that would work well together.",
+            "تصفّح أفكار الهدايا حسب الشخص وقارن بين القطع التي تناسبه ويمكن تنسيقها معاً.",
           )}
         </p>
         <Link className="button outline" href={`/${locale}/gifts`}>

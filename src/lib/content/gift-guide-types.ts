@@ -13,6 +13,7 @@ export type GiftGuide = {
   choices: { title: Localized; body: Localized; type: GiftProductType }[];
   questions: { q: Localized; a: Localized }[];
   related: string[];
+  sources?: { label: Localized; url: { en: string; ar?: string } }[];
   belowAed?: number;
   sizeUnknown?: boolean;
 };

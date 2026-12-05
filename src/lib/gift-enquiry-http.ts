@@ -131,12 +131,17 @@ export async function handleGiftEnquiry(
     if (outcome.status === "limited") return error(429, outcome.retryAfter);
     if (outcome.status === "conflict") return error(409);
     if (isForm) {
-      const path = `/${input.locale}${topic.path}?enquiry=received#gift-enquiry`;
+      const location = new URL(
+        `/${input.locale}${topic.path}`,
+        request.headers.get("origin")!,
+      );
+      location.searchParams.set("enquiry", "received");
+      location.hash = "gift-enquiry";
       return new Response(null, {
         status: 303,
         headers: {
           ...headers,
-          Location: new URL(path, request.headers.get("origin")!).href,
+          Location: location.href,
         },
       });
     }

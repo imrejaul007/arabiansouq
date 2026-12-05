@@ -15,6 +15,8 @@ import {
   readGiftEnquiryTopic,
 } from "../src/lib/gift-enquiry-topics";
 import { giftGuides } from "../src/lib/gift-guides";
+import { finderEnquiryMessage, giftServices } from "../src/lib/gift-services";
+import { parseGiftPreferences } from "../src/lib/gifting";
 import designs from "../data/ramadan-gifts-20-concepts.json";
 
 const origin = "https://arabiansouq.online";
@@ -80,9 +82,14 @@ test("enquiry validation accepts public guides, multiline messages and a bounded
   }
 });
 
-test("all public guide and design references fit the legacy column, are unique and round-trip in the owner inbox", () => {
+test("all public service, guide and design references fit the legacy column, are unique and round-trip in the owner inbox", () => {
   const keys = new Set<string>();
   for (const { data, path, sku } of [
+    ...Object.keys(giftServices).map((slug) => ({
+      data: { service: slug },
+      path: slug === "gift-advice" ? "/contact?topic=gift-advice" : "/" + slug,
+      sku: undefined,
+    })),
     ...giftGuides.map(({ slug }) => ({
       data: { guide: slug },
       path: "/gifts/" + slug,
@@ -106,6 +113,74 @@ test("all public guide and design references fit the legacy column, are unique a
     assert.deepEqual(readGiftEnquiryTopic(topic.key), topic);
   }
   assert.equal(readGiftEnquiryTopic("unknown-legacy-topic"), undefined);
+});
+
+test("service briefs retain only the visible choices and go back to the correct page in both languages", async () => {
+  const { guide, ...rest } = sample();
+  const prefs = parseGiftPreferences({
+    recipient: "hosts",
+    type: "oud",
+    budget: "250",
+    size: "unknown",
+  });
+  assert.equal(finderEnquiryMessage("en", {}), "");
+  const brief = {
+    quantity: "12",
+    unitBudget: "180.50",
+    city: "أبوظبي",
+    requestedDate: "2027-02-11",
+  };
+  for (const locale of ["en", "ar"] as const) {
+    const message = finderEnquiryMessage(locale, prefs);
+    assert.match(message, /250/);
+    assert.match(message, locale === "en" ? /iftar host/ : /مضيف الإفطار/);
+    assert.match(message, locale === "en" ? /Oud chips/ : /خشب العود/);
+    assert.match(message, locale === "en" ? /size/ : /المقاس/);
+    for (const service of Object.keys(giftServices)) {
+      const input = {
+        ...rest,
+        locale,
+        service,
+        message,
+        ...(service === "corporate-gifting" ? brief : {}),
+      };
+      const captured: typeof saveGiftEnquiry = async (data) => {
+        assert.equal(data.service, service);
+        assert.ok(data.message.endsWith(message));
+        if (service === "corporate-gifting") {
+          for (const value of Object.values(brief))
+            assert.ok(data.message.includes(value));
+          assert.ok(!("quantity" in data));
+        }
+        return { status: "received" };
+      };
+      assert.equal(
+        (await handleGiftEnquiry(post(input), captured)).status,
+        200,
+      );
+      const response = await handleGiftEnquiry(post(input, true), captured);
+      assert.equal(response.status, 303);
+      const path =
+        service === "gift-advice"
+          ? "/contact?topic=gift-advice&"
+          : "/" + service + "?";
+      assert.equal(
+        response.headers.get("location"),
+        origin + "/" + locale + path + "enquiry=received#gift-enquiry",
+      );
+    }
+  }
+  for (const extra of [
+    { service: "unknown" },
+    { guide, service: "gift-builder" },
+    { service: "ramadan-gifts", city: "Dubai" },
+    { service: "corporate-gifting", quantity: "0" },
+    { service: "corporate-gifting", requestedDate: "2027-02-30" },
+    { service: "corporate-gifting", unitBudget: "-1" },
+    { service: "corporate-gifting", city: "City\nforged line" },
+  ]) {
+    assert.equal(parseGiftEnquiry({ ...rest, ...extra }), null);
+  }
 });
 
 test("design form responses return to the exact localised design and never accept an ambiguous or unknown topic", async () => {
@@ -263,7 +338,25 @@ test("Postgres persists one enquiry across retries, enforces per-client limits, 
         .hits,
       1,
     );
-    for (let i = 0; i < 4; i++)
+    const { guide: _guide, ...plain } = sample();
+    const corporate = {
+      ...plain,
+      service: "corporate-gifting",
+      quantity: "21",
+      unitBudget: "150",
+      city: "Abu Dhabi",
+    };
+    assert.equal(
+      (await handleGiftEnquiry(post(corporate, true), save)).status,
+      303,
+    );
+    assert.equal((await handleGiftEnquiry(post(corporate), save)).status, 200);
+    assert.equal(
+      (await handleGiftEnquiry(post({ ...corporate, quantity: "22" }), save))
+        .status,
+      409,
+    );
+    for (let i = 0; i < 3; i++)
       assert.equal((await handleGiftEnquiry(post(sample()), save)).status, 200);
     const sixth = await handleGiftEnquiry(post(sample()), save);
     assert.equal(sixth.status, 429);
@@ -282,6 +375,13 @@ test("Postgres persists one enquiry across retries, enforces per-client limits, 
     );
     const inbox = await listGiftEnquiries(undefined, adapt(pg));
     assert.equal(inbox.rows.length, 5);
+    const receivedBrief = inbox.rows.find(
+      (row) => row.requestId === corporate.requestId,
+    );
+    assert.equal(receivedBrief?.topicKey, "service-corporate-gifting");
+    assert.ok(receivedBrief?.message.includes("Number of gifts — 21"));
+    assert.ok(receivedBrief?.message.includes("Budget per gift (AED) — 150"));
+    assert.ok(receivedBrief?.message.includes("Delivery city — Abu Dhabi"));
     assert.deepEqual([inbox.newer, inbox.older], [undefined, undefined]);
     assert.ok(
       inbox.rows.some(
