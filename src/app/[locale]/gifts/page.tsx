@@ -85,6 +85,13 @@ export default async function Gifts({
               "أسئلة وأجوبة عن هدايا رمضان",
             )}
           </Link>
+          <Link className="text-link" href={`/${locale}/gift-buying`}>
+            {text(
+              locale,
+              "Gift buying questions in the UAE",
+              "أسئلة شراء الهدايا في الإمارات",
+            )}
+          </Link>
           <Link
             className="text-link"
             href={`/${locale}/ramadan-gifts#gift-concepts`}

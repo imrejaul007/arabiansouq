@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { giftBuyingChapters, giftBuyingBase } from "@/lib/content/gift-buying";
 import { collectionGiftCopy } from "@/lib/content/gift-collections";
 import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
 import { BuyingGuides } from "@/components/buying-guides";
@@ -48,6 +49,19 @@ export default async function Collection({ params, searchParams }: Props) {
       }),
     );
   const copy = collectionGiftCopy[c.id];
+  const guidebookChapter = giftBuyingChapters.find(
+    (chapter) =>
+      chapter.slug ===
+      (
+        {
+          fashion: "clothing",
+          fragrance: "fragrance",
+          oud: "fragrance",
+          jewellery: "jewellery",
+          gifts: "presentation",
+        } as const
+      )[c.id],
+  );
   return (
     <section className="container page-section">
       <div className="page-intro">
@@ -80,6 +94,15 @@ export default async function Collection({ params, searchParams }: Props) {
             </div>
           ))}
           <ul>
+            {guidebookChapter && (
+              <li>
+                <Link
+                  href={`/${locale}${giftBuyingBase}/${guidebookChapter.slug}`}
+                >
+                  {guidebookChapter.title[locale]}
+                </Link>
+              </li>
+            )}
             {copy.guides
               .map(getGiftGuide)
               .filter((guide) => !!guide)

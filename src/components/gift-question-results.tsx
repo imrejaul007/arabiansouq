@@ -1,36 +1,40 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/catalog";
-import { searchRamadanQuestions } from "@/lib/ramadan-question-search";
-import { ramadanGuidebookBase } from "@/lib/content/ramadan-guidebook";
+import { searchBookQuestions } from "@/lib/gift-question-search";
+import { type GiftGuidebook } from "@/lib/content/gift-guidebooks";
 import { searchQueryMaxLength } from "@/lib/browse";
 import { text } from "@/lib/site";
 import styles from "@/app/[locale]/shop/search.module.css";
 
-export function RamadanQuestionResults({
+export function GiftQuestionResults({
+  book,
   locale,
   query,
   scoped = false,
 }: {
+  book: GiftGuidebook;
   locale: Locale;
   query: string;
   scoped?: boolean;
 }) {
-  const matches = searchRamadanQuestions(query, scoped);
+  const matches = searchBookQuestions(book, query, scoped);
   if (!scoped && !matches.length) return null;
   const t = (en: string, ar: string) => text(locale, en, ar);
+  const ramadan = book.scope === "ramadan-guidebook";
+  const id = ramadan ? "ramadan-question-results" : "buying-question-results";
   return (
-    <section
-      className={styles.guides}
-      aria-labelledby="ramadan-question-results"
-    >
+    <section className={styles.guides} aria-labelledby={id}>
       {scoped ? (
-        <h1 id="ramadan-question-results">
-          {t("Search the Ramadan gift guidebook", "البحث في دليل هدايا رمضان")}
+        <h1 id={id}>
+          {ramadan
+            ? t(
+                "Search the Ramadan gift guidebook",
+                "البحث في دليل هدايا رمضان",
+              )
+            : book.title[locale]}
         </h1>
       ) : (
-        <h2 id="ramadan-question-results">
-          {t("Ramadan gift questions", "أسئلة عن هدايا رمضان")}
-        </h2>
+        <h2 id={id}>{book.title[locale]}</h2>
       )}
       {scoped && (
         <form
@@ -38,7 +42,7 @@ export function RamadanQuestionResults({
           action={`/${locale}/shop`}
           role="search"
         >
-          <input type="hidden" name="scope" value="ramadan-guidebook" />
+          <input type="hidden" name="scope" value={book.scope} />
           <label htmlFor="guidebook-search">
             {t("What would you like to know?", "ماذا تودّ أن تعرف؟")}
           </label>
@@ -75,7 +79,7 @@ export function RamadanQuestionResults({
           </p>
         )
       )}
-      <Link href={`/${locale}${ramadanGuidebookBase}`} className="text-link">
+      <Link href={`/${locale}${book.base}`} className="text-link">
         {t("Browse all guidebook chapters", "تصفّح جميع فصول الدليل")}
       </Link>
     </section>

@@ -4,7 +4,7 @@ import {
   ramadanChapterPath,
   ramadanGuidebookChapters,
 } from "../src/lib/content/ramadan-guidebook";
-import { searchRamadanQuestions } from "../src/lib/ramadan-question-search";
+import { searchRamadanQuestions } from "../src/lib/gift-question-search";
 
 test("each question in both languages and each manuscript slug finds its own visible section", () => {
   for (const chapter of ramadanGuidebookChapters) {

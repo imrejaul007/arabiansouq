@@ -89,6 +89,15 @@ export default async function ResearchLibraryPage({
           )}
         </p>
         <p>
+          <Link className="text-link" href={`/${locale}/gift-buying`}>
+            {text(
+              locale,
+              "Gift buying questions in the UAE",
+              "أسئلة شراء الهدايا في الإمارات",
+            )}
+          </Link>
+        </p>
+        <p>
           <Link className="text-link" href={`/${locale}/journal`}>
             {text(locale, "Return to the journal", "العودة إلى المجلّة")}
           </Link>

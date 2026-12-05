@@ -1,7 +1,8 @@
 import {
-  ramadanChapterPath,
-  ramadanGuidebookChapters,
-} from "./content/ramadan-guidebook";
+  ramadanBook,
+  buyingBook,
+  type GiftGuidebook,
+} from "./content/gift-guidebooks";
 import { giftWordReadings, normalizeGiftText } from "./gift-search";
 import { searchQueryMaxLength } from "./browse";
 
@@ -80,31 +81,50 @@ function terms(value: string): Set<string> {
   return result;
 }
 
-const topics = ramadanGuidebookChapters.flatMap((chapter) =>
-  chapter.topics.map((topic) => ({
-    topic,
-    chapter,
-    path: ramadanChapterPath(chapter.slug) + "#" + topic.slug,
-    names: [topic.question.en, topic.question.ar, topic.slug].map(
-      normalizeGiftText,
-    ),
-    words: terms([topic.question.en, topic.question.ar, topic.slug].join(" ")),
-    bodyWords: terms(topic.answer.en + " " + topic.answer.ar),
-  })),
-);
-const frequency = new Map<string, number>();
-for (const item of topics)
-  for (const word of item.words)
-    frequency.set(word, (frequency.get(word) ?? 0) + 1);
+function indexBook(book: GiftGuidebook) {
+  const topics = book.chapters.flatMap((chapter) =>
+    chapter.topics.map((topic) => ({
+      topic,
+      chapter,
+      path: book.base + "/" + chapter.slug + "#" + topic.slug,
+      names: [topic.question.en, topic.question.ar, topic.slug].map(
+        normalizeGiftText,
+      ),
+      words: terms(
+        [topic.question.en, topic.question.ar, topic.slug].join(" "),
+      ),
+      bodyWords: terms(topic.answer.en + " " + topic.answer.ar),
+    })),
+  );
+  const frequency = new Map<string, number>();
+  for (const item of topics)
+    for (const word of item.words)
+      frequency.set(word, (frequency.get(word) ?? 0) + 1);
+
+  return { topics, frequency };
+}
+const indexes = {
+  "ramadan-guidebook": indexBook(ramadanBook),
+  "gift-buying": indexBook(buyingBook),
+};
 
 /** Product names alone stay in catalogue search. The guidebook form also accepts short topic names. */
-export function searchRamadanQuestions(query: string, scoped = false) {
+export function searchBookQuestions(
+  book: GiftGuidebook,
+  query: string,
+  scoped = false,
+) {
+  const { topics, frequency } = indexes[book.scope];
   const n = normalizeGiftText(query.slice(0, searchQueryMaxLength));
   const exact = topics.find((item) => item.names.includes(n));
   if (exact) return [exact];
   if (!n || /(?:^| )(?:sku|concept ram27|demo)(?: |$)/.test(n)) return [];
   if (
     !scoped &&
+    !(
+      book.scope === "gift-buying" &&
+      /^(?:how|can|which|what|should|كيف|هل|ما|ماذا|اي) /.test(n)
+    ) &&
     !/(?:^| )(?:ramadan|iftar|eid|gifts?|gifting|رمضان(?:يه)?|(?:ال)?افطار|العيد|عيد|[ولب]?(?:ال)?(?:هدايا|هديه))(?: |$)/u.test(
       n,
     )
@@ -145,3 +165,6 @@ export function searchRamadanQuestions(query: string, scoped = false) {
     .slice(0, scoped ? 8 : 2)
     .map(({ item }) => item);
 }
+
+export const searchRamadanQuestions = (query: string, scoped = false) =>
+  searchBookQuestions(ramadanBook, query, scoped);

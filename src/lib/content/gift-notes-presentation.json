@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "gift-bag-vs-rigid-box",
+    "question": {
+      "en": "When is a gift bag enough, and when should I choose a rigid box?",
+      "ar": "متى يكفي كيس هدية ومتى أختار علبة صلبة؟"
+    },
+    "answer": {
+      "en": "Choose the packaging for the most fragile item and the journey it will make. For a folded scarf handed over at dinner, a clean gift bag can be enough. If you add a glass attar bottle, ask for a fitted insert that holds the closed bottle apart from the fabric. Before paying for a rigid presentation box, check what keeps each piece still inside it. For courier delivery, ask about a separate corrugated outer carton, cushioning and individual wrapping. Confirm that the carrier accepts the actual bottle for your route, then compare the complete packing and delivery cost with the cost of handing it over yourself.",
+      "ar": "اختر التغليف بحسب أكثر المحتويات عرضة للتلف وطبيعة الرحلة. إذا كنت ستقدّم شالاً مطوياً بيدك على العشاء، فقد يكفي كيس هدية نظيف. وإذا أضفت زجاجة عطر دهني، فاطلب حشوة تثبّت الزجاجة المغلقة بعيداً عن القماش. قبل دفع ثمن علبة تقديم صلبة اسأل عما يمنع حركة القطع داخلها. وللتوصيل مع شركة شحن، اسأل عن صندوق كرتون مموج خارجي ومواد توسيد وتغليف مستقل لكل قطعة. تحقّق من قبول شركة الشحن للزجاجة المحددة على مسار التوصيل المطلوب، ثم قارن إجمالي التغليف والتوصيل بتكلفة تسليم الهدية بنفسك."
+    },
+    "source": {
+      "label": {
+        "en": "DHL Express UAE · Choosing and packing a shipping carton",
+        "ar": "دي إتش إل إكسبرس الإمارات · اختيار صندوق الشحن وتغليفه"
+      },
+      "url": "https://www.dhl.com/ae-en/home/express/shipping-and-tracking/shipping/packing-and-supplies.html"
+    }
+  },
+  {
+    "slug": "gift-selection-accessibility",
+    "question": {
+      "en": "How can I choose a gift when the options are hard to see or use online?",
+      "ar": "كيف أختار هدية إذا تعذرت عليّ رؤية الخيارات أو استخدامها عبر الإنترنت؟"
+    },
+    "answer": {
+      "en": "Start with the information that changes your choice. For a bracelet, ask for the clasp type, material and inside measurement in writing. For a mixed box, request the names, sizes and quantities in the order they will be packed. If a colour swatch or keyboard control leaves the selection unclear, ask the seller for the option names and a written way to confirm the exact variant. Request a summary with the card wording, delivery address and total price that you can review before paying. Clear text alternatives, labelled options and understandable error messages make these steps easier for shoppers using assistive technology.",
+      "ar": "ابدأ بالتفاصيل التي يتوقف عليها اختيارك. إذا كانت الهدية سواراً فاطلب وصف القفل والمادة والمقاس الداخلي كتابةً. ولعلبة فيها عدة قطع، اطلب أسماءها وأحجامها وكمياتها بالترتيب الذي ستوضع به. إذا تعذّر تمييز عيّنة اللون أو معرفة الخيار المحدد بلوحة المفاتيح، فاطلب أسماء الخيارات وطريقة كتابية لتأكيد القطعة التي اخترتها. اطلب ملخصاً يتضمن نص البطاقة وعنوان التسليم والسعر الإجمالي لتراجعه قبل الدفع. تساعد الأوصاف النصية للصور وأسماء الخيارات الواضحة ورسائل الخطأ التي تحدد موضع التصحيح المتسوّقين الذين يستخدمون التقنيات المساعدة على إتمام هذه الخطوات."
+    },
+    "source": {
+      "label": {
+        "en": "W3C Web Accessibility Initiative · Accessible forms",
+        "ar": "مبادرة إتاحة الويب لدى W3C · النماذج الميسّرة"
+      },
+      "url": "https://www.w3.org/WAI/tutorials/forms/"
+    },
+    "secondSource": {
+      "label": {
+        "en": "W3C Web Accessibility Initiative · Text alternatives for images",
+        "ar": "مبادرة إتاحة الويب لدى W3C · البدائل النصية للصور"
+      },
+      "url": "https://www.w3.org/WAI/tutorials/images/"
+    }
+  }
+]

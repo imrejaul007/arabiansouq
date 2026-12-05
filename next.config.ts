@@ -20,6 +20,11 @@ const config: NextConfig = {
         permanent: true,
       },
       {
+        source: "/gift-buying/:path*",
+        destination: "/ar/gift-buying/:path*",
+        permanent: true,
+      },
+      {
         source: "/ramadan-gifts/:path*",
         destination: "/ar/ramadan-gifts/:path*",
         permanent: true,

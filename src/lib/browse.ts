@@ -123,8 +123,12 @@ export function languageSearch(
   const result = new URLSearchParams();
   if (context === "contact")
     return source.get("topic") === "gift-advice" ? "?topic=gift-advice" : "";
-  if (context === "browse" && source.get("scope") === "ramadan-guidebook")
-    result.set("scope", "ramadan-guidebook");
+  const book = source.get("scope");
+  if (
+    context === "browse" &&
+    (book === "ramadan-guidebook" || book === "gift-buying")
+  )
+    result.set("scope", book);
   const allowed =
     context === "product"
       ? ["variant"]

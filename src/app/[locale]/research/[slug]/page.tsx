@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { researchGiftLink } from "@/lib/content/gift-buying";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Product } from "@/lib/catalog";
@@ -42,6 +43,9 @@ export default async function ResearchArticlePage({ params }: Props) {
   const { locale, slug } = await params;
   const guide = getResearchGuide(slug);
   if (!isLocale(locale) || !guide) notFound();
+  const giftLink = !isReviewedResearchGuide(guide)
+    ? researchGiftLink(slug)
+    : undefined;
   const base = getSiteUrl();
   const url = `${base}/${locale}/research/${guide.slug}`;
   const related = guide.relatedGuides.flatMap((handle) => {
@@ -98,6 +102,45 @@ export default async function ResearchArticlePage({ params }: Props) {
         <h1>{guide.title[locale]}</h1>
         <p>{guide.excerpt[locale]}</p>
       </header>
+      {giftLink && (
+        <aside
+          className="prose-card"
+          aria-label={text(
+            locale,
+            "Gift buying guidance",
+            "إرشادات شراء الهدايا",
+          )}
+        >
+          {giftLink.target && (
+            <p>
+              <Link href={`/${locale}${giftLink.target}`}>
+                {giftLink.itemEvidence
+                  ? text(
+                      locale,
+                      "Read the related buying guidance",
+                      "اقرأ إرشادات الشراء ذات الصلة",
+                    )
+                  : text(
+                      locale,
+                      "Read the published answer to this question",
+                      "اقرأ الإجابة المنشورة عن هذا السؤال",
+                    )}
+              </Link>
+            </p>
+          )}
+          {giftLink.itemEvidence && (
+            <p>
+              <Link href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}>
+                {text(
+                  locale,
+                  "Ask about the exact item or order terms",
+                  "استفسر عن القطعة المحدّدة أو شروط الطلب",
+                )}
+              </Link>
+            </p>
+          )}
+        </aside>
+      )}
       <div className="article-cover">
         <Image
           src={guide.image}

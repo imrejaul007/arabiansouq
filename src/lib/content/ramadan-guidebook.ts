@@ -1,22 +1,8 @@
-import type { Localized } from "../catalog";
+import type { GiftChapter } from "./gift-guide-types";
 import chapters from "./ramadan-guidebook.json";
 
-export type RamadanTopic = {
-  slug: string;
-  question: Localized;
-  answer: Localized;
-};
-export type RamadanChapter = {
-  slug: string;
-  title: Localized;
-  summary: Localized;
-  topics: RamadanTopic[];
-  related: { path: string; label: Localized }[];
-  sources: { url: string; title: Localized }[];
-};
-
 export const ramadanGuidebookBase = "/ramadan-gifts/guidebook";
-export const ramadanGuidebookChapters: readonly RamadanChapter[] = chapters;
+export const ramadanGuidebookChapters: readonly GiftChapter[] = chapters;
 export const ramadanChapterPath = (slug: string) =>
   ramadanGuidebookBase + "/" + slug;
 export const ramadanGuidebookPaths = [

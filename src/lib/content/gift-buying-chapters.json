@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "clothing",
+    "title": {
+      "en": "Clothing gifts and what to wear on a UAE visit",
+      "ar": "هدايا الملابس واختيار الزي المناسب للزيارة في الإمارات"
+    },
+    "summary": {
+      "en": "Compare a kandura, abaya and kaftan. Learn which measurements to ask for and how to check the dress guidance for the place you plan to visit.",
+      "ar": "قارن بين الكندورة والعباءة والقفطان، وتعرّف إلى القياسات التي تسأل عنها وكيف تتحقق من إرشادات اللباس في المكان الذي تنوي زيارته."
+    },
+    "related": [
+      {
+        "path": "/collections/fashion",
+        "label": {
+          "en": "Explore clothing",
+          "ar": "تصفّح الملابس"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "fragrance",
+    "title": {
+      "en": "Choosing attar, oud and scented oils",
+      "ar": "اختيار العطر الزيتي والعود والزيوت العطرية"
+    },
+    "summary": {
+      "en": "Understand what a musk or saffron note tells you, how to distinguish a finished perfume from an ingredient and how to compare two scents as a gift.",
+      "ar": "تعرّف إلى معنى نفحة المسك أو الزعفران، والفرق بين العطر الجاهز والمكوّن العطري، وكيف تقارن بين رائحتين عند اختيار هدية."
+    },
+    "related": [
+      {
+        "path": "/gifts/for-perfume-lovers",
+        "label": {
+          "en": "Gifts for perfume lovers",
+          "ar": "هدايا لمحبّي العطور"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "jewellery",
+    "title": {
+      "en": "Choosing and caring for gift jewellery",
+      "ar": "اختيار المجوهرات هديةً والعناية بها"
+    },
+    "summary": {
+      "en": "Compare gold fineness and diamond grading, then check how a pearl piece or a necklace should be cared for and packed for travel.",
+      "ar": "قارن عيارات الذهب ومواصفات الألماس، وتعرّف إلى العناية باللؤلؤ وطريقة توضيب المجوهرات للسفر."
+    },
+    "related": [
+      {
+        "path": "/gifts/for-jewellery-lovers",
+        "label": {
+          "en": "Gifts for jewellery lovers",
+          "ar": "هدايا لمحبّي المجوهرات"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "presentation",
+    "title": {
+      "en": "Choosing gift packaging and accessible options",
+      "ar": "اختيار تغليف الهدية وخيارات التسوّق الميسّر"
+    },
+    "summary": {
+      "en": "Match the packaging to the journey and the person opening it. Check how product options are described and ask for the information you need to choose.",
+      "ar": "اختر التغليف بحسب الرحلة والشخص الذي سيفتح الهدية، وتحقّق من وضوح وصف الخيارات واطلب التفاصيل التي تحتاجها للاختيار."
+    },
+    "related": [
+      {
+        "path": "/gifts",
+        "label": {
+          "en": "Browse gift guides",
+          "ar": "تصفّح أدلة الهدايا"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "uae-visits",
+    "title": {
+      "en": "Gifts for UAE visits, hosts and celebrations",
+      "ar": "هدايا الزيارات والضيافة والمناسبات في الإمارات"
+    },
+    "summary": {
+      "en": "Choose what to bring to a family in Al Ain, an iftar in Dubai or an engagement in Abu Dhabi. Find separate advice for colleagues, teachers and new residents.",
+      "ar": "اختر ما تقدّمه في زيارة عائلية في العين أو إفطار في دبي أو خطوبة في أبوظبي، واقرأ إرشادات خاصة بالزملاء والمعلّمين والمقيمين الجدد."
+    },
+    "related": [
+      {
+        "path": "/gifts/for-hosts",
+        "label": {
+          "en": "Gifts for a host",
+          "ar": "هدايا للمضيف"
+        }
+      }
+    ]
+  }
+]

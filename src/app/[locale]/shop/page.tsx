@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { RamadanQuestionResults } from "@/components/ramadan-question-results";
+import {
+  bookForScope,
+  buyingBook,
+  ramadanBook,
+} from "@/lib/content/gift-guidebooks";
+import { GiftQuestionResults } from "@/components/gift-question-results";
 import {
   browseOptions,
   browseCanonicalPath,
@@ -26,13 +31,10 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const search = await searchParams;
-  if (search.scope === "ramadan-guidebook")
+  const book = bookForScope(search.scope);
+  if (book)
     return {
-      title: text(
-        locale,
-        "Search the Ramadan gift guidebook",
-        "البحث في دليل هدايا رمضان",
-      ),
+      title: book.title[locale],
       alternates: null,
       openGraph: null,
       twitter: null,
@@ -65,10 +67,12 @@ export default async function Shop({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const search = await searchParams;
-  if (search.scope === "ramadan-guidebook")
+  const book = bookForScope(search.scope);
+  if (book)
     return (
       <div className="container page-section">
-        <RamadanQuestionResults
+        <GiftQuestionResults
+          book={book}
           locale={locale}
           query={browseOptions(search).q}
           scoped
@@ -164,7 +168,12 @@ export default async function Shop({
             )}
         </section>
       )}
-      {showGuides && <RamadanQuestionResults locale={locale} query={q} />}
+      {showGuides && (
+        <>
+          <GiftQuestionResults book={ramadanBook} locale={locale} query={q} />
+          <GiftQuestionResults book={buyingBook} locale={locale} query={q} />
+        </>
+      )}
       {hasGiftGuidance && (
         <h2 className={styles.productsTitle}>
           {t("Product results", "نتائج المنتجات")}

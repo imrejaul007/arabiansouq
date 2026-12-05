@@ -5,6 +5,7 @@ import {
   getPublishedGuides,
   getPublishedLandingPages,
 } from "./editorial-store";
+import { giftBuyingPaths } from "./content/gift-buying";
 import { ramadanGuidebookPaths } from "./content/ramadan-guidebook";
 import { giftEditorialPaths } from "./gift-guides";
 import { getSiteUrl, launchReady } from "./site";
@@ -36,7 +37,11 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     infoSlugs,
     landings,
   );
-  staticPaths.push(...giftEditorialPaths, ...ramadanGuidebookPaths);
+  staticPaths.push(
+    ...giftEditorialPaths,
+    ...ramadanGuidebookPaths,
+    ...giftBuyingPaths,
+  );
   const reviewed = getReviewedResearchGuides();
   if (reviewed.length > 0) {
     staticPaths.push(

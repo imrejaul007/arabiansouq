@@ -17,3 +17,18 @@ export type GiftGuide = {
   belowAed?: number;
   sizeUnknown?: boolean;
 };
+
+export type GiftQuestion = {
+  slug: string;
+  question: Localized;
+  answer: Localized;
+  sources?: { url: string; title: Localized }[];
+};
+export type GiftChapter = {
+  slug: string;
+  title: Localized;
+  summary: Localized;
+  topics: GiftQuestion[];
+  related: { path: string; label: Localized }[];
+  sources: { url: string; title: Localized }[];
+};
