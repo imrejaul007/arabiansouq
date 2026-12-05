@@ -1,3 +1,6 @@
+import { GiftEnquiry } from "@/components/gift-enquiry";
+import { getGiftBoxReading } from "@/lib/content/gift-box-reading";
+import { isDatabaseConfigured } from "@/lib/db";
 import { GiftBoxReadingNotes } from "@/components/gift-box-reading-notes";
 import { BuyingGuides } from "@/components/buying-guides";
 import type { Metadata } from "next";
@@ -115,6 +118,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (slug !== product.slug)
     permanentRedirect(`/${locale}${productPath(product)}`);
 
+  const design = getGiftBoxReading(product);
+  const canEnquire = Boolean(design) && isDatabaseConfigured();
   const query = await searchParams;
   const requestedVariant =
     typeof query.variant === "string" ? query.variant : undefined;
@@ -200,9 +205,23 @@ export default async function ProductPage({ params, searchParams }: Props) {
           product={product}
           locale={locale}
           selectedVariantId={variant?.id}
+          giftBoxPreview={design ? { canEnquire } : undefined}
         />
-        {product.sample && (
-          <GiftBoxReadingNotes product={product} locale={locale} />
+        {design && (
+          <>
+            <GiftBoxReadingNotes notes={design} locale={locale} />
+            {canEnquire && (
+              <GiftEnquiry
+                locale={locale}
+                design={{
+                  slug: design.slug,
+                  title: localize(product.name, locale),
+                  exampleQuestion: design.exampleQuestion[locale],
+                }}
+                received={query.enquiry === "received"}
+              />
+            )}
+          </>
         )}
         {!!shippingZones?.length && (
           <aside className="prose-card" aria-labelledby="product-delivery">

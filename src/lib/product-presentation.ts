@@ -54,10 +54,23 @@ export function productCardPrice(product: Product) {
   };
 }
 
-/** A planning sample with no approved price must never appear as an AED 0 offer. */
-export function previewPricePending(
-  product: Pick<Product, "sample">,
-  price: number,
-) {
-  return product.sample && Number.isFinite(price) && price <= 0;
+type PreviewIdentity = Pick<Product, "sample"> & {
+  variants?: { sku?: string }[];
+};
+
+export function hasGiftBoxPlanningPrices(product: PreviewIdentity) {
+  return (
+    product.sample &&
+    product.variants?.some((variant) =>
+      variant.sku?.startsWith("CONCEPT-RAM27-"),
+    ) === true
+  );
+}
+
+/** Illustrated campaign SKUs carry internal planning prices. Other previews can have an indicative public price. */
+export function previewPricePending(product: PreviewIdentity, price: number) {
+  return (
+    (product.sample && Number.isFinite(price) && price <= 0) ||
+    hasGiftBoxPlanningPrices(product)
+  );
 }

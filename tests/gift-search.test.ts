@@ -107,6 +107,65 @@ test("fragrance preferences and the AED ceiling match the scope of the actual gu
   }
 });
 
+test("personal fragrance and jewellery interests resolve without hijacking product or exclusion searches", () => {
+  const perfume = "for-perfume-lovers";
+  const jewellery = "for-jewellery-lovers";
+  const noPerfume = "for-someone-who-doesnt-wear-perfume";
+  for (const [query, expected] of [
+    [
+      "What should I get a perfume lover who already owns many bottles?",
+      perfume,
+    ],
+    ["A gift for someone who likes wearing perfume", perfume],
+    ["A scented gift for someone who likes fragrance", perfume],
+    ["أبي هدية لشخص يحب العطور وما أعرف عطره المفضل", perfume],
+    ["هدية لمحبي العطور", perfume],
+    ["Gift for a jewellery lover without knowing her ring size", jewellery],
+    ["Birthday gift for a jewelry lover", jewellery],
+    ["هدايا لمحبي المجوهرات", jewellery],
+    ["شو أهدي وحدة تحب الحلي وما أعرف مقاس خاتمها؟", jewellery],
+    ["She's not a perfume lover, any gift ideas?", noPerfume],
+    ["هدية لشخص لا يحب العطور", noPerfume],
+  ]) {
+    assert.equal(slugs(query)[0], expected, query);
+  }
+  for (const query of [
+    "gift for someone who isn't a perfume lover",
+    "ابغى هدية لواحدة مو من محبي العطور",
+    "gift for a perfume lover but not perfume",
+    "a fragrance-free gift for a fragrance lover",
+    "I want a gift other than fragrance for a fragrance lover",
+    "هدية لواحدة تحب العطور بس أبغى شي غير العطر",
+  ]) {
+    assert.deepEqual(slugs(query), [noPerfume], query);
+  }
+  for (const query of [
+    "a gift for someone who isn't a jewelry lover",
+    "gift for a jewellery lover but not jewellery",
+    "anything but jewelry as a gift for a jewelry lover",
+    "ابغى هدية لواحدة مو من محبي المجوهرات",
+    "هدية لمن تحب المجوهرات بس ابي شي غير المجوهرات",
+  ]) {
+    assert.deepEqual(slugs(query), [], query);
+    assert.equal(giftSearchDestination(query), "/gifts", query);
+  }
+  assert.deepEqual(slugs("هدية لأختي ما تحب المجوهرات"), ["for-sister"]);
+  assert.deepEqual(slugs("أختي ما تحب العطور، شو أهديها؟"), [
+    "for-sister",
+    noPerfume,
+  ]);
+  assert.deepEqual(slugs("a gift for an oud collector"), ["for-oud-lovers"]);
+  for (const query of [
+    "perfume discovery set",
+    "silver hoop earrings",
+    "أقراط ذهب",
+    "عطر ورد",
+  ]) {
+    assert.deepEqual(slugs(query), [], query);
+    assert.equal(giftSearchDestination(query), undefined, query);
+  }
+});
+
 test("unmatched buying intents use the right directory and precise product queries retain catalogue search", () => {
   const destinations: [string, string][] = [
     ["gifts", "/gifts"],

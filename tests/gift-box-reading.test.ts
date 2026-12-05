@@ -33,6 +33,17 @@ test("all twenty public gift-box designs have distinct bilingual editorial notes
     manifest.map((m) => m.slug).sort(),
   );
   for (const locale of ["en", "ar"] as const) {
+    const questions = giftBoxReadings.map(
+      (reading) => reading.exampleQuestion[locale],
+    );
+    assert.equal(new Set(questions).size, manifest.length);
+    assert.ok(
+      questions.every((question) =>
+        locale === "ar"
+          ? /[ء-ي].*؟$/u.test(question)
+          : /[a-z].*\?$/i.test(question),
+      ),
+    );
     const paragraphs = giftBoxReadings.flatMap((r) => [
       r.forWhom[locale],
       r.beforeChoosing[locale],
@@ -49,7 +60,7 @@ test("all twenty public gift-box designs have distinct bilingual editorial notes
   for (const reference of manifest) {
     const notes = getGiftBoxReading(publicPreview(reference));
     assert.ok(notes);
-    assert.ok(notes.guideSlugs.length >= 1 && notes.guideSlugs.length <= 2);
+    assert.ok(notes.guideSlugs.length >= 1 && notes.guideSlugs.length <= 3);
     for (const slug of notes.guideSlugs) assert.ok(getGiftGuide(slug), slug);
   }
 });
@@ -63,6 +74,10 @@ test("genuine merchandise, unrelated samples, other campaigns and draft identiti
     { ...preview, gifting: undefined },
     { ...preview, gifting: { ...manifest[0].gifting, occasions: [] } },
     { ...preview, variants: [] },
+    {
+      ...preview,
+      variants: [{ ...preview.variants[0], sku: manifest[1].sku }],
+    },
     {
       ...preview,
       variants: [{ ...preview.variants[0], sku: "RETAIL-RAMADAN-01" }],

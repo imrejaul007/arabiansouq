@@ -8,7 +8,7 @@ import {
   readBoundedText,
 } from "./commerce/http";
 import { parseGiftEnquiry, saveGiftEnquiry } from "./gift-enquiries";
-import { getGiftGuide } from "./gift-guides";
+import { getGiftEnquiryTopic } from "./gift-enquiry-topics";
 
 const headers = {
   ...COMMERCE_HEADERS,
@@ -21,20 +21,20 @@ const errors = {
     "يرجى التحقق من البريد الإلكتروني وتفاصيل الاستفسار.",
   ],
   403: [
-    "Please open the gift guide to send your enquiry.",
-    "يرجى فتح دليل الهدايا لإرسال استفسارك.",
+    "Please open the gift enquiry form to send your question.",
+    "يرجى فتح نموذج الاستفسار عن الهدايا لإرسال سؤالك.",
   ],
   409: [
-    "The earlier enquiry was received. Open the guide again to send a different enquiry.",
-    "استلمنا الاستفسار السابق. افتح الدليل مجدداً لإرسال استفسار مختلف.",
+    "The earlier enquiry was received. Open the form again to send a different enquiry.",
+    "استلمنا الاستفسار السابق. افتح النموذج مجدداً لإرسال استفسار مختلف.",
   ],
   413: [
     "Your message is too long. Please shorten it and try again.",
     "الرسالة طويلة. يرجى اختصارها والمحاولة مجدداً.",
   ],
   415: [
-    "Please use the form on the gift guide.",
-    "يرجى استخدام النموذج الموجود في دليل الهدايا.",
+    "Please use the gift enquiry form.",
+    "يرجى استخدام نموذج الاستفسار عن الهدايا.",
   ],
   429: [
     "Please wait a few minutes before sending another enquiry.",
@@ -69,7 +69,7 @@ export async function handleGiftEnquiry(
     .startsWith("ar")
     ? "ar"
     : "en";
-  let guideSlug: string | undefined;
+  let topic: ReturnType<typeof getGiftEnquiryTopic>;
   function error(status: keyof typeof errors, retryAfter?: number) {
     const responseHeaders = {
       ...headers,
@@ -81,8 +81,8 @@ export async function handleGiftEnquiry(
         { error: copy },
         { status, headers: responseHeaders },
       );
-    const back = guideSlug
-      ? `/${language}/gifts/${guideSlug}#gift-enquiry`
+    const back = topic
+      ? `/${language}${topic.path}#gift-enquiry`
       : `/${language}/gifts`;
     const label = language === "ar" ? "العودة إلى الهدايا" : "Back to gifts";
     return new Response(
@@ -116,19 +116,22 @@ export async function handleGiftEnquiry(
     if (data && typeof data === "object") {
       if ("locale" in data && (data.locale === "ar" || data.locale === "en"))
         language = data.locale;
-      if ("guide" in data && typeof data.guide === "string")
-        guideSlug = getGiftGuide(data.guide)?.slug;
+      topic = getGiftEnquiryTopic(data);
     }
     const input = parseGiftEnquiry(data);
-    if (!input) return error(400);
+    if (!input || !topic) return error(400);
     const outcome = await save(
       input,
       getBuyerContext(request).buyerIp || "local",
     );
+    if (outcome.status === "invalid") {
+      topic = undefined;
+      return error(400);
+    }
     if (outcome.status === "limited") return error(429, outcome.retryAfter);
     if (outcome.status === "conflict") return error(409);
     if (isForm) {
-      const path = `/${input.locale}/gifts/${input.guide}?enquiry=received#gift-enquiry`;
+      const path = `/${input.locale}${topic.path}?enquiry=received#gift-enquiry`;
       return new Response(null, {
         status: 303,
         headers: {

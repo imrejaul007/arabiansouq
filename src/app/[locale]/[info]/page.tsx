@@ -84,8 +84,8 @@ export default async function InformationPage({ params }: Props) {
           <p>
             {text(
               locale,
-              "When you submit a gift enquiry, Arabian Souq stores your reply email, the gift guide you selected, your language, any message you enter and the submission date. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
-              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ واسم الدليل الذي اخترته ولغتك والرسالة التي تكتبها وتاريخ الإرسال. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
+              "When you submit a gift enquiry, Arabian Souq stores your reply email, the gift guide or box design you selected, your language, any message you enter and the submission date. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
+              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ ودليل الهدايا أو تصميم الصندوق الذي اخترته ولغتك والرسالة التي تكتبها وتاريخ الإرسال. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
             )}
           </p>
         </section>

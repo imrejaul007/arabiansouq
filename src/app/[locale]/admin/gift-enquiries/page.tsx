@@ -7,7 +7,7 @@ import {
   listGiftEnquiries,
   type InboxCursor,
 } from "@/lib/gift-enquiries";
-import { getGiftGuide } from "@/lib/gift-guides";
+import { readGiftEnquiryTopic } from "@/lib/gift-enquiry-topics";
 import { text } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -64,14 +64,19 @@ export default async function GiftEnquiriesPage({
                 <th scope="col">
                   {t("Received (UAE time)", "وقت الاستلام بتوقيت الإمارات")}
                 </th>
-                <th scope="col">{t("Gift guide", "دليل الهدايا")}</th>
+                <th scope="col">
+                  {t(
+                    "Gift guide or box design",
+                    "دليل الهدايا أو تصميم الصندوق",
+                  )}
+                </th>
                 <th scope="col">{t("Reply address", "بريد الرد")}</th>
                 <th scope="col">{t("Message", "الرسالة")}</th>
               </tr>
             </thead>
             <tbody>
               {page.rows.map((row) => {
-                const guide = getGiftGuide(row.guide);
+                const topic = readGiftEnquiryTopic(row.topicKey);
                 return (
                   <tr key={row.requestId}>
                     <td>
@@ -80,12 +85,20 @@ export default async function GiftEnquiriesPage({
                       </time>
                     </td>
                     <td>
-                      {guide ? (
-                        <Link href={`/${row.locale}/gifts/${guide.slug}`}>
-                          {guide.label[locale]}
-                        </Link>
+                      {topic ? (
+                        <>
+                          <Link href={`/${row.locale}${topic.path}`}>
+                            {topic.label[locale]}
+                          </Link>
+                          {topic.design && (
+                            <>
+                              {" "}
+                              · <bdi>{topic.design.sku}</bdi>
+                            </>
+                          )}
+                        </>
                       ) : (
-                        row.guide
+                        row.topicKey
                       )}{" "}
                       · {row.locale.toUpperCase()}
                     </td>

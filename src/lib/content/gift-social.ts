@@ -760,7 +760,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-hosts", "eid"],
+    related: ["for-perfume-lovers", "for-hosts", "eid"],
   },
   {
     slug: "birthday",

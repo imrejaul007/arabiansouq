@@ -284,6 +284,16 @@ const selections: ReadonlyMap<string, readonly Pairing[]> = new Map([
     ],
   ],
   [
+    "for-perfume-lovers",
+    [
+      pairing(
+        "four-dehnal-oud-oils",
+        "If they already wear dehn al oud and enjoy comparing oils, use this four-bottle design to ask which scents could go together. For someone who prefers a spray, ask about the spray they wear instead.",
+        "إذا كان صاحب الهدية يتعطّر بدهن العود ويستمتع بمقارنة الأدهان، فاستعن بتصميم الزجاجات الأربع لتسأل عن الروائح التي يمكن جمعها. أمّا من يفضّل البخّاخ، فاسأله عن البخّاخ الذي يستخدمه.",
+      ),
+    ],
+  ],
+  [
     "for-oud-lovers",
     [
       pairing(

@@ -193,7 +193,7 @@ export const preferenceGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-sister", "for-friend"],
+    related: ["for-sister", "for-friend", "for-jewellery-lovers"],
   },
   {
     slug: "for-someone-who-doesnt-wear-perfume",
@@ -290,5 +290,198 @@ export const preferenceGiftGuides: GiftGuide[] = [
       },
     ],
     related: ["without-knowing-their-size", "birthday"],
+  },
+  {
+    slug: "for-perfume-lovers",
+    group: "preferences",
+    label: { en: "Perfume lovers", ar: "محبو العطور" },
+    title: {
+      en: "Gifts for perfume lovers when you’re unsure of their scent",
+      ar: "هدايا لمحبي العطور عندما لا تعرف عطرهم المفضّل",
+    },
+    summary: {
+      en: "Choose a discovery set for someone who enjoys trying scents, a small attar for an oil wearer, or the exact perfume they already reach for.",
+      ar: "كيف تختار بين مجموعة عينات لمن يحب تجربة الروائح، وعطر زيتي صغير لمن يستعمل الدهن، وعبوة من عطره المعتاد إذا عرفت اسمه وإصداره.",
+    },
+    intro: {
+      en: "If you know someone loves perfume but can’t name a bottle they wear, ask what they last enjoyed trying. Someone who brings home a different sample every week might love a discovery set. Someone scraping the last drops from one bottle has given you a better clue. A photo of its label tells you which version to look for.",
+      ar: "إذا كنت تعرف أن صاحب الهدية يحب العطور وتجهل اسم عطره، فاسأله عن آخر رائحة استمتع بتجربتها. من يعود كل أسبوع بعيّنة جديدة قد تفرحه مجموعة صغيرة يستكشفها على مهل. أمّا من يحرص على آخر قطرة في زجاجة بعينها، فصورة الملصق على زجاجته تساعدك في اختيار الإصدار الذي يحبّه.",
+    },
+    choices: [
+      {
+        type: "attar",
+        title: {
+          en: "A discovery set for someone who likes to compare",
+          ar: "مجموعة عينات لمن يستمتع بمقارنة الروائح",
+        },
+        body: {
+          en: "Read the names, volume and applicator listed for each sample. A set of three small rose oils makes sense for someone who wants to compare interpretations of rose. If they’re still exploring, look for different scent families in the format they use. Someone who collects spray samples may have little use for three oils with dabbers.",
+          ar: "راجع اسم كل عيّنة وحجمها وطريقة وضعها. ثلاث عبوات صغيرة من دهن الورد تسعد من يحب تمييز رائحة وردة من أخرى. أمّا إن كان لا يزال يكتشف ذوقه، فابحث عن روائح متنوّعة بالطريقة التي اعتاد التعطّر بها. من يجمع عيّنات البخاخ قد يترك عبوات الدهن الثلاث على الرفّ.",
+        },
+      },
+      {
+        type: "attar",
+        title: {
+          en: "A familiar attar they can take with them",
+          ar: "عبوة صغيرة من الدهن الذي يستخدمه خارج البيت",
+        },
+        body: {
+          en: "If they take their favourite oil out before dinner, a smaller bottle of that same attar can earn a place in their bag. Compare its name and maker with their own bottle, then ask about the cap, applicator and volume. If their favourite comes as a spray, look for that spray in a smaller format.",
+          ar: "إذا كان صاحب الهدية يحمل دهنه المفضّل في حقيبته ويتعطّر به قبل العشاء، فقد تنفعه عبوة أصغر منه. طابق الاسم واسم الصانع مع زجاجته، ثم اسأل عن الغطاء وأداة وضع الدهن وحجم العبوة. وإذا كان عطره المعتاد بخّاخاً، فابحث عن عبوة صغيرة من البخّاخ نفسه.",
+        },
+      },
+    ],
+    scenarios: [
+      {
+        title: {
+          en: "Your sister remembers the scent, but you forgot its name",
+          ar: "أختك تتذكّر الرائحة وأنت نسيت اسم العطر",
+        },
+        body: {
+          en: "She once borrowed your rose perfume for a wedding. Before buying her a bottle, find out what she liked about it. If she says it reminded her of fresh petals and she usually skips sweet scents, that narrows a discovery set. If she says she wanted that very perfume, photograph your bottle and check the full name when you shop.",
+          ar: "استعارت أختك عطر الورد منك يوم عرس. اسألها ماذا أعجبها فيه. إذا قالت إن رائحته تذكّرها بالبتلات الطازجة وإنها لا تحب الروائح الحلوة، صار من الأسهل اختيار عينات تجرّبها. وإذا قالت إنها تمنّت ذلك العطر بعينه، فصوّر زجاجتك وطابق الاسم كاملاً عند الشراء.",
+        },
+      },
+      {
+        title: {
+          en: "They keep a wish list and already own several bottles",
+          ar: "لديه زجاجات كثيرة وأسماء يتمنّى تجربتها",
+        },
+        body: {
+          en: "Ask for two names on their list and whether they have tried them on. If one is a sample they finished and the other is a name they have only read about, the first makes a stronger full-bottle gift. For the second, make the gift a chance to try it together and let them choose after wearing it for a while.",
+          ar: "اطلب منه اسمين من قائمته واسأله أيّهما جرّبه. إذا أنهى عيّنة من الأول واكتفى بالقراءة عن الثاني، فالأول أنسب إذا أردت شراء زجاجة كاملة. ويمكن أن تجعل هديتك للثاني موعداً تجرّبان فيه العطر معاً، وتترك له الاختيار بعد أن يتعطّر به بعض الوقت.",
+        },
+      },
+    ],
+    questions: [
+      {
+        q: {
+          en: "Is a discovery set or a full bottle a better gift?",
+          ar: "أأختار مجموعة عينات أم زجاجة كاملة؟",
+        },
+        a: {
+          en: "Choose a discovery set if trying different scents is part of the pleasure. Choose a full bottle when they have worn and finished a sample or asked for a specific version. Check the exact edition on the label, especially if several bottles share a name.",
+          ar: "اختر مجموعة عينات إذا كان التنقّل بين الروائح جزءاً من متعته بالعطر. وتناسبه الزجاجة الكاملة إذا أنهى عيّنة منها أو طلب إصداراً محدّداً. دقّق في اسم الإصدار على الملصق، خصوصاً إذا وجدت عدة زجاجات تحمل الاسم نفسه.",
+        },
+      },
+      {
+        q: {
+          en: "They like Arabian perfume. Should I choose oud?",
+          ar: "يحب العطور العربية، فهل أهديه عوداً؟",
+        },
+        a: {
+          en: "Ask which Arabian perfume they enjoy and how they use it. They may mean a rose or musk oil, a spray they wear for evenings, or the scent of wood in a mabkhara at home. Their answer tells you whether to shop for a personal fragrance or a gift for a burner.",
+          ar: "اسأله عن عطر عربي يحبّه ومتى يستعمله. لعلّه يقصد دهن الورد أو المسك، أو بخّاخاً يتعطّر به مساءً، أو رائحة عود يتصاعد من مبخرة البيت. من جوابه تعرف هل تبحث عن عطر شخصي أم خشب للتبخير.",
+        },
+      },
+      {
+        q: {
+          en: "How can I choose a fragrance gift from abroad?",
+          ar: "كيف أختار العطر هدية وأنا خارج الإمارات؟",
+        },
+        a: {
+          en: "Ask someone close to the recipient for a clear photo of the bottle front and base. Confirm the volume, edition and delivery details for the actual gift. When all you know is a note they enjoy, include that in your enquiry and ask which samples contain it.",
+          ar: "اطلب ممن يعرف صاحب الهدية صورة واضحة لواجهة زجاجته وقاعدتها. راجع حجم العبوة والإصدار وتفاصيل التوصيل للهدية التي ستختارها. وإذا لم تعرف سوى نفحة يحبّها، فاذكرها في استفسارك واسأل أيّ العيّنات تتضمّنها.",
+        },
+      },
+    ],
+    related: ["for-oud-lovers", "for-sister", "sending-a-gift-from-abroad"],
+  },
+  {
+    slug: "for-jewellery-lovers",
+    group: "preferences",
+    sizeUnknown: true,
+    label: { en: "Jewellery lovers", ar: "محبو المجوهرات" },
+    title: {
+      en: "Gifts for jewellery lovers when you don’t know their ring size",
+      ar: "هدايا لمحبي المجوهرات عندما لا تعرف مقاس الخاتم",
+    },
+    summary: {
+      en: "Choose between earrings and a necklace when ring size is unknown. Compare pieces they wear for length, fastening, metal colour and everyday style.",
+      ar: "كيف تختار بين أقراط وقلادة عندما تجهل مقاس الخاتم؟ قارن طول القطعة وقفلها ولون المعدن بما يرتديه صاحب الهدية عادةً.",
+    },
+    intro: {
+      en: "Start with a piece they wear on an ordinary day. If a small pendant appears in every family photo, another necklace in a length they like gives you room to choose a motif with meaning. If they change their earrings every morning, the shape and fastening of their favourite pair are better clues. Either way, you can leave their ring size a mystery.",
+      ar: "تأمّل قطعة حلي يرتديها صاحب الهدية في يوم عادي. إذا كانت القلادة الصغيرة نفسها تظهر في كل صورة عائلية، فاختر قلادة بالطول الذي يحبّه وبتعليقة تذكّره بشيء يجمعكما. وإذا كان يبدّل الأقراط باستمرار، فانتبه إلى شكل الزوج المفضّل وطريقة إقفاله. وفي الحالتين تستطيع اختيار هدية من دون سؤال عن مقاس الخاتم.",
+    },
+    choices: [
+      {
+        type: "jewellery",
+        title: {
+          en: "A necklace that works with the chains they own",
+          ar: "قلادة تناسب السلاسل التي يلبسها",
+        },
+        body: {
+          en: "Find out whether they want to wear the new necklace on its own or layer it with another. Compare the clasp-to-clasp length with a chain they wear and check the pendant dimensions. For a pendant sold separately, ask whether its loop will slide over the end of their chain.",
+          ar: "اسأل هل يحبّ لبس القلادة وحدها أم مع سلسلة أخرى. قارن طول السلسلة من طرف إلى طرف وهي مفتوحة بسلسلة يلبسها، وراجع أبعاد التعليقة. وإذا كانت التعليقة تُباع منفردة، فتأكّد أن فتحتها تتّسع لمرور طرف السلسلة الموجودة لديه.",
+        },
+      },
+      {
+        type: "jewellery",
+        title: {
+          en: "Earrings in a shape and fastening they already wear",
+          ar: "أقراط بالشكل والقفل اللذين يرتاح لهما",
+        },
+        body: {
+          en: "Look at how the earrings sit. Studs sit close to the ear, small hoops curve around it and drops hang below. Check whether they wear pierced or clip-on styles. When comparing hoops, use the stated diameter. For drops, look for the length from the fastening to the tip.",
+          ar: "لاحظ كيف تبدو الأقراط عند اللبس. هناك أقراط صغيرة ملاصقة للأذن، وحلقات تلتفّ حولها، وأقراط تتدلّى أسفلها. تأكّد هل يلبس صاحب الهدية أقراطاً تحتاج إلى ثقب أم أقراطاً بمشبك. قارن قطر الحلقة في الوصف، أمّا القرط المتدلّي فراجع طوله من القفل إلى الطرف.",
+        },
+      },
+    ],
+    scenarios: [
+      {
+        title: {
+          en: "She wears the same chain to work every day",
+          ar: "تلبس السلسلة نفسها للعمل كل يوم",
+        },
+        body: {
+          en: "Find out whether the chain has sentimental value or whether she simply likes its length. If she wants to keep wearing it alone, a pair of studs in a finish she often chooses can sit alongside it. If she has mentioned trying layers, measure her chain with permission and choose a second length that puts the two pendants at different heights.",
+          ar: "اسألها عن سرّ هذه السلسلة. قد تكون ذكرى عزيزة، وقد يعجبها طولها فحسب. إذا كانت تحب لبسها وحدها، ففكّر في قرطين صغيرين باللون الذي تختاره عادة. أمّا إذا تحدّثت عن تنسيق سلسلتين، فاستأذنها في قياس سلسلتها واختر طولاً ثانياً يجعل كل تعليقة عند مستوى مختلف.",
+        },
+      },
+      {
+        title: {
+          en: "The gift is for an occasion and you have only a photo",
+          ar: "الهدية لمناسبة وليس لديك سوى صورة",
+        },
+        body: {
+          en: "A photo of the outfit can show the neckline and the space around an earring. It cannot tell you ring size or the metal in an older piece. Ask whether the wearer wants one detail to stand out or a piece that blends in. Use the dimensions and material description to decide between two options that fit their answer.",
+          ar: "تظهر في صورة الزي فتحة الياقة والمساحة التي يبرز فيها القرط. أما مقاس الخاتم ومعدن قطعة قديمة فيحتاجان إلى سؤال. اسأل صاحب المناسبة إن كان يريد قطعة تلفت النظر أو قطعة تنسجم بهدوء مع ملابسه. عندئذ قارن أبعاد خيارين ووصف معدنيهما لتحسم الاختيار.",
+        },
+      },
+    ],
+    questions: [
+      {
+        q: {
+          en: "What jewellery can I give without knowing their ring size?",
+          ar: "أي قطعة حلي أُهدي إذا لم أعرف مقاس الخاتم؟",
+        },
+        a: {
+          en: "A necklace at a length they like or earrings in a fastening they use both avoid guessing ring size. If they specifically want a ring, make choosing it together part of the gift. Confirm the finger, size and sizing system before ordering.",
+          ar: "اختر قلادة بالطول الذي يرتاح إليه صاحب الهدية أو أقراطاً بالقفل الذي يستعمله. وإذا تمنّى خاتماً تحديداً، فاجعل من اختياركما له معاً جزءاً من الهدية. قبل الطلب تأكّدا من الإصبع والمقاس ونظام القياس المذكور.",
+        },
+      },
+      {
+        q: {
+          en: "How do I tell whether they would prefer earrings or a necklace?",
+          ar: "كيف أعرف هل يفضّل الأقراط أم القلادة؟",
+        },
+        a: {
+          en: "Think of the last two times you saw them. If they wore different earrings with the same chain, earrings give them another way to change the look. If you don’t know whether they wear earrings at all, ask about their favourite necklace and start there.",
+          ar: "تذكّر آخر مرّتين التقيتما فيهما. إذا غيّر الأقراط وأبقى السلسلة نفسها، فقد تسعده أقراط جديدة ينوّع بها إطلالته. وإذا كنت تجهل إن كان يلبس أقراطاً أصلاً، فاسأل عن القلادة المفضّلة لديه وابدأ منها.",
+        },
+      },
+      {
+        q: {
+          en: "Does a gold-coloured piece suit someone who only wears gold?",
+          ar: "هل تصلح قطعة ذهبية اللون لمن لا يلبس إلا الذهب؟",
+        },
+        a: {
+          en: "Ask what matters to them about gold. If they like the colour, compare finishes with a piece they wear. If they want a particular gold material or fineness, check the seller’s written material details for that exact piece. A photograph can help you choose the colour, while the description should identify the metal.",
+          ar: "اسأل ما الذي يعجبهم في الذهب. إذا كان اللون، فقارن الدرجة بقطعة يلبسونها. وإذا كانوا يريدون ذهباً من عيار محدّد، فراجع وصف البائع المكتوب لمعدن القطعة المقصودة وعيارها. تساعدك الصورة على اختيار اللون، ومن الوصف تعرف المعدن.",
+        },
+      },
+    ],
+    related: ["without-knowing-their-size", "for-the-bride", "graduation"],
   },
 ];

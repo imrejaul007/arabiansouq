@@ -116,6 +116,50 @@ test("gift suggestions use the exact type, locale, strict budget and composite s
   assert.ok(requests.every((x) => x.gifting?.sizeKnown === false));
 });
 
+test("interest guides link from their collections and request matching merchandise", async () => {
+  const cases = [
+    {
+      slug: "for-perfume-lovers",
+      collection: "fragrance",
+      type: "attar",
+      sized: undefined,
+    },
+    {
+      slug: "for-jewellery-lovers",
+      collection: "jewellery",
+      type: "jewellery",
+      sized: false,
+    },
+  ] as const;
+  for (const { slug, collection, type, sized } of cases) {
+    const guide = getGiftGuide(slug)!;
+    assert.ok(giftEditorialPaths.includes("/gifts/" + slug));
+    assert.ok(collectionGiftCopy[collection].guides.includes(slug));
+    assert.ok(giftGuides.some((g) => g.related.includes(slug)));
+    const requests: CatalogPageOptions[] = [];
+    await getGiftGuideProducts(
+      "en",
+      guide,
+      async (query) => {
+        requests.push(query);
+        return {
+          products: [],
+          pageInfo: { hasNextPage: false, endCursor: null },
+        };
+      },
+      async () => false,
+    );
+    assert.deepEqual(
+      requests.map((q) => [
+        q.gifting?.productType,
+        q.gifting?.sizeKnown,
+        q.includeSamples,
+      ]),
+      [[type, sized, false]],
+    );
+  }
+});
+
 test("before sales are ready, real public product details remain references only", async () => {
   const guide = getGiftGuide("for-family")!;
   const fixture = { ...products[0], sample: false };

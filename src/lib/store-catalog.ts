@@ -9,6 +9,7 @@ import {
   type Locale,
 } from "./catalog";
 import { CommerceError } from "./commerce/errors";
+import { hasGiftBoxPlanningPrices } from "./product-presentation";
 import { minorAmount } from "./commerce/quote";
 import { safeProductSlug } from "./bag-state";
 import { UUID } from "./commerce/validation";
@@ -204,7 +205,7 @@ function normalized(row: Record<string, any>): Product {
     id: v.id,
     ...(typeof v.sku === "string" && v.sku ? { sku: v.sku } : {}),
     label: v.label,
-    price: minorAmount(v.price_minor) / 100,
+    price: row.planning_prices ? 0 : minorAmount(v.price_minor) / 100,
     available: Boolean(
       !row.is_sample && v.active && Number(v.available_stock) > 0,
     ),
@@ -262,50 +263,56 @@ function previewPage(
       throw new CommerceError("INVALID_INPUT");
     offset = Number(m[2]);
   }
-  const filtered = list.filter(
-    (p) =>
-      (o.includeSamples || !p.sample) &&
-      (!o.availableOnly ||
-        (!p.sample && p.variants.some((v) => v.available))) &&
-      (!o.excludeGiftSets ||
-        (p.gifting?.productType !== "gift-set" &&
-          p.variants.some(
-            (v) =>
-              v.inventoryMode !== "components" &&
-              (!o.availableOnly || v.available),
-          ))) &&
-      (!o.gifting.occasion ||
-        Boolean(p.gifting?.occasions.includes(o.gifting.occasion))) &&
-      (!o.gifting.recipient ||
-        Boolean(p.gifting?.recipients.includes(o.gifting.recipient))) &&
-      (!o.gifting.productType ||
-        p.gifting?.productType === o.gifting.productType) &&
-      (o.gifting.sizeKnown !== false || !p.gifting?.sizeRequired) &&
-      (!f.category || p.category === f.category) &&
-      (!f.brand || p.brand === f.brand) &&
-      p.variants.some(
-        (v) =>
-          (f.min === undefined ||
-            (f.minExclusive
-              ? v.price * 100 > f.min
-              : v.price * 100 >= f.min)) &&
-          (f.max === undefined ||
-            (f.maxExclusive ? v.price * 100 < f.max : v.price * 100 <= f.max)),
-      ) &&
-      f.terms.every((t) =>
-        [
-          p.name.en,
-          p.name.ar,
-          p.description.en,
-          p.description.ar,
-          p.brand,
-          p.category,
-        ]
-          .join(" ")
-          .toLocaleLowerCase()
-          .includes(t.toLocaleLowerCase()),
-      ),
-  );
+  const filtered = list
+    .map(unavailableSample)
+    .filter(
+      (p) =>
+        (o.includeSamples || !p.sample) &&
+        (!o.availableOnly ||
+          (!p.sample && p.variants.some((v) => v.available))) &&
+        (!o.excludeGiftSets ||
+          (p.gifting?.productType !== "gift-set" &&
+            p.variants.some(
+              (v) =>
+                v.inventoryMode !== "components" &&
+                (!o.availableOnly || v.available),
+            ))) &&
+        (!o.gifting.occasion ||
+          Boolean(p.gifting?.occasions.includes(o.gifting.occasion))) &&
+        (!o.gifting.recipient ||
+          Boolean(p.gifting?.recipients.includes(o.gifting.recipient))) &&
+        (!o.gifting.productType ||
+          p.gifting?.productType === o.gifting.productType) &&
+        (o.gifting.sizeKnown !== false || !p.gifting?.sizeRequired) &&
+        (!f.category || p.category === f.category) &&
+        (!f.brand || p.brand === f.brand) &&
+        ((f.min === undefined && f.max === undefined) ||
+          !hasGiftBoxPlanningPrices(p)) &&
+        p.variants.some(
+          (v) =>
+            (f.min === undefined ||
+              (f.minExclusive
+                ? v.price * 100 > f.min
+                : v.price * 100 >= f.min)) &&
+            (f.max === undefined ||
+              (f.maxExclusive
+                ? v.price * 100 < f.max
+                : v.price * 100 <= f.max)),
+        ) &&
+        f.terms.every((t) =>
+          [
+            p.name.en,
+            p.name.ar,
+            p.description.en,
+            p.description.ar,
+            p.brand,
+            p.category,
+          ]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(t.toLocaleLowerCase()),
+        ),
+    );
   filtered.sort((a, b) =>
     o.sort === "PRICE"
       ? a.price - b.price
@@ -315,7 +322,7 @@ function previewPage(
   const page = filtered.slice(offset, offset + o.first),
     next = offset + page.length;
   return {
-    products: page.map(unavailableSample),
+    products: page,
     pageInfo: {
       hasNextPage: next < filtered.length,
       endCursor: page.length ? `preview:${o.fingerprint}:${next}` : null,
@@ -323,15 +330,19 @@ function previewPage(
   };
 }
 function unavailableSample(product: Product): Product {
-  return product.sample
-    ? {
-        ...product,
-        variants: product.variants.map((variant) => ({
-          ...variant,
-          available: false,
-        })),
-      }
-    : product;
+  if (!product.sample) return product;
+  const planningPrices = hasGiftBoxPlanningPrices(product);
+  return {
+    ...product,
+    ...(planningPrices
+      ? { price: 0, priceRange: { min: 0, max: 0 }, priceVaries: false }
+      : {}),
+    variants: product.variants.map((variant) => ({
+      ...variant,
+      ...(planningPrices ? { price: 0 } : {}),
+      available: false,
+    })),
+  };
 }
 function catalogVariantSql(alias: string, excludeGiftSets = false) {
   return `${variantSellableSql(alias)}${excludeGiftSets ? ` AND ${alias}.inventory_mode='standalone'` : ""}`;
@@ -355,11 +366,19 @@ function variantProjection(
     ORDER BY ${full ? "v.created_at,v.id" : `(${variantAvailableStockSql("v")}>0) DESC,v.price_minor,v.id`}
     LIMIT ${full ? "2001" : "1"})x),'[]'::jsonb) AS variants`;
 }
-const pricingSql = (
-  excludeGiftSets = false,
-) => `SELECT COALESCE(min(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),min(v.price_minor)) AS min_price,
-  COALESCE(max(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),max(v.price_minor)) AS max_price
-  FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}`;
+// A design can have several variants. Evaluate its planning-price status before
+// the compact catalogue projection selects just one. Pagination and budget
+// filters must use the same public price basis as the product sent to clients.
+const pricingSql = (excludeGiftSets = false) => `SELECT
+  CASE WHEN totals.planning_prices THEN 0 ELSE totals.min_price END AS min_price,
+  CASE WHEN totals.planning_prices THEN 0 ELSE totals.max_price END AS max_price,
+  totals.planning_prices
+  FROM (
+    SELECT p.is_sample AND bool_or(v.sku LIKE 'CONCEPT-RAM27-%') AS planning_prices,
+      COALESCE(min(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),min(v.price_minor)) AS min_price,
+      COALESCE(max(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),max(v.price_minor)) AS max_price
+    FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}
+  ) totals`;
 // A set containing a merchant-marked sized garment needs the recipient's size
 // even if its own discovery checkbox was missed or a component changed later.
 const requiresSizeSql = `(COALESCE(p.gifting->>'sizeRequired','false')='true' OR EXISTS(
@@ -388,6 +407,8 @@ export function createStoreCatalog(
     ];
     if (!o.includeSamples) conditions.push("p.is_sample=false");
     const f = o.filters;
+    if (o.includeSamples && (f.min !== undefined || f.max !== undefined))
+      conditions.push("NOT pricing.planning_prices");
     if (o.availableOnly)
       conditions.push(
         `EXISTS(SELECT 1 FROM variants av WHERE av.product_id=p.id AND ${catalogVariantSql("av", o.excludeGiftSets)} AND ${variantAvailableStockSql("av")}>0)`,
@@ -462,7 +483,7 @@ export function createStoreCatalog(
     const direction = o.reverse ? "DESC" : "ASC";
     const rows = await database.query(
       `WITH eligible AS (
-   SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,${requiresSizeSql} AS requires_size
+   SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,pricing.planning_prices,${requiresSizeSql} AS requires_size
    FROM products p JOIN brands b ON b.id=p.brand_id
    JOIN LATERAL (${pricingSql(o.excludeGiftSets)}) pricing ON pricing.min_price IS NOT NULL
    WHERE ${conditions.join(" AND ")}
@@ -508,7 +529,7 @@ export function createStoreCatalog(
       return product ? unavailableSample(product) : null;
     }
     const result = await database.query(
-      `SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,${requiresSizeSql} AS requires_size,
+      `SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,pricing.planning_prices,${requiresSizeSql} AS requires_size,
    ${variantProjection("p", true)}
    FROM products p JOIN brands b ON b.id=p.brand_id
    JOIN LATERAL (${pricingSql()}) pricing ON pricing.min_price IS NOT NULL
@@ -526,7 +547,7 @@ export function createStoreCatalog(
     if (!isLocale(locale)) throw new CommerceError("INVALID_INPUT");
     if (!configured()) return [];
     const result = await database.query(
-      `SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,
+      `SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,pricing.planning_prices,
        ${requiresSizeSql} AS requires_size,
        ${variantProjection("p", false)}
        FROM products p JOIN brands b ON b.id=p.brand_id

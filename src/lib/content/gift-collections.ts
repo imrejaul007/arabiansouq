@@ -43,7 +43,7 @@ export const collectionGiftCopy: Record<CategoryId, CollectionGiftCopy> = {
         ),
       },
     ],
-    guides: ["for-her", "for-him", "for-friend"],
+    guides: ["for-perfume-lovers", "for-her", "for-him", "for-friend"],
   },
   oud: {
     title: t("Oud wood, bakhoor and oud oil", "خشب العود والبخور ودهن العود"),
@@ -142,7 +142,12 @@ export const collectionGiftCopy: Record<CategoryId, CollectionGiftCopy> = {
         ),
       },
     ],
-    guides: ["for-the-bride", "for-sister", "graduation"],
+    guides: [
+      "for-jewellery-lovers",
+      "for-the-bride",
+      "for-sister",
+      "graduation",
+    ],
   },
   gifts: {
     title: t(

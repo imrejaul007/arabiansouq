@@ -352,5 +352,8 @@ test("ProductGroup is emitted only for complete, verified dimensions that identi
 test("unpriced planning samples never appear as free products", () => {
   assert.equal(previewPricePending({ sample: true }, 0), true);
   assert.equal(previewPricePending({ sample: true }, 150), false);
+  const campaign = { sample: true, variants: [{ sku: "CONCEPT-RAM27-18" }] };
+  assert.equal(previewPricePending(campaign, 349), true);
+  assert.equal(previewPricePending({ ...campaign, sample: false }, 349), false);
   assert.equal(previewPricePending({ sample: false }, 0), false);
 });

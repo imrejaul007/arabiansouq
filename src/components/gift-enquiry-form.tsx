@@ -9,7 +9,8 @@ type Topic = { slug: string; title: string };
 type Props = {
   locale: Locale;
   initialRequestId: string;
-  topic?: Topic;
+  topic?: Topic &
+    ({ kind: "guide" } | { kind: "design"; exampleQuestion: string });
   topics?: Topic[];
   received?: boolean;
 };
@@ -22,6 +23,8 @@ export function GiftEnquiryForm({
   received = false,
 }: Props) {
   const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const design = topic?.kind === "design" ? topic : undefined;
+  const topicField = topic?.kind ?? "guide";
   const [status, setStatus] = useState<"idle" | "sending" | "received">(
     received ? "received" : "idle",
   );
@@ -35,7 +38,7 @@ export function GiftEnquiryForm({
     const form = new FormData(event.currentTarget);
     const payload = {
       locale,
-      guide: String(form.get("guide") || ""),
+      [topicField]: String(form.get(topicField) || ""),
       email: String(form.get("email") || "").trim(),
       message: String(form.get("message") || "").trim(),
     };
@@ -100,7 +103,12 @@ export function GiftEnquiryForm({
       id="gift-enquiry"
       aria-labelledby="gift-enquiry-title"
     >
-      <h2 id="gift-enquiry-title">{t("Ask about a gift", "استفسر عن هدية")}</h2>
+      <h2 id="gift-enquiry-title">
+        {design
+          ? t("Ask about this gift-box design", "استفسر عن تصميم صندوق الهدية")
+          : t("Ask about a gift", "استفسر عن هدية")}
+      </h2>
+      {design && <p className={styles.topic}>{design.title}</p>}
       {status === "received" ? (
         <p role="status">
           {t(
@@ -111,10 +119,15 @@ export function GiftEnquiryForm({
       ) : (
         <>
           <p>
-            {t(
-              "Tell us what you have in mind. If you’ve seen a box you like, include its name so we can check the pieces and availability.",
-              "أخبرنا بالهدية التي تبحث عنها. إذا أعجبك صندوق معيّن، اذكر اسمه لنتمكّن من التحقّق من القطع وتوفّرها.",
-            )}
+            {design
+              ? t(
+                  "Which details would help you decide? The design name is included with your enquiry.",
+                  "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
+                )
+              : t(
+                  "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
+                  "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
+                )}
           </p>
           <form
             method="post"
@@ -126,8 +139,8 @@ export function GiftEnquiryForm({
             <input type="hidden" name="locale" value={locale} />
             {topic ? (
               <>
-                <input type="hidden" name="guide" value={topic.slug} />
-                <p className={styles.topic}>{topic.title}</p>
+                <input type="hidden" name={topicField} value={topic.slug} />
+                {!design && <p className={styles.topic}>{topic.title}</p>}
               </>
             ) : (
               <label>
@@ -158,8 +171,23 @@ export function GiftEnquiryForm({
             </label>
             <label>
               {t("Your question (optional)", "سؤالك (اختياري)")}
-              <textarea name="message" dir="auto" rows={3} maxLength={1000} />
+              <textarea
+                name="message"
+                dir="auto"
+                rows={3}
+                maxLength={1000}
+                aria-describedby={
+                  design ? "design-example-question" : undefined
+                }
+              />
             </label>
+            {design && (
+              <p id="design-example-question">
+                <strong>{t("Example question", "مثال على سؤال")}</strong>
+                <br />
+                {design.exampleQuestion}
+              </p>
+            )}
             <p className={styles.notice}>
               {t(
                 "Arabian Souq saves this enquiry to answer your question. No payment or reservation is involved.",

@@ -1,18 +1,16 @@
 import Link from "next/link";
-import type { Locale, Product } from "@/lib/catalog";
-import { getGiftBoxReading } from "@/lib/content/gift-box-reading";
+import type { Locale } from "@/lib/catalog";
+import type { GiftBoxReading } from "@/lib/content/gift-box-reading";
 import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
 import { text } from "@/lib/site";
 
 export function GiftBoxReadingNotes({
-  product,
+  notes,
   locale,
 }: {
-  product: Product;
+  notes: GiftBoxReading;
   locale: Locale;
 }) {
-  const notes = getGiftBoxReading(product);
-  if (!notes) return null;
   const guides = notes.guideSlugs.map(getGiftGuide).filter((guide) => !!guide);
   return (
     <section

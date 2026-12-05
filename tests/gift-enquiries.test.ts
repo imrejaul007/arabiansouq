@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import type { DatabaseClient, transaction } from "../src/lib/db";
 import {
@@ -10,6 +10,12 @@ import {
   saveGiftEnquiry,
 } from "../src/lib/gift-enquiries";
 import { handleGiftEnquiry } from "../src/lib/gift-enquiry-http";
+import {
+  getGiftEnquiryTopic,
+  readGiftEnquiryTopic,
+} from "../src/lib/gift-enquiry-topics";
+import { giftGuides } from "../src/lib/gift-guides";
+import designs from "../data/ramadan-gifts-20-concepts.json";
 
 const origin = "https://arabiansouq.online";
 const sample = () => ({
@@ -72,6 +78,74 @@ test("enquiry validation accepts public guides, multiline messages and a bounded
   ]) {
     assert.equal(parseGiftEnquiry({ ...input, ...extra }), null);
   }
+});
+
+test("all public guide and design references fit the legacy column, are unique and round-trip in the owner inbox", () => {
+  const keys = new Set<string>();
+  for (const { data, path, sku } of [
+    ...giftGuides.map(({ slug }) => ({
+      data: { guide: slug },
+      path: "/gifts/" + slug,
+      sku: undefined,
+    })),
+    ...designs.map(({ slug, sku }) => ({
+      data: { design: slug },
+      path: "/products/" + slug,
+      sku,
+    })),
+  ]) {
+    const topic = getGiftEnquiryTopic(data);
+    assert.ok(topic);
+    assert.equal(topic.path, path);
+    assert.equal(topic.design?.sku, sku);
+    assert.ok(topic.label.en && topic.label.ar);
+    assert.match(topic.key, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert.ok(topic.key.length <= 120);
+    assert.ok(!keys.has(topic.key));
+    keys.add(topic.key);
+    assert.deepEqual(readGiftEnquiryTopic(topic.key), topic);
+  }
+  assert.equal(readGiftEnquiryTopic("unknown-legacy-topic"), undefined);
+});
+
+test("design form responses return to the exact localised design and never accept an ambiguous or unknown topic", async () => {
+  const { guide, ...fields } = sample();
+  const design = designs[0].slug;
+  for (const locale of ["en", "ar"]) {
+    const input = { ...fields, design, locale };
+    const path = `/${locale}/products/${design}`;
+    const record: typeof saveGiftEnquiry = async (data) => {
+      assert.deepEqual(data, input);
+      return { status: "received" };
+    };
+    const json = await handleGiftEnquiry(post(input), record);
+    assert.deepEqual(await json.json(), { received: true });
+    const native = await handleGiftEnquiry(post(input, true), record);
+    assert.equal(native.status, 303);
+    assert.equal(
+      native.headers.get("location"),
+      origin + path + "?enquiry=received#gift-enquiry",
+    );
+    const invalid = await handleGiftEnquiry(
+      post({ ...input, email: "bad" }, true),
+      record,
+    );
+    assert.equal(invalid.status, 400);
+    assert.ok(
+      (await invalid.text()).includes('href="' + path + '#gift-enquiry"'),
+    );
+  }
+  for (const data of [
+    fields,
+    { ...fields, guide, design },
+    { ...fields, guide: "design-" + design },
+    { ...fields, design: "concept-ramadan-four-dehn-al-oud-discovery" },
+    { ...fields, design: "for-sister" },
+    { ...fields, design: "https://other.example/product" },
+    { ...fields, design: [design] },
+    { ...fields, design, sku: designs[0].sku },
+  ])
+    assert.equal(parseGiftEnquiry(data), null);
 });
 
 test("public transport enforces origin, bounded body, proper form redirect and private error responses", async () => {
@@ -271,4 +345,93 @@ test("Postgres persists one enquiry across retries, enforces per-client limits, 
   } finally {
     await pg.close();
   }
+});
+
+test("a design enquiry requires a current public illustrated box, retains its reference on retry and reaches the protected inbox", async (t) => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  const adapt = (db: Pick<PGlite, "query">): DatabaseClient => ({
+    query: async (sql, values = []) => {
+      const result = await db.query(sql, values);
+      return {
+        ...result,
+        rowCount: result.affectedRows ?? result.rows.length,
+      } as never;
+    },
+  });
+  const save: typeof saveGiftEnquiry = (input, address) =>
+    saveGiftEnquiry(input, address, (fn) =>
+      pg.transaction((tx) => fn(adapt(tx))),
+    );
+  const migrationPath = new URL("../db/migrations/", import.meta.url);
+  for (const name of (await readdir(migrationPath))
+    .filter((n) => n.endsWith(".sql"))
+    .sort())
+    await pg.exec(await readFile(new URL(name, migrationPath), "utf8"));
+  const { guide, ...fields } = sample();
+  const [first, second] = designs;
+  const input = { ...fields, design: first.slug };
+  const newEnquiry = () => ({ ...input, requestId: randomUUID() });
+  assert.equal((await handleGiftEnquiry(post(input), save)).status, 400);
+  await pg.query(
+    "INSERT INTO brands(id,name,wordmark) VALUES ('box-house',$1::jsonb,'BOX')",
+    [JSON.stringify(first.name)],
+  );
+  const row = await pg.query<{ id: string }>(
+    "INSERT INTO products(slug,name,brand_id,category,status,is_sample,gifting) VALUES ($1,$2::jsonb,'box-house','gifts','ACTIVE',true,$3::jsonb) RETURNING id",
+    [first.slug, JSON.stringify(first.name), JSON.stringify(first.gifting)],
+  );
+  await pg.query(
+    "INSERT INTO variants(sku,product_id,label,price_minor) VALUES ($1,$2,$3::jsonb,100)",
+    [first.sku, row.rows[0].id, JSON.stringify(first.name)],
+  );
+  const receipt = await handleGiftEnquiry(post(input), save);
+  assert.equal(receipt.status, 200);
+  const inbox = await listGiftEnquiries(undefined, adapt(pg));
+  assert.equal(inbox.rows.length, 1);
+  assert.equal(inbox.rows[0].requestId, input.requestId);
+  assert.equal(inbox.rows[0].message, input.message);
+  assert.equal(inbox.rows[0].email, input.email);
+  assert.equal(
+    readGiftEnquiryTopic(inbox.rows[0].topicKey)?.design?.sku,
+    first.sku,
+  );
+  assert.equal(
+    (await handleGiftEnquiry(post({ ...input, design: second.slug }), save))
+      .status,
+    409,
+  );
+  assert.equal(
+    (await handleGiftEnquiry(post({ ...fields, guide }), save)).status,
+    409,
+  );
+  for (const [disable, restore] of [
+    [
+      "UPDATE products SET status='DRAFT'",
+      "UPDATE products SET status='ACTIVE'",
+    ],
+    [
+      "UPDATE products SET is_sample=false",
+      "UPDATE products SET is_sample=true",
+    ],
+    ["UPDATE brands SET active=false", "UPDATE brands SET active=true"],
+    ["UPDATE variants SET active=false", "UPDATE variants SET active=true"],
+    [
+      "UPDATE variants SET sku='CONCEPT-RAM27-02'",
+      "UPDATE variants SET sku='CONCEPT-RAM27-01'",
+    ],
+  ]) {
+    await pg.exec(disable);
+    assert.equal((await handleGiftEnquiry(post(input), save)).status, 200);
+    const rejected = await handleGiftEnquiry(post(newEnquiry(), true), save);
+    assert.equal(rejected.status, 400);
+    assert.ok(!(await rejected.text()).includes(first.slug));
+    await pg.exec(restore);
+  }
+  assert.equal((await listGiftEnquiries(undefined, adapt(pg))).rows.length, 1);
+  assert.equal(
+    (await pg.query<{ hits: number }>("SELECT hits FROM rate_limits")).rows[0]
+      .hits,
+    1,
+  );
 });

@@ -1,30 +1,32 @@
 import "server-only";
 import { z } from "zod";
 import { query, transaction, type DatabaseClient } from "./db";
-import { getGiftGuide } from "./gift-guides";
+import { getGiftEnquiryTopic } from "./gift-enquiry-topics";
+import { getGiftBoxReading } from "./content/gift-box-reading";
+import { createStoreCatalog } from "./store-catalog";
 import { consumeRateLimit } from "./rate-limit";
 
 export const giftEnquiryUuid = z.uuidv4();
-const enquiry = z.strictObject({
-  requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
-  locale: z.enum(["ar", "en"]),
-  guide: z
-    .string()
-    .max(120)
-    .refine((slug) => Boolean(getGiftGuide(slug))),
-  email: z.email().max(254),
-  message: z
-    .string()
-    .default("")
-    .transform((text) => text.replace(/\r\n?/g, "\n"))
-    .refine(
-      (text) =>
-        Array.from(text).length <= 1000 &&
-        !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ud800-\udfff]/u.test(
-          text,
-        ),
-    ),
-});
+const enquiry = z
+  .strictObject({
+    requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
+    locale: z.enum(["ar", "en"]),
+    guide: z.string().max(120).optional(),
+    design: z.string().max(120).optional(),
+    email: z.email().max(254),
+    message: z
+      .string()
+      .default("")
+      .transform((text) => text.replace(/\r\n?/g, "\n"))
+      .refine(
+        (text) =>
+          Array.from(text).length <= 1000 &&
+          !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ud800-\udfff]/u.test(
+            text,
+          ),
+      ),
+  })
+  .refine((input) => Boolean(getGiftEnquiryTopic(input)));
 
 export type GiftEnquiry = z.output<typeof enquiry>;
 export function parseGiftEnquiry(input: unknown) {
@@ -33,13 +35,15 @@ export function parseGiftEnquiry(input: unknown) {
 }
 
 type SaveResult =
-  | { status: "received" | "conflict" }
+  | { status: "received" | "conflict" | "invalid" }
   | { status: "limited"; retryAfter: number };
 export async function saveGiftEnquiry(
   input: GiftEnquiry,
   clientAddress: string,
   transact: typeof transaction = transaction,
 ): Promise<SaveResult> {
+  const topic = getGiftEnquiryTopic(input);
+  if (!topic) return { status: "invalid" };
   return transact(async (db) => {
     // Serialise retries for this UUID before spending a rate-limit token. A
     // second transaction sees the committed row and never records a duplicate.
@@ -50,7 +54,7 @@ export async function saveGiftEnquiry(
     const values = [
       input.requestId,
       input.locale,
-      input.guide,
+      topic.key,
       input.email,
       input.message,
     ];
@@ -61,6 +65,15 @@ export async function saveGiftEnquiry(
     );
     if (existing.rows.length)
       return { status: existing.rows[0].matches ? "received" : "conflict" };
+    if (topic.design) {
+      // Recheck the actual storefront at submission. A bookmarked illustration
+      // may have been withdrawn or replaced since the shopper opened the form.
+      const product = await createStoreCatalog(db, () => true).getStoreProduct(
+        topic.design.slug,
+        input.locale,
+      );
+      if (!product || !getGiftBoxReading(product)) return { status: "invalid" };
+    }
     const limit = await consumeRateLimit(
       "gift-enquiries:" + clientAddress,
       5,
@@ -78,7 +91,10 @@ export async function saveGiftEnquiry(
 }
 
 export type InboxCursor = { direction: "older" | "newer"; id: string };
-type InboxRow = GiftEnquiry & { createdAt: Date };
+type InboxRow = Omit<GiftEnquiry, "guide" | "design"> & {
+  createdAt: Date;
+  topicKey: string;
+};
 const pageSize = 25;
 export async function listGiftEnquiries(
   cursor?: InboxCursor,
@@ -90,7 +106,7 @@ export async function listGiftEnquiries(
     ? `WHERE (created_at, request_id) ${newer ? ">" : "<"} (SELECT created_at, request_id FROM gift_enquiries WHERE request_id = $1)`
     : "";
   const result = await db.query<InboxRow>(
-    `SELECT request_id AS "requestId", created_at AS "createdAt", locale, guide, email, message
+    `SELECT request_id AS "requestId", created_at AS "createdAt", locale, guide AS "topicKey", email, message
      FROM gift_enquiries ${filter} ORDER BY created_at ${direction}, request_id ${direction} LIMIT ${pageSize + 1}`,
     cursor ? [cursor.id] : [],
   );

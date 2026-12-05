@@ -8,25 +8,36 @@ import { GiftEnquiryForm } from "./gift-enquiry-form";
 export function GiftEnquiry({
   locale,
   guide,
+  design,
   received,
 }: {
   locale: Locale;
-  guide?: GiftGuide;
   received?: boolean;
-}) {
+} & (
+  | { guide?: GiftGuide; design?: never }
+  | {
+      design: { slug: string; title: string; exampleQuestion: string };
+      guide?: never;
+    }
+)) {
   if (!isDatabaseConfigured()) return null;
   const topic = (item: GiftGuide) => ({
     slug: item.slug,
     title: item.title[locale],
   });
+  const selected = design
+    ? { kind: "design" as const, ...design }
+    : guide
+      ? { kind: "guide" as const, ...topic(guide) }
+      : undefined;
   return (
     <GiftEnquiryForm
-      key={guide?.slug || "contact"}
+      key={selected?.slug || "contact"}
       locale={locale}
       initialRequestId={randomUUID()}
       received={received}
-      topic={guide ? topic(guide) : undefined}
-      topics={guide ? undefined : giftGuides.map(topic)}
+      topic={selected}
+      topics={selected ? undefined : giftGuides.map(topic)}
     />
   );
 }

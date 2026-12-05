@@ -32,10 +32,12 @@ export function ProductDetail({
   product,
   locale,
   selectedVariantId,
+  giftBoxPreview,
 }: {
   product: Product;
   locale: Locale;
   selectedVariantId?: string;
+  giftBoxPreview?: { canEnquire: boolean };
 }) {
   const variant = selectedProductVariant(product, selectedVariantId);
   const variantId = variant?.id || "";
@@ -113,10 +115,16 @@ export function ProductDetail({
         </Link>
         <h1>{localize(product.name, locale)}</h1>
         <div className="pdp-price">
-          {pendingPrice
-            ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
-            : formatPrice(variant?.price ?? product.price, locale)}
-          {product.sample && !pendingPrice && (
+          {giftBoxPreview
+            ? text(
+                locale,
+                "Gift-box design preview",
+                "معاينة تصميم صندوق الهدية",
+              )
+            : pendingPrice
+              ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
+              : formatPrice(variant?.price ?? product.price, locale)}
+          {product.sample && !giftBoxPreview && !pendingPrice && (
             <span>
               {text(
                 locale,
@@ -173,7 +181,11 @@ export function ProductDetail({
         <VariantAttributes attributes={variant?.attributes} locale={locale} />
         {variant?.components?.length ? (
           <section className={styles.contents}>
-            <h2>{text(locale, "Included in this set", "محتويات هذا الطقم")}</h2>
+            <h2>
+              {giftBoxPreview
+                ? text(locale, "Proposed pieces", "القطع المقترحة")
+                : text(locale, "Included in this set", "محتويات هذا الطقم")}
+            </h2>
             <ul>
               {variant.components.map((component) => (
                 <li key={component.variantId}>
@@ -191,7 +203,7 @@ export function ProductDetail({
             </ul>
           </section>
         ) : null}
-        {product.gifting?.giftPackagingIncluded && (
+        {!giftBoxPreview && product.gifting?.giftPackagingIncluded && (
           <p className="bag-status">
             {text(
               locale,
@@ -200,7 +212,7 @@ export function ProductDetail({
             )}
           </p>
         )}
-        {product.gifting?.sizeRequired && (
+        {!giftBoxPreview && product.gifting?.sizeRequired && (
           <p className="bag-status">
             {text(
               locale,
@@ -210,39 +222,56 @@ export function ProductDetail({
           </p>
         )}
         <div className="pdp-purchase">
-          <div className="quantity-control">
-            <button
-              onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              disabled={quantity <= 1}
-              aria-label={text(locale, "Decrease quantity", "تقليل العدد")}
-            >
-              <Minus size={15} />
-            </button>
-            <span aria-live="polite">{quantity}</span>
-            <button
-              onClick={() =>
-                setQuantity(Math.min(BAG_LIMITS.perVariant, quantity + 1))
-              }
-              disabled={quantity >= BAG_LIMITS.perVariant}
-              aria-label={text(locale, "Increase quantity", "زيادة العدد")}
-            >
-              <Plus size={15} />
-            </button>
-          </div>
-          <button
-            className="button dark add-bag"
-            onClick={add}
-            disabled={!variant || (!variant.available && !product.sample)}
-          >
-            {added ? <Check size={18} /> : <ShoppingBag size={18} />}{" "}
-            {added
-              ? text(locale, "Added to bag", "أُضيفت إلى الحقيبة")
-              : product.sample
-                ? text(locale, "Add to preview bag", "أضف إلى حقيبة المعاينة")
-                : variant?.available
-                  ? text(locale, "Add to bag", "أضف إلى الحقيبة")
-                  : text(locale, "Currently unavailable", "غير متوفّرة حاليًا")}
-          </button>
+          {giftBoxPreview?.canEnquire && (
+            <a className="button dark add-bag" href="#gift-enquiry">
+              {text(locale, "Ask about this design", "استفسر عن هذا التصميم")}
+            </a>
+          )}
+          {!giftBoxPreview && (
+            <>
+              <div className="quantity-control">
+                <button
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  disabled={quantity <= 1}
+                  aria-label={text(locale, "Decrease quantity", "تقليل العدد")}
+                >
+                  <Minus size={15} />
+                </button>
+                <span aria-live="polite">{quantity}</span>
+                <button
+                  onClick={() =>
+                    setQuantity(Math.min(BAG_LIMITS.perVariant, quantity + 1))
+                  }
+                  disabled={quantity >= BAG_LIMITS.perVariant}
+                  aria-label={text(locale, "Increase quantity", "زيادة العدد")}
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+              <button
+                className="button dark add-bag"
+                onClick={add}
+                disabled={!variant || (!variant.available && !product.sample)}
+              >
+                {added ? <Check size={18} /> : <ShoppingBag size={18} />}{" "}
+                {added
+                  ? text(locale, "Added to bag", "أُضيفت إلى الحقيبة")
+                  : product.sample
+                    ? text(
+                        locale,
+                        "Add to preview bag",
+                        "أضف إلى حقيبة المعاينة",
+                      )
+                    : variant?.available
+                      ? text(locale, "Add to bag", "أضف إلى الحقيبة")
+                      : text(
+                          locale,
+                          "Currently unavailable",
+                          "غير متوفّرة حاليًا",
+                        )}
+              </button>
+            </>
+          )}
           <button
             className={`save-large ${favorite ? "active" : ""}`}
             aria-pressed={favorite}
@@ -254,11 +283,17 @@ export function ProductDetail({
         </div>
         {product.sample && (
           <p className="preview-note">
-            {text(
-              locale,
-              "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
-              "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
-            )}
+            {giftBoxPreview
+              ? text(
+                  locale,
+                  "This illustration shows a proposed gift box. The final contents and price are awaiting approval.",
+                  "يوضّح الرسم فكرة مقترحة لصندوق هدايا. المحتويات النهائية والسعر بانتظار الاعتماد.",
+                )
+              : text(
+                  locale,
+                  "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
+                  "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
+                )}
           </p>
         )}
         <Link className="gift-nudge" href={`/${locale}/gift-builder`}>

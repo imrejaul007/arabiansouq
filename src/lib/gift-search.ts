@@ -45,6 +45,10 @@ const aliases: Record<string, string> = {
     "neighbour|neighbor|neighbours|neighbors|جار|جاره|جاري|جارتي|جيران|جيراني",
   "for-oud-lovers":
     "oud lover|oud lovers|oudh lover|oud collector|loves oud|loves oudh|likes oud|enjoys oud|collects oud|محب العود|محبي العود|محبو العود|يحب العود|تحب العود|عشاق العود|عاشق العود",
+  "for-perfume-lovers":
+    "perfume lover|perfume lovers|fragrance lover|fragrance lovers|perfume enthusiast|fragrance enthusiast|perfume collector|fragrance collector|loves perfume|likes perfume|enjoys perfume|loves perfumes|likes perfumes|loves fragrance|likes fragrance|enjoys fragrance|collects perfumes|likes wearing perfume|perfume discovery set as a gift|محب العطور|محبي العطور|محبو العطور|محبه للعطور|عاشق العطور|عشاق العطور|يحب العطر|تحب العطر|يحب العطور|تحب العطور|يجمع العطور|تجمع العطور",
+  "for-jewellery-lovers":
+    "jewellery lover|jewellery lovers|jewelry lover|jewelry lovers|jewellery enthusiast|jewelry enthusiast|loves jewellery|likes jewellery|loves jewelry|likes jewelry|wears jewellery|wears jewelry|earrings or a necklace as a gift|jewellery gift without a ring size|jewelry gift without a ring size|محب المجوهرات|محبي المجوهرات|محبو المجوهرات|محبه للمجوهرات|عشاق المجوهرات|يحب المجوهرات|تحب المجوهرات|يحب الحلي|تحب الحلي|تحب الذهب|يحب الذهب|حلق او سلسال هديه",
   birthday:
     "birthday|birthdays|bday|عيد ميلاد|عيد ميلادي|عيد ميلادها|عيد ميلاده|عيد ميلادهم|يوم ميلاد",
   graduation:
@@ -64,7 +68,7 @@ const aliases: Record<string, string> = {
   "without-knowing-their-size":
     "unknown size|size unknown|without knowing the size|without knowing their size|without knowing her size|without knowing his size|dont know their size|dont know her size|dont know his size|not sure of her size|not sure of his size|no size needed|بدون مقاس|بدون معرفه المقاس|من دون معرفه المقاس|ما اعرف مقاس|ما اعرف مقاسها|ما اعرف مقاسه|ما اعرف مقاسهم|ما اعرف المقاس|لا اعرف المقاس|لا اعرف مقاس|لا اعرف مقاسها|لا اعرف مقاسه",
   "for-someone-who-doesnt-wear-perfume":
-    "no perfume|non perfume|perfume free|no perfumes|without perfume|doesnt wear perfume|does not wear perfume|never wears perfume|doesnt use perfume|doesnt wear fragrance|doesnt like perfume|dislikes perfume|hates perfume|fragrance free|scent free|unscented|no fragrance|without fragrance|بدون عطر|بلا عطر|بدون عطور|بدون رائحه|ما تحب العطر|ما يحب العطر|لا تحب العطر|ما تحب العطور|ما يحب العطور|لا يحب العطر|لا تحب العطور|لا يستخدم العطر|لا تستخدم العطر|ما يتعطر|ما تتعطر",
+    "no perfume|non perfume|not perfume|not another perfume|not a perfume|not fragrance|not another fragrance|anything but perfume|anything but fragrance|other than perfume|other than fragrance|except perfume|except fragrance|dont want perfume|dont want fragrance|perfume free|no perfumes|without perfume|doesnt wear perfume|does not wear perfume|never wears perfume|doesnt use perfume|doesnt wear fragrance|doesnt like perfume|does not like perfume|doesnt like fragrance|does not like fragrance|not a perfume lover|not a fragrance lover|dislikes perfume|hates perfume|fragrance free|scent free|unscented|no fragrance|without fragrance|بدون عطر|بلا عطر|بدون عطور|غير عطر|غير العطر|غير العطور|غير عطور|مو عطر|مب عطر|مش عطر|ما ابي عطر|ما اريد عطر|بدون رائحه|ما تحب العطر|ما يحب العطر|لا تحب العطر|ما تحب العطور|ما يحب العطور|لا يحب العطر|لا يحب العطور|لا تحب العطور|لا يستخدم العطر|لا تستخدم العطر|ما يتعطر|ما تتعطر",
   "for-niece":
     "niece|nieces|ابنه اخي|ابنه اختي|بنت اخوي|بنت اخي|بنت اختي|بنت الاخت|بنت الاخ",
   "for-nephew":
@@ -198,6 +202,14 @@ const foreignMoney =
 const groupPriority = { family: 36, people: 32, preferences: 30, occasion: 27 };
 const weakGender = new Set(["for-her", "for-him"]);
 
+const perfumeGuide = "for-perfume-lovers";
+const jewelleryGuide = "for-jewellery-lovers";
+const noPerfumeGuide = "for-someone-who-doesnt-wear-perfume";
+const negatedInterest =
+  /(?:^| )(?:(?:not|isnt|arent|wasnt)(?: a| an| into)?|never|doesnt|dont|no longer|(?:(?:ما|لا|مب|مو|مش|ليس|ليست)(?: من)?|ما (?:هي|هو) من))$/u;
+const jewelleryExcluded =
+  /(?:^| )(?:(?:no|non|not|without|except|other than|anything but|dont want|do not want)(?: any| more| another| any more)? (?:jewellery|jewelry)|(?:بدون|بلا|غير|مو|مب|مش|ما ابي|ما اريد) (?:ال)?(?:مجوهرات|حلي|ذهب))(?= |$)/u;
+
 function matches(query: string) {
   const words = query.split(" ");
   const forms = words.map(readings);
@@ -210,8 +222,18 @@ function matches(query: string) {
         if (
           phrase.words.every((word, offset) => forms[start + offset]?.has(word))
         ) {
+          let slug = phrase.slug;
+          if (
+            (slug === perfumeGuide || slug === jewelleryGuide) &&
+            negatedInterest.test(
+              words.slice(Math.max(0, start - 3), start).join(" "),
+            )
+          ) {
+            if (slug === jewelleryGuide) continue;
+            slug = noPerfumeGuide;
+          }
           hits.push({
-            slug: phrase.slug,
+            slug,
             start,
             end: start + phrase.words.length,
           });
@@ -219,10 +241,15 @@ function matches(query: string) {
       }
     }
   }
+  // Someone can enjoy a category and explicitly rule it out for this gift.
+  const skipPerfume = hits.some((hit) => hit.slug === noPerfumeGuide);
+  const skipJewellery = jewelleryExcluded.test(query);
   // Distinctive relationships outrank their component words: «زوجة أخي» is
   // one sister-in-law, and «عيد ميلاد» is a birthday, not a second Eid result.
   return hits.filter(
     (hit) =>
+      !(skipPerfume && hit.slug === perfumeGuide) &&
+      !(skipJewellery && hit.slug === jewelleryGuide) &&
       !hits.some(
         (other) =>
           other.end - other.start > hit.end - hit.start &&
