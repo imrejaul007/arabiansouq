@@ -36,6 +36,7 @@ export default async function RamadanGuidebookChapter({ params }: Props) {
   const base = getSiteUrl();
   const path = ramadanChapterPath(slug);
   const url = `${base}/${locale}${path}`;
+  const alternateLocale = locale === "en" ? "ar" : "en";
   const crumb = [
     {
       name: t("Ramadan gifts", "هدايا رمضان"),
@@ -74,6 +75,20 @@ export default async function RamadanGuidebookChapter({ params }: Props) {
         <section key={topic.slug} id={topic.slug}>
           <h2>{topic.question[locale]}</h2>
           <p dir="auto">{topic.answer[locale]}</p>
+          <a
+            className="text-link"
+            href={`/${alternateLocale}${path}#${topic.slug}`}
+            hrefLang={alternateLocale}
+            lang={alternateLocale}
+            dir={alternateLocale === "ar" ? "rtl" : "ltr"}
+            aria-label={
+              alternateLocale === "ar"
+                ? `اقرأ بالعربية: ${topic.question.ar}`
+                : `Read in English: ${topic.question.en}`
+            }
+          >
+            {alternateLocale === "ar" ? "اقرأ بالعربية" : "Read in English"}
+          </a>
         </section>
       ))}
       <section className="article-sources">
