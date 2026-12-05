@@ -35,6 +35,14 @@ const aliases: Record<string, string> = {
     "friend|friends|bestie|best friend|صديقي|صديقتي|صديق|صديقه|رفيقي|رفيجتي|ربيعتي|صاحبي|صاحبتي",
   "for-colleague":
     "colleague|coworker|co worker|workmate|زميل|زميله|زميلي|زميلتي|الزملاء",
+  "for-a-manager":
+    "manager|boss|supervisor|team lead|line manager|مديري|مديرتي|المدير|المديره|رئيسي في العمل|رئيستي في العمل|مسؤولي في الدوام|مسؤولتي في الدوام",
+  "for-a-mentor":
+    "mentor|mentors|mentoring me|مرشدي|مرشدتي|موجهي|موجهتي|مرشدي المهني|مرشدتي المهنيه|منتور",
+  "for-a-partner":
+    "partner|boyfriend|girlfriend|fiance|fiancé|fiancee|fiancée|significant other|partner in life|خطيبي|خطيبتي|حبيبي|حبيبتي|شريك حياتي|شريكه حياتي|شريكي|شريكتي",
+  "for-a-child":
+    "child|children|kid|kids|little one|طفل|طفله|طفلي|طفلتي|اطفال|اطفالي|عيالي الصغار",
   "for-teacher":
     "teacher|teachers|tutor|معلمه|معلم|معلمتي|معلمي|مدرستي|المدرسه|المدرس|استاذي|استاذتي",
   "for-hosts":
@@ -78,8 +86,6 @@ const aliases: Record<string, string> = {
     "engagement|engaged|proposal celebration|خطوبه|خطبتها|خطبته|ملجه|ملكه",
   "for-new-mother":
     "new mother|new mum|new mom|new mama|first time mom|first time mum|just had a baby|ام جديده|الام الجديده|توه والده|توها والده|توني والده|بعد الولاده",
-  "under-250-aed":
-    "under 250|under aed 250|below 250|below aed 250|less than 250|less than aed 250|budget of 250|budget of aed 250|250 aed budget|250 dirham budget|250 or less|250 درهم او اقل|اقل من 250|تحت 250|دون 250|ميزانيتي 250|بميزانيه 250",
   "without-knowing-their-size":
     "unknown size|size unknown|without knowing the size|without knowing their size|without knowing her size|without knowing his size|dont know their size|dont know her size|dont know his size|not sure of her size|not sure of his size|no size needed|بدون مقاس|بدون معرفه المقاس|من دون معرفه المقاس|ما اعرف مقاس|ما اعرف مقاسها|ما اعرف مقاسه|ما اعرف مقاسهم|ما اعرف المقاس|لا اعرف المقاس|لا اعرف مقاس|لا اعرف مقاسها|لا اعرف مقاسه",
   "for-someone-who-doesnt-wear-perfume":
@@ -212,8 +218,11 @@ const giftWords =
   /(?:^| )(?:gifts?|gifting|presents?|[وفبل]?(?:ال)?(?:هديه|هدايا)|(?:اهدي|نهدي|يهدي|تهدي)(?:ها|ه|هن|هم|كم|ك|نا|ني)?|اهداء)(?: |$)/u;
 const shoppingQuestion =
   /(?:what (?:can|should|could|do) (?:i|we) (?:get|buy|give)|what to (?:buy|get|give)|ideas? for|شو (?:اشتري|اجيب|اخذ)|ماذا (?:اشتري|اقدم)|وش (?:اشتري|اجيب))/u;
-const foreignMoney =
-  /(?:^| )(?:usd|dollars?|eur|euros?|gbp|pounds?|sar|qar|omr|kwd|bhd|inr|rupees?|riyals?|دولار|ريال|دينار|يورو)(?: |$)/u;
+const commercialPartner =
+  /(?:^| )(?:(?:business|commercial|company|trading|work) partners?|partners? (?:in|at|for) (?:the |my |our )?(?:business|work|company)|[ولب]?(?:ال)?شريك(?:ي|تي|ه)? (?:ال)?(?:تجاري(?:ه)?|عمل|اعمال)|[ولب]?(?:ال)?شريك(?:ي|تي|ه)? في (?:ال)?(?:عمل|شركه|تجاره))(?: |$)/u;
+const nonRomanticPartner =
+  /(?:^| )(?:(?:business|commercial|company|trading|work|lab|study|dance|running|gym|tennis|project|account|research|travel|training|workout) partners?|partners? (?:at|in) (?:work|business|class))(?: |$)/u;
+
 const groupPriority = { family: 36, people: 32, preferences: 30, occasion: 27 };
 const calendarOccasions = new Set(
   calendarGiftGuides.map((guide) => guide.slug),
@@ -237,7 +246,17 @@ function matches(query: string) {
   for (const [start, token] of forms.entries()) {
     for (const first of token) {
       for (const phrase of phrases.get(first) ?? []) {
-        if (phrase.slug === "under-250-aed" && foreignMoney.test(query))
+        if (
+          phrase.slug === "for-a-partner" &&
+          (commercialPartner.test(query) || nonRomanticPartner.test(query))
+        )
+          continue;
+        if (
+          phrase.slug === "for-a-child" &&
+          /(?:^| )(?:adult|grown|grownup|grown up)$/.test(
+            words.slice(Math.max(0, start - 2), start).join(" "),
+          )
+        )
           continue;
         if (
           phrase.words.every((word, offset) => forms[start + offset]?.has(word))
@@ -297,9 +316,28 @@ const incidentalWords = new Set([
   "مع",
   "و",
 ]);
-function rank(query: string) {
+function recipientAge(query: string) {
+  const english =
+    query.match(
+      /(?:^| )(?:for|to) (?:my |our |a |an |the )?(\d{1,2}) (?:year old|years old|yo|y o)(?: |$)/u,
+    ) ??
+    query.match(
+      /(?:^| )(?:niece|nephew|son|daughter|child|kid)(?: is| aged?| is turning) (\d{1,2})(?: |$)/u,
+    );
+  const arabic = query.match(
+    /(?:^| )(?:عمرها|عمره|بعمر) (\d{1,2}) (?:سنوات|سنين|سنه|اعوام|عاما)(?: |$)/u,
+  );
+  const result = english ?? arabic;
+  return result ? Number(result[1]) : undefined;
+}
+
+function rank(query: string, budget: ReturnType<typeof giftBudget>) {
   const exact = exactPages.get(query);
-  if (exact) return [exact];
+  if (
+    exact &&
+    (exact.belowAed === undefined || budget?.limit === exact.belowAed)
+  )
+    return [exact];
 
   const words = query.split(" ");
   const hits = matches(query);
@@ -346,6 +384,27 @@ function rank(query: string) {
       (specificallyAddressed ? 12 : 0);
     scores.set(hit.slug, Math.max(scores.get(hit.slug) ?? 0, score));
   }
+  if (explicit) {
+    // An explicitly stated age is more specific than a general niece or son page.
+    const age = recipientAge(query);
+    if (age !== undefined && age <= 19) {
+      const recipient = age < 13 ? "for-a-child" : "for-a-teenager";
+      for (const slug of [
+        "for-a-child",
+        "for-a-teenager",
+        "for-niece",
+        "for-nephew",
+        "for-daughter",
+        "for-son",
+      ])
+        scores.delete(slug);
+      if (guideBySlug.has(recipient)) scores.set(recipient, 60);
+    }
+  }
+  if (budget?.limit && (explicit || allIntent || budget.standalone)) {
+    const slug = `under-${budget.limit}-aed`;
+    if (guideBySlug.has(slug)) scores.set(slug, groupPriority.preferences + 3);
+  }
   return [...scores.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([slug]) => guideBySlug.get(slug)!);
@@ -367,7 +426,7 @@ function normalizeSearch(query: string) {
 export function searchGiftGuides(query: string, limit = 4): GiftGuide[] {
   const normalized = normalizeSearch(query);
   if (!normalized || !Number.isFinite(limit) || limit < 1) return [];
-  return rank(normalized).slice(0, Math.floor(limit));
+  return rank(normalized, giftBudget(query)).slice(0, Math.floor(limit));
 }
 
 /** Selects an existing destination for a gift query, including broad seasonal searches. */
@@ -383,19 +442,20 @@ export function giftSearchDestination(
   const cue = giftWords.test(normalized) || shoppingQuestion.test(normalized);
   if (
     cue &&
-    has(
-      "corporate",
-      "employee",
-      "employees",
-      "clients",
-      "staff",
-      "companies",
-      "شركات",
-      "عملاء",
-      "موظفين",
-      "موظفي",
-      "موظفات",
-    )
+    (commercialPartner.test(normalized) ||
+      has(
+        "corporate",
+        "employee",
+        "employees",
+        "clients",
+        "staff",
+        "companies",
+        "شركات",
+        "عملاء",
+        "موظفين",
+        "موظفي",
+        "موظفات",
+      ))
   )
     return "/corporate-gifting";
   if (
@@ -403,7 +463,8 @@ export function giftSearchDestination(
     has("ramadan", "iftar", "رمضان", "رمضانيه", "افطار")
   )
     return "/ramadan-gifts";
-  if (hasMatchingGuides ?? rank(normalized).length > 0) return "/gifts";
+  if (hasMatchingGuides ?? rank(normalized, giftBudget(query)).length > 0)
+    return "/gifts";
   // A gift card balance or a named box/set is a catalogue or service query.
   // Unknown people, occasions and budgets can still use the full gift directory.
   const productOrService =
@@ -413,24 +474,118 @@ export function giftSearchDestination(
 
 export { normalize as normalizeGiftText, readings as giftWordReadings };
 
-/** Preserve recipient matches while offering an exact city or strict AED ceiling. */
+// A limit belongs to a price only when the query names the currency and a cap.
+// Keep fractions intact until after parsing so e.g. 100.50 cannot match 100.
+const amountWords = [
+  ["two hundred (?:and )?fifty|مئتين وخمسين|مائتين وخمسين|ميتين وخمسين", "250"],
+  ["one thousand|الف", "1000"],
+  ["five hundred|خمس ?(?:مئه|مائه|ميه)", "500"],
+  ["three hundred|ثلاث(?:ه)? ?(?:مئه|مائه|ميه)", "300"],
+  ["two hundred|مئتين|مائتين|ميتين|مئتان|مائتان", "200"],
+  ["one hundred|a hundred|مئه|مائه|ميه", "100"],
+  ["fifty|خمسين|خمسون", "50"],
+].map(([words, digits]) => ({
+  pattern: new RegExp(
+    `(?<![\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`,
+    "gu",
+  ),
+  digits,
+}));
+const budgetPrefix =
+  /(?:^| )(?:(?:under|below|less than|up to|at most|no more than|maximum(?: of)?|max(?: of)?|within|budget(?: of| is)?|limit(?: of| is)?)|(?:[وب]?اقل من|[وب]?تحت|[وب]?دون|[وب]?حدود|في حدود|حتي|بحد اقصي|بميزانيه|ميزانيه|ميزانيتي|ميزانيتنا|لا (?:ت|ي)(?:زيد|تجاوز)(?: عن)?|ما (?:ت|ي)(?:زيد|تعدي)(?: عن)?|ب))$/u;
+const budgetSuffix =
+  /^(?:or less|or under|or below|max(?:imum)?|budget|limit|to spend|او اقل|كحد اقصي|بالكثير)(?: |$)/u;
+const otherCurrency =
+  /(?:^| )(?:usd|dollars?|eur|euros?|gbp|pounds?|sar|qar|omr|kwd|bhd|inr|mad|rupees?|ri?yals?|reals?|درهم مغربي|دولار|ريال|دينار|يورو|روبيه|جنيه)(?: |$)/u;
+
+function giftBudget(raw: string) {
+  const amountText = raw
+    .slice(0, 200)
+    .normalize("NFKC")
+    .replace(/^under-(\d+)-aed$/i, "under $1 AED")
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0))
+    .replace(/د\s*\.\s*[إا](?:\.)?/gu, " aed ")
+    .replace(/\u{20c3}/gu, " aed ")
+    .replace(/(\d)\s*[-–—]\s*(?=\d)/gu, "$1 to ")
+    .replace(/-\s*(?=\d)/gu, " negative ")
+    .replace(/\d+(?:[,٬.٫]\d+)*/gu, (token) => {
+      const decimal = token.replaceAll("٫", ".").replaceAll("٬", ",");
+      if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.0{1,2})?$/.test(decimal))
+        return " fractionalamount ";
+      return " " + decimal.replaceAll(",", "").split(".")[0] + " ";
+    });
+  let query = normalize(amountText).replace(
+    /(?:^| )ب(?=(?:خمس|ثلاث|مئ|مائ|ميه|ميت|الف))/gu,
+    " ب ",
+  );
+  if (otherCurrency.test(query)) return undefined;
+  for (const { pattern, digits } of amountWords) {
+    query = query.replace(pattern, digits);
+  }
+  // AED and the UAE-local written forms «درهم»، «د.إ» and “Dhs”.
+  query = query
+    .replace(
+      /(?:^| )(?:uae dirhams?|dirhams?|dhs?|درهم(?:ا)?(?: اماراتي(?:ا)?)?|دراهم(?: اماراتيه)?)(?= |$)/gu,
+      " aed",
+    )
+    .trim();
+  const all = [...query.matchAll(/(?:^| )(?:aed (\d+)|(\d+) aed)(?= |$)/gu)];
+  if (all.length !== 1) return undefined;
+  const [match] = all;
+  const amount = Number(match[1] ?? match[2]);
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 999999)
+    return undefined;
+  const before = query.slice(0, match.index).trim();
+  const after = query.slice(match.index + match[0].length).trim();
+  if (
+    /^(?:(?:to|and|or|الي|و|او) )?\d+(?: |$)/u.test(after) ||
+    /^(?:[kmb]|e|million|thousand|hundred|الف|مليون|ml|kg|g|درهما مغربيا)(?: |$)/u.test(
+      after,
+    ) ||
+    /^(?:and )?(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|sixty|seventy|eighty|ninety)(?: |$)/u.test(
+      after,
+    ) ||
+    /(?:^| )negative$/u.test(before)
+  )
+    return undefined;
+  const left = before.match(budgetPrefix);
+  const right = after.match(budgetSuffix);
+  if (!left && !right) return undefined;
+  if (
+    /(?:^| )(?:not|never|no|nothing|except|avoid|dont want|do not want|ليس|ليست|مو|مب|لا|مش|ما ابي|ما اريد)(?: (?:an?|any|gifts?|a gift|هديه|هدايا))?$/.test(
+      before.replace(budgetPrefix, "").trim(),
+    )
+  )
+    return undefined;
+  const strict =
+    /(?:^| )(?:under|below|less than|[وب]?اقل من|[وب]?تحت|[وب]?دون)$/.test(
+      before,
+    );
+  return {
+    limit: ceilings.find((n) => n === amount),
+    requestedLimit: strict ? amount : undefined,
+    statedBudget: strict ? undefined : amount,
+    standalone:
+      before.replace(budgetPrefix, "").trim() === "" &&
+      after.replace(budgetSuffix, "").trim() === "",
+  };
+}
+
+/** Preserve recipient matches while offering an exact city or AED ceiling. */
 export function shoppingMatches(query: string) {
-  const value =
-    " " +
-    normalize(
-      query.slice(0, 200).replace(/([0-9٠-٩])[,٬](?=[0-9٠-٩]{3})/g, "$1"),
-    ) +
-    " ";
+  const value = " " + normalize(query.slice(0, 200)) + " ";
   const city = cities.find(([, en, ar]) =>
     [en, ar, ar.replace("أبوظبي", "أبو ظبي")].some((name) =>
       value.includes(" " + normalize(name) + " "),
     ),
   );
-  const match = value.match(
-    / (?:under|below|less than|ب?اقل من|دون) (?:aed |درهم )?(\d+) /,
-  );
-  const limit = / (?:usd|eur|gbp|inr|sar|qar|kwd|ريال|دولار) /.test(value)
-    ? undefined
-    : ceilings.find((n) => String(n) === match?.[1]);
-  return { city, limit };
+  const budget = giftBudget(query);
+  return {
+    city,
+    limit: budget?.limit,
+    requestedLimit: budget?.requestedLimit,
+    statedBudget: budget?.statedBudget,
+    budgetOnly: budget?.standalone === true,
+  };
 }

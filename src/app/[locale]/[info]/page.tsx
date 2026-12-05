@@ -1,5 +1,6 @@
 import { getStoreProduct } from "@/lib/store-catalog";
 import { Ideas } from "@/components/shopping";
+import { searchGiftBrief } from "@/lib/gift-search-enquiry";
 import { briefText } from "@/lib/shopping";
 import { parseGiftPreferences } from "@/lib/gifting";
 import { finderEnquiryMessage } from "@/lib/gift-services";
@@ -63,6 +64,7 @@ export default async function InformationPage({ params, searchParams }: Props) {
   if (!isLocale(locale) || !page) notFound();
   const published = await getPublishedInfoPage(page.slug, { strict: true });
   const search = await searchParams;
+  const personal = searchGiftBrief(locale, search);
   const piece =
     info === "contact" &&
     search.topic === "gift-advice" &&
@@ -125,11 +127,10 @@ export default async function InformationPage({ params, searchParams }: Props) {
         (search.topic === "gift-advice" ? (
           <GiftEnquiry
             locale={locale}
-            service="gift-advice"
-            initialMessage={[
-              productQuestion,
-              briefText(locale, "personal", search),
-            ]
+            {...(personal.guide && !piece
+              ? { guide: personal.guide }
+              : { service: "gift-advice" as const })}
+            initialMessage={[productQuestion, personal.message]
               .filter(Boolean)
               .join("\n")}
             received={search.enquiry === "received"}

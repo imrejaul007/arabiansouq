@@ -492,7 +492,13 @@ export const occasionAndRecipientGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-siblings", "graduation", "for-niece", "for-nephew"],
+    related: [
+      "for-a-child",
+      "for-siblings",
+      "graduation",
+      "for-niece",
+      "for-nephew",
+    ],
   },
   {
     slug: "last-minute",

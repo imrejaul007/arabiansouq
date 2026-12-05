@@ -1,3 +1,4 @@
+import { budgets, budgetPath } from "../src/lib/budget-pages";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -16,7 +17,14 @@ import type {
 } from "../src/lib/store-catalog";
 
 test("gift directory links unique, complete bilingual guides and valid related pages", () => {
-  assert.equal(new Set(giftEditorialPaths).size, giftGuides.length + 1);
+  const commercialBudgets = new Set(budgets.map(([cap]) => budgetPath(cap)));
+  const permanentPaths = giftGuides
+    .map((guide) => "/gifts/" + guide.slug)
+    .filter((path) => !commercialBudgets.has(path));
+  assert.deepEqual(
+    new Set(giftEditorialPaths),
+    new Set(["/gifts", ...permanentPaths]),
+  );
   for (const slug of ["for-sister", "for-siblings", "for-family"])
     assert.ok(getGiftGuide(slug));
   assert.equal(getGiftGuide("not-a-real-guide"), undefined);
@@ -66,7 +74,8 @@ test("gift directory links unique, complete bilingual guides and valid related p
     for (const scenario of guide.scenarios)
       fields.push(scenario.title, scenario.body);
     for (const choice of guide.choices) {
-      assert.ok(giftProductTypes.includes(choice.type));
+      if (choice.type !== undefined)
+        assert.ok(giftProductTypes.includes(choice.type));
       fields.push(choice.title, choice.body);
     }
     for (const question of guide.questions) fields.push(question.q, question.a);

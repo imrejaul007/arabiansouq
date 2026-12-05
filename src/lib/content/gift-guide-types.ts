@@ -10,13 +10,20 @@ export type GiftGuide = {
   intro: Localized;
   summary: Localized;
   scenarios: { title: Localized; body: Localized }[];
-  choices: { title: Localized; body: Localized; type: GiftProductType }[];
+  choices: { title: Localized; body: Localized; type?: GiftProductType }[];
   questions: { q: Localized; a: Localized }[];
   related: string[];
   sources?: { label: Localized; url: { en: string; ar?: string } }[];
   belowAed?: number;
   sizeUnknown?: boolean;
 };
+
+// Only choices linked to a catalogue type can drive merchandise recommendations.
+export function guideProductTypes(guide: GiftGuide): GiftProductType[] {
+  return [
+    ...new Set(guide.choices.flatMap(({ type }) => (type ? [type] : []))),
+  ];
+}
 
 export type GiftQuestion = {
   slug: string;

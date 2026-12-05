@@ -190,7 +190,13 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["retirement", "thank-you", "for-friend", "secret-santa"],
+    related: [
+      "for-a-manager",
+      "retirement",
+      "thank-you",
+      "for-friend",
+      "secret-santa",
+    ],
   },
   {
     slug: "for-teacher",
@@ -286,7 +292,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["thank-you", "graduation"],
+    related: ["for-a-mentor", "thank-you", "graduation"],
   },
   {
     slug: "for-hosts",
@@ -382,7 +388,13 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["last-minute", "housewarming", "for-family", "diwali"],
+    related: [
+      "under-100-aed",
+      "last-minute",
+      "housewarming",
+      "for-family",
+      "diwali",
+    ],
   },
   {
     slug: "for-couples",
@@ -856,7 +868,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-a-teenager", "for-friend", "for-sister"],
+    related: ["for-a-child", "for-a-teenager", "for-friend", "for-sister"],
   },
   {
     slug: "graduation",
@@ -952,7 +964,12 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["new-job-or-promotion", "for-siblings", "for-friend"],
+    related: [
+      "under-500-aed",
+      "new-job-or-promotion",
+      "for-siblings",
+      "for-friend",
+    ],
   },
   {
     slug: "anniversary",
@@ -1048,7 +1065,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-couples", "for-parents"],
+    related: ["for-a-partner", "for-couples", "for-parents"],
   },
   {
     slug: "housewarming",
@@ -1231,7 +1248,7 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["first-salary", "for-teacher", "for-colleague"],
+    related: ["under-50-aed", "first-salary", "for-teacher", "for-colleague"],
   },
   {
     slug: "eid",

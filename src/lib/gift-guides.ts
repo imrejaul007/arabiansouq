@@ -1,6 +1,8 @@
 import type { CategoryId, Localized } from "./catalog";
 import type { GiftProductType } from "./gifting";
 import type { GiftGuideGroup } from "./content/gift-guide-types";
+import { recipientNextGiftGuides } from "./content/gift-recipients-next";
+import { budgetGiftGuides } from "./content/gift-budgets-next";
 import { calendarGiftGuides } from "./content/gift-calendar";
 import { familyGiftGuides } from "./content/gift-family";
 import { socialGiftGuides } from "./content/gift-social";
@@ -25,20 +27,22 @@ export const giftGuideGroups: { id: GiftGuideGroup; title: Localized }[] = [
   },
 ];
 
-export const giftGuides = [
+const alwaysPublishedGuides = [
   ...familyGiftGuides,
   ...socialGiftGuides,
   ...preferenceGiftGuides,
   ...additionalGiftGuides,
   ...occasionAndRecipientGuides,
   ...calendarGiftGuides,
+  ...recipientNextGiftGuides,
 ];
+export const giftGuides = [...alwaysPublishedGuides, ...budgetGiftGuides];
 export const giftGuidePath = (slug: string) => `/gifts/${slug}`;
 export const getGiftGuide = (slug: string) =>
   giftGuides.find((guide) => guide.slug === slug);
 export const giftEditorialPaths = [
   "/gifts",
-  ...giftGuides.map((guide) => giftGuidePath(guide.slug)),
+  ...alwaysPublishedGuides.map((guide) => giftGuidePath(guide.slug)),
 ];
 
 export const giftTypeCategory: Record<GiftProductType, CategoryId> = {

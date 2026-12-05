@@ -1,4 +1,4 @@
-import { cities, sets, briefs, ceilings } from "./shopping";
+import { cities, sets, briefs, ceilings, customGiftCeiling } from "./shopping";
 import { categories } from "./catalog";
 
 export const searchQueryMaxLength = 200;
@@ -140,6 +140,19 @@ export function languageSearch(
     }
   }
   if (context === "contact") {
+    if (source.get("topic") === "gift-advice") {
+      const custom = customGiftCeiling(source.get("maxAed"));
+      if (!result.has("limit")) {
+        if (custom) result.set("maxAed", String(custom));
+        else if (customGiftCeiling(source.get("budgetAed")))
+          result.set("budgetAed", source.get("budgetAed")!);
+      }
+      for (const key of ["for", "occasion"]) {
+        const value = source.get(key);
+        if (value && /^[a-z][a-z0-9-]{0,80}$/.test(value))
+          result.set(key, value);
+      }
+    }
     for (const key of ["piece", "option"]) {
       const value = source.get(key);
       if (value && /^[a-z0-9-]{1,120}$/i.test(value)) result.set(key, value);

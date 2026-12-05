@@ -5,6 +5,11 @@ import { isStoreIndexable } from "./site-indexing";
 import { getCatalogPage } from "./store-catalog";
 export const budgets = [
   [
+    50,
+    "For a small exchange, reserve any wrapping or delivery cost first. A note about why you picked a single piece can be part of the gift.",
+    "في تبادل الهدايا البسيطة، احسب تكلفة التغليف أو التوصيل أولاً. أرفق بطاقة قصيرة تذكر فيها سبب اختيارك للقطعة.",
+  ],
+  [
     100,
     "For a small thank-you, choose one familiar scent or a simple tasbih. If the total must stay below AED 100, ask for the delivery fee before choosing the piece.",
     "لهدية شكر بسيطة، اختر رائحة مألوفة أو سبحة. إذا كان المبلغ الإجمالي أقل من 100 درهم، اسأل عن رسوم التوصيل قبل اختيار القطعة.",

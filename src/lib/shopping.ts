@@ -1,5 +1,11 @@
 import type { Locale } from "./catalog";
-export const ceilings = [100, 200, 250, 300, 500, 1000] as const;
+export const ceilings = [50, 100, 200, 250, 300, 500, 1000] as const;
+// Custom gift enquiries accept positive whole-dirham ceilings. The catalogue uses its published price bands.
+export function customGiftCeiling(value: unknown) {
+  return typeof value === "string" && /^[1-9]\d{0,5}$/.test(value)
+    ? Number(value)
+    : undefined;
+}
 export const cities = [
   [
     "abu-dhabi",

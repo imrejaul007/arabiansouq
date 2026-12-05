@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { giftSearchEnquiryPath } from "@/lib/gift-search-enquiry";
 import {
   bookForScope,
   buyingBook,
@@ -92,12 +93,24 @@ export default async function Shop({
     options.category === "all" &&
     options.brand === "all" &&
     options.budget === "all";
-  const { city, limit } = shoppingMatches(q);
+  const { city, limit, requestedLimit, statedBudget, budgetOnly } =
+    shoppingMatches(q);
   const guides = showGuides ? searchGiftGuides(q, 3) : [];
+  const briefPath = showGuides
+    ? giftSearchEnquiryPath(
+        guides,
+        city?.[0],
+        limit,
+        requestedLimit,
+        statedBudget,
+      )
+    : undefined;
+  const showBudgetShortcut = limit && !guides.some((g) => g.belowAed === limit);
   const destination = showGuides
     ? giftSearchDestination(q, guides.length > 0)
     : undefined;
-  const hasGiftGuidance = guides.length > 0 || !!destination;
+  const hasGiftGuidance =
+    guides.length > 0 || !!destination || Boolean(budgetOnly && briefPath);
   const t = (en: string, ar: string) => text(locale, en, ar);
 
   return (
@@ -130,14 +143,14 @@ export default async function Shop({
           </p>
         )}
       </div>
-      {showGuides && (city || limit) && (
+      {showGuides && (city || showBudgetShortcut) && (
         <div className="choices">
           {city && (
             <Link href={`/${locale}/locations/${city[0]}`}>
               {t("Plan a gift for " + city[1], "خطّط لهدية في " + city[2])}
             </Link>
           )}
-          {limit && (
+          {showBudgetShortcut && (
             <Link href={`/${locale}/gifts/under-${limit}-aed`}>
               {t(
                 "Gifts under AED " + limit,
@@ -175,7 +188,16 @@ export default async function Shop({
           <Link className="text-link" href={`/${locale}/gifts`}>
             {t("Browse all gift ideas", "تصفّح كل أفكار الهدايا")}
           </Link>
-          {!guides.length &&
+          {briefPath && isDatabaseConfigured() && (
+            <Link className="text-link" href={`/${locale}${briefPath}`}>
+              {t(
+                "Ask for ideas with these preferences",
+                "اطلب أفكاراً تناسب هذه الاختيارات",
+              )}
+            </Link>
+          )}
+          {!briefPath &&
+            !guides.length &&
             destination === "/gifts" &&
             isDatabaseConfigured() && (
               <Link

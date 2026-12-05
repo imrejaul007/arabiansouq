@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale, Product } from "./catalog";
-import type { GiftGuide } from "./content/gift-guide-types";
+import { guideProductTypes, type GiftGuide } from "./content/gift-guide-types";
 import { isStoreIndexable } from "./site-indexing";
 import { getCatalogPage } from "./store-catalog";
 
@@ -14,7 +14,8 @@ export async function getGiftGuideProducts(
   readPage = getCatalogPage,
   storeReady = isStoreIndexable,
 ): Promise<GiftSelection> {
-  const types = [...new Set(guide.choices.map((choice) => choice.type))];
+  const types = guideProductTypes(guide);
+  if (!types.length) return { available: [], references: [] };
   try {
     const shoppingReady = await storeReady();
     const lookup = (availableOnly: boolean) =>

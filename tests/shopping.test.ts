@@ -12,7 +12,7 @@ import { browseOptions, browseQuery, languageSearch } from "../src/lib/browse";
 import { budgets, budgetPath, canListBudget } from "../src/lib/budget-pages";
 import { giftEditorialPaths, getGiftGuide } from "../src/lib/gift-guides";
 import { readPublicBrowsePage } from "../src/lib/catalogue-page";
-test("all six price limits are strict, distinct and have one destination", () => {
+test("all supported price limits are strict, distinct and have one destination", () => {
   for (const n of ceilings) {
     assert.equal(
       browseQuery(browseOptions({ budget: "under" + n })),

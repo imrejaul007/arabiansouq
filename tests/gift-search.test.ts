@@ -4,6 +4,7 @@ import { giftGuides } from "../src/lib/gift-guides";
 import {
   giftSearchDestination,
   searchGiftGuides,
+  shoppingMatches,
 } from "../src/lib/gift-search";
 
 const slugs = (query: string, limit?: number) =>
@@ -263,4 +264,115 @@ test("named calendar occasions resolve in both languages and preserve other prod
   ]) {
     assert.equal(slugs(query).length, 0, query);
   }
+});
+
+test("supported AED ceilings match a single precise price guide in both languages", () => {
+  const tests: [string, number][] = [
+    ["gifts under AED50", 50],
+    ["هدايا بأقل من ٥٠ د.إ.", 50],
+    ["a gift for my sister with a budget of AED one hundred", 100],
+    ["هدية بمئة درهم", 100],
+    ["١٠٠ درهم أو أقل", 100],
+    ["هدايا في حدود خمسمائة درهم", 500],
+    ["Gifts under 500Dhs", 500],
+    ["أقل من ۵۰۰ د.إ", 500],
+    ["gifts under AED 250.00", 250],
+  ];
+  for (const [q, n] of tests) {
+    assert.deepEqual(
+      slugs(q).filter((slug) => slug.startsWith("under-")),
+      [`under-${n}-aed`],
+      q,
+    );
+    assert.equal(shoppingMatches(q).limit, n, q);
+  }
+  for (const n of [200, 300, 1000]) {
+    assert.equal(shoppingMatches("gifts under AED " + n).limit, n);
+  }
+  assert.deepEqual(slugs("birthday gift for my sister under AED 100"), [
+    "for-sister",
+    "under-100-aed",
+    "birthday",
+  ]);
+  assert.deepEqual(slugs("هدية لأختي بأقل من خمسين درهماً"), [
+    "for-sister",
+    "under-50-aed",
+  ]);
+});
+
+test("custom advice preserves one affirmative strict AED cap without widening unsupported limits", () => {
+  for (const [q, amount] of [
+    ["a gift below AED 75", 75],
+    ["أقل من ١٢٥ درهماً", 125],
+    ["gifts under AED 999,999", 999999],
+  ] as const) {
+    const { requestedLimit, limit } = shoppingMatches(q);
+    assert.equal(requestedLimit, amount, q);
+    assert.equal(limit, undefined, q);
+    assert.deepEqual(
+      slugs(q).filter((s) => s.startsWith("under-")),
+      [],
+      q,
+    );
+  }
+  for (const q of ["AED 100 or less", "budget of AED 100", "up to AED 100"]) {
+    assert.equal(shoppingMatches(q).requestedLimit, undefined, q);
+    assert.equal(shoppingMatches(q).limit, 100, q);
+  }
+  for (const q of [
+    "gifts under 50",
+    "under 100",
+    "under 500 USD",
+    "هدية بأقل من ١٠٠ ريال",
+    "gifts under 50 Moroccan dirhams",
+    "a gift for an adult under 50 years old",
+    "under $50",
+    "gift under AED100.50",
+    "gifts under AED100k",
+    "gifts under 100 to 250 AED",
+    "under AED 50–100",
+    "gifts below AED 100 or AED 500",
+    "gifts under AED 100 & 500",
+    "not under AED 75",
+    "I do not want gifts under AED 75",
+    "gifts under AED five hundred and one",
+    "هدية ليست أقل من ١٠٠ درهم",
+    "over AED 50",
+    "less than AED -50",
+    "gifts under AED 1,000,000",
+  ]) {
+    assert.equal(shoppingMatches(q).requestedLimit, undefined, q);
+    assert.equal(shoppingMatches(q).limit, undefined, q);
+    assert.deepEqual(
+      slugs(q).filter((s) => s.startsWith("under-")),
+      [],
+      q,
+    );
+  }
+});
+
+test("new recipient aliases distinguish workplace roles, age and romantic partners", () => {
+  for (const [q, slug] of [
+    ["a farewell gift for my boss", "for-a-manager"],
+    ["هدية لمديرتي", "for-a-manager"],
+    ["what should I get my mentor?", "for-a-mentor"],
+    ["ماذا أهدي مرشدتي المهنية؟", "for-a-mentor"],
+    ["gift for my fiancé", "for-a-partner"],
+    ["هدية لخطيبي", "for-a-partner"],
+    ["هدية لشريكة حياتي", "for-a-partner"],
+    ["gift for my girlfriend", "for-a-partner"],
+    ["a gift for my 7-year-old niece", "for-a-child"],
+    ["هدية لبنت أختي عمرها ٧ سنوات", "for-a-child"],
+    ["هدية للأطفال", "for-a-child"],
+    ["gift for my 16 year old son", "for-a-teenager"],
+    ["birthday gift for my niece", "for-niece"],
+  ])
+    assert.equal(slugs(q)[0], slug, q);
+  for (const q of ["gift for my business partner", "هدية لشريكتي في العمل"]) {
+    assert.ok(!slugs(q).includes("for-a-partner"), q);
+    assert.equal(giftSearchDestination(q), "/corporate-gifting", q);
+  }
+  assert.ok(!slugs("a gift for my tennis partner").includes("for-a-partner"));
+  assert.ok(!slugs("gifts for an adult child").includes("for-a-child"));
+  assert.deepEqual(slugs("ASQ-MANAGER-KIT-750"), []);
 });

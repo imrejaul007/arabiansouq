@@ -2,9 +2,19 @@
 
 **Market:** UAE, with Abu Dhabi as the first local market. **Languages:** English and Arabic. **Research reviewed:** 5 December 2026.
 
-## Current gift directory and Ramadan guidebook · 5 December 2026
+## Recipient and budget search update · 5 December 2026
 
-The directory covers 63 evergreen gift decisions per language. Eight occasion guides extend the previous 55. The Ramadan guidebook answers all 105 questions from the seasonal manuscript plan in 15 chapters per language. Every question has a stable section link that opens its answer. The 105 manuscript subjects and the separate product-research programme are different editorial collections.
+The directory contains 70 fully written guides in English and Arabic. Four new recipient guides cover a child, a mentor, a manager and a romantic partner. Three price guides address distinct decisions under AED 50, 100 and 500. A shopper can open one canonical page per amount. The AED 100 and 500 pages expand the existing shopping destinations. Each has two comparisons, two worked situations and three answers in each language.
+
+An adult choosing for a child can use the book and family outing ideas and ask a question specific to the child guide. The mentor page likewise offers ways to show the impact of advice. Product recommendations require a catalogue-backed choice. The budget pages accept enquiries irrespective of stock. Their existing search indexing rule requires at least three distinct genuine products with an available option priced strictly below the limit. The same amount follows the shopper into the filtered catalogue.
+
+For a query such as “birthday gift for my sister under AED 50 in Dubai”, the shop offers an editable enquiry containing the recognised recipient, occasion, budget and city. An explicit whole-dirham ceiling without a dedicated page, such as AED 75, can be sent unchanged in the enquiry. The recipient guide is attached to the enquiry, which the merchant can find in the gift-enquiry inbox. Search Console impressions and AI citations are measured separately from guide visits and enquiries.
+
+The separate gift-buying book now covers 38 questions in five chapters. Sixteen answers explain which details a shopper needs the merchant to verify for a specific item or order. The offline edition includes these answers alongside the 70 recipient, occasion and budget guides and 105 Ramadan questions.
+
+## Previous gift directory and Ramadan guidebook · 5 December 2026
+
+The previous edition covered 63 evergreen gift decisions per language. Eight occasion guides extend the previous 55. The Ramadan guidebook answers all 105 questions from the seasonal manuscript plan in 15 chapters per language. Every question has a stable section link that opens its answer. The 105 manuscript subjects and the separate product-research programme are different editorial collections.
 
 | When a shopper asks                                                                        | Where the answer belongs                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
