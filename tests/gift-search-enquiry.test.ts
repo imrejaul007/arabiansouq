@@ -10,7 +10,11 @@ import { languageSearch } from "../src/lib/browse";
 test("a recipient, occasion, city and AED ceiling survive the journey into an editable request in either language", () => {
   const sister = getGiftGuide("for-sister")!,
     birthday = getGiftGuide("birthday")!;
-  const path = giftSearchEnquiryPath([sister, birthday], "dubai", 50, 50)!;
+  const path = giftSearchEnquiryPath([sister, birthday], {
+    city: "dubai",
+    limit: 50,
+    requestedLimit: 50,
+  })!;
   const url = new URL(path, "https://example.test");
   assert.equal(url.hash, "#gift-enquiry");
   for (const locale of ["en", "ar"] as const) {
@@ -51,7 +55,7 @@ test("invalid categories, dates and personal free text are never copied from a q
 
 test("a custom AED ceiling is quoted precisely without linking a wider catalogue range", () => {
   const url = new URL(
-    giftSearchEnquiryPath([], undefined, undefined, 75)!,
+    giftSearchEnquiryPath([], { requestedLimit: 75 })!,
     "https://example.test",
   );
   const mapped = Object.fromEntries(
@@ -69,11 +73,9 @@ test("a custom AED ceiling is quoted precisely without linking a wider catalogue
 });
 
 test("an inclusive budget is passed to the merchant as the shopper's stated budget", () => {
-  const path = giftSearchEnquiryPath(
-    [getGiftGuide("for-sister")!],
-    undefined,
-    100,
-  );
+  const path = giftSearchEnquiryPath([getGiftGuide("for-sister")!], {
+    limit: 100,
+  });
   const params = new URL(path!, "https://example.test").searchParams;
   assert.equal(params.get("budgetAed"), "100");
   const message = searchGiftBrief("en", Object.fromEntries(params)).message;
@@ -92,13 +94,11 @@ test("custom strict and inclusive AED budgets survive in standalone and recipien
   ] as const) {
     const b = shoppingMatches(q);
     assert.equal(b.budgetOnly, standalone);
-    const path = giftSearchEnquiryPath(
-      q.includes("sister") ? [sister] : [],
-      undefined,
-      b.limit,
-      b.requestedLimit,
-      b.statedBudget,
-    );
+    const path = giftSearchEnquiryPath(q.includes("sister") ? [sister] : [], {
+      limit: b.limit,
+      requestedLimit: b.requestedLimit,
+      statedBudget: b.statedBudget,
+    });
     const params = new URL(path!, "https://example.test").searchParams;
     assert.equal(params.get(key), amount, q);
     assert.ok(
@@ -109,13 +109,76 @@ test("custom strict and inclusive AED budgets survive in standalone and recipien
   }
   const foreign = shoppingMatches("gift for my sister up to USD 85");
   assert.equal(
-    giftSearchEnquiryPath(
-      [sister],
-      undefined,
-      foreign.limit,
-      foreign.requestedLimit,
-      foreign.statedBudget,
-    ),
+    giftSearchEnquiryPath([sister], {
+      limit: foreign.limit,
+      requestedLimit: foreign.requestedLimit,
+      statedBudget: foreign.statedBudget,
+    }),
     undefined,
   );
+});
+
+test("an individual relative stays with the right guide through contact, language switch and merchant brief", () => {
+  for (const [slug, queryText, member, en, ar] of [
+    [
+      "for-grandparents",
+      "a gift for grandma",
+      "grandmother",
+      "a grandmother",
+      "للجدّة",
+    ],
+    [
+      "for-grandparents",
+      "a gift for grandfather",
+      "grandfather",
+      "a grandfather",
+      "للجدّ",
+    ],
+    [
+      "for-in-laws",
+      "gift for mother-in-law",
+      "mother-in-law",
+      "a mother-in-law",
+      "لوالدة",
+    ],
+    [
+      "for-in-laws",
+      "gift for father-in-law",
+      "father-in-law",
+      "a father-in-law",
+      "لوالد ",
+    ],
+  ]) {
+    const guide = getGiftGuide(slug)!;
+    const url = new URL(
+      giftSearchEnquiryPath([guide], { queryText })!,
+      "https://example.test",
+    );
+    const switched = new URLSearchParams(languageSearch(url.search, "contact"));
+    assert.equal(switched.get("for"), slug);
+    assert.equal(switched.get("member"), member);
+    assert.equal(url.hash, "#gift-enquiry");
+    assert.equal(switched.has("q"), false);
+    for (const [locale, wording] of [
+      ["en", en],
+      ["ar", ar],
+    ] as const) {
+      const brief = searchGiftBrief(locale, Object.fromEntries(switched));
+      assert.equal(brief.guide?.slug, slug);
+      assert.ok(brief.message.includes(wording), brief.message);
+    }
+  }
+  for (const member of ["grandfather", "private@example.com", "constructor"]) {
+    const params = { topic: "gift-advice", for: "for-in-laws", member };
+    assert.equal(
+      new URLSearchParams(
+        languageSearch(new URLSearchParams(params).toString(), "contact"),
+      ).has("member"),
+      false,
+    );
+    assert.equal(
+      searchGiftBrief("en", params).message,
+      searchGiftBrief("en", { ...params, member: undefined }).message,
+    );
+  }
 });

@@ -1530,6 +1530,6 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-friend", "for-family"],
+    related: ["for-friend", "for-family", "for-a-newborn", "for-new-parents"],
   },
 ];

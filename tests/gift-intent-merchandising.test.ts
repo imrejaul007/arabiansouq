@@ -10,7 +10,14 @@ import {
 } from "../src/lib/gift-enquiry-topics";
 
 test("editorial-only recipient guides do not query merchandise or previews", async () => {
-  for (const slug of ["for-a-child", "for-a-mentor"]) {
+  for (const slug of [
+    "for-a-child",
+    "for-a-mentor",
+    "for-a-newborn",
+    "for-new-father",
+    "for-new-parents",
+    "becoming-an-older-sibling",
+  ]) {
     const guide = getGiftGuide(slug);
     assert.ok(guide);
     assert.deepEqual(guideProductTypes(guide), []);
@@ -89,6 +96,10 @@ test("budget guides request qualifying live stock and skip unpriced design previ
 
 test("recipient and budget enquiries retain the precise guide as an owner-readable topic", () => {
   const topics = [
+    "for-a-newborn",
+    "for-new-father",
+    "for-new-parents",
+    "becoming-an-older-sibling",
     "for-a-child",
     "for-a-manager",
     "for-a-mentor",

@@ -1,4 +1,5 @@
 import { cities, sets, briefs, ceilings, customGiftCeiling } from "./shopping";
+import { giftFamilyMember } from "./gift-family-members";
 import { categories } from "./catalog";
 
 export const searchQueryMaxLength = 200;
@@ -152,6 +153,8 @@ export function languageSearch(
         if (value && /^[a-z][a-z0-9-]{0,80}$/.test(value))
           result.set(key, value);
       }
+      const member = giftFamilyMember(result.get("for"), source.get("member"));
+      if (member) result.set("member", member.key);
     }
     for (const key of ["piece", "option"]) {
       const value = source.get(key);

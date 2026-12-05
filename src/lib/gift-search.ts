@@ -1,9 +1,22 @@
 import { cities, ceilings } from "./shopping";
 import type { GiftGuide } from "./content/gift-guide-types";
 import { giftGuides } from "./gift-guides";
+import {
+  giftFamilyMembers,
+  type GiftFamilyMemberKey,
+} from "./gift-family-members";
 import { calendarGiftGuides } from "./content/gift-calendar";
 
 type GiftDestination = "/gifts" | "/ramadan-gifts" | "/corporate-gifting";
+
+const familyMemberNames: Record<GiftFamilyMemberKey, string> = {
+  grandmother: "grandma|grandmother|granny|gran|nan|nana|جدتي|الجده|يدتي|يدوتي",
+  grandfather: "grandpa|grandfather|grandad|granddad|grandpop|جدي|الجد",
+  "mother-in-law":
+    "mother in law|motherinlaw|mum in law|mom in law|partner mother|husband mother|wife mother|husband mum|wife mum|husband mom|wife mom|ام زوجي|ام زوجتي|ام الزوج|ام الزوجه|والده زوجي|والده زوجتي|حماتي",
+  "father-in-law":
+    "father in law|fatherinlaw|dad in law|partner father|husband father|wife father|husband dad|wife dad|اب زوجي|اب زوجتي|ابو زوجي|ابو زوجتي|اب الزوج|اب الزوجه|والد زوجي|والد زوجتي|حماي",
+};
 
 // These are things a buyer might call a recipient or situation. Product names
 // belong to the catalogue search and do not establish a gift intent by themselves.
@@ -20,13 +33,13 @@ const aliases: Record<string, string> = {
   "for-parents":
     "parents|both parents|mum and dad|mom and dad|dad and mum|dad and mom|mother and father|father and mother|والدين|الوالدان|والديني|والدي الاثنين|امي وابوي|امي وابي|ابوي وامي|الام والاب",
   "for-grandparents":
-    "grandparents|grandparent|grandma|grandmother|granny|nan|nana|grandpa|grandfather|grandad|granddad|جدي|جدتي|اجداد|اجدادي|الجد|الجده|يدتي|يدي ويدتي",
+    "grandparents|grandparent|اجداد|اجدادي|الجدين|الجد والجده|يدي ويدتي",
   "for-daughter": "daughter|بنتي|ابنتي|الابنه",
   "for-son": "son|ابني|ولدي|الابن",
   "for-wife": "wife|زوجتي|مرتي|حرمتي|الزوجه",
   "for-husband": "husband|hubby|زوجي|ريلي|الزوج",
   "for-in-laws":
-    "in laws|inlaws|parents in law|mother in law|father in law|daughter in law|son in law|زوجه ابني|زوج بنتي|زوج ابنتي|اهل زوجي|اهل زوجتي|اهل الزوج|اهل الزوجه|ام زوجي|ام زوجتي|ابو زوجي|ابو زوجتي|حماتي|حماي",
+    "in laws|inlaws|parents in law|daughter in law|son in law|زوجه ابني|زوج بنتي|زوج ابنتي|اهل زوجي|اهل زوجتي|اهل الزوج|اهل الزوجه",
   "for-aunt": "aunt|auntie|aunty|خالتي|عمتي|خاله|عمه",
   "for-uncle": "uncle|عمي|خالي|الخال|العم",
   "for-cousin":
@@ -60,7 +73,7 @@ const aliases: Record<string, string> = {
     "jewellery lover|jewellery lovers|jewelry lover|jewelry lovers|jewellery enthusiast|jewelry enthusiast|loves jewellery|likes jewellery|loves jewelry|likes jewelry|wears jewellery|wears jewelry|earrings or a necklace as a gift|jewellery gift without a ring size|jewelry gift without a ring size|محب المجوهرات|محبي المجوهرات|محبو المجوهرات|محبه للمجوهرات|عشاق المجوهرات|يحب المجوهرات|تحب المجوهرات|يحب الحلي|تحب الحلي|تحب الذهب|يحب الذهب|حلق او سلسال هديه",
   "mothers-day": "mothers day|mother day|عيد الام|يوم الام|عيد الامهات",
   "fathers-day":
-    "fathers day|father day|عيد الاب|يوم الاب|عيد الاباء|يوم الاباء",
+    "fathers day|father day|عيد الاب|يوم الاب|عيد الاباء|يوم الاباء|عيد اب",
   "valentines-day":
     "valentine|valentines|valentines day|valentine day|عيد الحب|يوم الحب|الفالنتاين|فلنتاين|فالنتين|فالنتاين",
   "emirati-womens-day":
@@ -84,8 +97,17 @@ const aliases: Record<string, string> = {
   eid: "eid|eid al fitr|eid al adha|عيد|العيد|عيديه|عيد الفطر|عيد الاضحى",
   engagement:
     "engagement|engaged|proposal celebration|خطوبه|خطبتها|خطبته|ملجه|ملكه",
+  "for-a-newborn":
+    "newborn|newborns|newborn baby|new born|new baby|baby|baby boy|baby girl|مولود|مولوده|رضيع|رضيعه|بيبي|مولودها|مولودهما|مولودهم",
+  "for-new-father":
+    "new father|new dad|new daddy|first time father|first time dad|first time daddy|father to be|dad to be|father of the newborn|father of the new baby|baby father|اب جديد|الاب الجديد|ابو المولود|اب المولود|والد المولود|ابو المولوده|والد المولوده",
+  "for-new-parents":
+    "new parents|first time parents|expectant parents|expecting parents|parents to be|both new parents|parents of the newborn|parents of the new baby|baby parents|newborn parents|اهل المولود|اهل المولوده|والدي المولود|والدا المولود|والدي المولوده|والدين جدد|الوالدان الجديدان|الوالدين الجديدين|الوالدين الجدد|الابوين الجديدين|الابوين الجدد|الام والاب الجدد|ام واب المولود|ام المولود وابوه|اب وام المولود",
+  "becoming-an-older-sibling":
+    "big sister|big brother|big sibling|older sister|older brother|older sibling|older child|اخ المولود|اخت المولود|اخ المولوده|اخت المولوده|اخت كبيره|اخ كبير|اخت كبري|اخ اكبر|اخت اكبر|الاخت الكبيره|الاخ الكبير|الاخ الاكبر|الاخت الكبري|الاخت الاكبر|الطفل الاكبر|الطفله الكبري|طفلي الاكبر|ابني الكبير|بنتي الكبيره|اخا كبيرا|اختا كبري",
   "for-new-mother":
-    "new mother|new mum|new mom|new mama|first time mom|first time mum|just had a baby|ام جديده|الام الجديده|توه والده|توها والده|توني والده|بعد الولاده",
+    "new mother|new mum|new mom|new mama|first time mom|first time mum|first time mother|baby mother|mother of the newborn|mother of the new baby|ام جديده|الام الجديده|ام المولود|ام المولوده|الام بعد الولاده|توني والده",
+
   "without-knowing-their-size":
     "unknown size|size unknown|without knowing the size|without knowing their size|without knowing her size|without knowing his size|dont know their size|dont know her size|dont know his size|not sure of her size|not sure of his size|no size needed|بدون مقاس|بدون معرفه المقاس|من دون معرفه المقاس|ما اعرف مقاس|ما اعرف مقاسها|ما اعرف مقاسه|ما اعرف مقاسهم|ما اعرف المقاس|لا اعرف المقاس|لا اعرف مقاس|لا اعرف مقاسها|لا اعرف مقاسه",
   "for-someone-who-doesnt-wear-perfume":
@@ -188,7 +210,7 @@ function readings(word: string) {
   return forms;
 }
 
-type Phrase = { slug: string; words: string[] };
+type Phrase = { slug: string; words: string[]; member?: GiftFamilyMemberKey };
 const phrases = new Map<string, Phrase[]>();
 const exactPages = new Map<string, GiftGuide>();
 const guideBySlug = new Map(giftGuides.map((guide) => [guide.slug, guide]));
@@ -205,15 +227,29 @@ for (const guide of giftGuides) {
   const unique = new Set(
     (aliases[guide.slug] ?? "").split("|").map(normalize).filter(Boolean),
   );
+  const namedMembers = new Map<string, GiftFamilyMemberKey>();
+  for (const member of giftFamilyMembers) {
+    if (member.guide !== guide.slug) continue;
+    for (const name of familyMemberNames[member.key].split("|")) {
+      const term = normalize(name);
+      unique.add(term);
+      namedMembers.set(term, member.key);
+    }
+  }
   for (const alias of unique) {
     const words = alias.split(" ");
     const bucket = phrases.get(words[0]) ?? [];
-    bucket.push({ slug: guide.slug, words });
+    bucket.push({ slug: guide.slug, words, member: namedMembers.get(alias) });
     phrases.set(words[0], bucket);
   }
 }
 
-type Hit = { slug: string; start: number; end: number };
+type Hit = {
+  slug: string;
+  start: number;
+  end: number;
+  member?: GiftFamilyMemberKey;
+};
 const giftWords =
   /(?:^| )(?:gifts?|gifting|presents?|[وفبل]?(?:ال)?(?:هديه|هدايا)|(?:اهدي|نهدي|يهدي|تهدي)(?:ها|ه|هن|هم|كم|ك|نا|ني)?|اهداء)(?: |$)/u;
 const shoppingQuestion =
@@ -239,6 +275,156 @@ const negatedInterest =
 const jewelleryExcluded =
   /(?:^| )(?:(?:no|non|not|without|except|other than|anything but|dont want|do not want)(?: any| more| another| any more)? (?:jewellery|jewelry)|(?:بدون|بلا|غير|مو|مب|مش|ما ابي|ما اريد) (?:ال)?(?:مجوهرات|حلي|ذهب))(?= |$)/u;
 
+const olderRole = "becoming-an-older-sibling";
+const newbornRole = "for-a-newborn";
+const arrivalRoles = new Set([
+  olderRole,
+  newbornRole,
+  "for-new-parents",
+  "for-new-mother",
+  "for-new-father",
+]);
+const motherRelatives = new Set([
+  "for-sister",
+  "for-wife",
+  "for-mother",
+  "for-daughter",
+  "for-friend",
+  "for-sister-in-law",
+]);
+const fatherRelatives = new Set([
+  "for-brother",
+  "for-husband",
+  "for-father",
+  "for-son",
+  "for-brother-in-law",
+]);
+const olderTransition =
+  /(?:^| )(?:becom(?:e|es|ing)|became|going to be|about to be|promoted to|soon to be|newly|new|now|صار|صارت|سيصبح|ستصبح|اصبح|اصبحت|بتصير|بيصير|راح تصير|راح يصير)(?: an?| the)?$/u;
+const siblingArrival =
+  /^(?:(?:gifts?|presents?) )?(?:(?:from|of|with|for welcoming|welcoming|meeting) (?:a |the |their |her |his )?(?:new )?(?:baby|newborn|baby sibling)|(?:when|as|now that|before|after) (?:a |the |our |their |her |his )?(?:new )?(?:baby(?: brother| sister| sibling)?|sibling|newborn) (?:arrives|arrived|comes|came|is born|was born)|(?:عند|بعد|قبل|مع|بمناسبه|بسبب) (?:قدوم|ولاده|وصول|استقبال) (?:ال)?(?:مولود|مولوده|اخ|اخت|اخوه|اخوها|اخيه|اخيها|اخته|اختها|اخيهم)|من (?:ال)?مولود(?:ه)?)(?: |$)/u;
+const becameParent =
+  /^(?:(?:who |that )?(?:just |recently )?(?:became|has become) (?:a |an? new )?(?:mother|mum|mom|father|dad|parents?)|(?:who |that )?(?:just |recently )?gave birth|(?:who |that )?(?:just |recently )?(?:had|welcomed) (?:a |their |her |his |our )?(?:first |new )?baby|(?:after|following) (?:giving birth|childbirth|(?:their|her|his|our) (?:first |new )?baby (?:was born|arrived))|(?:اللي |التي )?(?:توها |توه |لسه |توا )?(?:ولدت|والده)|بعد (?:ولادتها|الولاده)|(?:اللي |الذي |التي )?(?:رزق|رزقت) (?:بمولود|بمولوده)|(?:اللي )?(?:صار اب|صارت ام))(?: |$)/u;
+
+function arrivalRole(
+  slug: string,
+  words: string[],
+  start: number,
+  end: number,
+) {
+  const before = words.slice(Math.max(0, start - 5), start).join(" ");
+  const after = words.slice(end, end + 12).join(" ");
+  if (slug === olderRole)
+    return olderTransition.test(before) ||
+      siblingArrival.test(after) ||
+      /(?:^| )(?:new baby|newborn)$/.test(before) ||
+      /(?:^| )المولود(?:ه)?$/u.test(words.slice(start, end).join(" "))
+      ? slug
+      : undefined;
+  if (
+    slug === newbornRole &&
+    (/(?:^| )(?:(?:had|having|welcomed|expects|expecting|arrival of|birth of)(?: (?:a|the|my|our|their|her|his))?(?: (?:new|first))?|قدوم|وصول|زياره|ولاده|استقبال|بمناسبه)$/u.test(
+      before,
+    ) ||
+      /^(?:shower|visit|arrival|arrives|arrived|is born|was born)(?: |$)/u.test(
+        after,
+      ))
+  )
+    return undefined;
+  if (
+    slug === "for-parents" &&
+    /(?:^| )(?:newborn|baby) and (?:his|her|its|their|the)$/u.test(before)
+  )
+    return "for-new-parents";
+  if (becameParent.test(after)) {
+    if (slug === "for-parents" || slug === "for-couples")
+      return "for-new-parents";
+    // "My friend had a baby" does not state the friend's gender in English.
+    if (
+      motherRelatives.has(slug) &&
+      (slug !== "for-friend" ||
+        /صديقت|رفيجت|صاحبتي|ولدت|giving birth/.test(
+          words.slice(start, end + 7).join(" "),
+        ))
+    )
+      return "for-new-mother";
+    if (fatherRelatives.has(slug)) return "for-new-father";
+  }
+  return slug;
+}
+
+function recipientHit(hit: Hit) {
+  const group = guideBySlug.get(hit.slug)?.group;
+  return group === "family" || group === "people";
+}
+
+function addressed(words: string[], hit: Hit) {
+  const before = words.slice(Math.max(0, hit.start - 4), hit.start).join(" ");
+  return (
+    /(?:^| )(?:for|to|حق|الي)(?: (?:my|our|your|a|an|the|both|her|his|their)){0,2}$/u.test(
+      before,
+    ) || /^[ول]?ل./u.test(words[hit.start])
+  );
+}
+
+// Keep family senders out of recipient results, including a second named giver
+// in “from Grandma and Grandpa” and kinship modifiers in “from my older sister”.
+function recipients(words: string[], hits: Hit[]) {
+  const people = hits.filter(recipientHit);
+  const givers: Hit[] = [];
+  const receiverHits = people.filter((hit) => {
+    const before = words.slice(Math.max(0, hit.start - 6), hit.start).join(" ");
+    const giver =
+      /(?:^| )(?:from|من)(?: (?:my|our|your|their|his|her|a|an|the|both|big|little|older|elder|younger|adult|new)){0,3}$/u.test(
+        before,
+      ) ||
+      givers.some(
+        (prev) =>
+          prev.end <= hit.start &&
+          (/^(?:and|و)(?: (?:my|our|the|their|his|her))?$/u.test(
+            words.slice(prev.end, hit.start).join(" "),
+          ) ||
+            (prev.end === hit.start &&
+              (/^و/u.test(words[hit.start]) || arrivalRoles.has(prev.slug)))),
+      );
+    if (giver) givers.push(hit);
+    const excluded =
+      /(?:^| )(?:(?:not|except)(?: for)?(?: (?:my|our|the|a|an|her|his))?|(?:و?ليس(?:ت)?|مو|مب|مش)(?: من اجل)?)$/u.test(
+        before,
+      );
+    return !giver && !excluded;
+  });
+  // A relative adjacent to "newborn" can identify whose baby it is. The same
+  // relationship after a conjunction identifies a separate recipient.
+  const audience = receiverHits.filter(
+    (hit) =>
+      !receiverHits.some(
+        (baby) =>
+          baby.slug === newbornRole &&
+          !arrivalRoles.has(hit.slug) &&
+          ((hit.end === baby.start && !addressed(words, baby)) ||
+            (baby.end === hit.start &&
+              !addressed(words, hit) &&
+              !/^و/u.test(words[hit.start]))),
+      ),
+  );
+  if (!audience.some((hit) => arrivalRoles.has(hit.slug))) return audience;
+  const directed = audience.filter((hit) => addressed(words, hit));
+  if (!directed.length) return audience;
+  return audience.filter(
+    (hit) =>
+      directed.includes(hit) ||
+      directed.some(
+        (target) =>
+          target.end <= hit.start &&
+          (/^(?:and|و)(?: (?:my|our|the|their|his|her))?$/u.test(
+            words.slice(target.end, hit.start).join(" "),
+          ) ||
+            (target.end === hit.start && /^و/u.test(words[hit.start]))),
+      ),
+  );
+}
+
 function matches(query: string) {
   const words = query.split(" ");
   const forms = words.map(readings);
@@ -261,7 +447,9 @@ function matches(query: string) {
         if (
           phrase.words.every((word, offset) => forms[start + offset]?.has(word))
         ) {
-          let slug = phrase.slug;
+          const end = start + phrase.words.length;
+          let slug = arrivalRole(phrase.slug, words, start, end);
+          if (!slug || !guideBySlug.has(slug)) continue;
           if (
             (slug === perfumeGuide || slug === jewelleryGuide) &&
             negatedInterest.test(
@@ -274,11 +462,39 @@ function matches(query: string) {
           hits.push({
             slug,
             start,
-            end: start + phrase.words.length,
+            end,
+            member: phrase.member,
           });
         }
       }
     }
+  }
+  // A child “who is becoming a big sister” is one recipient. Match the whole
+  // relationship so a giver or a recipient prefix applies to both parts.
+  for (const role of hits.filter((hit) => hit.slug === olderRole)) {
+    const baby = hits.find(
+      (hit) => hit.slug === newbornRole && hit.end === role.start,
+    );
+    if (baby) hits.push({ ...role, start: baby.start });
+    const child = hits.find(
+      (hit) =>
+        hit.end <= role.start &&
+        role.start - hit.end <= 8 &&
+        [
+          "for-sister",
+          "for-brother",
+          "for-a-child",
+          "for-a-teenager",
+          "for-niece",
+          "for-nephew",
+          "for-son",
+          "for-daughter",
+        ].includes(hit.slug) &&
+        /^(?:(?:who|whos|that|is|has|just|she|he|a|اللي|التي|الذي) )*(?:becom(?:e|es|ing)|became|going to be|about to be|promoted to|soon to be|new|now|صارت?|ستصبح|سيصبح|اصبحت?|بتصير|بيصير)(?: an?| the)?$/u.test(
+          words.slice(hit.end, role.start).join(" "),
+        ),
+    );
+    if (child) hits.push({ ...role, start: child.start });
   }
   // Someone can enjoy a category and explicitly rule it out for this gift.
   const skipPerfume = hits.some((hit) => hit.slug === noPerfumeGuide);
@@ -316,20 +532,30 @@ const incidentalWords = new Set([
   "مع",
   "و",
 ]);
-function recipientAge(query: string) {
-  const english =
-    query.match(
-      /(?:^| )(?:for|to) (?:my |our |a |an |the )?(\d{1,2}) (?:year old|years old|yo|y o)(?: |$)/u,
-    ) ??
-    query.match(
-      /(?:^| )(?:niece|nephew|son|daughter|child|kid)(?: is| aged?| is turning) (\d{1,2})(?: |$)/u,
-    );
+function recipientAge(query: string, hits: Hit[], audience: Set<Hit>) {
+  const directlyAddressed = query.match(
+    /(?:^| )(?:for|to) (?:my |our |a |an |the )?(\d{1,2}) (?:year old|years old|yo|y o)(?: |$)/u,
+  );
+  if (directlyAddressed) return Number(directlyAddressed[1]);
+  const english = query.match(
+    /(?:^| )(?:niece|nephew|son|daughter|child|kid)(?: is| aged?| is turning) (\d{1,2})(?: |$)/u,
+  );
   const arabic = query.match(
     /(?:^| )(?:عمرها|عمره|بعمر) (\d{1,2}) (?:سنوات|سنين|سنه|اعوام|عاما)(?: |$)/u,
   );
   const result = english ?? arabic;
-  return result ? Number(result[1]) : undefined;
+  if (!result || result.index === undefined) return undefined;
+  const prefix = query.slice(0, result.index).trim();
+  const ageStart = prefix ? prefix.split(" ").length : 0;
+  const person = hits.findLast(
+    (hit) =>
+      recipientHit(hit) && hit.start <= ageStart && hit.end >= ageStart - 1,
+  );
+  return person && !audience.has(person) ? undefined : Number(result[1]);
 }
+
+const firstFathersDay =
+  /(?:^| )(?:first fathers? day|[لب]?اول (?:عيد|يوم) (?:ل?لاب|الاب|اب)|(?:عيد|يوم) الاب (?:الاول|لاول مره))(?= |$)/u;
 
 function rank(query: string, budget: ReturnType<typeof giftBudget>) {
   const exact = exactPages.get(query);
@@ -341,26 +567,23 @@ function rank(query: string, budget: ReturnType<typeof giftBudget>) {
 
   const words = query.split(" ");
   const hits = matches(query);
-  const explicit = giftWords.test(query) || shoppingQuestion.test(query);
+  const firstFather = query.match(firstFathersDay);
+  const explicit =
+    giftWords.test(query) ||
+    shoppingQuestion.test(query) ||
+    firstFather?.[0].trim() === query;
   const allIntent = words.every(
     (word, index) =>
       incidentalWords.has(word) ||
       hits.some((hit) => hit.start <= index && hit.end > index),
   );
   const scores = new Map<string, number>();
+  const audience = new Set(recipients(words, hits));
   for (const hit of hits) {
+    if (recipientHit(hit) && !audience.has(hit)) continue;
     const guide = guideBySlug.get(hit.slug)!;
-    const before = words.slice(Math.max(0, hit.start - 3), hit.start).join(" ");
-    if (
-      /(?:^| )(?:from|من)(?: (?:my|our|the))?$/.test(before) &&
-      ["family", "people"].includes(guide.group)
-    )
-      continue;
-    const recipientPrefix =
-      /(?:^| )(?:for|حق|الي)(?: (?:my|our|a|the))?$/.test(before) ||
-      (words[hit.start].startsWith("ل") && words[hit.start].length >= 3);
     const specificallyAddressed =
-      recipientPrefix &&
+      addressed(words, hit) &&
       !weakGender.has(hit.slug) &&
       ["family", "people"].includes(guide.group);
     const calendarOccasion = calendarOccasions.has(hit.slug);
@@ -384,9 +607,23 @@ function rank(query: string, budget: ReturnType<typeof giftBudget>) {
       (specificallyAddressed ? 12 : 0);
     scores.set(hit.slug, Math.max(scores.get(hit.slug) ?? 0, score));
   }
+  // A first Father's Day is a gift for a new father when he is the recipient.
+  // The calendar occasion remains available alongside that guidance.
+  if (
+    explicit &&
+    scores.has("fathers-day") &&
+    guideBySlug.has("for-new-father") &&
+    firstFather &&
+    [...audience].every(
+      (hit) => hit.slug === "for-father" || hit.slug === "for-new-father",
+    )
+  ) {
+    scores.delete("for-father");
+    scores.set("for-new-father", 58);
+  }
   if (explicit) {
     // An explicitly stated age is more specific than a general niece or son page.
-    const age = recipientAge(query);
+    const age = recipientAge(query, hits, audience);
     if (age !== undefined && age <= 19) {
       const recipient = age < 13 ? "for-a-child" : "for-a-teenager";
       for (const slug of [
@@ -420,6 +657,23 @@ function normalizeSearch(query: string) {
   )
     return "";
   return normalize(input);
+}
+
+/** Preserve an individual relative only when that person is the identified recipient. */
+export function searchFamilyMember(
+  query: string,
+  guideSlug: string,
+): GiftFamilyMemberKey | undefined {
+  if (!giftFamilyMembers.some((member) => member.guide === guideSlug))
+    return undefined;
+  const value = normalizeSearch(query);
+  if (!value) return undefined;
+  const audience = recipients(value.split(" "), matches(value));
+  const member = audience[0]?.member;
+  return member &&
+    audience.every((hit) => hit.slug === guideSlug && hit.member === member)
+    ? member
+    : undefined;
 }
 
 /** Resolves language-independent editorial topics; callers choose the display locale. */

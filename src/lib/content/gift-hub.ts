@@ -43,6 +43,23 @@ export const giftHubCopy = {
       ),
       links: ["for-family", "for-hosts", "housewarming"],
     },
+    {
+      title: t(
+        "There’s a new baby in the family. Who is the gift for?",
+        "وصل مولود جديد للعائلة. لمن الهدية؟",
+      ),
+      body: t(
+        "If the parcel is for the baby, ask what the family already has before choosing a size or adding a name. If it is for both parents, offer something they can use on a day of their choosing. When you are bringing a present for the older child, put their own name on it and choose something you can enjoy together after the visit.",
+        "إذا كانت الهدية للمولود، اسأل الأهل عمّا جهّزوه قبل اختيار المقاس أو كتابة الاسم. وإذا كانت للوالدين، فاختر شيئاً يستفيدان منه في يوم يناسبهما. أمّا إذا كانت للأخ أو الأخت الكبيرة، فاكتب اسم الطفل على هديته واختر شيئاً تستمتعان به معاً بعد الزيارة.",
+      ),
+      links: [
+        "for-a-newborn",
+        "for-new-parents",
+        "becoming-an-older-sibling",
+        "for-new-mother",
+        "for-new-father",
+      ],
+    },
   ],
   tools: [
     {

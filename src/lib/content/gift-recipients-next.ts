@@ -406,7 +406,13 @@ export const recipientNextGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["birthday", "eid", "for-siblings", "for-a-teenager"],
+    related: [
+      "birthday",
+      "eid",
+      "for-siblings",
+      "for-a-teenager",
+      "becoming-an-older-sibling",
+    ],
     sources: [
       {
         label: t(

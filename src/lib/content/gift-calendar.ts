@@ -200,7 +200,12 @@ export const calendarGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-father", "for-grandparents", "for-oud-lovers"],
+    related: [
+      "for-father",
+      "for-new-father",
+      "for-grandparents",
+      "for-oud-lovers",
+    ],
     sources: [
       {
         label: t(

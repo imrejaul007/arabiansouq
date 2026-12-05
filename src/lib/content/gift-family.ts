@@ -291,7 +291,13 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-sister", "for-brother", "group-gift", "eid"],
+    related: [
+      "for-sister",
+      "for-brother",
+      "group-gift",
+      "eid",
+      "becoming-an-older-sibling",
+    ],
   },
   {
     slug: "for-family",
@@ -573,7 +579,13 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-parents", "for-brother", "birthday", "fathers-day"],
+    related: [
+      "for-parents",
+      "for-brother",
+      "birthday",
+      "fathers-day",
+      "for-new-father",
+    ],
   },
   {
     slug: "for-parents",
@@ -663,7 +675,13 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-mother", "for-father", "anniversary", "first-salary"],
+    related: [
+      "for-mother",
+      "for-father",
+      "anniversary",
+      "first-salary",
+      "for-new-parents",
+    ],
   },
   {
     slug: "for-grandparents",
@@ -671,8 +689,8 @@ export const familyGiftGuides: GiftGuide[] = [
     label: t("Your grandparents", "الجدّ والجدّة"),
     title: t("Gifts for grandparents", "أفكار هدايا للجدّ والجدّة"),
     summary: t(
-      "Plan a gift for your grandparents around the visit itself. Explore a familiar bakhoor, prayer beads chosen by touch and Eid gifts from grandchildren abroad.",
-      "أفكار لهدية الجدّ والجدّة تستعيد ذكريات الزيارة، من البخور المألوف إلى مسبحة يختارانها باليد، مع طرق لإشراك الأحفاد المقيمين بعيداً.",
+      "Choose a gift for your grandmother, grandfather or both. Plan a family photo with its story, a day out together or one Eid gift from several grandchildren.",
+      "أفكار لهدية لجدّتك أو لجدّك أو لكليهما، من صورة عائلية تروي حكايتها إلى نزهة تختاران موعدها معاً وهدية عيد يشترك فيها الأحفاد.",
     ),
     intro: t(
       "Let a memory from a visit guide your choice. The scent your grandparents used at an Eid gathering or the beads a grandparent enjoys handling are specific clues you can follow up on before buying.",
@@ -702,6 +720,26 @@ export const familyGiftGuides: GiftGuide[] = [
     scenarios: [
       {
         title: t(
+          "A photograph your grandmother can tell you about",
+          "صورة تحكي لك جدّتك ما وراءها",
+        ),
+        body: t(
+          "If your grandmother likes looking through photographs with you, ask which one she would like a copy of. It might show her with a friend or outside her first workplace. Let her name the people and tell you what happened just before the picture was taken. Print a copy with her words on the back and return the original to its album.",
+          "إذا كانت جدّتك تحب تصفّح الصور معك، فاسألها أيّ صورة تودّ أن تحتفظ بنسخة منها. قد تختار صورة مع صديقة أو أمام أول مكان عملت فيه. دعها تسمّي من فيها وتحكي لك ما جرى قبل التقاطها بلحظات. اطبع لها نسخة واكتب روايتها على ظهرها، ثم أعد الأصل إلى الألبوم.",
+        ),
+      },
+      {
+        title: t(
+          "A day out with your grandfather",
+          "مشوار مع جدّك يختاره بنفسه",
+        ),
+        body: t(
+          "Think of somewhere your grandfather has said he would like to go back to. Offer him two dates for breakfast at that café or a visit to that neighbourhood. Ask whom he would like to invite. Once he picks a day, arrange the meeting place and the ride so he can look forward to an actual visit.",
+          "تذكّر مكاناً حدّثك جدّك عن رغبته في زيارته مجدداً. اقترح عليه موعدين للفطور في المقهى الذي ذكره أو للتجوّل في الحيّ الذي اشتاق إليه. اسأله مع من يحبّ أن يذهب. وحين يختار اليوم، اتفق معه على مكان اللقاء ورتّب المواصلات ليصبح للمشوار موعد ينتظره.",
+        ),
+      },
+      {
+        title: t(
           "Let a grandparent’s story choose the present",
           "حين تقودك حكاية من الجدّ أو الجدّة إلى الهدية",
         ),
@@ -722,6 +760,26 @@ export const familyGiftGuides: GiftGuide[] = [
       },
     ],
     questions: [
+      {
+        q: t(
+          "What can I give my grandmother while she is visiting the UAE with just hand luggage?",
+          "ماذا أهدي جدّتي أثناء زيارتها للإمارات إذا كانت تسافر بحقيبة يد فقط؟",
+        ),
+        a: t(
+          "Invite her to choose something you can enjoy before she leaves, such as lunch with a friend she came to see. If she wants a keepsake, offer a print that fits inside a card. She can pick a frame at home in the size and colour she likes.",
+          "اعرض عليها أن تختار ما تستمتع به قبل السفر، كأن تدعوها إلى غداء مع صديقة جاءت لزيارتها. وإن رغبت في تذكار، فأهدها صورة مطبوعة بحجم بطاقة. تستطيع بعد عودتها اختيار إطار بالحجم واللون اللذين يعجبانها.",
+        ),
+      },
+      {
+        q: t(
+          "How can we give our grandfather a joint gift when each grandchild has a different budget?",
+          "كيف نشترك نحن الأحفاد في هدية لجدّنا وميزانياتنا مختلفة؟",
+        ),
+        a: t(
+          "Let each grandchild tell the organiser privately what they can contribute. Agree on the gift once you know the total. Someone can arrange the visit or make the card, too. Put everyone’s name on it and give your grandfather one person to contact if he wants to change a booking.",
+          "ليخبر كلّ حفيد من يتولّى الترتيب على انفراد بالمبلغ الذي يناسبه، ثم اختاروا الهدية حين تعرفون المجموع. ومنكم من يستطيع ترتيب الزيارة أو إعداد البطاقة. وقّعوا بأسمائكم جميعاً، وإذا كانت الهدية حجزاً فليعرف جدّكم بمن يتّصل لتغيير الموعد.",
+        ),
+      },
       {
         q: t(
           "What can grandchildren add to a simple Eid gift?",
@@ -754,6 +812,18 @@ export const familyGiftGuides: GiftGuide[] = [
       },
     ],
     related: ["for-parents", "for-family", "eid"],
+    sources: [
+      {
+        label: t(
+          "Lest We Forget exhibition of Emirati family photographs and their stories",
+          "معرض «لئلا ننسى» لصور العائلات الإماراتية وحكاياتها",
+        ),
+        url: {
+          en: "https://lestweforgetuae.ae/en/exhibitions/emirati-family-photographs-1950-1999/",
+          ar: "https://lestweforgetuae.ae/exhibitions/emirati-family-photographs-1950-1999/",
+        },
+      },
+    ],
   },
   {
     slug: "for-daughter",
@@ -1127,8 +1197,8 @@ export const familyGiftGuides: GiftGuide[] = [
     label: t("Your in-laws", "أهل الزوج أو الزوجة"),
     title: t("Gift ideas for your in-laws", "أفكار هدايا لأهل الزوج أو الزوجة"),
     summary: t(
-      "Choose gifts for your in-laws on a first visit, an Eid stay or a family lunch. Plan a household present or a personal thank-you for one parent.",
-      "أفكار لأول زيارة لأهل الزوج أو الزوجة، ولمعايدة العيد أو الشكر على الاستضافة، مع أمثلة لهدية للبيت كله أو هدية لأحد الوالدين.",
+      "Choose a gift for your mother-in-law, father-in-law or both hosts. Find ideas for a first family lunch, an individual birthday and a thank-you after a stay.",
+      "أفكار لهدية للحماة أو الحمو أو لأهل البيت معاً، من أول غداء مع أهل الزوج أو الزوجة إلى عيد ميلاد أحد الوالدين وشكرهما بعد الإقامة عندهما.",
     ),
     intro: t(
       "For a first visit to your in-laws, ask your partner what their family actually uses when everyone gathers. A later visit, a birthday or a thank-you can be the right time for something more personal for a mother-in-law or father-in-law.",
@@ -1161,6 +1231,26 @@ export const familyGiftGuides: GiftGuide[] = [
     scenarios: [
       {
         title: t(
+          "Your mother-in-law invites you to lunch for the first time",
+          "حين تدعوك حماتك إلى الغداء للمرة الأولى",
+        ),
+        body: t(
+          "Ask your partner whether this is a formal introduction or the family’s usual lunch. If your mother-in-law says to come as you are, take her at her word and thank her afterwards for something you enjoyed. If she suggests bringing something for the table, find out how many people are coming and what is already on the menu.",
+          "اسأل شريك حياتك هل الدعوة للتعارف الرسمي أم هي جمعة العائلة المعتادة. إن قالت حماتك «وجودك يكفينا»، فاقبل دعوتها كما هي واشكرها بعدها على شيء أعجبك في اللقاء. وإن اقترحت أن تحضر شيئاً للسفرة، فاسأل عن عدد الحاضرين وما أعدّته حتى تختار ما يكمّل الغداء.",
+        ),
+      },
+      {
+        title: t(
+          "A birthday gift for a father-in-law who collects books",
+          "هدية عيد ميلاد للحمو الذي يجمع الكتب",
+        ),
+        body: t(
+          "If your father-in-law has mentioned a book he wants, ask which edition and language he reads. A photograph of the cover can help you find the volume missing from a series. If choosing an edition is part of the pleasure for him, invite him to a bookshop and let him pick a copy while you are there together.",
+          "إذا ذكر حموك كتاباً يتمنّى قراءته، فاسأله عن الطبعة واللغة التي يقرؤها. وقد تعينك صورة الغلاف على تمييز الجزء الذي ينقصه من سلسلة يجمعها. وإن كان يستمتع بالمفاضلة بين الطبعات، فادعه إلى المكتبة ليختار نسخته بنفسه وأهدِها إليه وأنتما معاً.",
+        ),
+      },
+      {
+        title: t(
           "When several relatives are bringing presents",
           "إذا كان أكثر من قريب سيحضر هدية",
         ),
@@ -1181,6 +1271,26 @@ export const familyGiftGuides: GiftGuide[] = [
       },
     ],
     questions: [
+      {
+        q: t(
+          "What can I write with a gift for my mother-in-law if we speak different languages?",
+          "ماذا أكتب على بطاقة هدية لحماتي إذا كنّا نتحدّث لغتين مختلفتين؟",
+        ),
+        a: t(
+          "Write one thing you remember her doing, such as making time to introduce you to everyone at dinner. Ask your partner how she likes to be addressed and have them help you write that line in her language. Sign it yourself so she knows the words came from you.",
+          "اذكر موقفاً تتذكّره لها، مثلما خصّصت وقتاً لتعرّفك إلى الجميع على العشاء. اسأل شريك حياتك كيف تحب أن تخاطبها، واستعن به في كتابة العبارة بلغتها. ثم وقّع بخطّك لتعرف أنّ الشكر منك.",
+        ),
+      },
+      {
+        q: t(
+          "Should I take a gift when I meet my father-in-law at a restaurant?",
+          "هل أحمل هدية حين ألتقي بوالد زوجي أو زوجتي في مطعم؟",
+        ),
+        a: t(
+          "Ask your partner whether the meal marks an occasion for him. At a birthday dinner, a card or a small present he can carry home works well. For a casual meal, a thank-you afterwards can be enough. If you have something bulky in mind, arrange to give it to him at home.",
+          "اسأل شريك حياتك إن كان العشاء لمناسبة تخصّ والده. لعيد ميلاده تناسبه بطاقة أو هدية صغيرة يسهل أن يأخذها معه. أمّا في لقاء عادي فيمكن أن تكتفي برسالة شكر بعده. وإذا اخترت شيئاً كبير الحجم، فاتفق معه على تقديمه في البيت.",
+        ),
+      },
       {
         q: t(
           "What can I bring to a first Eid visit with my in-laws?",
@@ -1217,6 +1327,18 @@ export const familyGiftGuides: GiftGuide[] = [
       "for-hosts",
       "for-sister-in-law",
       "for-brother-in-law",
+    ],
+    sources: [
+      {
+        label: t(
+          "Experience Abu Dhabi on dining in an Emirati home",
+          "دليل «حيّاكم في أبوظبي» لتناول الطعام في بيت إماراتي",
+        ),
+        url: {
+          en: "https://visitabudhabi.ae/en/abu-dhabi-convention-and-exhibition-bureau/business-culture/dining",
+          ar: "https://visitabudhabi.ae/ar/abu-dhabi-convention-and-exhibition-bureau/business-culture/dining",
+        },
+      },
     ],
   },
   {

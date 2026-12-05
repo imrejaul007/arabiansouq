@@ -2,9 +2,26 @@
 
 **Market:** UAE, with Abu Dhabi as the first local market. **Languages:** English and Arabic. **Research reviewed:** 5 December 2026.
 
+## Family visits and gifts for an individual relative · 5 December 2026
+
+The directory has 74 English guides and 74 Arabic guides. Four new family guides cover a newborn baby, both new parents together, a new father and the child becoming an older sibling. The existing new-mother guide completes the choices for a new-baby visit. A shopper can reach them from the gift directory, related family pages or bilingual shop search. The individual guides have their own title, description, canonical URL, language alternates, practical comparisons and enquiry topic.
+
+| Shopper wording                                          | Destination and action                                                                                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| “What should we bring for our nephew’s new baby?”        | Open the newborn guide for the baby. Check the size the family will use and the preferred spelling before choosing a personalised item.      |
+| “What can I give both parents after their baby arrives?” | Open the new-parents guide for a household gift the parents can use on their own schedule.                                                   |
+| “First Father’s Day gift for a new dad”                  | Open the new-father guide for his own keepsake or a book to read together. The established Father’s Day guide covers the wider occasion.     |
+| “A present for the child who just became a big sister”   | Open the older-sibling guide for a present addressed to that child. A birthday search for an adult sister still belongs in the sister guide. |
+| “A gift for my grandmother under AED 85”                 | Open the grandparents guide or an editable enquiry that retains the individual relative and the shopper’s precise budget.                    |
+| “A gift from my sister for my mother”                    | Look for the mother as recipient. A giver’s relationship on its own does not warrant targeting the sister page.                              |
+
+The grandparents and in-laws guides now include individual grandmother, grandfather, mother-in-law and father-in-law situations at their established URLs. The enquiry only carries a named individual when the search identifies that recipient and it matches the guide. Primary and local sources linked in the articles explain topics such as garment sizing, voucher use, welcoming an older sibling, family photographs and visiting etiquette. [Mamas & Papas UAE gifting](https://mamasandpapas.ae/gifts-toys-gifts/) and [Lovingly Signed UAE older-sibling example](https://lovinglysigned.ae/products/the-big-sister-gift-set) distinguish recipients in the local market. These references describe buying decisions. Search demand and site performance require first-party observations.
+
+For measurement, compare the four new canonical URLs and the two expanded URLs separately in English and Arabic over the first two complete 28-day windows. Record indexed status, actual query examples and clicks for each URL. Track gift-guide enquiries by the attributed guide. For a repeated sample of ChatGPT prompts, record the date, language and exact cited URL separately from search impressions.
+
 ## Recipient and budget search update · 5 December 2026
 
-The directory contains 70 fully written guides in English and Arabic. Four new recipient guides cover a child, a mentor, a manager and a romantic partner. Three price guides address distinct decisions under AED 50, 100 and 500. A shopper can open one canonical page per amount. The AED 100 and 500 pages expand the existing shopping destinations. Each has two comparisons, two worked situations and three answers in each language.
+That edition contained 70 fully written guides in English and Arabic. Four new recipient guides cover a child, a mentor, a manager and a romantic partner. Three price guides address distinct decisions under AED 50, 100 and 500. A shopper can open one canonical page per amount. The AED 100 and 500 pages expand the existing shopping destinations. Each has two comparisons, two worked situations and three answers in each language.
 
 An adult choosing for a child can use the book and family outing ideas and ask a question specific to the child guide. The mentor page likewise offers ways to show the impact of advice. Product recommendations require a catalogue-backed choice. The budget pages accept enquiries irrespective of stock. Their existing search indexing rule requires at least three distinct genuine products with an available option priced strictly below the limit. The same amount follows the shopper into the filtered catalogue.
 

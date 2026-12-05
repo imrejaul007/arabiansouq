@@ -97,13 +97,13 @@ export default async function Shop({
     shoppingMatches(q);
   const guides = showGuides ? searchGiftGuides(q, 3) : [];
   const briefPath = showGuides
-    ? giftSearchEnquiryPath(
-        guides,
-        city?.[0],
+    ? giftSearchEnquiryPath(guides, {
+        city: city?.[0],
         limit,
         requestedLimit,
         statedBudget,
-      )
+        queryText: q,
+      })
     : undefined;
   const showBudgetShortcut = limit && !guides.some((g) => g.belowAed === limit);
   const destination = showGuides
