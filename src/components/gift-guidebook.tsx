@@ -1,4 +1,9 @@
 import Link from "next/link";
+import {
+  giftEvidenceEnquiryPath,
+  isGiftEvidenceQuestion,
+} from "@/lib/gift-evidence-questions";
+import { isDatabaseConfigured } from "@/lib/db";
 import type { Locale } from "@/lib/catalog";
 import type { GiftGuidebook } from "@/lib/content/gift-guidebooks";
 import type { GiftChapter } from "@/lib/content/gift-guide-types";
@@ -151,6 +156,18 @@ export function GuidebookChapter({
         <section key={topic.slug} id={topic.slug}>
           <h2>{topic.question[locale]}</h2>
           <p dir="auto">{topic.answer[locale]}</p>
+          {book.scope === "gift-buying" &&
+            isDatabaseConfigured() &&
+            isGiftEvidenceQuestion(topic.slug) && (
+              <p>
+                <Link
+                  className="text-link"
+                  href={`/${locale}${giftEvidenceEnquiryPath(topic.slug)}#gift-enquiry`}
+                >
+                  {t("Ask about my item or order", "استفسر عن قطعتي أو طلبي")}
+                </Link>
+              </p>
+            )}
           {topic.sources && (
             <ul
               className={styles.topicSources}

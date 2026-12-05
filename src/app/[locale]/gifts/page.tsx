@@ -15,7 +15,13 @@ import { isLocale, type Locale } from "@/lib/catalog";
 import { isDatabaseConfigured } from "@/lib/db";
 import { getCatalogPage } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
-import { text, pageMetadata, launchReady } from "@/lib/site";
+import {
+  text,
+  pageMetadata,
+  launchReady,
+  getSiteUrl,
+  safeJsonLd,
+} from "@/lib/site";
 import { isStoreIndexable } from "@/lib/site-indexing";
 async function loadGifts(locale: Locale) {
   try {
@@ -24,6 +30,8 @@ async function loadGifts(locale: Locale) {
       locale,
       first: 8,
       query: "category:gifts",
+      gifting: { productType: "gift-set" },
+      includeSamples: false,
       availableOnly: true,
     });
     return result.products;
@@ -60,8 +68,39 @@ export default async function Gifts({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const products = await loadGifts(locale);
+  const base = getSiteUrl() + "/" + locale;
+  const groups = giftGuideGroups.map((group) => ({
+    ...group,
+    guides: giftGuides.filter((guide) => guide.group === group.id),
+  }));
+  const orderedGuides = groups.flatMap((group) => group.guides);
+  const directorySchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": base + "/gifts",
+    url: base + "/gifts",
+    name: giftHubCopy.heading[locale],
+    description: giftHubCopy.summary[locale],
+    inLanguage: locale,
+    isPartOf: { "@id": getSiteUrl() + "#website" },
+    mainEntity: {
+      "@type": "ItemList",
+      "@id": base + "/gifts#gift-ideas",
+      numberOfItems: orderedGuides.length,
+      itemListElement: orderedGuides.map((g, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: g.label[locale],
+        url: base + giftGuidePath(g.slug),
+      })),
+    },
+  };
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(directorySchema) }}
+      />
       <section className="gift-feature">
         <div className="gift-feature-copy">
           <h1>{giftHubCopy.heading[locale]}</h1>
@@ -159,21 +198,37 @@ export default async function Gifts({
             </button>
           </div>
         </form>
+        <ul
+          className={styles.groupLinks}
+          aria-label={text(
+            locale,
+            "Jump to a gift guide section",
+            "انتقل إلى قسم من أدلة الهدايا",
+          )}
+        >
+          {groups.map((group) => (
+            <li key={group.id}>
+              <a href={"#gift-group-" + group.id}>{group.title[locale]}</a>
+            </li>
+          ))}
+        </ul>
         <div className={styles.groups}>
-          {giftGuideGroups.map((group) => (
-            <section key={group.id} className={styles.group}>
+          {groups.map((group) => (
+            <section
+              key={group.id}
+              id={"gift-group-" + group.id}
+              className={styles.group}
+            >
               <h3>{group.title[locale]}</h3>
               <div className={styles.links}>
-                {giftGuides
-                  .filter((guide) => guide.group === group.id)
-                  .map((guide) => (
-                    <Link
-                      key={guide.slug}
-                      href={`/${locale}${giftGuidePath(guide.slug)}`}
-                    >
-                      {guide.label[locale]}
-                    </Link>
-                  ))}
+                {group.guides.map((guide) => (
+                  <Link
+                    key={guide.slug}
+                    href={`/${locale}${giftGuidePath(guide.slug)}`}
+                  >
+                    {guide.label[locale]}
+                  </Link>
+                ))}
                 {group.id === "occasion" && (
                   <Link href={`/${locale}/ramadan-gifts`}>
                     {text(locale, "Ramadan", "رمضان")}
@@ -200,11 +255,14 @@ export default async function Gifts({
         </div>
         {products.length ? (
           <div className="product-grid">
-            {products
-              .filter((p) => p.category === "gifts")
-              .map((p) => (
-                <ProductCard locale={locale} product={p} key={p.id} />
-              ))}
+            {products.map((p) => (
+              <ProductCard
+                locale={locale}
+                product={p}
+                key={p.id}
+                selectedVariantId={p.variants.find((v) => v.available)?.id}
+              />
+            ))}
           </div>
         ) : (
           <p className="bag-status">
@@ -216,7 +274,7 @@ export default async function Gifts({
             {isDatabaseConfigured() && (
               <Link
                 className="text-link"
-                href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
+                href={`/${locale}/contact?topic=gift-advice&interest=gift-set#gift-enquiry`}
               >
                 {text(locale, "Ask about a gift", "استفسر عن هدية")}
               </Link>

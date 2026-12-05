@@ -17,7 +17,7 @@ type Props = {
   initialRequestId: string;
   topic?: Topic &
     (
-      | { kind: "guide" }
+      | { kind: "guide" | "question" }
       | { kind: "design"; exampleQuestion: string }
       | { kind: "service"; slug: GiftService }
     );
@@ -133,14 +133,18 @@ export function GiftEnquiryForm({
       <h2 id="gift-enquiry-title">
         {service
           ? giftServices[service].title[locale]
-          : design
-            ? t(
-                "Ask about this gift-box design",
-                "استفسر عن تصميم صندوق الهدية",
-              )
-            : t("Ask about a gift", "استفسر عن هدية")}
+          : topic?.kind === "question"
+            ? t("Ask about your item or order", "استفسر عن قطعتك أو طلبك")
+            : design
+              ? t(
+                  "Ask about this gift-box design",
+                  "استفسر عن تصميم صندوق الهدية",
+                )
+              : t("Ask about a gift", "استفسر عن هدية")}
       </h2>
-      {design && <p className={styles.topic}>{design.title}</p>}
+      {(design || topic?.kind === "question") && (
+        <p className={styles.topic}>{topic?.title}</p>
+      )}
       {status === "received" ? (
         <p role="status">
           {t(
@@ -153,15 +157,20 @@ export function GiftEnquiryForm({
           <p>
             {service
               ? giftServices[service].description[locale]
-              : design
+              : topic?.kind === "question"
                 ? t(
-                    "Which details would help you decide? The design name is included with your enquiry.",
-                    "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
+                    "Add the item name, product link or order reference so we can check the right item. You can edit the request below.",
+                    "أضف اسم القطعة أو رابطها أو مرجع الطلب حتى نتحقّق من التفاصيل الصحيحة. يمكنك تعديل نص الاستفسار أدناه.",
                   )
-                : t(
-                    "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
-                    "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
-                  )}
+                : design
+                  ? t(
+                      "Which details would help you decide? The design name is included with your enquiry.",
+                      "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
+                    )
+                  : t(
+                      "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
+                      "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
+                    )}
           </p>
           <form
             method="post"
@@ -174,7 +183,7 @@ export function GiftEnquiryForm({
             {topic ? (
               <>
                 <input type="hidden" name={topicField} value={topic.slug} />
-                {!design && !service && (
+                {!design && !service && topic.kind !== "question" && (
                   <p className={styles.topic}>{topic.title}</p>
                 )}
               </>

@@ -9,6 +9,25 @@
 .block h2 {
   margin-block-end: 1.4rem;
 }
+.groupLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.2rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.groupLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.group {
+  scroll-margin-top: 6.5rem;
+}
 .groups {
   display: grid;
   grid-template-columns: 1fr 1fr;

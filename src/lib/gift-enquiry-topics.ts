@@ -1,4 +1,6 @@
 import "server-only";
+import { getGiftEvidenceBrief } from "./content/gift-evidence-briefs";
+import { giftEvidenceEnquiryPath } from "./gift-evidence-questions";
 import { getGiftBoxDesignReference } from "./gift-box-designs";
 import { giftGuidePath, getGiftGuide } from "./gift-guides";
 import { giftServices, isGiftService } from "./gift-services";
@@ -6,15 +8,27 @@ import { productPath } from "./product-presentation";
 
 // Existing rows in gift_enquiries.guide are plain guide slugs. Reserve a
 // prefix for design references so those rows stay readable across deployments.
+const evidencePrefix = "question-";
 const designPrefix = "design-";
 const servicePrefix = "service-";
 
 export function getGiftEnquiryTopic(source: unknown) {
   if (!source || typeof source !== "object") return;
   if (
-    ["guide", "design", "service"].filter((key) => key in source).length !== 1
+    ["guide", "design", "service", "question"].filter((key) => key in source)
+      .length !== 1
   )
     return;
+  if ("question" in source) {
+    const brief = getGiftEvidenceBrief(source.question);
+    if (brief)
+      return {
+        key: evidencePrefix + brief.slug,
+        label: brief.question,
+        path: giftEvidenceEnquiryPath(brief.slug),
+        sourcePath: brief.sourcePath,
+      };
+  }
   if ("service" in source && isGiftService(source.service)) {
     return {
       key: servicePrefix + source.service,
@@ -29,6 +43,7 @@ export function getGiftEnquiryTopic(source: unknown) {
     if (
       typeof source.guide !== "string" ||
       source.guide.startsWith(designPrefix) ||
+      source.guide.startsWith(evidencePrefix) ||
       source.guide.startsWith(servicePrefix)
     )
       return;
@@ -55,10 +70,12 @@ export function getGiftEnquiryTopic(source: unknown) {
 
 export function readGiftEnquiryTopic(key: string) {
   return getGiftEnquiryTopic(
-    key.startsWith(designPrefix)
-      ? { design: key.slice(designPrefix.length) }
-      : key.startsWith(servicePrefix)
-        ? { service: key.slice(servicePrefix.length) }
-        : { guide: key },
+    key.startsWith(evidencePrefix)
+      ? { question: key.slice(evidencePrefix.length) }
+      : key.startsWith(designPrefix)
+        ? { design: key.slice(designPrefix.length) }
+        : key.startsWith(servicePrefix)
+          ? { service: key.slice(servicePrefix.length) }
+          : { guide: key },
   );
 }

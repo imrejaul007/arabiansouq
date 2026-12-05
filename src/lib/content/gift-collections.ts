@@ -202,6 +202,12 @@ export const collectionGiftCopy: Record<CategoryId, CollectionGiftCopy> = {
         ),
       },
     ],
-    guides: ["for-siblings", "group-gift", "under-250-aed"],
+    guides: [
+      "choosing-a-gift-set",
+      "choosing-prayer-beads-as-a-gift",
+      "for-siblings",
+      "group-gift",
+      "under-250-aed",
+    ],
   },
 };

@@ -1,6 +1,18 @@
 // These individual recipients share an editorial guide but need distinct enquiry wording.
 export const giftFamilyMembers = [
   {
+    key: "stepmother",
+    guide: "for-a-stepparent",
+    en: "The gift is for a stepmother.",
+    ar: "الهدية لزوجة الأب.",
+  },
+  {
+    key: "stepfather",
+    guide: "for-a-stepparent",
+    en: "The gift is for a stepfather.",
+    ar: "الهدية لزوج الأم.",
+  },
+  {
     key: "grandmother",
     guide: "for-grandparents",
     en: "The gift is for a grandmother.",

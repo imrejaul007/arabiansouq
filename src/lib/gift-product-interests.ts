@@ -17,6 +17,14 @@ export const giftProductInterests = {
     guide: "choosing-dehn-al-oud-as-a-gift",
     ...giftProductTypeLabels["dehn-al-oud"],
   },
+  tasbih: {
+    guide: "choosing-prayer-beads-as-a-gift",
+    ...giftProductTypeLabels.tasbih,
+  },
+  "gift-set": {
+    guide: "choosing-a-gift-set",
+    ...giftProductTypeLabels["gift-set"],
+  },
   oud: { guide: "for-oud-lovers", ...giftProductTypeLabels.oud },
   attar: { guide: "for-perfume-lovers", ...giftProductTypeLabels.attar },
   perfume: { guide: "for-perfume-lovers", en: "Perfume", ar: "العطور" },

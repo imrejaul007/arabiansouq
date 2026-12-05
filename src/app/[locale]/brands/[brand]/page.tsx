@@ -1,4 +1,8 @@
-import { browseCanonicalPath, type BrowseParams } from "@/lib/browse";
+import {
+  browseOptions,
+  scopedBrowseHref,
+  type BrowseParams,
+} from "@/lib/browse";
 import Image from "next/image";
 import Link from "next/link";
 import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
@@ -41,21 +45,17 @@ export default async function Brand({ params, searchParams }: Props) {
   if (!isLocale(locale)) notFound();
   const [b, brands] = await Promise.all([loadBrand(brand), getStoreBrands()]);
   if (!isLocale(locale) || !b) notFound();
+  const search = await searchParams;
+  const path = `/${locale}/brands/${encodeURIComponent(brand)}`;
+  const fixed = { brand };
+  if (search.apply === "filters")
+    redirect(scopedBrowseHref(path, browseOptions(search, fixed), fixed));
   const { options, result, resetCursor } = await getBrowsePage(
     locale,
-    await searchParams,
-    { brand },
+    search,
+    fixed,
   );
-  if (resetCursor)
-    redirect(
-      browseCanonicalPath(
-        `/${locale}/brands/${encodeURIComponent(brand)}`,
-        options,
-        {
-          brand,
-        },
-      ),
-    );
+  if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const guide = getGiftGuide(brandGuideSlugs.get(b.id) ?? "");
   return (
     <>

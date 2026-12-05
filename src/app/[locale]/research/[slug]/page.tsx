@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { researchGiftLink } from "@/lib/content/gift-buying";
 import Link from "next/link";
+import { giftEvidenceEnquiryPath } from "@/lib/gift-evidence-questions";
+import { isDatabaseConfigured } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { isLocale, type Product } from "@/lib/catalog";
 import { getStoreProduct } from "@/lib/store-catalog";
@@ -128,9 +130,11 @@ export default async function ResearchArticlePage({ params }: Props) {
               </Link>
             </p>
           )}
-          {giftLink.itemEvidence && (
+          {giftLink.itemEvidence && isDatabaseConfigured() && (
             <p>
-              <Link href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}>
+              <Link
+                href={`/${locale}${giftEvidenceEnquiryPath(guide.slug)}#gift-enquiry`}
+              >
                 {text(
                   locale,
                   "Ask about the exact item or order terms",

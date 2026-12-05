@@ -1,5 +1,7 @@
 import type { Localized } from "./catalog";
 import type { GiftGuideGroup } from "./content/gift-guide-types";
+import { accessoryGiftGuides } from "./content/gift-accessory-guides";
+import { remainingGiftGuides } from "./content/gift-remaining-guides";
 import { clothingGiftGuides } from "./content/gift-clothing-gift-guides";
 import { aromaticGiftGuides } from "./content/gift-aromatics-guides";
 import { newFamilyGiftGuides } from "./content/gift-new-family";
@@ -40,6 +42,8 @@ const alwaysPublishedGuides = [
   ...newFamilyGiftGuides,
   ...clothingGiftGuides,
   ...aromaticGiftGuides,
+  ...accessoryGiftGuides,
+  ...remainingGiftGuides,
 ];
 export const giftGuides = [...alwaysPublishedGuides, ...budgetGiftGuides];
 export const giftGuidePath = (slug: string) => `/gifts/${slug}`;

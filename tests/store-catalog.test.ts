@@ -395,6 +395,15 @@ test("native catalogue executes bounded filters and stable pagination against Po
           [[vid(11), 350, true]],
         );
 
+        const untyped = await readPublicBrowsePage(
+          "en",
+          browseOptions({ budget: "250to500", sort: "low" }),
+          { indexable: async () => true, readPage: catalog.getCatalogPage },
+        );
+        const sameGift = untyped.result.products.find((p) => p.id === id(1));
+        assert.equal(sameGift?.variants[0].commerceVariantId, vid(11));
+        assert.deepEqual(sameGift?.priceRange, { min: 350, max: 350 });
+
         const strict = await browse("under350");
         assert.deepEqual(
           strict.map((p) => [p.id, p.price]),

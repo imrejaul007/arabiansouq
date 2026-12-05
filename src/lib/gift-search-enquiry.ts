@@ -1,7 +1,8 @@
+import { browseGiftContext, browseHref, browseOptions } from "./browse";
+import type { GiftProductType } from "./gifting";
 import type { Locale } from "./catalog";
 import type { GiftGuide } from "./content/gift-guide-types";
 import { searchFamilyMember } from "./gift-search";
-import { giftProductTypeLabels } from "./gifting";
 import { giftFamilyMember } from "./gift-family-members";
 import {
   giftProductInterests,
@@ -9,10 +10,19 @@ import {
   type GiftProductInterest,
 } from "./gift-product-interests";
 import { getGiftGuide } from "./gift-guides";
-import { briefText, customGiftCeiling } from "./shopping";
+import { briefText, ceilings, customGiftCeiling } from "./shopping";
 
-/** Carry recognised choices only. The shopper's original search stays on the results page. */
-export function giftSearchEnquiryPath(
+type SearchPreferences = {
+  city?: string;
+  limit?: number;
+  requestedLimit?: number;
+  statedBudget?: number;
+  queryText?: string;
+  interests?: readonly GiftProductInterest[];
+};
+
+/** Build both destinations from the same recognised intent. The raw search stays here. */
+export function giftSearchAdvice(
   guides: GiftGuide[],
   {
     city,
@@ -21,14 +31,7 @@ export function giftSearchEnquiryPath(
     statedBudget,
     queryText,
     interests = [],
-  }: {
-    city?: string;
-    limit?: number;
-    requestedLimit?: number;
-    statedBudget?: number;
-    queryText?: string;
-    interests?: readonly GiftProductInterest[];
-  } = {},
+  }: SearchPreferences = {},
 ) {
   const recipient = guides.find(
     (g) =>
@@ -36,32 +39,49 @@ export function giftSearchEnquiryPath(
       (g.group === "people" &&
         !(g.slug === "for-oud-lovers" && interests.includes("oud"))),
   );
-  const occasion = guides.find((g) => g.group === "occasion");
-  const query = new URLSearchParams({ topic: "gift-advice" });
-  if (recipient) {
-    query.set("for", recipient.slug);
-    const member = queryText && searchFamilyMember(queryText, recipient.slug);
-    if (member) query.set("member", member);
-  }
-  const products = parseProductInterests(interests.join(","), recipient?.slug);
-  if (products.length) query.set("interest", products.join(","));
-  if (occasion) query.set("occasion", occasion.slug);
-  if (city) query.set("city", city);
-  if (limit)
-    query.set(requestedLimit === limit ? "limit" : "budgetAed", String(limit));
-  const custom =
-    !limit && requestedLimit
-      ? customGiftCeiling(String(requestedLimit))
+  const gift = browseGiftContext({
+    for: recipient?.slug,
+    member:
+      recipient && queryText
+        ? searchFamilyMember(queryText, recipient.slug)
+        : undefined,
+    interest: interests.join(","),
+    occasion: guides.find((g) => g.group === "occasion")?.slug,
+    city,
+  });
+  const query = new URLSearchParams({ topic: "gift-advice", ...gift });
+  const strict = customGiftCeiling(String(requestedLimit));
+  const inclusive = customGiftCeiling(String(statedBudget ?? limit));
+  const budget = strict
+    ? "under" + strict
+    : inclusive
+      ? "upto" + inclusive
       : undefined;
-  if (custom) query.set("maxAed", String(custom));
-  const customBudget =
-    !limit && !custom && statedBudget
-      ? customGiftCeiling(String(statedBudget))
+  if (strict)
+    query.set(
+      strict === limit && ceilings.some((n) => n === strict)
+        ? "limit"
+        : "maxAed",
+      String(strict),
+    );
+  else if (inclusive) query.set("budgetAed", String(inclusive));
+  const path =
+    query.size > 2 || strict || inclusive || gift?.interest
+      ? "/contact?" + query.toString() + "#gift-enquiry"
       : undefined;
-  if (customBudget) query.set("budgetAed", String(customBudget));
-  return query.size > 2 || custom || customBudget || products.length
-    ? "/contact?" + query.toString() + "#gift-enquiry"
-    : undefined;
+  return {
+    path,
+    catalogueHref(pathname: string, type?: GiftProductType) {
+      return browseHref(pathname, browseOptions({ ...gift, type, budget }));
+    },
+  };
+}
+
+export function giftSearchEnquiryPath(
+  guides: GiftGuide[],
+  options: SearchPreferences = {},
+) {
+  return giftSearchAdvice(guides, options).path;
 }
 
 export function searchGiftBrief(
@@ -74,18 +94,26 @@ export function searchGiftBrief(
     target?.group === "family" || target?.group === "people"
       ? target
       : undefined;
-  const interests = parseProductInterests(params.interest, recipient?.slug);
+  const subject =
+    typeof params.occasion === "string"
+      ? getGiftGuide(params.occasion)
+      : undefined;
+  const occasion = subject?.group === "occasion" ? subject : undefined;
+  // Older catalogue links use type for tasbih and gift sets.
+  const legacyType =
+    params.type === "tasbih" || params.type === "gift-set"
+      ? params.type
+      : undefined;
+  const interests = parseProductInterests(
+    params.interest ?? legacyType,
+    recipient?.slug,
+  );
   const productGuides = [
     ...new Set(interests.map((key) => giftProductInterests[key].guide)),
   ];
   const guide =
     recipient ||
     (productGuides.length === 1 ? getGiftGuide(productGuides[0]) : undefined);
-  const subject =
-    typeof params.occasion === "string"
-      ? getGiftGuide(params.occasion)
-      : undefined;
-  const occasion = subject?.group === "occasion" ? subject : undefined;
   const ar = locale === "ar";
   const cap =
     params.limit === undefined ? customGiftCeiling(params.maxAed) : undefined;
@@ -96,13 +124,7 @@ export function searchGiftBrief(
   const member = giftFamilyMember(recipient?.slug, params.member);
   const range =
     !cap && !budget && params.limit === undefined ? params.range : undefined;
-  const catalogueType =
-    params.type === "tasbih" || params.type === "gift-set"
-      ? params.type
-      : undefined;
   const productLabels = interests.map((i) => giftProductInterests[i][locale]);
-  if (catalogueType && !recipient && !productLabels.length)
-    productLabels.push(giftProductTypeLabels[catalogueType][locale]);
   const message = [
     member
       ? member[locale]

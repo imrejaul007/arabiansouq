@@ -1,12 +1,61 @@
 import { cities, sets, briefs, ceilings, customGiftCeiling } from "./shopping";
+import { isGiftEvidenceQuestion } from "./gift-evidence-questions";
 import { giftFamilyMember } from "./gift-family-members";
 import { parseProductInterests } from "./gift-product-interests";
-import { isGiftProductType, type GiftProductType } from "./gifting";
+import {
+  giftTypeCategory,
+  isGiftProductType,
+  type GiftProductType,
+} from "./gifting";
 import { categories } from "./catalog";
 
 export const searchQueryMaxLength = 200;
 
 export type BrowseParams = Record<string, string | string[] | undefined>;
+// Only these published recipient and occasion slugs belong in a shopper's brief.
+// Keep the client-side switch and filters independent of the long editorial copy.
+const recipientSlugs = new Set(
+  "for-sister for-brother for-siblings for-family for-mother for-father for-parents for-grandparents for-daughter for-son for-wife for-husband for-in-laws for-aunt for-uncle for-cousin for-friend for-colleague for-teacher for-hosts for-couples for-newlyweds for-neighbours for-oud-lovers for-new-mother for-niece for-nephew for-sister-in-law for-brother-in-law for-a-visitor-to-the-uae for-her for-him for-a-teenager for-a-manager for-a-mentor for-a-partner for-a-child for-a-newborn for-new-parents becoming-an-older-sibling for-new-father for-a-stepparent for-a-caregiver".split(
+    " ",
+  ),
+);
+const occasionSlugs = new Set(
+  "birthday graduation anniversary housewarming thank-you eid engagement retirement new-job-or-promotion first-salary moving-away for-the-bride for-the-groom mothers-day fathers-day valentines-day emirati-womens-day uae-national-day diwali christmas secret-santa baptism hospital-visit".split(
+    " ",
+  ),
+);
+
+export type BrowseGiftContext = Partial<
+  Record<"for" | "member" | "occasion" | "city" | "interest", string>
+>;
+
+function unique(source: URLSearchParams, key: string) {
+  const values = source.getAll(key);
+  return values.length === 1 ? values[0] : undefined;
+}
+
+/** Validate compact, locale-independent choices; never transport free text. */
+export function browseGiftContext(
+  source: URLSearchParams | BrowseParams,
+): BrowseGiftContext | undefined {
+  const value = (key: string) =>
+    source instanceof URLSearchParams
+      ? unique(source, key)
+      : single(source[key]);
+  const gift: BrowseGiftContext = {};
+  const person = value("for");
+  const occasion = value("occasion");
+  const city = value("city");
+  if (person && recipientSlugs.has(person)) gift.for = person;
+  const member = giftFamilyMember(gift.for, value("member"));
+  if (member) gift.member = member.key;
+  if (occasion && occasionSlugs.has(occasion)) gift.occasion = occasion;
+  if (city && cities.some(([slug]) => slug === city)) gift.city = city;
+  const interests = parseProductInterests(value("interest"), gift.for);
+  if (interests.length) gift.interest = interests.join(",");
+  return Object.keys(gift).length ? gift : undefined;
+}
+
 export interface BrowseOptions {
   q: string;
   category: string;
@@ -14,6 +63,7 @@ export interface BrowseOptions {
   budget: string;
   sort: string;
   type?: GiftProductType;
+  gift?: BrowseGiftContext;
   after?: string;
 }
 export type BrowseScope = { category?: string; brand?: string };
@@ -38,7 +88,9 @@ export function browseOptions(
   const after = single(params.after);
   const type = single(params.type);
   const budget = single(params.budget);
-  return {
+  const gift = browseGiftContext(params);
+  const options: BrowseOptions = {
+    ...(gift ? { gift } : {}),
     q: single(params.q)
       .normalize("NFKC")
       .replace(/[\u0000-\u001f\\"():*]/g, " ")
@@ -65,15 +117,49 @@ export function browseOptions(
       : "curated",
     ...(after && after.length <= 1024 ? { after } : {}),
   };
+  if (params.apply !== "filters") return options;
+  // A native GET form submits all controls together. Apply the same edit rules
+  // as hydrated navigation, and start a fresh page for the new filters.
+  if (
+    options.type &&
+    options.category !== "all" &&
+    giftTypeCategory[options.type] !== options.category
+  )
+    delete options.type;
+  delete options.after;
+  if (!gift) return options;
+  const initialType = single(params.initialType);
+  const initialCategory = single(params.initialCategory);
+  return editedBrowseOptions(
+    {
+      ...options,
+      q: "",
+      type: isGiftProductType(initialType) ? initialType : undefined,
+      category: categories.some((category) => category.id === initialCategory)
+        ? initialCategory
+        : "all",
+    },
+    options,
+  );
 }
 
 export function catalogueGiftEnquiryPath(
-  options: Pick<BrowseOptions, "type" | "budget">,
+  options: Pick<BrowseOptions, "type" | "budget" | "gift">,
 ) {
   const query = new URLSearchParams({ topic: "gift-advice" });
-  const [interest] = parseProductInterests(options.type);
-  if (interest) query.set("interest", interest);
-  else if (options.type) query.set("type", options.type);
+  const gift = browseGiftContext(options.gift ?? {});
+  for (const [key, value] of Object.entries(gift ?? {})) {
+    if (key !== "interest") query.set(key, value);
+  }
+  const original = parseProductInterests(gift?.interest, gift?.for);
+  const [active] = parseProductInterests(options.type, gift?.for);
+  const interests =
+    active && !original.includes(active)
+      ? [active]
+      : !options.type || active
+        ? original
+        : [];
+  if (interests.length) query.set("interest", interests.join(","));
   const cap = browsePriceCeiling(options.budget);
   if (cap)
     query.set(cap.inclusive ? "budgetAed" : "maxAed", String(cap.amount));
@@ -105,6 +191,21 @@ export function browseSort(options: BrowseOptions): {
   return {};
 }
 
+/** Keep the audience when changing departments, but drop a superseded choice. */
+export function editedBrowseOptions(
+  previous: BrowseOptions,
+  next: BrowseOptions,
+): BrowseOptions {
+  if (previous.q !== next.q) return { ...next, gift: undefined };
+  if (
+    !next.gift ||
+    (previous.type === next.type && previous.category === next.category)
+  )
+    return next;
+  const { interest: _prior, ...audience } = next.gift;
+  return { ...next, gift: Object.keys(audience).length ? audience : undefined };
+}
+
 export function browseHref(
   path: string,
   options: BrowseOptions,
@@ -122,16 +223,21 @@ export function browseHref(
     const value = options[key];
     if (value && value !== "all" && value !== "curated") params.set(key, value);
   }
+  for (const [key, value] of Object.entries(
+    browseGiftContext(options.gift ?? {}) ?? {},
+  ))
+    params.set(key, value);
   if (after) params.set("after", after);
   return params.size ? `${path}?${params.toString()}` : path;
 }
 
-/** A fixed category/brand is already represented by its path, not a duplicate query. */
-export function browseCanonicalPath(
+/** The category/brand already represented by the path is never a second filter. */
+export function scopedBrowseHref(
   path: string,
   options: BrowseOptions,
   fixed: BrowseScope = {},
-): string {
+  after?: string,
+) {
   return browseHref(
     path,
     {
@@ -139,6 +245,19 @@ export function browseCanonicalPath(
       category: fixed.category ? "all" : options.category,
       brand: fixed.brand ? "all" : options.brand,
     },
+    after,
+  );
+}
+
+export function browseCanonicalPath(
+  path: string,
+  options: BrowseOptions,
+  fixed: BrowseScope = {},
+) {
+  return scopedBrowseHref(
+    path,
+    { ...options, gift: undefined },
+    fixed,
     options.after,
   );
 }
@@ -150,6 +269,7 @@ export function isIndexableBrowse(
 ): boolean {
   return (
     !options.q &&
+    !options.gift &&
     !options.type &&
     options.budget === "all" &&
     options.sort === "curated" &&
@@ -164,30 +284,41 @@ export function languageSearch(
   context: "browse" | "product" | "order" | "gift" | "contact" = "browse",
 ): string {
   const source = new URLSearchParams(search);
+  if (context === "browse" && unique(source, "apply") === "filters") {
+    const params: BrowseParams = {};
+    for (const key of new Set(source.keys())) {
+      const values = source.getAll(key);
+      if (Object.hasOwn(Object.prototype, key)) continue;
+      params[key] = values.length === 1 ? values[0] : values;
+    }
+    return browseHref("", browseOptions(params));
+  }
   const result = new URLSearchParams();
-  if (context === "contact" && source.get("topic") === "gift-advice")
-    result.set("topic", "gift-advice");
+  const giftAdvice = unique(source, "topic") === "gift-advice";
+  if (context === "contact" && giftAdvice) result.set("topic", "gift-advice");
   if (context === "contact" || context === "browse") {
     for (const [key, values] of [
       ["city", cities.map((c) => c[0])],
       ["idea", [...sets, ...briefs].map((c) => c[0])],
       ["limit", ceilings.map(String)],
     ] as const) {
-      const value = source.get(key);
+      const value = unique(source, key);
       if (value && values.some((v) => v === value)) result.set(key, value);
     }
   }
   if (context === "contact") {
-    if (source.get("topic") === "gift-advice") {
-      const type = source.get("type");
+    if (giftAdvice) {
+      const question = unique(source, "question");
+      if (isGiftEvidenceQuestion(question)) result.set("question", question);
+      const type = unique(source, "type");
       if (type === "tasbih" || type === "gift-set") result.set("type", type);
-      const custom = customGiftCeiling(source.get("maxAed"));
+      const custom = customGiftCeiling(unique(source, "maxAed"));
       if (!result.has("limit")) {
         if (custom) result.set("maxAed", String(custom));
-        else if (customGiftCeiling(source.get("budgetAed")))
+        else if (customGiftCeiling(unique(source, "budgetAed")))
           result.set("budgetAed", source.get("budgetAed")!);
       }
-      const range = source.get("range");
+      const range = unique(source, "range");
       if (
         !result.has("limit") &&
         !result.has("maxAed") &&
@@ -195,23 +326,13 @@ export function languageSearch(
         (range === "250to500" || range === "over500")
       )
         result.set("range", range);
-      for (const key of ["for", "occasion"]) {
-        const value = source.get(key);
-        if (value && /^[a-z][a-z0-9-]{0,80}$/.test(value))
-          result.set(key, value);
-      }
-      const member = giftFamilyMember(result.get("for"), source.get("member"));
-      if (member) result.set("member", member.key);
-      if (source.getAll("interest").length === 1) {
-        const interests = parseProductInterests(
-          source.get("interest"),
-          result.get("for"),
-        );
-        if (interests.length) result.set("interest", interests.join(","));
-      }
+      for (const [key, value] of Object.entries(
+        browseGiftContext(source) ?? {},
+      ))
+        result.set(key, value);
     }
     for (const key of ["piece", "option"]) {
-      const value = source.get(key);
+      const value = unique(source, key);
       if (value && /^[a-z0-9-]{1,120}$/i.test(value)) result.set(key, value);
     }
     return result.size ? "?" + result.toString() : "";
@@ -222,8 +343,12 @@ export function languageSearch(
     (book === "ramadan-guidebook" || book === "gift-buying")
   )
     result.set("scope", book);
-  if (context === "browse" && isGiftProductType(source.get("type")))
-    result.set("type", source.get("type")!);
+  if (context === "browse") {
+    const type = unique(source, "type");
+    if (isGiftProductType(type)) result.set("type", type);
+    for (const [key, value] of Object.entries(browseGiftContext(source) ?? {}))
+      result.set(key, value);
+  }
   const allowed =
     context === "product"
       ? ["variant"]
@@ -233,8 +358,17 @@ export function languageSearch(
           ? ["recipient", "type", "budget", "size"]
           : ["q", "category", "brand", "budget", "sort"];
   for (const key of allowed) {
-    const value = source.get(key);
-    if (value && value.length <= 200) result.set(key, value);
+    const value = unique(source, key);
+    if (!value || value.length > 200) continue;
+    if (
+      context === "browse" &&
+      key === "budget" &&
+      !browsePriceCeiling(value) &&
+      value !== "250to500" &&
+      value !== "over500"
+    )
+      continue;
+    result.set(key, value);
   }
   return result.size ? `?${result.toString()}` : "";
 }

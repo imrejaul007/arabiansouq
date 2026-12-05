@@ -15,6 +15,10 @@ import { calendarGiftGuides } from "./content/gift-calendar";
 type GiftDestination = "/gifts" | "/ramadan-gifts" | "/corporate-gifting";
 
 const familyMemberNames: Record<GiftFamilyMemberKey, string> = {
+  stepmother:
+    "stepmother|step mother|stepmom|stepmum|step mom|step mum|bonus mom|bonus mum|dad wife|father wife|wife of my father|wife of my dad|زوجه ابي|زوجه والدي|زوجه ابوي|مرات ابويا",
+  stepfather:
+    "stepfather|step father|stepdad|step dad|bonus dad|mother husband|mum husband|mom husband|husband of my mother|husband of my mum|husband of my mom|زوج امي|زوج والدتي|ريل امي",
   grandmother: "grandma|grandmother|granny|gran|nan|nana|جدتي|الجده|يدتي|يدوتي",
   grandfather: "grandpa|grandfather|grandad|granddad|grandpop|جدي|الجد",
   "mother-in-law":
@@ -26,6 +30,14 @@ const familyMemberNames: Record<GiftFamilyMemberKey, string> = {
 // These are things a buyer might call a recipient or situation. Product names
 // belong to the catalogue search and do not establish a gift intent by themselves.
 const aliases: Record<string, string> = {
+  "for-a-stepparent":
+    "stepparent|step parent|step parents|stepparents|bonus parent",
+  "for-a-caregiver":
+    "caregiver|caregivers|care giver|care givers|carer|carers|care partner|care partners|someone caring for|the person caring for|person who looks after|family caregiver|family carer|مقدم الرعايه|مقدمه الرعايه|مقدمي الرعايه|مقدمه رعايه|مقدم رعايه|من يعتني بي|من يعتني بامي|من تعتني بامي|الممرضه التي اعتنت بامي|الممرض الذي اعتني بي",
+  baptism:
+    "baptism|christening|baptised|baptized|معموديه|معموديته|معموديتها|تعميد|تعميده|تعميدها|حفل العماد|مراسم العماد|مناسبه العماد|مناسبه عماده|مناسبه عمادها|عماد ابني|عماد ابنتي|عماد بنتي|عماد الطفل|عماد الطفله|عماد طفل|عماد طفله",
+  "hospital-visit":
+    "hospital visit|visiting in hospital|visiting someone in hospital|visiting someone in the hospital|get well|get well soon|hospital to visit|in hospital|in the hospital|في المستشفي|بعد العمليه|after a hospital stay|after discharge from hospital|زياره مريض|زياره مريضه|عياده المريض|عياده مريض|مريض في المستشفي|مريضه في المستشفي|شفاء عاجل|سلامات بعد العمليه|بعد الخروج من المستشفي|سلامتك|مريض|مريضه",
   "for-sister": "sister|sis|sissy|اخت|اختي|اختنا",
   "for-brother": "brother|bro|اخ|اخي|اخوي|اخويا|اخونا",
   "for-siblings":
@@ -60,7 +72,7 @@ const aliases: Record<string, string> = {
   "for-a-partner":
     "partner|boyfriend|girlfriend|fiance|fiancé|fiancee|fiancée|significant other|partner in life|خطيبي|خطيبتي|حبيبي|حبيبتي|شريك حياتي|شريكه حياتي|شريكي|شريكتي",
   "for-a-child":
-    "child|children|kid|kids|toddler|toddlers|preschooler|little one|طفل|طفله|طفلي|طفلتي|اطفال|اطفالي|عيالي الصغار",
+    "child|children|kid|kids|toddler|toddlers|preschooler|little one|little grandson|little granddaughter|young grandson|young granddaughter|حفيدي الصغير|حفيدتي الصغيره|بنتي الصغيره|ابنتي الصغيره|ابني الصغير|طفل|طفله|طفلي|طفلتي|اطفال|اطفالي|عيالي الصغار",
   "for-teacher":
     "teacher|teachers|tutor|معلمه|معلم|معلمتي|معلمي|مدرستي|المدرسه|المدرس|استاذي|استاذتي",
   "for-hosts":
@@ -258,7 +270,7 @@ type Hit = {
 const giftWords =
   /(?:^| )(?:gifts?|gifting|presents?|[وفبل]?(?:ال)?(?:هديه|هدايا)|(?:اهدي|نهدي|يهدي|تهدي)(?:ها|ه|هن|هم|كم|ك|نا|ني)?|اهداء)(?: |$)/u;
 const shoppingQuestion =
-  /(?:what (?:can|should|could|do) (?:i|we) (?:get|buy|give)|what to (?:buy|get|give)|ideas? for|شو (?:اشتري|اجيب|اخذ)|ماذا (?:اشتري|اقدم)|وش (?:اشتري|اجيب))/u;
+  /(?:what (?:can|should|could|do) (?:i|we) (?:get|buy|give|bring)|what to (?:buy|get|give|bring)|ideas? for|شو (?:اشتري|اجيب|اخذ)|ماذا (?:اشتري|اقدم)|وش (?:اشتري|اجيب))/u;
 const commercialPartner =
   /(?:^| )(?:(?:business|commercial|company|trading|work) partners?|partners? (?:in|at|for) (?:the |my |our )?(?:business|work|company)|[ولب]?(?:ال)?شريك(?:ي|تي|ه)? (?:ال)?(?:تجاري(?:ه)?|عمل|اعمال)|[ولب]?(?:ال)?شريك(?:ي|تي|ه)? في (?:ال)?(?:عمل|شركه|تجاره))(?: |$)/u;
 const nonRomanticPartner =
@@ -375,7 +387,34 @@ function addressed(words: string[], hit: Hit) {
 // Keep family senders out of recipient results, including a second named giver
 // in “from Grandma and Grandpa” and kinship modifiers in “from my older sister”.
 function recipients(words: string[], hits: Hit[]) {
-  const people = hits.filter(recipientHit);
+  const stepRelations = hits.filter((hit) => hit.slug === "for-a-stepparent");
+  const unrelated = new Set<Hit>();
+  for (const step of stepRelations) {
+    // The husband of a stepmother and the mother of a stepfather have no
+    // unambiguous relationship to the shopper. Preserve other named addressees.
+    const relation = hits.find(
+      (hit) =>
+        hit !== step &&
+        recipientHit(hit) &&
+        ((hit.start === step.end &&
+          /^(?:husband|wife|mother|father|mum|mom|dad)$/.test(
+            words[hit.start],
+          )) ||
+          (hit.end === step.start &&
+            /^(?:[ولب]?(?:ال)?(?:ام|والده|اب|والد|زوج|زوجه|اخ|اخت))$/u.test(
+              words[hit.start],
+            ))),
+    );
+    const previous = words[step.start - 1] || "";
+    if (
+      relation ||
+      /^(?:[ولب]?(?:ال)?(?:والده|والد|زوجه|زوج|ام|اب|اخ|اخت))$/u.test(previous)
+    ) {
+      unrelated.add(step);
+      if (relation) unrelated.add(relation);
+    }
+  }
+  const people = hits.filter((hit) => recipientHit(hit) && !unrelated.has(hit));
   const givers: Hit[] = [];
   const receiverHits = people.filter((hit) => {
     const before = words.slice(Math.max(0, hit.start - 6), hit.start).join(" ");
@@ -399,10 +438,61 @@ function recipients(words: string[], hits: Hit[]) {
       );
     return !giver && !excluded;
   });
+  // “A present for Mum’s caregiver” names the care recipient in a possessive.
+  // “Bakhoor for the hosts at the baby’s baptism” names the guest of honour too.
+  const caregiver = receiverHits.find((hit) => hit.slug === "for-a-caregiver");
+  const baptism = hits.find((hit) => hit.slug === "baptism");
+  const adultAddressee = receiverHits.some(
+    (hit) => !youngRecipients.has(hit.slug) && addressed(words, hit),
+  );
+  const descriptors = receiverHits.filter((hit) => {
+    if (
+      caregiver &&
+      hit !== caregiver &&
+      caregiver.end <= hit.start &&
+      /^(?:my|our|the)?$/.test(
+        words.slice(caregiver.end, hit.start).join(" "),
+      ) &&
+      /^(?:for|after|رعايه|الرعايه)$/.test(words[caregiver.end - 1])
+    )
+      return true;
+    if (
+      caregiver &&
+      hit !== caregiver &&
+      caregiver.end <= hit.start &&
+      /^(?:for|of|who (?:helps|cares for|looks after)|التي تعتني|الذي يعتني)(?: (?:my|our|the|a|an))?$/.test(
+        words.slice(caregiver.end, hit.start).join(" "),
+      )
+    )
+      return true;
+    if (
+      !baptism ||
+      !adultAddressee ||
+      !youngRecipients.has(hit.slug) ||
+      addressed(words, hit)
+    )
+      return false;
+    return (
+      receiverHits.some(
+        (parent) =>
+          ["for-mother", "for-father", "for-parents"].includes(parent.slug) &&
+          parent.end <= hit.start &&
+          /^(?:of (?:a|the|my|our)?)?$/.test(
+            words.slice(parent.end, hit.start).join(" "),
+          ),
+      ) ||
+      hit.end === baptism.start ||
+      (baptism.end <= hit.start &&
+        /^(?:of )?(?:a|the|my|our)?$/.test(
+          words.slice(baptism.end, hit.start).join(" "),
+        ))
+    );
+  });
   // A relative adjacent to "newborn" can identify whose baby it is. The same
   // relationship after a conjunction identifies a separate recipient.
   const audience = receiverHits.filter(
     (hit) =>
+      !descriptors.includes(hit) &&
       !receiverHits.some(
         (baby) =>
           baby.slug === newbornRole &&
@@ -453,6 +543,17 @@ function matches(query: string) {
           phrase.words.every((word, offset) => forms[start + offset]?.has(word))
         ) {
           const end = start + phrase.words.length;
+          if (
+            phrase.slug === "hospital-visit" &&
+            (phrase.words.length === 1 ||
+              (words.length === phrase.words.length &&
+                /discharge|hospital stay|^in (?:the )?hospital$|في المستشفي|بعد العمليه|سلامات|شفاء|get well soon/.test(
+                  query,
+                ))) &&
+            !giftWords.test(query) &&
+            !shoppingQuestion.test(query)
+          )
+            continue;
           let slug = arrivalRole(phrase.slug, words, start, end);
           if (!slug || !guideBySlug.has(slug)) continue;
           if (
@@ -501,6 +602,17 @@ function matches(query: string) {
     );
     if (child) hits.push({ ...role, start: child.start });
   }
+  for (const role of hits.filter(
+    (hit) => hit.slug === "for-a-caregiver" || hit.slug === "for-a-stepparent",
+  )) {
+    const owner = hits.find(
+      (hit) =>
+        hit.end === role.start &&
+        recipientHit(hit) &&
+        (role.slug === "for-a-caregiver" || /^[a-z]+$/.test(words[hit.start])),
+    );
+    if (owner) hits.push({ ...role, start: owner.start });
+  }
   // Someone can enjoy a category and explicitly rule it out for this gift.
   const skipPerfume = hits.some((hit) => hit.slug === noPerfumeGuide);
   const skipJewellery = jewelleryExcluded.test(query);
@@ -512,6 +624,7 @@ function matches(query: string) {
       !(skipJewellery && hit.slug === jewelleryGuide) &&
       !hits.some(
         (other) =>
+          !(other.slug === "baptism" && youngRecipients.has(hit.slug)) &&
           other.end - other.start > hit.end - hit.start &&
           other.start <= hit.start &&
           other.end >= hit.end,
@@ -563,7 +676,7 @@ const firstFathersDay =
   /(?:^| )(?:first fathers? day|[لب]?اول (?:عيد|يوم) (?:ل?لاب|الاب|اب)|(?:عيد|يوم) الاب (?:الاول|لاول مره))(?= |$)/u;
 
 const stockOrService =
-  /(?:^| )(?:gift (?:cards?|wrap|wrapping|boxes|box|sets?|vouchers?|bags?|receipts?)|(?:بطاقات?|بطاقه|قسيمه|قسائم|تغليف|ورق|اكياس|علب|طقم|صندوق|بوكس) (?:ال)?(?:هدايا|هديه))(?: |$)/u;
+  /(?:^| )(?:gift (?:cards?|wrap|wrapping|boxes|box|sets?|hampers?|baskets?|vouchers?|bags?|receipts?)|(?:بطاقات?|بطاقه|قسيمه|قسائم|تغليف|ورق|اكياس|علبه|علب|طقم|اطقم|صندوق|صناديق|بوكس|بوكسات|مجموعه|مجموعات|سله|سلال) (?:ال)?(?:هدايا|هديه))(?: |$)/u;
 const giftVisit =
   /(?:^| )(?:for (?:a |our |my |the )?(?:family|iftar|eid) visit|لزياره (?:عائليه|الاهل|العائله)|عند زياره (?:الاهل|العائله))(?: |$)/u;
 const youngRecipients = new Set([
@@ -593,7 +706,18 @@ function productInterests(
     (hit) => !weakGender.has(hit.slug) && addressed(words, hit),
   );
   const giftCue =
-    (giftWords.test(query) && !stockOrService.test(query)) ||
+    giftWords.test(query.replace(stockOrService, " ")) ||
+    (stockOrService.test(query) &&
+      /(?:gift (?:sets?|box(?:es)?|hampers?|baskets?)|(?:طقم|بوكس|صندوق|سله|مجموعه) (?:ال)?هدايا)(?: |$)/u.test(
+        query,
+      ) &&
+      !!giftBudget(query)) ||
+    /(?:gift (?:sets?|box(?:es)?|hampers?|baskets?) for (?:him|her|someone|eid|ramadan|a birthday|christmas)|(?:بوكس|طقم|صندوق|مجموعه) (?:ال)?هدايا (?:له|لها|للعيد|لرمضان))(?= |$)/u.test(
+      query,
+    ) ||
+    /(?:^| )(?:choos(?:e|ing)|which|what|compare|كيف (?:اختار|نختار)|اي) (?:a |an |the )?(?:gift (?:set|box|hamper|basket)|(?:بوكس|طقم|صندوق|مجموعه) (?:ال)?هدايا)(?: |$)/u.test(
+      query,
+    ) ||
     shoppingQuestion.test(query);
   if (!giftCue && !addressedRecipient && !giftVisit.test(query)) return [];
   return positiveGiftProducts(query);

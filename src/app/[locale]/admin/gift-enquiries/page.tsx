@@ -7,6 +7,7 @@ import { isLocale } from "@/lib/catalog";
 import {
   giftEnquiryUuid,
   listGiftEnquiries,
+  giftEnquiryPeriods,
   type InboxCursor,
 } from "@/lib/gift-enquiries";
 import { readGiftEnquiryTopic } from "@/lib/gift-enquiry-topics";
@@ -27,12 +28,13 @@ export default async function GiftEnquiriesPage({
   searchParams: Promise<{
     older?: string | string[];
     newer?: string | string[];
+    report?: string | string[];
   }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   if (!(await getCurrentAdminSession())) redirect(`/${locale}/admin`);
-  const { older, newer } = await searchParams;
+  const { older, newer, report } = await searchParams;
   let cursor: InboxCursor | undefined;
   if (older !== undefined || newer !== undefined) {
     const id = giftEnquiryUuid.safeParse(older ?? newer);
@@ -42,7 +44,12 @@ export default async function GiftEnquiriesPage({
       id: id.data,
     };
   }
-  const page = await listGiftEnquiries(cursor);
+  const showReport = report === "28d";
+  const [page, periods] = await Promise.all([
+    listGiftEnquiries(cursor),
+    showReport ? giftEnquiryPeriods().catch(() => null) : null,
+  ]);
+
   const quotes = await currentQuotes(page.rows.map((r) => r.requestId)).catch(
     () => null,
   );
@@ -53,6 +60,12 @@ export default async function GiftEnquiriesPage({
     timeStyle: "short",
     timeZone: "Asia/Dubai",
   });
+  const day = new Intl.DateTimeFormat(locale + "-AE", {
+    dateStyle: "medium",
+    timeZone: "Asia/Dubai",
+  });
+  const range = (from: Date, to: Date) =>
+    day.format(from) + " – " + day.format(new Date(to.getTime() - 1));
   return (
     <section className="container page-section">
       <div className="page-intro">
@@ -61,6 +74,86 @@ export default async function GiftEnquiriesPage({
         </Link>
         <h1>{t("Gift availability enquiries", "استفسارات توفّر الهدايا")}</h1>
       </div>
+      <p>
+        <Link
+          className="text-link"
+          href={showReport ? inbox : inbox + "?report=28d#gift-report"}
+        >
+          {showReport
+            ? t("Back to latest enquiries", "العودة إلى أحدث الاستفسارات")
+            : t(
+                "Compare enquiries over two 28-day periods",
+                "قارن الاستفسارات خلال فترتين من 28 يوماً",
+              )}
+        </Link>
+      </p>
+      {showReport && (
+        <section id="gift-report" aria-labelledby="gift-report-title">
+          <h2 id="gift-report-title">
+            {t(
+              "Enquiries by topic and language",
+              "الاستفسارات حسب الموضوع واللغة",
+            )}
+          </h2>
+          {periods ? (
+            <>
+              <p>
+                {t(
+                  "Counts cover two complete 28-day periods in UAE time.",
+                  "تشمل الأعداد فترتين كاملتين من 28 يوماً بتوقيت الإمارات.",
+                )}
+              </p>
+              <div className="table-scroll">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("Topic", "الموضوع")}</th>
+                      <th scope="col">{t("Language", "اللغة")}</th>
+                      <th scope="col">{range(periods.start, periods.end)}</th>
+                      <th scope="col">
+                        {range(periods.previous, periods.start)}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {periods.rows.map((r) => (
+                      <tr key={r.topicKey + "-" + r.locale}>
+                        <th scope="row">
+                          {readGiftEnquiryTopic(r.topicKey)?.label[locale] ??
+                            r.topicKey}
+                        </th>
+                        <td>
+                          {r.locale === "ar"
+                            ? t("Arabic", "العربية")
+                            : t("English", "الإنجليزية")}
+                        </td>
+                        <td>{r.recent}</td>
+                        <td>{r.prior}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row" colSpan={2}>
+                        {t("All enquiries", "جميع الاستفسارات")}
+                      </th>
+                      <td>{periods.rows.reduce((n, r) => n + r.recent, 0)}</td>
+                      <td>{periods.rows.reduce((n, r) => n + r.prior, 0)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </>
+          ) : (
+            <p>
+              {t(
+                "The enquiry totals could not be loaded. Please try again.",
+                "تعذّر تحميل أعداد الاستفسارات. يُرجى المحاولة مجدداً.",
+              )}
+            </p>
+          )}
+        </section>
+      )}
       {page.rows.length ? (
         <div className="table-scroll">
           <table className="admin-table">
@@ -71,8 +164,8 @@ export default async function GiftEnquiriesPage({
                 </th>
                 <th scope="col">
                   {t(
-                    "Gift guide, design or service",
-                    "الدليل أو التصميم أو خدمة الهدايا",
+                    "Gift guide, buying question, design or service",
+                    "الدليل أو سؤال الشراء أو التصميم أو خدمة الهدايا",
                   )}
                 </th>
                 <th scope="col">{t("Reply address", "بريد الرد")}</th>
@@ -92,7 +185,9 @@ export default async function GiftEnquiriesPage({
                     <td>
                       {topic ? (
                         <>
-                          <Link href={`/${row.locale}${topic.path}`}>
+                          <Link
+                            href={`/${row.locale}${topic.sourcePath ?? topic.path}`}
+                          >
                             {topic.label[locale]}
                           </Link>
                           {topic.design && (

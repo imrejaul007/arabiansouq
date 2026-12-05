@@ -4,7 +4,8 @@ import { collectionGiftCopy } from "@/lib/content/gift-collections";
 import { getGiftGuide, giftGuidePath } from "@/lib/gift-guides";
 import { BuyingGuides } from "@/components/buying-guides";
 import {
-  browseCanonicalPath,
+  browseOptions,
+  scopedBrowseHref,
   isIndexableBrowse,
   type BrowseParams,
 } from "@/lib/browse";
@@ -37,17 +38,17 @@ export default async function Collection({ params, searchParams }: Props) {
   const { locale, category } = await params;
   const c = categories.find((c) => c.id === category);
   if (!isLocale(locale) || !c) notFound();
+  const search = await searchParams;
+  const path = `/${locale}/collections/${category}`;
+  const fixed = { category };
+  if (search.apply === "filters")
+    redirect(scopedBrowseHref(path, browseOptions(search, fixed), fixed));
   const { options, result, resetCursor } = await getBrowsePage(
     locale,
-    await searchParams,
-    { category },
+    search,
+    fixed,
   );
-  if (resetCursor)
-    redirect(
-      browseCanonicalPath(`/${locale}/collections/${category}`, options, {
-        category,
-      }),
-    );
+  if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const copy = collectionGiftCopy[c.id];
   const guidebookChapter = giftBuyingChapters.find(
     (chapter) =>

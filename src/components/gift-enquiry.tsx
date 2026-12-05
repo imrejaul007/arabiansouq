@@ -10,6 +10,7 @@ export function GiftEnquiry({
   locale,
   guide,
   design,
+  question,
   received,
   service,
   initialMessage,
@@ -18,11 +19,18 @@ export function GiftEnquiry({
   received?: boolean;
   initialMessage?: string;
 } & (
-  | { guide?: GiftGuide; design?: never; service?: never }
-  | { guide?: never; design?: never; service: GiftService }
+  | { guide?: GiftGuide; design?: never; service?: never; question?: never }
+  | { guide?: never; design?: never; service: GiftService; question?: never }
   | {
+      question?: never;
       design: { slug: string; title: string; exampleQuestion: string };
       guide?: never;
+      service?: never;
+    }
+  | {
+      question: { slug: string; title: string };
+      guide?: never;
+      design?: never;
       service?: never;
     }
 )) {
@@ -31,17 +39,19 @@ export function GiftEnquiry({
     slug: item.slug,
     title: item.title[locale],
   });
-  const selected = design
-    ? { kind: "design" as const, ...design }
-    : guide
-      ? { kind: "guide" as const, ...topic(guide) }
-      : service
-        ? {
-            kind: "service" as const,
-            slug: service,
-            title: giftServices[service].title[locale],
-          }
-        : undefined;
+  const selected = question
+    ? { kind: "question" as const, ...question }
+    : design
+      ? { kind: "design" as const, ...design }
+      : guide
+        ? { kind: "guide" as const, ...topic(guide) }
+        : service
+          ? {
+              kind: "service" as const,
+              slug: service,
+              title: giftServices[service].title[locale],
+            }
+          : undefined;
   return (
     <GiftEnquiryForm
       key={JSON.stringify([selected?.slug, initialMessage, received])}

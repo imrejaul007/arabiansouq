@@ -165,8 +165,9 @@ test("typed browse pagination, language switches and merchant handoff retain the
       url(catalogueGiftEnquiryPath(browseOptions({ type }))).search,
     );
     const brief = searchGiftBrief("en", fields);
-    assert.equal(brief.guide, undefined);
+    assert.equal(brief.guide?.slug, giftProductInterests[type].guide);
     assert.match(brief.message, /Tasbih|Gift sets/);
+    assert.deepEqual(searchGiftBrief("en", { type }), brief);
   }
   assert.deepEqual(browsePriceCeiling("under1"), {
     amount: 1,

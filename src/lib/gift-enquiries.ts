@@ -12,6 +12,7 @@ const enquiry = z
   .strictObject({
     requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
     locale: z.enum(["ar", "en"]),
+    question: z.string().max(120).optional(),
     guide: z.string().max(120).optional(),
     design: z.string().max(120).optional(),
     service: z.string().refine(isGiftService).optional(),
@@ -154,4 +155,35 @@ export async function listGiftEnquiries(
     newer: (newer ? more : Boolean(cursor)) ? rows[0]?.requestId : undefined,
     older: newer || more ? rows.at(-1)?.requestId : undefined,
   };
+}
+
+/** Completed calendar days in the UAE. The inbox report only reads topic and locale totals. */
+export async function giftEnquiryPeriods(
+  now = new Date(),
+  db: DatabaseClient = { query },
+) {
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Dubai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const end = new Date(today + "T00:00:00+04:00");
+  const days28 = 28 * 86_400_000;
+  const start = new Date(end.getTime() - days28);
+  const previous = new Date(start.getTime() - days28);
+  const result = await db.query<{
+    topicKey: string;
+    locale: "ar" | "en";
+    recent: number;
+    prior: number;
+  }>(
+    `SELECT guide AS "topicKey",locale,
+     (count(*) FILTER(WHERE created_at >= $2))::integer AS recent,
+     (count(*) FILTER(WHERE created_at < $2))::integer AS prior
+     FROM gift_enquiries WHERE created_at >= $1 AND created_at < $3
+     GROUP BY guide,locale ORDER BY recent DESC,prior DESC, guide,locale`,
+    [previous, start, end],
+  );
+  return { end, start, previous, rows: result.rows };
 }

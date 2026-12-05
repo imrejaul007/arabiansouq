@@ -464,11 +464,8 @@ export function createStoreCatalog(
         variantPriceClause("fv", bounds) +
         ")",
     );
-    // The price, sort key and compact SKU on a typed gift result must agree with its filter.
-    const shownBounds =
-      o.availableOnly && o.gifting.productType && !o.includeVariants
-        ? bounds
-        : [];
+    // The price, sort key and compact SKU on an available result must agree with its filter.
+    const shownBounds = o.availableOnly && !o.includeVariants ? bounds : [];
     const sortValue =
       o.sort === "PRICE" ? "min_price" : "name->>" + param(o.locale);
     let cursorWhere = "";

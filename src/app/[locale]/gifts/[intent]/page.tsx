@@ -185,6 +185,9 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
                 <ProductCard
                   key={product.id}
                   product={product}
+                  selectedVariantId={
+                    product.variants.find((v) => v.available)?.id
+                  }
                   locale={locale}
                 />
               ))}

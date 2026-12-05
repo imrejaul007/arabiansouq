@@ -1,5 +1,6 @@
 import { getStoreProduct } from "@/lib/store-catalog";
 import { Ideas } from "@/components/shopping";
+import { getGiftEvidenceBrief } from "@/lib/content/gift-evidence-briefs";
 import { searchGiftBrief } from "@/lib/gift-search-enquiry";
 import { briefText } from "@/lib/shopping";
 import { parseGiftPreferences } from "@/lib/gifting";
@@ -64,6 +65,10 @@ export default async function InformationPage({ params, searchParams }: Props) {
   if (!isLocale(locale) || !page) notFound();
   const published = await getPublishedInfoPage(page.slug, { strict: true });
   const search = await searchParams;
+  const evidence =
+    info === "contact" && search.topic === "gift-advice"
+      ? getGiftEvidenceBrief(search.question)
+      : undefined;
   const personal = searchGiftBrief(locale, search);
   const piece =
     info === "contact" &&
@@ -125,16 +130,40 @@ export default async function InformationPage({ params, searchParams }: Props) {
       )}
       {info === "contact" &&
         (search.topic === "gift-advice" ? (
-          <GiftEnquiry
-            locale={locale}
-            {...(personal.guide && !piece
-              ? { guide: personal.guide }
-              : { service: "gift-advice" as const })}
-            initialMessage={[productQuestion, personal.message]
-              .filter(Boolean)
-              .join("\n")}
-            received={search.enquiry === "received"}
-          />
+          evidence ? (
+            <section>
+              <p>
+                <Link
+                  className="text-link"
+                  href={`/${locale}${evidence.sourcePath}`}
+                >
+                  {text(locale, "Read the buying guide", "اقرأ دليل الشراء")}
+                </Link>
+              </p>
+              <GiftEnquiry
+                locale={locale}
+                question={{
+                  slug: evidence.slug,
+                  title: evidence.question[locale],
+                }}
+                initialMessage={[productQuestion, evidence.prompt[locale]]
+                  .filter(Boolean)
+                  .join("\n")}
+                received={search.enquiry === "received"}
+              />
+            </section>
+          ) : (
+            <GiftEnquiry
+              locale={locale}
+              {...(personal.guide && !piece
+                ? { guide: personal.guide }
+                : { service: "gift-advice" as const })}
+              initialMessage={[productQuestion, personal.message]
+                .filter(Boolean)
+                .join("\n")}
+              received={search.enquiry === "received"}
+            />
+          )
         ) : (
           <>
             <Link
@@ -156,8 +185,8 @@ export default async function InformationPage({ params, searchParams }: Props) {
           <p>
             {text(
               locale,
-              "When you submit a gift enquiry, Arabian Souq stores your reply email, the guide, design or gift service you selected, your language, your message and the submission date. A corporate enquiry also includes any quantity, budget, city or requested date you supply. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
-              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ والدليل أو التصميم أو خدمة الهدايا التي اخترتها ولغتك ورسالتك وتاريخ الإرسال. ويشمل استفسار الشركات كذلك ما تذكره من عدد الهدايا والميزانية والمدينة والموعد المطلوب. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
+              "When you submit a gift enquiry, Arabian Souq stores your reply email, the guide, buying question, design or gift service you selected, your language, your message and the submission date. A corporate enquiry also includes any quantity, budget, city or requested date you supply. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
+              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ والدليل أو سؤال الشراء أو التصميم أو خدمة الهدايا التي اخترتها ولغتك ورسالتك وتاريخ الإرسال. ويشمل استفسار الشركات كذلك ما تذكره من عدد الهدايا والميزانية والمدينة والموعد المطلوب. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
             )}
           </p>
         </section>

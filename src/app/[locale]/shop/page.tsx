@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { giftSearchEnquiryPath } from "@/lib/gift-search-enquiry";
+import { giftSearchAdvice } from "@/lib/gift-search-enquiry";
 import {
   bookForScope,
   buyingBook,
   ramadanBook,
 } from "@/lib/content/gift-guidebooks";
 import { GiftQuestionResults } from "@/components/gift-question-results";
-import {
-  browseOptions,
-  browseCanonicalPath,
-  type BrowseParams,
-} from "@/lib/browse";
+import { browseOptions, browseHref, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getBrowsePage } from "@/lib/catalogue-page";
@@ -75,6 +71,8 @@ export default async function Shop({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const search = await searchParams;
+  if (search.apply === "filters")
+    redirect(browseHref(`/${locale}/shop`, browseOptions(search)));
   const book = bookForScope(search.scope);
   if (book)
     return (
@@ -88,7 +86,7 @@ export default async function Shop({
       </div>
     );
   const { options, result, resetCursor } = await getBrowsePage(locale, search);
-  if (resetCursor) redirect(browseCanonicalPath(`/${locale}/shop`, options));
+  if (resetCursor) redirect(browseHref(`/${locale}/shop`, options));
   const { q } = options;
   const showGuides =
     Boolean(q) &&
@@ -99,16 +97,15 @@ export default async function Shop({
     !options.type;
   const { city, limit, requestedLimit, statedBudget, budgetOnly } =
     shoppingMatches(q);
-  const guides = showGuides ? searchGiftGuides(q, 3) : [];
+  // Inclusive searches can include the item at the cap; an “under” guide excludes it.
+  const matches = showGuides
+    ? searchGiftGuides(q, 12).filter((g) => !statedBudget || !g.belowAed)
+    : [];
+  const guides = matches.slice(0, 3);
   const interests = showGuides ? searchGiftProductInterests(q) : [];
   const shopInterests = interests.filter(isGiftProductType);
-  const browseBudget = requestedLimit
-    ? "under" + requestedLimit
-    : statedBudget
-      ? "upto" + statedBudget
-      : undefined;
-  const briefPath = showGuides
-    ? giftSearchEnquiryPath(guides, {
+  const advice = showGuides
+    ? giftSearchAdvice(matches, {
         city: city?.[0],
         limit,
         requestedLimit,
@@ -117,7 +114,12 @@ export default async function Shop({
         interests,
       })
     : undefined;
-  const showBudgetShortcut = limit && !guides.some((g) => g.belowAed === limit);
+  const briefPath = advice?.path;
+  const showInclusiveShortcut = statedBudget && !shopInterests.length;
+  const showBudgetShortcut =
+    requestedLimit === limit &&
+    limit &&
+    !guides.some((g) => g.belowAed === limit);
   const destination = showGuides
     ? giftSearchDestination(q, guides.length > 0)
     : undefined;
@@ -155,11 +157,19 @@ export default async function Shop({
           </p>
         )}
       </div>
-      {showGuides && (city || showBudgetShortcut) && (
+      {showGuides && (city || showBudgetShortcut || showInclusiveShortcut) && (
         <div className="choices">
           {city && (
             <Link href={`/${locale}/locations/${city[0]}`}>
               {t("Plan a gift for " + city[1], "خطّط لهدية في " + city[2])}
+            </Link>
+          )}
+          {showInclusiveShortcut && advice && (
+            <Link href={advice.catalogueHref(`/${locale}/shop`)}>
+              {t(
+                "Browse gifts up to AED " + statedBudget,
+                "تصفّح الهدايا حتى " + statedBudget + " درهم",
+              )}
             </Link>
           )}
           {showBudgetShortcut && (
@@ -197,11 +207,9 @@ export default async function Shop({
               ))}
             </ul>
           )}
-          {shopInterests.length > 0 && (
+          {advice && shopInterests.length > 0 && (
             <div className="choices">
               {shopInterests.map((interest) => {
-                const params = new URLSearchParams({ type: interest });
-                if (browseBudget) params.set("budget", browseBudget);
                 const cap = requestedLimit
                   ? t(
                       " under AED " + requestedLimit,
@@ -215,7 +223,10 @@ export default async function Shop({
                     : "";
                 const label = giftProductInterests[interest][locale];
                 return (
-                  <Link key={interest} href={`/${locale}/shop?${params}`}>
+                  <Link
+                    key={interest}
+                    href={advice.catalogueHref(`/${locale}/shop`, interest)}
+                  >
                     {t("Browse " + label.toLowerCase(), "تصفّح " + label) + cap}
                   </Link>
                 );

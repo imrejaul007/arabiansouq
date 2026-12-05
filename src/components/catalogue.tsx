@@ -20,7 +20,8 @@ import {
   type Locale,
 } from "@/lib/catalog";
 import {
-  browseHref,
+  scopedBrowseHref,
+  editedBrowseOptions,
   browsePriceCeiling,
   catalogueGiftEnquiryPath,
   searchQueryMaxLength,
@@ -54,23 +55,22 @@ export function Catalogue({
   const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState(options);
   const [filters, setFilters] = useState(false);
-  function navigate(next: BrowseOptions) {
-    startTransition(() => router.push(browseHref(path, next)));
+  function href(next: BrowseOptions, after?: string) {
+    return scopedBrowseHref(
+      path,
+      next,
+      { category: fixedCategory, brand: fixedBrand },
+      after,
+    );
   }
-  function reset() {
-    navigate({
-      ...options,
-      q: "",
-      category: fixedCategory || "all",
-      brand: fixedBrand || "all",
-      budget: "all",
-      sort: "curated",
-      after: undefined,
-      type: undefined,
-    });
+  function navigate(next: BrowseOptions) {
+    startTransition(() =>
+      router.push(href(editedBrowseOptions(options, next))),
+    );
   }
   const active = Boolean(
     options.q ||
+    options.gift ||
     options.type ||
     options.budget !== "all" ||
     (!fixedCategory && options.category !== "all") ||
@@ -86,10 +86,237 @@ export function Catalogue({
           "Under AED " + cap.amount,
           "أقل من " + cap.amount + " درهم",
         );
+  function sortSelect(native: boolean) {
+    return (
+      <select
+        name="sort"
+        aria-label={text(locale, "Sort products", "ترتيب المنتجات")}
+        defaultValue={native ? options.sort : undefined}
+        value={native ? undefined : options.sort}
+        onChange={
+          native
+            ? undefined
+            : (e) =>
+                navigate({ ...options, sort: e.target.value, after: undefined })
+        }
+        disabled={pending}
+      >
+        <option value="curated">
+          {text(locale, "Collection order", "ترتيب المجموعة")}
+        </option>
+        <option value="low">
+          {text(locale, "Price: low to high", "السعر: من الأقل")}
+        </option>
+        <option value="high">
+          {text(locale, "Price: high to low", "السعر: من الأعلى")}
+        </option>
+        <option value="name">{text(locale, "Name", "الاسم")}</option>
+      </select>
+    );
+  }
+  function filterForm(native: boolean) {
+    return (
+      <form
+        action={path}
+        method="get"
+        onSubmit={
+          native
+            ? undefined
+            : (e) => {
+                e.preventDefault();
+                navigate({ ...draft, sort: options.sort, after: undefined });
+              }
+        }
+      >
+        {native && (
+          <>
+            <input type="hidden" name="apply" value="filters" />
+            {fixedCategory && (
+              <input type="hidden" name="category" value={fixedCategory} />
+            )}
+            {fixedBrand && (
+              <input type="hidden" name="brand" value={fixedBrand} />
+            )}
+            {options.gift && (
+              <>
+                <input
+                  type="hidden"
+                  name="initialType"
+                  value={options.type ?? ""}
+                />
+                <input
+                  type="hidden"
+                  name="initialCategory"
+                  value={options.category}
+                />
+                {Object.entries(options.gift).map(([key, value]) => (
+                  <input key={key} type="hidden" name={key} value={value} />
+                ))}
+              </>
+            )}
+            <label>
+              {text(locale, "Sort by", "الترتيب")}
+              {sortSelect(true)}
+            </label>
+          </>
+        )}
+        <div className="filter-heading">
+          <h3>{text(locale, "Refine your edit", "اختر ما يناسبك")}</h3>
+          {!native && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={text(locale, "Close filters", "إغلاق التصفية")}
+              onClick={() => setFilters(false)}
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+        <label>
+          {text(locale, "Search the collection", "ابحث في المجموعة")}
+          <input
+            type="search"
+            name="q"
+            maxLength={searchQueryMaxLength}
+            value={draft.q}
+            onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+            placeholder={text(locale, "Search…", "ابحث…")}
+          />
+        </label>
+        {!fixedCategory && (
+          <label>
+            {text(locale, "Category", "الفئة")}
+            <select
+              name="category"
+              value={draft.category}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  category: e.target.value,
+                  type:
+                    draft.type &&
+                    (e.target.value === "all" ||
+                      giftTypeCategory[draft.type] === e.target.value)
+                      ? draft.type
+                      : undefined,
+                })
+              }
+            >
+              <option value="all">
+                {text(locale, "All categories", "كلّ الفئات")}
+              </option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {localize(c.name, locale)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          {text(locale, "Gift product type", "نوع منتج الهدية")}
+          <select
+            name="type"
+            value={draft.type || ""}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                type: isGiftProductType(e.target.value)
+                  ? e.target.value
+                  : undefined,
+              })
+            }
+          >
+            <option value="">
+              {text(locale, "All product types", "كل أنواع المنتجات")}
+            </option>
+            {giftProductTypes
+              .filter(
+                (type) =>
+                  (native && !fixedCategory) ||
+                  draft.type === type ||
+                  draft.category === "all" ||
+                  giftTypeCategory[type] === draft.category,
+              )
+              .map((type) => (
+                <option key={type} value={type}>
+                  {giftProductTypeLabels[type][locale]}
+                </option>
+              ))}
+          </select>
+        </label>
+        {!fixedBrand && (
+          <label>
+            {text(locale, "Our houses", "علاماتنا")}
+            <select
+              name="brand"
+              value={draft.brand}
+              onChange={(e) => setDraft({ ...draft, brand: e.target.value })}
+            >
+              <option value="all">
+                {text(locale, "All houses", "كلّ العلامات")}
+              </option>
+              {brands.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {localize(b.name, locale)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          {text(locale, "Price in AED", "السعر بالدرهم")}
+          <select
+            name="budget"
+            value={draft.budget}
+            onChange={(e) => setDraft({ ...draft, budget: e.target.value })}
+          >
+            <option value="all">
+              {text(locale, "Any price", "كلّ الأسعار")}
+            </option>
+            {draftCap &&
+              (draftCap.inclusive ||
+                !ceilings.some((n) => n === draftCap.amount)) && (
+                <option value={draft.budget}>{priceLabel(draftCap)}</option>
+              )}
+            {ceilings.map((n) => (
+              <option key={n} value={"under" + n}>
+                {text(locale, "Under AED " + n, "أقل من " + n + " درهم")}
+              </option>
+            ))}
+            <option value="250to500">
+              {text(locale, "AED 250–500", "٢٥٠–٥٠٠ درهم")}
+            </option>
+            <option value="over500">
+              {text(locale, "Over AED 500", "أكثر من ٥٠٠ درهم")}
+            </option>
+          </select>
+        </label>
+        <button className="button dark" type="submit" disabled={pending}>
+          {text(locale, "Apply filters", "طبّق التصفية")}
+        </button>
+        <a className="text-link" href={path}>
+          {text(locale, "Clear filters", "مسح التصفية")}
+        </a>
+      </form>
+    );
+  }
   return (
     <div className="catalogue" aria-busy={pending}>
+      <noscript>
+        <style>{".catalogue [data-enhanced-filters]{display:none}"}</style>
+        <details>
+          <summary className="filter-toggle">
+            <SlidersHorizontal size={17} />
+            {text(locale, "Filters and sort", "التصفية والترتيب")}
+          </summary>
+          <div className="filters-panel">{filterForm(true)}</div>
+        </details>
+      </noscript>
       <div className="catalogue-toolbar">
         <button
+          data-enhanced-filters
           className={`filter-toggle ${filters ? "active" : ""}`}
           onClick={() => setFilters(!filters)}
           aria-expanded={filters}
@@ -109,176 +336,15 @@ export function Catalogue({
             ? text(locale, "Finding your collection…", "نبحث عن اختياراتك…")
             : `${products.length} ${text(locale, pageInfo.hasNextPage || options.after ? "pieces on this page" : "pieces", pageInfo.hasNextPage || options.after ? "قطعة في هذه الصفحة" : "قطعة")}`}
         </span>
-        <label className="sort-select">
+        <label data-enhanced-filters className="sort-select">
           <span>{text(locale, "Sort by", "الترتيب")}</span>
-          <select
-            aria-label={text(locale, "Sort products", "ترتيب المنتجات")}
-            value={options.sort}
-            onChange={(e) =>
-              navigate({ ...options, sort: e.target.value, after: undefined })
-            }
-            disabled={pending}
-          >
-            <option value="curated">
-              {text(locale, "Collection order", "ترتيب المجموعة")}
-            </option>
-            <option value="low">
-              {text(locale, "Price: low to high", "السعر: من الأقل")}
-            </option>
-            <option value="high">
-              {text(locale, "Price: high to low", "السعر: من الأعلى")}
-            </option>
-            <option value="name">{text(locale, "Name", "الاسم")}</option>
-          </select>
+          {sortSelect(false)}
         </label>
       </div>
       <div className={`catalogue-body ${filters ? "with-filters" : ""}`}>
         {filters && (
           <aside id="catalogue-filters" className="filters-panel">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                navigate({ ...draft, sort: options.sort, after: undefined });
-              }}
-            >
-              <div className="filter-heading">
-                <h3>{text(locale, "Refine your edit", "اختر ما يناسبك")}</h3>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={text(locale, "Close filters", "إغلاق التصفية")}
-                  onClick={() => setFilters(false)}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <label>
-                {text(locale, "Search the collection", "ابحث في المجموعة")}
-                <input
-                  type="search"
-                  maxLength={searchQueryMaxLength}
-                  value={draft.q}
-                  onChange={(e) => setDraft({ ...draft, q: e.target.value })}
-                  placeholder={text(locale, "Search…", "ابحث…")}
-                />
-              </label>
-              {!fixedCategory && (
-                <label>
-                  {text(locale, "Category", "الفئة")}
-                  <select
-                    value={draft.category}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        category: e.target.value,
-                        type:
-                          draft.type &&
-                          (e.target.value === "all" ||
-                            giftTypeCategory[draft.type] === e.target.value)
-                            ? draft.type
-                            : undefined,
-                      })
-                    }
-                  >
-                    <option value="all">
-                      {text(locale, "All categories", "كلّ الفئات")}
-                    </option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {localize(c.name, locale)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label>
-                {text(locale, "Gift product type", "نوع منتج الهدية")}
-                <select
-                  value={draft.type || ""}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      type: isGiftProductType(e.target.value)
-                        ? e.target.value
-                        : undefined,
-                    })
-                  }
-                >
-                  <option value="">
-                    {text(locale, "All product types", "كل أنواع المنتجات")}
-                  </option>
-                  {giftProductTypes
-                    .filter(
-                      (type) =>
-                        draft.type === type ||
-                        draft.category === "all" ||
-                        giftTypeCategory[type] === draft.category,
-                    )
-                    .map((type) => (
-                      <option key={type} value={type}>
-                        {giftProductTypeLabels[type][locale]}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              {!fixedBrand && (
-                <label>
-                  {text(locale, "Our houses", "علاماتنا")}
-                  <select
-                    value={draft.brand}
-                    onChange={(e) =>
-                      setDraft({ ...draft, brand: e.target.value })
-                    }
-                  >
-                    <option value="all">
-                      {text(locale, "All houses", "كلّ العلامات")}
-                    </option>
-                    {brands.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {localize(b.name, locale)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label>
-                {text(locale, "Price in AED", "السعر بالدرهم")}
-                <select
-                  value={draft.budget}
-                  onChange={(e) =>
-                    setDraft({ ...draft, budget: e.target.value })
-                  }
-                >
-                  <option value="all">
-                    {text(locale, "Any price", "كلّ الأسعار")}
-                  </option>
-                  {draftCap &&
-                    (draftCap.inclusive ||
-                      !ceilings.some((n) => n === draftCap.amount)) && (
-                      <option value={draft.budget}>
-                        {priceLabel(draftCap)}
-                      </option>
-                    )}
-                  {ceilings.map((n) => (
-                    <option key={n} value={"under" + n}>
-                      {text(locale, "Under AED " + n, "أقل من " + n + " درهم")}
-                    </option>
-                  ))}
-                  <option value="250to500">
-                    {text(locale, "AED 250–500", "٢٥٠–٥٠٠ درهم")}
-                  </option>
-                  <option value="over500">
-                    {text(locale, "Over AED 500", "أكثر من ٥٠٠ درهم")}
-                  </option>
-                </select>
-              </label>
-              <button className="button dark" type="submit" disabled={pending}>
-                {text(locale, "Apply filters", "طبّق التصفية")}
-              </button>
-              <button className="text-link" type="button" onClick={reset}>
-                {text(locale, "Clear filters", "مسح التصفية")}
-              </button>
-            </form>
+            {filterForm(false)}
           </aside>
         )}
         <div className="catalogue-results">
@@ -286,7 +352,11 @@ export function Catalogue({
             <p className="search-result-label">
               {giftProductTypeLabels[options.type][locale]}
               {priceCap && " · " + priceLabel(priceCap)}{" "}
-              <Link href={browseHref(path, { ...options, type: undefined })}>
+              <Link
+                href={href(
+                  editedBrowseOptions(options, { ...options, type: undefined }),
+                )}
+              >
                 {text(locale, "Clear product type", "إلغاء نوع المنتج")}
               </Link>
             </p>
@@ -294,14 +364,18 @@ export function Catalogue({
           {options.q && (
             <div className="search-result-label">
               {text(locale, "Results for", "نتائج البحث عن")} “{options.q}”{" "}
-              <button
+              <a
                 aria-label={text(locale, "Clear search", "مسح البحث")}
-                onClick={() =>
-                  navigate({ ...options, q: "", after: undefined })
-                }
+                href={href(
+                  editedBrowseOptions(options, {
+                    ...options,
+                    q: "",
+                    after: undefined,
+                  }),
+                )}
               >
                 <X size={14} />
-              </button>
+              </a>
             </div>
           )}
           {products.length ? (
@@ -312,7 +386,7 @@ export function Catalogue({
                   locale={locale}
                   key={p.id}
                   selectedVariantId={
-                    options.type
+                    options.type || options.budget !== "all"
                       ? p.variants.find((v) => v.available)?.id
                       : undefined
                   }
@@ -349,9 +423,9 @@ export function Catalogue({
                     )}
               </p>
               {active && (
-                <button className="button dark" onClick={reset}>
+                <a className="button dark" href={path}>
                   {text(locale, "Reset your search", "ابدأ البحث من جديد")}
-                </button>
+                </a>
               )}
               <div className="choices">
                 {!hasEnquiryLink && (
@@ -365,13 +439,27 @@ export function Catalogue({
               </div>
             </div>
           )}
+          {products.length > 0 &&
+            (options.gift || options.type) &&
+            !hasEnquiryLink && (
+              <Link
+                className="text-link"
+                href={`/${locale}${catalogueGiftEnquiryPath(options)}`}
+              >
+                {text(
+                  locale,
+                  "Ask about a gift with these preferences",
+                  "استفسر عن هدية بهذه الاختيارات",
+                )}
+              </Link>
+            )}
           {(pageInfo.hasNextPage || options.after) && (
             <nav
               className="load-more catalog-pagination"
               aria-label={text(locale, "Collection pages", "صفحات المجموعة")}
             >
               {options.after && (
-                <Link className="text-link" href={browseHref(path, options)}>
+                <Link className="text-link" href={href(options)}>
                   {text(
                     locale,
                     "Back to first page",
@@ -382,7 +470,7 @@ export function Catalogue({
               {pageInfo.hasNextPage && pageInfo.endCursor && (
                 <Link
                   className="button outline"
-                  href={browseHref(path, options, pageInfo.endCursor)}
+                  href={href(options, pageInfo.endCursor)}
                 >
                   {text(locale, "Next discoveries", "اكتشافات تالية")}
                   <ArrowRight size={16} />

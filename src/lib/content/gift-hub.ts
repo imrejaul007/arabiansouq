@@ -30,7 +30,12 @@ export const giftHubCopy = {
         "Decide the budget per person and check which parts of a set can actually be given separately. Two oils with names and volumes on their own bottles make two identifiable gifts. One bottle with a stopper and a presentation stand may be a lovely gift for one sister. Count the usable gifts before you count the pieces in the box.",
         "حدّد نصيب كل شخص من الميزانية، وراجع ما يمكن تقديمه منفرداً. عبوتا دهن على كل منهما اسم وحجم تصلحان هديتين. أمّا زجاجة وسدّادتها وقاعدة العرض فقد تكون هدية جميلة لأخت واحدة. احسب الهدايا التي سيستخدمها أصحابها قبل أن تعدّ قطع العلبة.",
       ),
-      links: ["for-sister", "for-siblings", "under-250-aed"],
+      links: [
+        "for-sister",
+        "for-siblings",
+        "choosing-a-gift-set",
+        "under-250-aed",
+      ],
     },
     {
       title: t(
@@ -41,7 +46,7 @@ export const giftHubCopy = {
         "Ask what the people who live there enjoy doing together. If they pass the mabkhara around after coffee, oud wood or their familiar bakhoor gives the gift a purpose. If you know only the host’s taste, bring something addressed to the host. When you want to include relatives in several households, agree on separate items before choosing one large box.",
         "اسأل عمّا يستمتع به أهل البيت معاً. إذا كانوا يتبادلون المبخرة بعد القهوة، فخشب عود أو بخور مألوف هدية يعرفون متى يستخدمونها. وإذا كنت تعرف ذوق المضيف وحده، فقدّمها له باسمه. أمّا إذا كان المقصود أقارب يعيشون في بيوت مختلفة، فاتفقوا على القطع التي ستوزّعونها قبل اختيار صندوق واحد كبير.",
       ),
-      links: ["for-family", "for-hosts", "housewarming"],
+      links: ["for-family", "for-hosts", "housewarming", "for-a-stepparent"],
     },
     {
       title: t(
@@ -58,7 +63,19 @@ export const giftHubCopy = {
         "becoming-an-older-sibling",
         "for-new-mother",
         "for-new-father",
+        "baptism",
       ],
+    },
+    {
+      title: t(
+        "I’m visiting someone in hospital or thanking the person caring for them",
+        "أزور مريضاً أو أريد أن أشكر من يرعاه",
+      ),
+      body: t(
+        "Ask the patient whether a visit would be welcome and check what their ward allows. If the gift is for a relative who has been caring for them, ask what would give that person some time back. A note to a professional carer can name the particular thing you appreciated.",
+        "اسأل المريض إن كانت الزيارة تناسبه وتحقّق ممّا يسمح به القسم. وإذا كانت الهدية للقريب الذي يرعاه، فاسأله أيّ مهمّة يمكنك أن تتولّاها لتمنحه بعض الوقت. ولشكر أحد أفراد الفريق، اذكر في البطاقة الموقف الذي تقدّره.",
+      ),
+      links: ["hospital-visit", "for-a-caregiver", "thank-you"],
     },
     {
       title: t(
@@ -74,6 +91,8 @@ export const giftHubCopy = {
         "choosing-a-jalabiya-as-a-gift",
         "choosing-bakhoor-as-a-gift",
         "choosing-dehn-al-oud-as-a-gift",
+        "choosing-prayer-beads-as-a-gift",
+        "choosing-a-gift-set",
       ],
     },
   ],

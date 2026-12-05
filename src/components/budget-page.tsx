@@ -79,7 +79,12 @@ export async function BudgetPage({
         <>
           <div className="product-grid">
             {products.map((p) => (
-              <ProductCard key={p.id} locale={locale} product={p} />
+              <ProductCard
+                key={p.id}
+                locale={locale}
+                product={p}
+                selectedVariantId={p.variants.find((v) => v.available)?.id}
+              />
             ))}
           </div>
           <Link className="text-link" href={`/${locale}/shop?budget=under${n}`}>

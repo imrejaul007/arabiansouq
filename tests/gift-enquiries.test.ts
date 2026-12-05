@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import type { DatabaseClient, transaction } from "../src/lib/db";
 import {
   listGiftEnquiries,
+  giftEnquiryPeriods,
   parseGiftEnquiry,
   saveGiftEnquiry,
 } from "../src/lib/gift-enquiries";
@@ -442,6 +443,27 @@ test("Postgres persists one enquiry across retries, enforces per-client limits, 
       ).rows.length,
       0,
     );
+    // Work in a historical interval, independent of the running clock and other fixture enquiries.
+    await pg.query(`INSERT INTO gift_enquiries(request_id,locale,guide,email,created_at)
+      VALUES(gen_random_uuid(),'ar','question-gold-hallmarks-questions','sample@example.test','2020-02-28T19:59:59Z'),
+        (gen_random_uuid(),'ar','question-gold-hallmarks-questions','sample@example.test','2020-02-28T20:00:00Z'),
+        (gen_random_uuid(),'ar','question-gold-hallmarks-questions','sample@example.test','2020-02-29T01:30:00Z'),
+        (gen_random_uuid(),'en','for-sister','sample@example.test','2020-03-27T19:59:59Z'),
+        (gen_random_uuid(),'en','for-sister','sample@example.test','2020-03-27T20:00:00Z')`);
+    const report = await giftEnquiryPeriods(
+      new Date("2020-03-27T21:30:00Z"),
+      adapt(pg),
+    );
+    assert.equal(report.end.toISOString(), "2020-03-27T20:00:00.000Z");
+    assert.deepEqual(report.rows, [
+      {
+        topicKey: "question-gold-hallmarks-questions",
+        locale: "ar",
+        recent: 2,
+        prior: 1,
+      },
+      { topicKey: "for-sister", locale: "en", recent: 1, prior: 0 },
+    ]);
   } finally {
     await pg.close();
   }
