@@ -1,3 +1,4 @@
+import { languageSearch } from "./browse";
 import type { Locale } from "./catalog";
 
 /** Locale-bound catalog cursors cannot be reused in a different language. */
@@ -21,7 +22,18 @@ export function localeNavigationHref(
       // Keep the same resource path when alternate metadata is unavailable.
     }
   }
-  const params = new URLSearchParams(search);
-  params.delete("after");
-  return target + (params.size ? `?${params.toString()}` : "") + hash;
+  const context = path.includes("/products/")
+    ? "product"
+    : path.includes("/orders/")
+      ? "order"
+      : path.endsWith("/ramadan-gifts")
+        ? "gift"
+        : path.endsWith("/contact")
+          ? "contact"
+          : "browse";
+  const query = languageSearch(search, context);
+  const giftAdvice =
+    context === "contact" &&
+    new URLSearchParams(query).get("topic") === "gift-advice";
+  return target + query + (hash || (giftAdvice ? "#gift-enquiry" : ""));
 }

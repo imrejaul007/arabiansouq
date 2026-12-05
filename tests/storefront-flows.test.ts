@@ -65,6 +65,40 @@ test("switching order language keeps its private hash and catalog switching rese
   );
 });
 
+test("the first-render language href carries gift preferences and form anchor without copying private fields", () => {
+  const source =
+    "?topic=gift-advice&for=for-sister&occasion=birthday&city=dubai&limit=50&email=private&token=secret&after=old";
+  for (const [from, to] of [
+    ["en", "ar"],
+    ["ar", "en"],
+  ] as const) {
+    const target = new URL(
+      localeNavigationHref(`/${from}/contact`, to, source),
+      "https://shop.example",
+    );
+    assert.equal(target.pathname, `/${to}/contact`);
+    assert.equal(target.hash, "#gift-enquiry");
+    assert.deepEqual(Object.fromEntries(target.searchParams), {
+      topic: "gift-advice",
+      city: "dubai",
+      limit: "50",
+      for: "for-sister",
+      occasion: "birthday",
+    });
+    assert.equal(
+      localeNavigationHref(`/${from}/contact`, to, "?email=private"),
+      `/${to}/contact`,
+    );
+    assert.equal(
+      new URL(
+        localeNavigationHref(`/${from}/contact`, to, source, "#details"),
+        "https://shop.example",
+      ).hash,
+      "#details",
+    );
+  }
+});
+
 test("order tracking records only its own outcome and ambiguous payments retain their key", () => {
   const storage = memoryStorage();
   const attempt = { fingerprint: "a".repeat(64), key, orderId };

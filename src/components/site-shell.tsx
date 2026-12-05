@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   House,
@@ -19,7 +19,7 @@ import {
 import { useCart } from "./cart-provider";
 import type { Locale } from "@/lib/catalog";
 import { text } from "@/lib/site";
-import { languageSearch, searchQueryMaxLength } from "@/lib/browse";
+import { searchQueryMaxLength } from "@/lib/browse";
 import { localeNavigationHref } from "@/lib/locale-navigation";
 
 const nav = [
@@ -52,7 +52,7 @@ export function SiteShell({
   children: React.ReactNode;
 }) {
   const path = usePathname();
-  const router = useRouter();
+  const searchParams = useSearchParams();
   const { items, saved, hydrated } = useCart();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -80,34 +80,23 @@ export function SiteShell({
     };
   }, [menu, search]);
   const other = locale === "ar" ? "en" : "ar";
-  const languageUrl = path.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`);
+  const languageUrl = localeNavigationHref(
+    path,
+    other,
+    searchParams.toString(),
+  );
   function switchLanguage(event: React.MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault();
     const alternate = document.querySelector<HTMLLinkElement>(
       `link[rel="alternate"][hreflang="${other}"]`,
     );
-    router.push(
-      localeNavigationHref(
-        path,
-        other,
-        languageSearch(
-          window.location.search,
-          path.includes("/products/")
-            ? "product"
-            : path.includes("/orders/")
-              ? "order"
-              : path.endsWith("/ramadan-gifts")
-                ? "gift"
-                : path.endsWith("/contact")
-                  ? "contact"
-                  : "browse",
-        ),
-        window.location.hash,
-        alternate?.href,
-      ),
+    // Fragments are local to the browser. The native link already carries the query.
+    event.currentTarget.href = localeNavigationHref(
+      path,
+      other,
+      window.location.search,
+      window.location.hash,
+      alternate?.href,
     );
-    setMenu(false);
-    setSearch(false);
   }
   if (path === `/${locale}/admin` || path.startsWith(`/${locale}/admin/`))
     return <>{children}</>;
@@ -170,14 +159,14 @@ export function SiteShell({
             <kbd>⌕</kbd>
           </form>
           <div className="header-actions">
-            <Link
+            <a
               href={languageUrl}
               onClick={switchLanguage}
               className="language-switch"
               hrefLang={other}
             >
               {locale === "ar" ? "EN" : "العربية"}
-            </Link>
+            </a>
             <span className="header-divider" />
             <button
               className="icon-button search-trigger"
@@ -278,10 +267,10 @@ export function SiteShell({
               <Heart size={18} />
               {text(locale, "Your favourites", "مفضّلاتك")}
             </Link>
-            <Link href={languageUrl} onClick={switchLanguage}>
+            <a href={languageUrl} onClick={switchLanguage} hrefLang={other}>
               <Globe2 size={18} />
               {locale === "ar" ? "English" : "العربية"}
-            </Link>
+            </a>
           </div>
         </div>
       </dialog>
