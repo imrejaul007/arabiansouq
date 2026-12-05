@@ -385,7 +385,12 @@ export const preferenceGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-oud-lovers", "for-sister", "sending-a-gift-from-abroad"],
+    related: [
+      "choosing-dehn-al-oud-as-a-gift",
+      "for-oud-lovers",
+      "for-sister",
+      "sending-a-gift-from-abroad",
+    ],
   },
   {
     slug: "for-jewellery-lovers",

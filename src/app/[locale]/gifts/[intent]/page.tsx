@@ -1,3 +1,5 @@
+import { giftProductInterests } from "@/lib/gift-product-interests";
+import { giftProductTypeLabels, isGiftProductType } from "@/lib/gifting";
 import { budgets, budgetPath } from "@/lib/budget-pages";
 import { BudgetPage, budgetMetadata } from "@/components/budget-page";
 import Image from "next/image";
@@ -131,6 +133,10 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
       },
     ],
   };
+  const shopTypes = Object.entries(giftProductInterests)
+    .filter(([, detail]) => detail.guide === guide.slug)
+    .map(([key]) => key)
+    .filter(isGiftProductType);
   const giftCategories = guideCategories(guide);
   const primaryCategory = giftCategories[0];
   return (
@@ -216,6 +222,14 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
             </div>
           )}
           <div className={styles.links}>
+            {shopTypes.map((type) => {
+              const label = giftProductTypeLabels[type][locale];
+              return (
+                <Link key={type} href={`/${locale}/shop?type=${type}`}>
+                  {t("Browse " + label.toLowerCase(), "تصفّح " + label)}
+                </Link>
+              );
+            })}
             {giftCategories.map((category) => (
               <Link
                 key={category.id}

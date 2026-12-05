@@ -23,6 +23,7 @@ export async function readBrowsePage(
     locale,
     first: 24,
     query: browseQuery(options),
+    ...(options.type ? { gifting: { productType: options.type } } : {}),
     ...browseSort(options),
   };
   try {
@@ -55,7 +56,9 @@ export async function readPublicBrowsePage(
     dependencies.readPage({
       ...request,
       includeSamples: false,
-      ...(options.budget !== "all" ? { availableOnly: true } : {}),
+      ...(options.budget !== "all" || options.type
+        ? { availableOnly: true }
+        : {}),
     }),
   );
 }

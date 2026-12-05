@@ -1,4 +1,10 @@
 "use client";
+import {
+  giftProductTypeLabels,
+  giftProductTypes,
+  giftTypeCategory,
+  isGiftProductType,
+} from "@/lib/gifting";
 import { ceilings } from "@/lib/shopping";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,6 +21,8 @@ import {
 } from "@/lib/catalog";
 import {
   browseHref,
+  browsePriceCeiling,
+  catalogueGiftEnquiryPath,
   searchQueryMaxLength,
   type BrowseOptions,
 } from "@/lib/browse";
@@ -28,6 +36,7 @@ export function Catalogue({
   fixedCategory,
   fixedBrand,
   hasGiftGuidance = false,
+  hasEnquiryLink = false,
   brands = previewBrands,
 }: {
   products: Product[];
@@ -37,6 +46,7 @@ export function Catalogue({
   fixedCategory?: string;
   fixedBrand?: string;
   hasGiftGuidance?: boolean;
+  hasEnquiryLink?: boolean;
   brands?: Pick<Brand, "id" | "name">[];
 }) {
   const path = usePathname();
@@ -56,14 +66,26 @@ export function Catalogue({
       budget: "all",
       sort: "curated",
       after: undefined,
+      type: undefined,
     });
   }
   const active = Boolean(
     options.q ||
+    options.type ||
     options.budget !== "all" ||
     (!fixedCategory && options.category !== "all") ||
     (!fixedBrand && options.brand !== "all"),
   );
+  const priceCap = browsePriceCeiling(options.budget);
+  const draftCap = browsePriceCeiling(draft.budget);
+  const priceLabel = (cap: NonNullable<typeof priceCap>) =>
+    cap.inclusive
+      ? text(locale, "Up to AED " + cap.amount, "حتى " + cap.amount + " درهم")
+      : text(
+          locale,
+          "Under AED " + cap.amount,
+          "أقل من " + cap.amount + " درهم",
+        );
   return (
     <div className="catalogue" aria-busy={pending}>
       <div className="catalogue-toolbar">
@@ -146,7 +168,16 @@ export function Catalogue({
                   <select
                     value={draft.category}
                     onChange={(e) =>
-                      setDraft({ ...draft, category: e.target.value })
+                      setDraft({
+                        ...draft,
+                        category: e.target.value,
+                        type:
+                          draft.type &&
+                          (e.target.value === "all" ||
+                            giftTypeCategory[draft.type] === e.target.value)
+                            ? draft.type
+                            : undefined,
+                      })
                     }
                   >
                     <option value="all">
@@ -160,6 +191,36 @@ export function Catalogue({
                   </select>
                 </label>
               )}
+              <label>
+                {text(locale, "Gift product type", "نوع منتج الهدية")}
+                <select
+                  value={draft.type || ""}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      type: isGiftProductType(e.target.value)
+                        ? e.target.value
+                        : undefined,
+                    })
+                  }
+                >
+                  <option value="">
+                    {text(locale, "All product types", "كل أنواع المنتجات")}
+                  </option>
+                  {giftProductTypes
+                    .filter(
+                      (type) =>
+                        draft.type === type ||
+                        draft.category === "all" ||
+                        giftTypeCategory[type] === draft.category,
+                    )
+                    .map((type) => (
+                      <option key={type} value={type}>
+                        {giftProductTypeLabels[type][locale]}
+                      </option>
+                    ))}
+                </select>
+              </label>
               {!fixedBrand && (
                 <label>
                   {text(locale, "Our houses", "علاماتنا")}
@@ -191,6 +252,13 @@ export function Catalogue({
                   <option value="all">
                     {text(locale, "Any price", "كلّ الأسعار")}
                   </option>
+                  {draftCap &&
+                    (draftCap.inclusive ||
+                      !ceilings.some((n) => n === draftCap.amount)) && (
+                      <option value={draft.budget}>
+                        {priceLabel(draftCap)}
+                      </option>
+                    )}
                   {ceilings.map((n) => (
                     <option key={n} value={"under" + n}>
                       {text(locale, "Under AED " + n, "أقل من " + n + " درهم")}
@@ -214,6 +282,15 @@ export function Catalogue({
           </aside>
         )}
         <div className="catalogue-results">
+          {options.type && (
+            <p className="search-result-label">
+              {giftProductTypeLabels[options.type][locale]}
+              {priceCap && " · " + priceLabel(priceCap)}{" "}
+              <Link href={browseHref(path, { ...options, type: undefined })}>
+                {text(locale, "Clear product type", "إلغاء نوع المنتج")}
+              </Link>
+            </p>
+          )}
           {options.q && (
             <div className="search-result-label">
               {text(locale, "Results for", "نتائج البحث عن")} “{options.q}”{" "}
@@ -230,7 +307,16 @@ export function Catalogue({
           {products.length ? (
             <div className="product-grid">
               {products.map((p) => (
-                <ProductCard product={p} locale={locale} key={p.id} />
+                <ProductCard
+                  product={p}
+                  locale={locale}
+                  key={p.id}
+                  selectedVariantId={
+                    options.type
+                      ? p.variants.find((v) => v.available)?.id
+                      : undefined
+                  }
+                />
               ))}
             </div>
           ) : (
@@ -268,11 +354,11 @@ export function Catalogue({
                 </button>
               )}
               <div className="choices">
-                <Link
-                  href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
-                >
-                  {text(locale, "Ask about a gift", "استفسر عن هدية")}
-                </Link>
+                {!hasEnquiryLink && (
+                  <Link href={`/${locale}${catalogueGiftEnquiryPath(options)}`}>
+                    {text(locale, "Ask about a gift", "استفسر عن هدية")}
+                  </Link>
+                )}
                 <Link href={`/${locale}/ramadan-gifts#gift-concepts`}>
                   {text(locale, "View gift designs", "شاهد تصاميم الهدايا")}
                 </Link>

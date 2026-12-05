@@ -1,6 +1,7 @@
-import type { CategoryId, Localized } from "./catalog";
-import type { GiftProductType } from "./gifting";
+import type { Localized } from "./catalog";
 import type { GiftGuideGroup } from "./content/gift-guide-types";
+import { clothingGiftGuides } from "./content/gift-clothing-gift-guides";
+import { aromaticGiftGuides } from "./content/gift-aromatics-guides";
 import { newFamilyGiftGuides } from "./content/gift-new-family";
 import { recipientNextGiftGuides } from "./content/gift-recipients-next";
 import { budgetGiftGuides } from "./content/gift-budgets-next";
@@ -37,6 +38,8 @@ const alwaysPublishedGuides = [
   ...calendarGiftGuides,
   ...recipientNextGiftGuides,
   ...newFamilyGiftGuides,
+  ...clothingGiftGuides,
+  ...aromaticGiftGuides,
 ];
 export const giftGuides = [...alwaysPublishedGuides, ...budgetGiftGuides];
 export const giftGuidePath = (slug: string) => `/gifts/${slug}`;
@@ -47,14 +50,4 @@ export const giftEditorialPaths = [
   ...alwaysPublishedGuides.map((guide) => giftGuidePath(guide.slug)),
 ];
 
-export const giftTypeCategory: Record<GiftProductType, CategoryId> = {
-  abaya: "fashion",
-  jalabiya: "fashion",
-  jewellery: "jewellery",
-  attar: "fragrance",
-  "dehn-al-oud": "fragrance",
-  oud: "oud",
-  bakhoor: "oud",
-  tasbih: "gifts",
-  "gift-set": "gifts",
-};
+export { giftTypeCategory } from "./gifting";

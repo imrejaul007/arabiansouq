@@ -772,7 +772,13 @@ export const socialGiftGuides: GiftGuide[] = [
         },
       },
     ],
-    related: ["for-perfume-lovers", "for-hosts", "eid"],
+    related: [
+      "choosing-dehn-al-oud-as-a-gift",
+      "choosing-bakhoor-as-a-gift",
+      "for-perfume-lovers",
+      "for-hosts",
+      "eid",
+    ],
   },
   {
     slug: "birthday",

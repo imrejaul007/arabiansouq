@@ -1,4 +1,4 @@
-import type { Localized, Product } from "./catalog";
+import type { CategoryId, Localized, Product } from "./catalog";
 
 export const giftRecipients = [
   "for-her",
@@ -20,6 +20,22 @@ export const giftProductTypes = [
   "gift-set",
 ] as const;
 export type GiftProductType = (typeof giftProductTypes)[number];
+export const giftTypeCategory: Record<GiftProductType, CategoryId> = {
+  abaya: "fashion",
+  jalabiya: "fashion",
+  jewellery: "jewellery",
+  attar: "fragrance",
+  "dehn-al-oud": "fragrance",
+  oud: "oud",
+  bakhoor: "oud",
+  tasbih: "gifts",
+  "gift-set": "gifts",
+};
+
+export function isGiftProductType(value: unknown): value is GiftProductType {
+  return giftProductTypes.some((type) => type === value);
+}
+
 export type GiftingAttributes = {
   occasions: ("ramadan" | "eid")[];
   recipients: GiftRecipient[];
@@ -68,9 +84,7 @@ export function parseGiftPreferences(
     ...(giftRecipients.includes(recipient as GiftRecipient)
       ? { recipient: recipient as GiftRecipient }
       : {}),
-    ...(giftProductTypes.includes(productType as GiftProductType)
-      ? { productType: productType as GiftProductType }
-      : {}),
+    ...(isGiftProductType(productType) ? { productType } : {}),
     ...(budget !== undefined ? { budget } : {}),
     ...(one("size") === "unknown" ? { sizeKnown: false } : {}),
   };

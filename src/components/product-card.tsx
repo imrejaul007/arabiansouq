@@ -18,15 +18,18 @@ import {
   previewPricePending,
   productImageSources,
   productPath,
+  productVariantPath,
 } from "@/lib/product-presentation";
 export function ProductCard({
   product,
   locale,
   priority = false,
+  selectedVariantId,
 }: {
   product: Product;
   locale: Locale;
   priority?: boolean;
+  selectedVariantId?: string;
 }) {
   const cart = useCart();
   const router = useRouter();
@@ -37,13 +40,18 @@ export function ProductCard({
     ? price.from
     : (product.priceVaries ?? price.from);
   const pendingPrice = previewPricePending(product, price.price);
-  const href = `/${locale}${productPath(product)}`;
+  const href = selectedVariantId
+    ? productVariantPath(product, selectedVariantId, locale)
+    : `/${locale}${productPath(product)}`;
   return (
     <article className="product-card">
       <div className="product-visual">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Image
-            src={productImageSources(product)[0] || product.image}
+            src={
+              productImageSources(product, selectedVariantId)[0] ||
+              product.image
+            }
             alt={localize(product.name, locale)}
             fill
             sizes="(max-width: 600px) 48vw, (max-width: 1000px) 32vw, 25vw"
@@ -113,6 +121,8 @@ export function ProductCard({
                   fresh.id !== product.id ||
                   fresh.variants.length !== 1 ||
                   !variant?.available ||
+                  (selectedVariantId !== undefined &&
+                    selectedVariantId !== variant.id) ||
                   variant.price !== price.price ||
                   fresh.category === "fashion" ||
                   fresh.gifting?.sizeRequired ||

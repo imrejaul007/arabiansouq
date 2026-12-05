@@ -21,8 +21,11 @@ import { text, launchReady } from "@/lib/site";
 import {
   shoppingMatches,
   searchGiftGuides,
+  searchGiftProductInterests,
   giftSearchDestination,
 } from "@/lib/gift-search";
+import { giftProductInterests } from "@/lib/gift-product-interests";
+import { isGiftProductType } from "@/lib/gifting";
 import { giftGuidePath } from "@/lib/gift-guides";
 import styles from "./search.module.css";
 import { Catalogue } from "@/components/catalogue";
@@ -92,10 +95,18 @@ export default async function Shop({
     !options.after &&
     options.category === "all" &&
     options.brand === "all" &&
-    options.budget === "all";
+    options.budget === "all" &&
+    !options.type;
   const { city, limit, requestedLimit, statedBudget, budgetOnly } =
     shoppingMatches(q);
   const guides = showGuides ? searchGiftGuides(q, 3) : [];
+  const interests = showGuides ? searchGiftProductInterests(q) : [];
+  const shopInterests = interests.filter(isGiftProductType);
+  const browseBudget = requestedLimit
+    ? "under" + requestedLimit
+    : statedBudget
+      ? "upto" + statedBudget
+      : undefined;
   const briefPath = showGuides
     ? giftSearchEnquiryPath(guides, {
         city: city?.[0],
@@ -103,6 +114,7 @@ export default async function Shop({
         requestedLimit,
         statedBudget,
         queryText: q,
+        interests,
       })
     : undefined;
   const showBudgetShortcut = limit && !guides.some((g) => g.belowAed === limit);
@@ -185,6 +197,31 @@ export default async function Shop({
               ))}
             </ul>
           )}
+          {shopInterests.length > 0 && (
+            <div className="choices">
+              {shopInterests.map((interest) => {
+                const params = new URLSearchParams({ type: interest });
+                if (browseBudget) params.set("budget", browseBudget);
+                const cap = requestedLimit
+                  ? t(
+                      " under AED " + requestedLimit,
+                      " بأقل من " + requestedLimit + " درهم",
+                    )
+                  : statedBudget
+                    ? t(
+                        " up to AED " + statedBudget,
+                        " حتى " + statedBudget + " درهم",
+                      )
+                    : "";
+                const label = giftProductInterests[interest][locale];
+                return (
+                  <Link key={interest} href={`/${locale}/shop?${params}`}>
+                    {t("Browse " + label.toLowerCase(), "تصفّح " + label) + cap}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
           <Link className="text-link" href={`/${locale}/gifts`}>
             {t("Browse all gift ideas", "تصفّح كل أفكار الهدايا")}
           </Link>
@@ -225,6 +262,11 @@ export default async function Shop({
       )}
       <Catalogue
         hasGiftGuidance={hasGiftGuidance}
+        hasEnquiryLink={
+          hasGiftGuidance &&
+          isDatabaseConfigured() &&
+          Boolean(briefPath || (!guides.length && destination === "/gifts"))
+        }
         key={JSON.stringify(options)}
         locale={locale}
         brands={await getStoreBrands()}

@@ -1,4 +1,9 @@
 import { cities, ceilings } from "./shopping";
+import {
+  giftProductInterests,
+  type GiftProductInterest,
+} from "./gift-product-interests";
+import { positiveGiftProducts } from "./gift-product-search";
 import type { GiftGuide } from "./content/gift-guide-types";
 import { giftGuides } from "./gift-guides";
 import {
@@ -55,7 +60,7 @@ const aliases: Record<string, string> = {
   "for-a-partner":
     "partner|boyfriend|girlfriend|fiance|fiancé|fiancee|fiancée|significant other|partner in life|خطيبي|خطيبتي|حبيبي|حبيبتي|شريك حياتي|شريكه حياتي|شريكي|شريكتي",
   "for-a-child":
-    "child|children|kid|kids|little one|طفل|طفله|طفلي|طفلتي|اطفال|اطفالي|عيالي الصغار",
+    "child|children|kid|kids|toddler|toddlers|preschooler|little one|طفل|طفله|طفلي|طفلتي|اطفال|اطفالي|عيالي الصغار",
   "for-teacher":
     "teacher|teachers|tutor|معلمه|معلم|معلمتي|معلمي|مدرستي|المدرسه|المدرس|استاذي|استاذتي",
   "for-hosts":
@@ -557,6 +562,60 @@ function recipientAge(query: string, hits: Hit[], audience: Set<Hit>) {
 const firstFathersDay =
   /(?:^| )(?:first fathers? day|[لب]?اول (?:عيد|يوم) (?:ل?لاب|الاب|اب)|(?:عيد|يوم) الاب (?:الاول|لاول مره))(?= |$)/u;
 
+const stockOrService =
+  /(?:^| )(?:gift (?:cards?|wrap|wrapping|boxes|box|sets?|vouchers?|bags?|receipts?)|(?:بطاقات?|بطاقه|قسيمه|قسائم|تغليف|ورق|اكياس|علب|طقم|صندوق|بوكس) (?:ال)?(?:هدايا|هديه))(?: |$)/u;
+const giftVisit =
+  /(?:^| )(?:for (?:a |our |my |the )?(?:family|iftar|eid) visit|لزياره (?:عائليه|الاهل|العائله)|عند زياره (?:الاهل|العائله))(?: |$)/u;
+const youngRecipients = new Set([
+  "for-a-child",
+  "for-a-newborn",
+  "becoming-an-older-sibling",
+]);
+
+function childGift(query: string, audience: Set<Hit>, age: number | undefined) {
+  if ([...audience].some((hit) => youngRecipients.has(hit.slug))) return true;
+  return (
+    (age !== undefined && age < 13) ||
+    /(?:^| )(?:for|to) (?:my |our |a |an |the )?\d{1,2} (?:months?|weeks?) old(?: |$)/u.test(
+      query,
+    )
+  );
+}
+
+function productInterests(
+  query: string,
+  words: string[],
+  audience: Set<Hit>,
+  child: boolean,
+) {
+  if (child) return [];
+  const addressedRecipient = [...audience].some(
+    (hit) => !weakGender.has(hit.slug) && addressed(words, hit),
+  );
+  const giftCue =
+    (giftWords.test(query) && !stockOrService.test(query)) ||
+    shoppingQuestion.test(query);
+  if (!giftCue && !addressedRecipient && !giftVisit.test(query)) return [];
+  return positiveGiftProducts(query);
+}
+
+/** Keep chosen product terms in the order the shopper used them. */
+export function searchGiftProductInterests(
+  query: string,
+): GiftProductInterest[] {
+  const normalized = normalizeSearch(query);
+  if (!normalized) return [];
+  const words = normalized.split(" ");
+  const hits = matches(normalized);
+  const audience = new Set(recipients(words, hits));
+  return productInterests(
+    normalized,
+    words,
+    audience,
+    childGift(normalized, audience, recipientAge(normalized, hits, audience)),
+  );
+}
+
 function rank(query: string, budget: ReturnType<typeof giftBudget>) {
   const exact = exactPages.get(query);
   if (
@@ -567,20 +626,54 @@ function rank(query: string, budget: ReturnType<typeof giftBudget>) {
 
   const words = query.split(" ");
   const hits = matches(query);
+  const audience = new Set(recipients(words, hits));
+  const age = recipientAge(query, hits, audience);
+  const child = childGift(query, audience, age);
+  const products = productInterests(query, words, audience, child);
   const firstFather = query.match(firstFathersDay);
   const explicit =
     giftWords.test(query) ||
     shoppingQuestion.test(query) ||
+    products.length > 0 ||
     firstFather?.[0].trim() === query;
   const allIntent = words.every(
     (word, index) =>
       incidentalWords.has(word) ||
       hits.some((hit) => hit.start <= index && hit.end > index),
   );
+  // A sender's taste can appear in the same question as the actual recipient.
+  // Keep it out of the guide results when the shopper names another addressee.
+  const mentionedPeople = hits.filter(
+    (hit) => recipientHit(hit) && hit.slug !== "for-oud-lovers",
+  );
+  const addressedPerson = [...audience].some(
+    (hit) => mentionedPeople.includes(hit) && addressed(words, hit),
+  );
+  const backgroundPeople = mentionedPeople.filter(
+    (hit) =>
+      !audience.has(hit) ||
+      (products.length &&
+        addressedPerson &&
+        !addressed(words, hit) &&
+        /^(?:(?:who|really|also|usually|التي|الذي|اللي) )*(?:likes?|loves?|collects?|wears?|يحب|تحب|تفضل|يفضل)(?: |$)/u.test(
+          words.slice(hit.end, hit.end + 5).join(" "),
+        )),
+  );
   const scores = new Map<string, number>();
-  const audience = new Set(recipients(words, hits));
   for (const hit of hits) {
     if (recipientHit(hit) && !audience.has(hit)) continue;
+    if (backgroundPeople.includes(hit)) continue;
+    if (
+      [perfumeGuide, jewelleryGuide, "for-oud-lovers"].includes(hit.slug) &&
+      backgroundPeople.some(
+        (person) =>
+          person.end <= hit.start &&
+          /^(?:(?:who|really|also|usually|التي|الذي|اللي) ?)*$/u.test(
+            words.slice(person.end, hit.start).join(" "),
+          ),
+      )
+    )
+      continue;
     const guide = guideBySlug.get(hit.slug)!;
     const specificallyAddressed =
       addressed(words, hit) &&
@@ -621,26 +714,50 @@ function rank(query: string, budget: ReturnType<typeof giftBudget>) {
     scores.delete("for-father");
     scores.set("for-new-father", 58);
   }
-  if (explicit) {
-    // An explicitly stated age is more specific than a general niece or son page.
-    const age = recipientAge(query, hits, audience);
-    if (age !== undefined && age <= 19) {
-      const recipient = age < 13 ? "for-a-child" : "for-a-teenager";
-      for (const slug of [
-        "for-a-child",
-        "for-a-teenager",
-        "for-niece",
-        "for-nephew",
-        "for-daughter",
-        "for-son",
-      ])
-        scores.delete(slug);
-      if (guideBySlug.has(recipient)) scores.set(recipient, 60);
-    }
+  // An explicitly stated age is more specific than a general niece or son page.
+  if (
+    age !== undefined &&
+    age <= 19 &&
+    (explicit || positiveGiftProducts(query).length > 0)
+  ) {
+    const recipient = age < 13 ? "for-a-child" : "for-a-teenager";
+    for (const slug of [
+      "for-a-child",
+      "for-a-teenager",
+      "for-niece",
+      "for-nephew",
+      "for-daughter",
+      "for-son",
+    ])
+      scores.delete(slug);
+    if (guideBySlug.has(recipient)) scores.set(recipient, 60);
   }
   if (budget?.limit && (explicit || allIntent || budget.standalone)) {
     const slug = `under-${budget.limit}-aed`;
     if (guideBySlug.has(slug)) scores.set(slug, groupPriority.preferences + 3);
+  }
+  if (child) {
+    for (const { guide } of Object.values(giftProductInterests))
+      scores.delete(guide);
+  }
+  if (products.length) {
+    // Three visible results can carry a recipient, occasion, and product.
+    // City and price have their own navigation links in the shop.
+    for (const [slug, score] of scores) {
+      const group = guideBySlug.get(slug)?.group;
+      if (
+        (group === "family" || group === "people") &&
+        !weakGender.has(slug) &&
+        slug !== "for-oud-lovers"
+      )
+        scores.set(slug, Math.max(score, 39));
+      else if (group === "occasion") scores.set(slug, Math.max(score, 36));
+    }
+    for (const product of products) {
+      const slug = giftProductInterests[product].guide;
+      if (guideBySlug.has(slug))
+        scores.set(slug, Math.max(scores.get(slug) ?? 0, 34));
+    }
   }
   return [...scores.entries()]
     .sort((a, b) => b[1] - a[1])
@@ -721,9 +838,7 @@ export function giftSearchDestination(
     return "/gifts";
   // A gift card balance or a named box/set is a catalogue or service query.
   // Unknown people, occasions and budgets can still use the full gift directory.
-  const productOrService =
-    /(?:^| )(?:gift (?:cards?|wrap|wrapping|boxes|box|sets?|vouchers?|bags?|receipts?)|(?:بطاقات?|بطاقه|قسيمه|قسائم|تغليف|ورق|اكياس|علب|طقم|صندوق|بوكس) (?:ال)?(?:هدايا|هديه))(?: |$)/u;
-  return cue && !productOrService.test(normalized) ? "/gifts" : undefined;
+  return cue && !stockOrService.test(normalized) ? "/gifts" : undefined;
 }
 
 export { normalize as normalizeGiftText, readings as giftWordReadings };

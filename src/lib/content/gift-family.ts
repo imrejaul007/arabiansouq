@@ -97,6 +97,7 @@ export const familyGiftGuides: GiftGuide[] = [
       },
     ],
     related: [
+      "choosing-an-abaya-as-a-gift",
       "for-siblings",
       "for-her",
       "graduation",
@@ -391,6 +392,7 @@ export const familyGiftGuides: GiftGuide[] = [
       },
     ],
     related: [
+      "choosing-bakhoor-as-a-gift",
       "for-parents",
       "for-a-visitor-to-the-uae",
       "for-hosts",
@@ -486,7 +488,13 @@ export const familyGiftGuides: GiftGuide[] = [
         ),
       },
     ],
-    related: ["for-parents", "for-grandparents", "thank-you", "mothers-day"],
+    related: [
+      "choosing-a-jalabiya-as-a-gift",
+      "for-parents",
+      "for-grandparents",
+      "thank-you",
+      "mothers-day",
+    ],
   },
   {
     slug: "for-father",

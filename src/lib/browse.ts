@@ -1,5 +1,7 @@
 import { cities, sets, briefs, ceilings, customGiftCeiling } from "./shopping";
 import { giftFamilyMember } from "./gift-family-members";
+import { parseProductInterests } from "./gift-product-interests";
+import { isGiftProductType, type GiftProductType } from "./gifting";
 import { categories } from "./catalog";
 
 export const searchQueryMaxLength = 200;
@@ -11,11 +13,20 @@ export interface BrowseOptions {
   brand: string;
   budget: string;
   sort: string;
+  type?: GiftProductType;
   after?: string;
 }
 export type BrowseScope = { category?: string; brand?: string };
 const single = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
+
+// A strict cap excludes the exact figure; "up to" includes it.
+export function browsePriceCeiling(budget: string) {
+  const match = /^(under|upto)([1-9][0-9]{0,5})$/.exec(budget);
+  return match
+    ? { amount: Number(match[2]), inclusive: match[1] === "upto" }
+    : undefined;
+}
 
 /** User text cannot inject provider search operators or expand request bounds. */
 export function browseOptions(
@@ -25,6 +36,8 @@ export function browseOptions(
   const category = fixed.category || single(params.category);
   const brand = fixed.brand || single(params.brand);
   const after = single(params.after);
+  const type = single(params.type);
+  const budget = single(params.budget);
   return {
     q: single(params.q)
       .normalize("NFKC")
@@ -40,13 +53,13 @@ export function browseOptions(
       /^[a-z0-9][a-z0-9-]{0,99}$/.test(brand) && brand !== "all"
         ? brand
         : "all",
-    budget: [
-      ...ceilings.map((n) => "under" + n),
-      "250to500",
-      "over500",
-    ].includes(single(params.budget))
-      ? single(params.budget)
-      : "all",
+    ...(isGiftProductType(type) ? { type } : {}),
+    budget:
+      browsePriceCeiling(budget) ||
+      budget === "250to500" ||
+      budget === "over500"
+        ? budget
+        : "all",
     sort: ["low", "high", "name"].includes(single(params.sort))
       ? single(params.sort)
       : "curated",
@@ -54,12 +67,28 @@ export function browseOptions(
   };
 }
 
+export function catalogueGiftEnquiryPath(
+  options: Pick<BrowseOptions, "type" | "budget">,
+) {
+  const query = new URLSearchParams({ topic: "gift-advice" });
+  const [interest] = parseProductInterests(options.type);
+  if (interest) query.set("interest", interest);
+  else if (options.type) query.set("type", options.type);
+  const cap = browsePriceCeiling(options.budget);
+  if (cap)
+    query.set(cap.inclusive ? "budgetAed" : "maxAed", String(cap.amount));
+  else if (options.budget === "250to500" || options.budget === "over500")
+    query.set("range", options.budget);
+  return "/contact?" + query.toString() + "#gift-enquiry";
+}
+
 export function browseQuery(options: BrowseOptions): string | undefined {
   const parts: string[] = [];
   if (options.category !== "all") parts.push(`category:${options.category}`);
   if (options.brand !== "all") parts.push(`brand:${options.brand}`);
-  const ceiling = ceilings.find((n) => options.budget === "under" + n);
-  if (ceiling) parts.push("price:<" + ceiling);
+  const ceiling = browsePriceCeiling(options.budget);
+  if (ceiling)
+    parts.push((ceiling.inclusive ? "price:<=" : "price:<") + ceiling.amount);
   if (options.budget === "250to500") parts.push("price:>=250", "price:<=500");
   if (options.budget === "over500") parts.push("price:>500");
   if (options.q) parts.push(`"${options.q}"`);
@@ -82,7 +111,14 @@ export function browseHref(
   after?: string,
 ): string {
   const params = new URLSearchParams();
-  for (const key of ["q", "category", "brand", "budget", "sort"] as const) {
+  for (const key of [
+    "q",
+    "category",
+    "brand",
+    "budget",
+    "sort",
+    "type",
+  ] as const) {
     const value = options[key];
     if (value && value !== "all" && value !== "curated") params.set(key, value);
   }
@@ -114,6 +150,7 @@ export function isIndexableBrowse(
 ): boolean {
   return (
     !options.q &&
+    !options.type &&
     options.budget === "all" &&
     options.sort === "curated" &&
     (options.category === "all" || options.category === fixed.category) &&
@@ -142,12 +179,22 @@ export function languageSearch(
   }
   if (context === "contact") {
     if (source.get("topic") === "gift-advice") {
+      const type = source.get("type");
+      if (type === "tasbih" || type === "gift-set") result.set("type", type);
       const custom = customGiftCeiling(source.get("maxAed"));
       if (!result.has("limit")) {
         if (custom) result.set("maxAed", String(custom));
         else if (customGiftCeiling(source.get("budgetAed")))
           result.set("budgetAed", source.get("budgetAed")!);
       }
+      const range = source.get("range");
+      if (
+        !result.has("limit") &&
+        !result.has("maxAed") &&
+        !result.has("budgetAed") &&
+        (range === "250to500" || range === "over500")
+      )
+        result.set("range", range);
       for (const key of ["for", "occasion"]) {
         const value = source.get(key);
         if (value && /^[a-z][a-z0-9-]{0,80}$/.test(value))
@@ -155,6 +202,13 @@ export function languageSearch(
       }
       const member = giftFamilyMember(result.get("for"), source.get("member"));
       if (member) result.set("member", member.key);
+      if (source.getAll("interest").length === 1) {
+        const interests = parseProductInterests(
+          source.get("interest"),
+          result.get("for"),
+        );
+        if (interests.length) result.set("interest", interests.join(","));
+      }
     }
     for (const key of ["piece", "option"]) {
       const value = source.get(key);
@@ -168,6 +222,8 @@ export function languageSearch(
     (book === "ramadan-guidebook" || book === "gift-buying")
   )
     result.set("scope", book);
+  if (context === "browse" && isGiftProductType(source.get("type")))
+    result.set("type", source.get("type")!);
   const allowed =
     context === "product"
       ? ["variant"]

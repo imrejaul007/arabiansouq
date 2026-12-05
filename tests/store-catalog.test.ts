@@ -9,7 +9,10 @@ import {
 } from "../src/lib/store-catalog";
 import { products as previewProducts } from "../src/lib/catalog";
 import { CommerceError } from "../src/lib/commerce/errors";
-import { readBrowsePage } from "../src/lib/catalogue-page";
+import {
+  readBrowsePage,
+  readPublicBrowsePage,
+} from "../src/lib/catalogue-page";
 import { browseOptions } from "../src/lib/browse";
 const isCode = (code: string) => (error: unknown) =>
   error instanceof CommerceError && error.code === code;
@@ -324,6 +327,101 @@ test("native catalogue executes bounded filters and stable pagination against Po
         await pg.query("UPDATE variants SET stock_on_hand=5 WHERE id=$1", [
           vid(10),
         ]);
+      }
+    },
+  );
+  await t.test(
+    "typed gift shopping lists only sellable matching variants at the requested AED boundaries",
+    async () => {
+      await pg.exec("BEGIN");
+      try {
+        // The same fashion category contains genuine abayas, a jalabiya and a sample.
+        for (const index of [1, 2, 3, 4, 6, 10]) {
+          await pg.query(
+            "UPDATE products SET category='fashion', gifting=jsonb_set(gifting, '{productType}', to_jsonb($2::text)) WHERE id=$1",
+            [id(index), index === 2 ? "jalabiya" : "abaya"],
+          );
+        }
+        for (const [index, priceMinor, onHand, reserved] of [
+          [1, 2500, 3, 0], // Cheap, available variant on the multivariant abaya.
+          [11, 35000, 2, 0], // Its only sellable variant in the 250–500 band.
+          [2, 34000, 3, 0], // Same category and budget, different product type.
+          [3, 35000, 3, 3], // All units are reserved.
+          [4, 34999, 2, 0], // One fil below the whole-AED ceiling.
+          [6, 35000, 2, 0], // A sample with apparent stock.
+          [10, 35000, 2, 0], // Another abaya exactly at the ceiling.
+        ]) {
+          await pg.query(
+            "UPDATE variants SET price_minor=$2, stock_on_hand=$3, stock_reserved=$4 WHERE id=$1",
+            [vid(index), priceMinor, onHand, reserved],
+          );
+        }
+        await pg.query(
+          `INSERT INTO variants(id,product_id,sku,label,price_minor,stock_on_hand) VALUES
+           ($1,$2,'TEST-SOLD-OUT', $3::jsonb, 30000, 0),
+           ($4,$5,'TEST-ABOVE-500', $3::jsonb, 50001, 2)`,
+          [
+            vid(12),
+            id(1),
+            JSON.stringify({ en: "Option", ar: "خيار" }),
+            vid(13),
+            id(10),
+          ],
+        );
+        const browse = async (budget: string) =>
+          (
+            await readPublicBrowsePage(
+              "en",
+              browseOptions({ type: "abaya", budget, sort: "low" }),
+              { indexable: async () => true, readPage: catalog.getCatalogPage },
+            )
+          ).result.products;
+
+        const band = await browse("250to500");
+        assert.deepEqual(
+          band.map((p) => p.id),
+          [id(4), id(1), id(10)],
+        );
+        const multi = band.find((p) => p.id === id(1))!;
+        assert.equal(multi.price, 350);
+        assert.deepEqual(multi.priceRange, { min: 350, max: 350 });
+        assert.equal(multi.priceVaries, false);
+        assert.deepEqual(
+          multi.variants.map((v) => [
+            v.commerceVariantId,
+            v.price,
+            v.available,
+          ]),
+          [[vid(11), 350, true]],
+        );
+
+        const strict = await browse("under350");
+        assert.deepEqual(
+          strict.map((p) => [p.id, p.price]),
+          [
+            [id(1), 25],
+            [id(4), 349.99],
+          ],
+        );
+        assert.deepEqual(strict[0].priceRange, { min: 25, max: 25 });
+        const inclusive = await browse("upto350");
+        assert.deepEqual(
+          inclusive.map((p) => [p.id, p.price]),
+          [
+            [id(1), 25],
+            [id(4), 349.99],
+            [id(10), 350],
+          ],
+        );
+        assert.deepEqual(inclusive[0].priceRange, { min: 25, max: 350 });
+
+        const above = await browse("over500");
+        assert.deepEqual(
+          above.map((p) => [p.id, p.price, p.variants[0].commerceVariantId]),
+          [[id(10), 500.01, vid(13)]],
+        );
+      } finally {
+        await pg.exec("ROLLBACK");
       }
     },
   );

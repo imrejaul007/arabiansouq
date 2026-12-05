@@ -43,7 +43,13 @@ export const collectionGiftCopy: Record<CategoryId, CollectionGiftCopy> = {
         ),
       },
     ],
-    guides: ["for-perfume-lovers", "for-her", "for-him", "for-friend"],
+    guides: [
+      "for-perfume-lovers",
+      "choosing-dehn-al-oud-as-a-gift",
+      "for-her",
+      "for-him",
+      "for-friend",
+    ],
   },
   oud: {
     title: t("Oud wood, bakhoor and oud oil", "خشب العود والبخور ودهن العود"),
@@ -74,7 +80,13 @@ export const collectionGiftCopy: Record<CategoryId, CollectionGiftCopy> = {
         ),
       },
     ],
-    guides: ["for-oud-lovers", "for-family", "for-father"],
+    guides: [
+      "choosing-bakhoor-as-a-gift",
+      "for-oud-lovers",
+      "choosing-dehn-al-oud-as-a-gift",
+      "for-family",
+      "for-father",
+    ],
   },
   fashion: {
     title: t(
@@ -108,7 +120,13 @@ export const collectionGiftCopy: Record<CategoryId, CollectionGiftCopy> = {
         ),
       },
     ],
-    guides: ["for-sister", "eid", "without-knowing-their-size"],
+    guides: [
+      "choosing-an-abaya-as-a-gift",
+      "choosing-a-jalabiya-as-a-gift",
+      "for-sister",
+      "eid",
+      "without-knowing-their-size",
+    ],
   },
   jewellery: {
     title: t(

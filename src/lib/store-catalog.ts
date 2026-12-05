@@ -347,10 +347,16 @@ function unavailableSample(product: Product): Product {
 function catalogVariantSql(alias: string, excludeGiftSets = false) {
   return `${variantSellableSql(alias)}${excludeGiftSets ? ` AND ${alias}.inventory_mode='standalone'` : ""}`;
 }
+function variantPriceClause(alias: string, bounds: readonly string[]) {
+  return bounds
+    .map((bound) => " AND " + alias + ".price_minor" + bound)
+    .join("");
+}
 function variantProjection(
   parent: "page" | "p",
   full: boolean,
   excludeGiftSets = false,
+  priceBounds: readonly string[] = [],
 ) {
   return `coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.sku,v.label,v.price_minor,v.active,v.attributes,v.inventory_mode,
     ${variantAvailableStockSql("v")} AS available_stock${
@@ -362,14 +368,17 @@ function variantProjection(
       WHERE vc.parent_variant_id=v.id),'[]'::jsonb) AS components`
         : ""
     }
-    FROM variants v WHERE v.product_id=${parent}.id AND ${catalogVariantSql("v", excludeGiftSets)}
+    FROM variants v WHERE v.product_id=${parent}.id AND ${catalogVariantSql("v", excludeGiftSets)}${variantPriceClause("v", priceBounds)}
     ORDER BY ${full ? "v.created_at,v.id" : `(${variantAvailableStockSql("v")}>0) DESC,v.price_minor,v.id`}
     LIMIT ${full ? "2001" : "1"})x),'[]'::jsonb) AS variants`;
 }
 // A design can have several variants. Evaluate its planning-price status before
 // the compact catalogue projection selects just one. Pagination and budget
 // filters must use the same public price basis as the product sent to clients.
-const pricingSql = (excludeGiftSets = false) => `SELECT
+const pricingSql = (
+  excludeGiftSets = false,
+  priceBounds: readonly string[] = [],
+) => `SELECT
   CASE WHEN totals.planning_prices THEN 0 ELSE totals.min_price END AS min_price,
   CASE WHEN totals.planning_prices THEN 0 ELSE totals.max_price END AS max_price,
   totals.planning_prices
@@ -377,7 +386,7 @@ const pricingSql = (excludeGiftSets = false) => `SELECT
     SELECT p.is_sample AND bool_or(v.sku LIKE 'CONCEPT-RAM27-%') AS planning_prices,
       COALESCE(min(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),min(v.price_minor)) AS min_price,
       COALESCE(max(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),max(v.price_minor)) AS max_price
-    FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}
+    FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}${variantPriceClause("v", priceBounds)}
   ) totals`;
 // A set containing a merchant-marked sized garment needs the recipient's size
 // even if its own discovery checkbox was missed or a component changed later.
@@ -444,17 +453,22 @@ export function createStoreCatalog(
       // a lower budget edit. Fully sold-out products retain their real prices.
       `(${variantAvailableStockSql("fv")}>0 OR NOT EXISTS(SELECT 1 FROM variants av WHERE av.product_id=p.id AND ${catalogVariantSql("av", o.excludeGiftSets)} AND ${variantAvailableStockSql("av")}>0))`,
     ];
+    const bounds: string[] = [];
     if (f.min !== undefined)
-      price.push(
-        "fv.price_minor" + (f.minExclusive ? ">" : ">=") + param(f.min),
-      );
+      bounds.push((f.minExclusive ? ">" : ">=") + param(f.min));
     if (f.max !== undefined)
-      price.push(
-        "fv.price_minor" + (f.maxExclusive ? "<" : "<=") + param(f.max),
-      );
+      bounds.push((f.maxExclusive ? "<" : "<=") + param(f.max));
     conditions.push(
-      "EXISTS(SELECT 1 FROM variants fv WHERE " + price.join(" AND ") + ")",
+      "EXISTS(SELECT 1 FROM variants fv WHERE " +
+        price.join(" AND ") +
+        variantPriceClause("fv", bounds) +
+        ")",
     );
+    // The price, sort key and compact SKU on a typed gift result must agree with its filter.
+    const shownBounds =
+      o.availableOnly && o.gifting.productType && !o.includeVariants
+        ? bounds
+        : [];
     const sortValue =
       o.sort === "PRICE" ? "min_price" : "name->>" + param(o.locale);
     let cursorWhere = "";
@@ -485,10 +499,10 @@ export function createStoreCatalog(
       `WITH eligible AS (
    SELECT p.*,b.name AS brand_name,pricing.min_price,pricing.max_price,pricing.planning_prices,${requiresSizeSql} AS requires_size
    FROM products p JOIN brands b ON b.id=p.brand_id
-   JOIN LATERAL (${pricingSql(o.excludeGiftSets)}) pricing ON pricing.min_price IS NOT NULL
+   JOIN LATERAL (${pricingSql(o.excludeGiftSets, shownBounds)}) pricing ON pricing.min_price IS NOT NULL
    WHERE ${conditions.join(" AND ")}
   ), page AS (SELECT * FROM eligible ${cursorWhere} ORDER BY ${sortValue} ${direction},id ${direction} LIMIT ${param(o.first + 1)})
-  SELECT page.*,${variantProjection("page", o.includeVariants, o.excludeGiftSets)}
+  SELECT page.*,${variantProjection("page", o.includeVariants, o.excludeGiftSets, shownBounds)}
   FROM page ORDER BY ${sortValue} ${direction},id ${direction}`,
       values,
     );

@@ -60,6 +60,22 @@ export const giftHubCopy = {
         "for-new-father",
       ],
     },
+    {
+      title: t(
+        "I know the piece I want to give",
+        "أعرف نوع الهدية التي أريدها",
+      ),
+      body: t(
+        "For an abaya or jalabiya, compare a garment the recipient wears with the chart for the piece you’re considering. For scent, start with where they enjoy it. Bakhoor belongs with someone who uses a burner, while dehn al oud is a personal fragrance oil.",
+        "للعباية أو الجلابية، قارن قياس قطعة تلبسها صاحبة الهدية بجدول القطعة التي اخترتها. وللروائح، فكّر أين يحبّها الشخص: البخور لمن يستخدم المبخرة، ودهن العود لمن يحبّ التعطّر بالدهن.",
+      ),
+      links: [
+        "choosing-an-abaya-as-a-gift",
+        "choosing-a-jalabiya-as-a-gift",
+        "choosing-bakhoor-as-a-gift",
+        "choosing-dehn-al-oud-as-a-gift",
+      ],
+    },
   ],
   tools: [
     {
