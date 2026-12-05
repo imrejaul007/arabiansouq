@@ -1,3 +1,4 @@
+import { cities, sets, briefs, ceilings } from "./shopping";
 import { categories } from "./catalog";
 
 export const searchQueryMaxLength = 200;
@@ -38,7 +39,11 @@ export function browseOptions(
       /^[a-z0-9][a-z0-9-]{0,99}$/.test(brand) && brand !== "all"
         ? brand
         : "all",
-    budget: ["under250", "250to500", "over500"].includes(single(params.budget))
+    budget: [
+      ...ceilings.map((n) => "under" + n),
+      "250to500",
+      "over500",
+    ].includes(single(params.budget))
       ? single(params.budget)
       : "all",
     sort: ["low", "high", "name"].includes(single(params.sort))
@@ -52,7 +57,8 @@ export function browseQuery(options: BrowseOptions): string | undefined {
   const parts: string[] = [];
   if (options.category !== "all") parts.push(`category:${options.category}`);
   if (options.brand !== "all") parts.push(`brand:${options.brand}`);
-  if (options.budget === "under250") parts.push("price:<250");
+  const ceiling = ceilings.find((n) => options.budget === "under" + n);
+  if (ceiling) parts.push("price:<" + ceiling);
   if (options.budget === "250to500") parts.push("price:>=250", "price:<=500");
   if (options.budget === "over500") parts.push("price:>500");
   if (options.q) parts.push(`"${options.q}"`);
@@ -121,8 +127,25 @@ export function languageSearch(
 ): string {
   const source = new URLSearchParams(search);
   const result = new URLSearchParams();
-  if (context === "contact")
-    return source.get("topic") === "gift-advice" ? "?topic=gift-advice" : "";
+  if (context === "contact" && source.get("topic") === "gift-advice")
+    result.set("topic", "gift-advice");
+  if (context === "contact" || context === "browse") {
+    for (const [key, values] of [
+      ["city", cities.map((c) => c[0])],
+      ["idea", [...sets, ...briefs].map((c) => c[0])],
+      ["limit", ceilings.map(String)],
+    ] as const) {
+      const value = source.get(key);
+      if (value && values.some((v) => v === value)) result.set(key, value);
+    }
+  }
+  if (context === "contact") {
+    for (const key of ["piece", "option"]) {
+      const value = source.get(key);
+      if (value && /^[a-z0-9-]{1,120}$/i.test(value)) result.set(key, value);
+    }
+    return result.size ? "?" + result.toString() : "";
+  }
   const book = source.get("scope");
   if (
     context === "browse" &&

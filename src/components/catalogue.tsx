@@ -1,4 +1,5 @@
 "use client";
+import { ceilings } from "@/lib/shopping";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SlidersHorizontal, X, Search, ArrowRight } from "lucide-react";
@@ -190,9 +191,11 @@ export function Catalogue({
                   <option value="all">
                     {text(locale, "Any price", "كلّ الأسعار")}
                   </option>
-                  <option value="under250">
-                    {text(locale, "Under AED 250", "أقل من ٢٥٠ درهم")}
-                  </option>
+                  {ceilings.map((n) => (
+                    <option key={n} value={"under" + n}>
+                      {text(locale, "Under AED " + n, "أقل من " + n + " درهم")}
+                    </option>
+                  ))}
                   <option value="250to500">
                     {text(locale, "AED 250–500", "٢٥٠–٥٠٠ درهم")}
                   </option>
@@ -242,20 +245,38 @@ export function Catalogue({
                     )
                   : text(
                       locale,
-                      "A different discovery awaits.",
-                      "اكتشاف آخر ينتظرك.",
+                      "No pieces to show here yet",
+                      "لا توجد قطع للعرض حالياً",
                     )}
               </h2>
               <p>
-                {text(
-                  locale,
-                  "Try a different phrase or clear your filters.",
-                  "جرّب كلمة أخرى أو امسح خيارات التصفية.",
-                )}
+                {!active
+                  ? text(
+                      locale,
+                      "Ask about availability, sizes or a gift combination.",
+                      "استفسر عن التوفر والمقاسات وتنسيق الهدايا.",
+                    )
+                  : text(
+                      locale,
+                      "Try a different phrase or clear your filters.",
+                      "جرّب كلمة أخرى أو امسح خيارات التصفية.",
+                    )}
               </p>
-              <button className="button dark" onClick={reset}>
-                {text(locale, "Reset your search", "ابدأ البحث من جديد")}
-              </button>
+              {active && (
+                <button className="button dark" onClick={reset}>
+                  {text(locale, "Reset your search", "ابدأ البحث من جديد")}
+                </button>
+              )}
+              <div className="choices">
+                <Link
+                  href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
+                >
+                  {text(locale, "Ask about a gift", "استفسر عن هدية")}
+                </Link>
+                <Link href={`/${locale}/ramadan-gifts#gift-concepts`}>
+                  {text(locale, "View gift designs", "شاهد تصاميم الهدايا")}
+                </Link>
+              </div>
             </div>
           )}
           {(pageInfo.hasNextPage || options.after) && (

@@ -1,3 +1,5 @@
+import { Ideas } from "@/components/shopping";
+import { briefText } from "@/lib/shopping";
 import { GiftEnquiry } from "@/components/gift-enquiry";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -39,7 +41,7 @@ const builderProducts = cache(async (locale: Locale) => {
 });
 type BuilderProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ enquiry?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 export async function generateMetadata({ params, searchParams }: BuilderProps) {
   const { locale } = await params;
@@ -51,7 +53,7 @@ export async function generateMetadata({ params, searchParams }: BuilderProps) {
   const indexable =
     commercialReady &&
     products.length > 0 &&
-    (await searchParams).enquiry === undefined;
+    Object.keys(await searchParams).length === 0;
   return {
     ...pageMetadata(
       locale,
@@ -69,7 +71,9 @@ export async function generateMetadata({ params, searchParams }: BuilderProps) {
 export default async function Builder({ params, searchParams }: BuilderProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const products = await builderProducts(locale);
+  const products = (await isStoreIndexable())
+    ? await builderProducts(locale)
+    : [];
   return (
     <section className="container page-section">
       <div className="page-intro">
@@ -87,10 +91,14 @@ export default async function Builder({ params, searchParams }: BuilderProps) {
           )}
         </p>
       </div>
-      <GiftBuilder locale={locale} products={products} />
+      {products.length > 0 && (
+        <GiftBuilder locale={locale} products={products} />
+      )}
+      <Ideas locale={locale} />
       <GiftEnquiry
         locale={locale}
         service="gift-builder"
+        initialMessage={briefText(locale, "box", await searchParams)}
         received={(await searchParams).enquiry === "received"}
       />
     </section>

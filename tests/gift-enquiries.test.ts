@@ -535,3 +535,55 @@ test("a design enquiry requires a current public illustrated box, retains its re
     1,
   );
 });
+
+import { currentQuotes, saveQuote } from "../src/lib/admin/gift-quotes";
+test("private quotes retain revisions, reject stale edits and validate AED inputs", async () => {
+  const pg = new PGlite();
+  try {
+    for (const file of ["009_gift_enquiries.sql", "010_gift_quotes.sql"])
+      await pg.exec(
+        await readFile(
+          new URL("../db/migrations/" + file, import.meta.url),
+          "utf8",
+        ),
+      );
+    const db = pg as unknown as DatabaseClient;
+    const requestId = randomUUID();
+    await pg.query(
+      "INSERT INTO gift_enquiries(request_id,locale,guide,email) VALUES ($1,'en','service-corporate-gifting','test@example.org')",
+      [requestId],
+    );
+    const details = {
+      description: "Gift set",
+      terms: "Approval pending",
+      qty: "10",
+      price: "10.50",
+      extra: "0",
+      stage: "draft",
+    };
+    const first = { requestId, revision: 0, details };
+    assert.equal((await saveQuote(first, db)).revision, 1);
+    await assert.rejects(saveQuote(first, db), { status: 409 });
+    await assert.rejects(
+      saveQuote(
+        { ...first, revision: 1, details: { ...details, price: "-5" } },
+        db,
+      ),
+      { status: 400 },
+    );
+    await saveQuote(
+      { ...first, revision: 1, details: { ...details, stage: "quoted" } },
+      db,
+    );
+    assert.equal(
+      (await currentQuotes([requestId], db))[0].details.stage,
+      "quoted",
+    );
+    assert.equal(
+      (await pg.query("SELECT revision FROM gift_quote_revisions")).rows.length,
+      2,
+    );
+  } finally {
+    await pg.close();
+  }
+});

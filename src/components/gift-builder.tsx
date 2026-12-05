@@ -73,6 +73,10 @@ export function GiftBuilder({
             variantId: requiresChoice ? "" : variant.id,
           },
         }));
+      if (!controller.signal.aborted && requiresChoice)
+        requestAnimationFrame(() =>
+          document.getElementById("choice-" + group)?.focus(),
+        );
     } catch {
       if (!controller.signal.aborted)
         setSelectionError(
@@ -188,20 +192,27 @@ export function GiftBuilder({
                 .map((p) => {
                   const price = productCardPrice(p);
                   const selection =
-                    selected[group.id]?.product.id === p.id
-                      ? selected[group.id]
+                    selected[p.id]?.product.id === p.id
+                      ? selected[p.id]
                       : undefined;
                   return (
                     <button
                       key={p.id}
-                      className={`builder-option ${selected[group.id]?.product.id === p.id ? "selected" : ""}`}
+                      className={`builder-option ${selected[p.id]?.product.id === p.id ? "selected" : ""}`}
                       disabled={
                         Boolean(pending) ||
                         !p.variants.some(
                           (variant) => p.sample || variant.available,
                         )
                       }
-                      onClick={() => choose(group.id, p)}
+                      aria-pressed={Boolean(selection)}
+                      onClick={() => {
+                        if (selection) {
+                          document.getElementById("choice-" + p.id)?.focus();
+                          return;
+                        }
+                        void choose(p.id, p);
+                      }}
                     >
                       <div>
                         <Image
@@ -221,14 +232,16 @@ export function GiftBuilder({
                         {price.from ? text(locale, "From ", "ابتداءً من ") : ""}
                         {formatPrice(price.price, locale)}
                       </span>
-                      {selected[group.id]?.product.id === p.id && (
+                      {selected[p.id]?.product.id === p.id && (
                         <Check className="builder-check" />
                       )}
                     </button>
                   );
                 })}
             </div>
-            {pending === group.id && (
+            {products.some(
+              (p) => p.id === pending && group.categories.includes(p.category),
+            ) && (
               <p className="bag-status" role="status">
                 {text(
                   locale,
@@ -236,56 +249,6 @@ export function GiftBuilder({
                   "جارٍ تحميل الخيارات المتوفّرة…",
                 )}
               </p>
-            )}
-            {selected[group.id] && (
-              <div>
-                <label className="field-label">
-                  {text(
-                    locale,
-                    "Choose the exact option",
-                    "اختر الخيار المناسب",
-                  )}
-                  <select
-                    value={selected[group.id].variantId}
-                    onChange={(e) => {
-                      const variantId = e.target.value;
-                      setSelected((old) => ({
-                        ...old,
-                        [group.id]: { ...old[group.id], variantId },
-                      }));
-                      setAdded(false);
-                    }}
-                  >
-                    <option value="" disabled>
-                      {text(
-                        locale,
-                        "Select an exact size or option",
-                        "اختر المقاس أو الخيار المحدّد",
-                      )}
-                    </option>
-                    {selected[group.id].product.variants.map((v) => (
-                      <option
-                        key={v.id}
-                        value={v.id}
-                        disabled={
-                          !v.available && !selected[group.id].product.sample
-                        }
-                      >
-                        {localize(v.label, locale)} ·{" "}
-                        {formatPrice(v.price, locale)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <VariantAttributes
-                  attributes={
-                    selected[group.id].product.variants.find(
-                      (v) => v.id === selected[group.id].variantId,
-                    )?.attributes
-                  }
-                  locale={locale}
-                />
-              </div>
             )}
           </section>
         ))}
@@ -299,17 +262,66 @@ export function GiftBuilder({
         <p className="bag-status">
           {text(
             locale,
-            "Choose a piece from any section. Each keeps its own exact size and option in your bag.",
-            "اختر قطعة من أي قسم. يُحفظ المقاس والخيار المحدّد لكل قطعة في حقيبتك.",
+            "Choose multiple pieces from any section. Confirm the option for each one below.",
+            "اختر أكثر من قطعة من أي قسم، ثم حدّد الخيار المناسب لكل قطعة أدناه.",
           )}
         </p>
         <div className="builder-summary-list">
           {chosen.length ? (
             Object.entries(selected).map(([group, item]) => (
               <div className="builder-summary-item" key={group}>
-                <div>
+                <div tabIndex={-1} id={"choice-" + group}>
                   <strong>{localize(item.product.name, locale)}</strong>
-                  <br />
+                  {selected[group] && (
+                    <div>
+                      <label className="field-label">
+                        {text(
+                          locale,
+                          "Choose the exact option",
+                          "اختر الخيار المناسب",
+                        )}
+                        <select
+                          value={selected[group].variantId}
+                          onChange={(e) => {
+                            const variantId = e.target.value;
+                            setSelected((old) => ({
+                              ...old,
+                              [group]: { ...old[group], variantId },
+                            }));
+                            setAdded(false);
+                          }}
+                        >
+                          <option value="" disabled>
+                            {text(
+                              locale,
+                              "Select an exact size or option",
+                              "اختر المقاس أو الخيار المحدّد",
+                            )}
+                          </option>
+                          {selected[group].product.variants.map((v) => (
+                            <option
+                              key={v.id}
+                              value={v.id}
+                              disabled={
+                                !v.available && !selected[group].product.sample
+                              }
+                            >
+                              {localize(v.label, locale)} ·{" "}
+                              {formatPrice(v.price, locale)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <VariantAttributes
+                        attributes={
+                          selected[group].product.variants.find(
+                            (v) => v.id === selected[group].variantId,
+                          )?.attributes
+                        }
+                        locale={locale}
+                      />
+                    </div>
+                  )}
                   <span>
                     {localize(
                       item.product.variants.find((v) => v.id === item.variantId)
@@ -350,7 +362,7 @@ export function GiftBuilder({
             </div>
           )}
         </div>
-        <div className="summary-total">
+        <div className="summary-total" aria-live="polite">
           <span>{text(locale, "Pieces subtotal", "مجموع القطع")}</span>
           <strong>
             {chosen.every((item) => item.variantId)

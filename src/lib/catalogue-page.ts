@@ -41,7 +41,7 @@ export async function readBrowsePage(
   }
 }
 
-/** Public preview browsing is explicit; commerce and feeds retain the safe default. */
+/** Keep illustrative designs in the editorial gallery, outside shopping results. */
 export async function readPublicBrowsePage(
   locale: Locale,
   options: BrowseOptions,
@@ -50,9 +50,13 @@ export async function readPublicBrowsePage(
     readPage: typeof getCatalogPage;
   } = { indexable: isStoreIndexable, readPage: getCatalogPage },
 ) {
-  const includeSamples = !(await dependencies.indexable());
+  await dependencies.indexable();
   return readBrowsePage(locale, options, (request) =>
-    dependencies.readPage({ ...request, includeSamples }),
+    dependencies.readPage({
+      ...request,
+      includeSamples: false,
+      ...(options.budget !== "all" ? { availableOnly: true } : {}),
+    }),
   );
 }
 

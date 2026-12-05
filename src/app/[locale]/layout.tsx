@@ -79,7 +79,15 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
         />
         <CartProvider>
-          <SiteShell locale={locale} preview={!getCommerceStatus().configured}>
+          <SiteShell
+            locale={locale}
+            preview={!getCommerceStatus().checkoutEnabled}
+            whatsapp={
+              /^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
+                ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
+                : undefined
+            }
+          >
             {children}
           </SiteShell>
         </CartProvider>

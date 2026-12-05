@@ -17,7 +17,11 @@ import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
 import { isDatabaseConfigured } from "@/lib/db";
 import { text, launchReady } from "@/lib/site";
-import { searchGiftGuides, giftSearchDestination } from "@/lib/gift-search";
+import {
+  shoppingMatches,
+  searchGiftGuides,
+  giftSearchDestination,
+} from "@/lib/gift-search";
 import { giftGuidePath } from "@/lib/gift-guides";
 import styles from "./search.module.css";
 import { Catalogue } from "@/components/catalogue";
@@ -88,6 +92,7 @@ export default async function Shop({
     options.category === "all" &&
     options.brand === "all" &&
     options.budget === "all";
+  const { city, limit } = shoppingMatches(q);
   const guides = showGuides ? searchGiftGuides(q, 3) : [];
   const destination = showGuides
     ? giftSearchDestination(q, guides.length > 0)
@@ -125,6 +130,23 @@ export default async function Shop({
           </p>
         )}
       </div>
+      {showGuides && (city || limit) && (
+        <div className="choices">
+          {city && (
+            <Link href={`/${locale}/locations/${city[0]}`}>
+              {t("Plan a gift for " + city[1], "خطّط لهدية في " + city[2])}
+            </Link>
+          )}
+          {limit && (
+            <Link href={`/${locale}/gifts/under-${limit}-aed`}>
+              {t(
+                "Gifts under AED " + limit,
+                "هدايا بأقل من " + limit + " درهم",
+              )}
+            </Link>
+          )}
+        </div>
+      )}
       {hasGiftGuidance && (
         <section
           className={styles.guides}

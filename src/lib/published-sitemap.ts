@@ -1,4 +1,11 @@
 import "server-only";
+import { activeCoverage } from "./destination-coverage";
+import {
+  budgets,
+  budgetPath,
+  getBudgetPage,
+  canListBudget,
+} from "./budget-pages";
 import type { MetadataRoute } from "next";
 import { getPublishedInfoSlugs } from "./content-store";
 import {
@@ -38,10 +45,21 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     landings,
   );
   staticPaths.push(
+    "/locations",
+    ...giftBuyingPaths,
     ...giftEditorialPaths,
     ...ramadanGuidebookPaths,
-    ...giftBuyingPaths,
   );
+  if (commercialReady) {
+    for (const id of (await activeCoverage()).keys())
+      staticPaths.push("/locations/" + id);
+    const eligible = await Promise.all(
+      budgets.map(async ([n]) =>
+        canListBudget(await getBudgetPage("en", n)) ? budgetPath(n) : null,
+      ),
+    );
+    for (const path of eligible) if (path) staticPaths.push(path);
+  }
   const reviewed = getReviewedResearchGuides();
   if (reviewed.length > 0) {
     staticPaths.push(

@@ -50,7 +50,7 @@ const catalogue = () =>
     [demo, real],
   );
 
-test("public browsing shows explicit demos during preview and hides them when commercial readiness passes", async () => {
+test("public browsing excludes demos before and after commercial launch", async () => {
   const store = catalogue();
   const preview = await readPublicBrowsePage("en", browseOptions({}), {
     indexable: async () => false,
@@ -58,12 +58,7 @@ test("public browsing shows explicit demos during preview and hides them when co
   });
   assert.deepEqual(
     preview.result.products.map((product) => product.id),
-    [demo.id, real.id],
-  );
-  assert.ok(
-    preview.result.products
-      .find((product) => product.sample)!
-      .variants.every((variant) => !variant.available),
+    [real.id],
   );
   const launched = await readPublicBrowsePage("en", browseOptions({}), {
     indexable: async () => true,

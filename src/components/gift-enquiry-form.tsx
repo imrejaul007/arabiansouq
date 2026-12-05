@@ -1,5 +1,6 @@
 "use client";
 
+import { plannedTotal } from "@/lib/shopping";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
@@ -37,6 +38,11 @@ export function GiftEnquiryForm({
   const design = topic?.kind === "design" ? topic : undefined;
   const service = topic?.kind === "service" ? topic.slug : undefined;
   const corporate = service === "corporate-gifting";
+  const [quantity, setQuantity] = useState("");
+  const [unit, setUnit] = useState("");
+  const estimate = plannedTotal(quantity, unit);
+  const [message, setMessage] = useState(initialMessage ?? "");
+  const limit = corporate ? 700 : 1000;
   const topicField = topic?.kind ?? "guide";
   const [status, setStatus] = useState<"idle" | "sending" | "received">(
     received ? "received" : "idle",
@@ -209,6 +215,7 @@ export function GiftEnquiryForm({
                   <input
                     type="number"
                     name="quantity"
+                    onChange={(e) => setQuantity(e.target.value)}
                     min="1"
                     max="9999999"
                     step="1"
@@ -219,6 +226,7 @@ export function GiftEnquiryForm({
                   <input
                     type="number"
                     name="unitBudget"
+                    onChange={(e) => setUnit(e.target.value)}
                     min="0.01"
                     max="9999999.99"
                     step="0.01"
@@ -232,15 +240,88 @@ export function GiftEnquiryForm({
                   {briefLabels.requestedDate[locale]}
                   <input name="requestedDate" type="date" />
                 </label>
+                <output aria-live="polite">
+                  {estimate !== null && (
+                    <>
+                      {t(
+                        "Your planned budget, before extras. This is an estimate only.",
+                        "ميزانيتك التقديرية قبل الإضافات وليست عرض سعر.",
+                      )}{" "}
+                      <bdi>
+                        {new Intl.NumberFormat(locale, {
+                          style: "currency",
+                          currency: "AED",
+                        }).format(estimate)}
+                      </bdi>
+                    </>
+                  )}
+                </output>
               </fieldset>
             )}
+            <div
+              className="choices"
+              aria-label={t("Add a request", "أضف طلباً")}
+            >
+              {[
+                [
+                  "Gift wrap",
+                  "تغليف",
+                  "Please confirm wrapping options and fees.",
+                  "يرجى توضيح خيارات التغليف وتكلفتها.",
+                ],
+                [
+                  "Arabic card",
+                  "بطاقة عربية",
+                  "Can I include a handwritten Arabic card?",
+                  "هل يمكن إضافة بطاقة بخط اليد بالعربية؟",
+                ],
+                [
+                  "Delivery date",
+                  "موعد التوصيل",
+                  "Please check the earliest arrival date.",
+                  "يرجى تأكيد أقرب موعد للوصول.",
+                ],
+                ...(corporate
+                  ? [
+                      [
+                        "Logo proof",
+                        "نموذج الشعار",
+                        "Can I review a logo proof and sample before approval?",
+                        "هل يمكن مراجعة نموذج الشعار وعينة قبل الاعتماد؟",
+                      ],
+                      [
+                        "Multiple locations",
+                        "عدة وجهات",
+                        "Please quote separate deliveries.",
+                        "أرغب في عرض سعر للتوصيل إلى عدة وجهات.",
+                      ],
+                    ]
+                  : []),
+              ].map(([en, ar, e, a]) => {
+                const line = t(e, a);
+                const next = [message.trimEnd(), line]
+                  .filter(Boolean)
+                  .join("\n");
+                return (
+                  <button
+                    key={en}
+                    type="button"
+                    disabled={message.includes(line) || next.length > limit}
+                    onClick={() => setMessage(next)}
+                  >
+                    + {t(en, ar)}
+                  </button>
+                );
+              })}
+            </div>
             <label>
               {t("Your question (optional)", "سؤالك (اختياري)")}
               <textarea
                 name="message"
                 dir="auto"
                 rows={3}
-                defaultValue={initialMessage}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
                 maxLength={corporate ? 700 : 1000}
                 aria-describedby={
                   design ? "design-example-question" : undefined

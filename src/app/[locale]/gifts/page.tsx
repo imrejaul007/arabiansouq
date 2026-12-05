@@ -1,3 +1,4 @@
+import { ShoppingLinks } from "@/components/shopping";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -117,6 +118,7 @@ export default async function Gifts({
           />
         </div>
       </section>
+      <ShoppingLinks locale={locale} ready={products.length > 0} />
       <nav
         id="gift-ideas"
         className={`container ${styles.directory}`}

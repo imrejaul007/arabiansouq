@@ -1,3 +1,6 @@
+import { getStoreProduct } from "@/lib/store-catalog";
+import { Ideas } from "@/components/shopping";
+import { briefText } from "@/lib/shopping";
 import { parseGiftPreferences } from "@/lib/gifting";
 import { finderEnquiryMessage } from "@/lib/gift-services";
 import { GiftEnquiry } from "@/components/gift-enquiry";
@@ -60,6 +63,24 @@ export default async function InformationPage({ params, searchParams }: Props) {
   if (!isLocale(locale) || !page) notFound();
   const published = await getPublishedInfoPage(page.slug, { strict: true });
   const search = await searchParams;
+  const piece =
+    info === "contact" &&
+    search.topic === "gift-advice" &&
+    typeof search.piece === "string"
+      ? await getStoreProduct(search.piece, locale)
+      : null;
+  const option = piece?.variants.find((v) => v.id === search.option);
+  const productQuestion =
+    piece && !piece.sample
+      ? [
+          text(locale, "Please check availability", "يرجى تأكيد التوفر"),
+          piece.name[locale],
+          option?.label[locale],
+          piece.slug,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
   const email =
     info === "contact" || info === "corporate-gifting"
       ? verifiedSupportEmail()
@@ -72,6 +93,7 @@ export default async function InformationPage({ params, searchParams }: Props) {
         <h1>{localize(published?.title ?? page.title, locale)}</h1>
         {!published && <p>{localize(page.intro, locale)}</p>}
       </header>
+      {info === "corporate-gifting" && <Ideas locale={locale} business />}
       {published && (
         <section
           aria-label={localize(published.title, locale)}
@@ -90,10 +112,12 @@ export default async function InformationPage({ params, searchParams }: Props) {
         <GiftEnquiry
           locale={locale}
           service="corporate-gifting"
-          initialMessage={finderEnquiryMessage(
-            locale,
-            parseGiftPreferences(search),
-          )}
+          initialMessage={[
+            briefText(locale, "business", search),
+            finderEnquiryMessage(locale, parseGiftPreferences(search)),
+          ]
+            .filter(Boolean)
+            .join("\n")}
           received={search.enquiry === "received"}
         />
       )}
@@ -102,6 +126,12 @@ export default async function InformationPage({ params, searchParams }: Props) {
           <GiftEnquiry
             locale={locale}
             service="gift-advice"
+            initialMessage={[
+              productQuestion,
+              briefText(locale, "personal", search),
+            ]
+              .filter(Boolean)
+              .join("\n")}
             received={search.enquiry === "received"}
           />
         ) : (

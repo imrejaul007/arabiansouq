@@ -1,3 +1,4 @@
+import { cities, ceilings } from "./shopping";
 import type { GiftGuide } from "./content/gift-guide-types";
 import { giftGuides } from "./gift-guides";
 import { calendarGiftGuides } from "./content/gift-calendar";
@@ -411,3 +412,25 @@ export function giftSearchDestination(
 }
 
 export { normalize as normalizeGiftText, readings as giftWordReadings };
+
+/** Preserve recipient matches while offering an exact city or strict AED ceiling. */
+export function shoppingMatches(query: string) {
+  const value =
+    " " +
+    normalize(
+      query.slice(0, 200).replace(/([0-9٠-٩])[,٬](?=[0-9٠-٩]{3})/g, "$1"),
+    ) +
+    " ";
+  const city = cities.find(([, en, ar]) =>
+    [en, ar, ar.replace("أبوظبي", "أبو ظبي")].some((name) =>
+      value.includes(" " + normalize(name) + " "),
+    ),
+  );
+  const match = value.match(
+    / (?:under|below|less than|ب?اقل من|دون) (?:aed |درهم )?(\d+) /,
+  );
+  const limit = / (?:usd|eur|gbp|inr|sar|qar|kwd|ريال|دولار) /.test(value)
+    ? undefined
+    : ceilings.find((n) => String(n) === match?.[1]);
+  return { city, limit };
+}

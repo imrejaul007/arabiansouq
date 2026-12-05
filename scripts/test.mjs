@@ -45,7 +45,7 @@ const tests = (await readdir(new URL("../tests/", import.meta.url)))
   .map((name) => `tests/${name}`);
 if (!tests.length) throw new Error("No test files were found.");
 
-// Several suites each launch PostgreSQL in WebAssembly. Bound their simultaneous memory use on CI and small build machines.
+// Several suites each launch PostgreSQL in WebAssembly. Run one suite at a time to bound peak memory use on CI and small build machines.
 const child = spawn(
   process.execPath,
   [
@@ -53,7 +53,7 @@ const child = spawn(
     "--import",
     "tsx",
     "--test",
-    "--test-concurrency=4",
+    "--test-concurrency=1",
     ...tests,
   ],
   {

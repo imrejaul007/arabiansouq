@@ -1,3 +1,4 @@
+import { ShoppingLinks } from "@/components/shopping";
 import Link from "next/link";
 import Image from "next/image";
 import { Fragment } from "react";
@@ -40,8 +41,10 @@ export default async function Home({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [catalogue, brands] = await Promise.all([
-    isStoreIndexable().then((indexable) =>
-      getCatalogPage({ locale, first: 4, includeSamples: !indexable }),
+    isStoreIndexable().then(async (indexable) =>
+      indexable
+        ? await getCatalogPage({ locale, first: 4, availableOnly: true })
+        : { products: [] },
     ),
     getStoreBrands(),
   ]);
@@ -49,6 +52,29 @@ export default async function Home({
   const houses = brands.filter((brand) => brand.id !== "arabian-souq");
   return (
     <>
+      <form
+        role="search"
+        className="home-search container"
+        action={`/${locale}/shop`}
+      >
+        <input
+          type="search"
+          name="q"
+          required
+          maxLength={200}
+          aria-label={text(
+            locale,
+            "Search products and gifts",
+            "ابحث عن المنتجات والهدايا",
+          )}
+          placeholder={text(
+            locale,
+            "Try oud, gifts for mum or gifts under AED 300",
+            "جرّب عود، هدية لأمي، أو هدايا بأقل من ٣٠٠ درهم",
+          )}
+        />
+        <button type="submit">{text(locale, "Search", "بحث")}</button>
+      </form>
       <section className="hero">
         <div className="hero-copy">
           <div className="hero-content">
@@ -61,20 +87,25 @@ export default async function Home({
               )}
             </p>
             <h1>
-              {text(locale, "Rooted in tradition.", "من عبق الأصالة.")}
+              {text(locale, "Arabian gifts", "هدايا عربية")}
               <br />
-              <em>{text(locale, "Chosen for you.", "اخترناها لك.")}</em>
+              <em>{text(locale, "for your people.", "لأغلى الناس.")}</em>
             </h1>
             <p className="hero-description">
               {text(
                 locale,
-                "Beautiful fragrances. Considered style. Gifts with meaning. Discover a collection that feels like you.",
-                "عطور آسرة، وأناقة مختارة، وهدايا تحمل معنى. اكتشف مجموعة تشبهك في كلّ تفاصيلها.",
+                "Choose oud from Al Mutalib, an Al Rida abaya or jewellery from 10 Stone. Plan a gift around the person, occasion and budget.",
+                "اختَر من عود المطالب وعبايات الرضا ومجوهرات 10 ستون. نسّق هديتك حسب ذوق الشخص والمناسبة وميزانيتك.",
               )}
             </p>
             <div className="hero-buttons">
-              <Link href={`/${locale}/shop`} className="button dark">
-                {text(locale, "Explore the collection", "اكتشف المجموعة")}
+              <Link
+                href={`/${locale}/${products.length ? "shop" : "gifts"}`}
+                className="button dark"
+              >
+                {products.length
+                  ? text(locale, "Explore the collection", "اكتشف المجموعة")
+                  : text(locale, "Find a gift", "اختر هدية")}
               </Link>
               <Link href={`/${locale}/ramadan-gifts`} className="text-link">
                 {text(locale, "Ramadan gift ideas", "أفكار هدايا رمضان")}
@@ -181,6 +212,7 @@ export default async function Home({
           ))}
         </div>
       </section>
+      <ShoppingLinks locale={locale} ready={products.length > 0} />
       {products.length > 0 ? (
         <section className="section section-soft">
           <div className="container">

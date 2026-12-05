@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  House,
+  Gift,
   Search,
   ShoppingBag,
   Heart,
@@ -41,10 +43,12 @@ export function Wordmark() {
 export function SiteShell({
   locale,
   preview,
+  whatsapp,
   children,
 }: {
   locale: Locale;
   preview: boolean;
+  whatsapp?: string;
   children: React.ReactNode;
 }) {
   const path = usePathname();
@@ -341,6 +345,33 @@ export function SiteShell({
         </div>
       </dialog>
       <main id="main-content">{children}</main>
+      {!/^\/(en|ar)\/(admin|checkout|orders|products)(\/|$)/.test(path) && (
+        <nav
+          className="mobile-dock"
+          aria-label={text(locale, "Shopping shortcuts", "اختصارات التسوّق")}
+        >
+          <Link href={`/${locale}`}>
+            <House />
+            {text(locale, "Home", "الرئيسية")}
+          </Link>
+          <button type="button" onClick={() => setSearch(true)}>
+            <Search />
+            {text(locale, "Search", "بحث")}
+          </button>
+          <Link href={`/${locale}/gifts`}>
+            <Gift />
+            {text(locale, "Gifts", "الهدايا")}
+          </Link>
+          <Link href={`/${locale}/wishlist`}>
+            <Heart />
+            {text(locale, "Saved", "المفضلة")}
+          </Link>
+          <Link href={`/${locale}/cart`}>
+            <ShoppingBag />
+            {text(locale, "Bag", "الحقيبة")}
+          </Link>
+        </nav>
+      )}
       <section className="newsletter">
         <div className="container newsletter-inner">
           <div>
@@ -415,8 +446,15 @@ export function SiteShell({
           </div>
           <div>
             <h3>{text(locale, "We’re here to help", "نحن هنا لمساعدتك")}</h3>
+            {whatsapp && (
+              <a href={`https://wa.me/${whatsapp}`} rel="noreferrer">
+                {text(locale, "Ask on WhatsApp", "تواصل عبر واتساب")}
+              </a>
+            )}
             {[
               ["contact", "Contact us", "تواصل معنا"],
+              ["locations", "Plan by city", "اختر المدينة"],
+              ["gift-builder", "Design a gift", "نسّق هدية"],
               ["delivery", "Delivery", "التوصيل"],
               ["returns", "Returns & exchanges", "الإرجاع والاستبدال"],
               ["size-guide", "Size guide", "دليل المقاسات"],

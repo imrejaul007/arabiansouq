@@ -1,3 +1,5 @@
+import { currentQuotes } from "@/lib/admin/gift-quotes";
+import { QuoteDraft } from "@/components/quote-draft";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentAdminSession } from "@/lib/admin";
@@ -41,6 +43,9 @@ export default async function GiftEnquiriesPage({
     };
   }
   const page = await listGiftEnquiries(cursor);
+  const quotes = await currentQuotes(page.rows.map((r) => r.requestId)).catch(
+    () => null,
+  );
   const inbox = `/${locale}/admin/gift-enquiries`;
   const t = (en: string, ar: string) => text(locale, en, ar);
   const dates = new Intl.DateTimeFormat(locale === "ar" ? "ar-AE" : "en-AE", {
@@ -118,6 +123,14 @@ export default async function GiftEnquiriesPage({
                       }}
                     >
                       {row.message || t("No message", "دون رسالة")}
+                      <QuoteDraft
+                        locale={row.locale}
+                        requestId={row.requestId}
+                        enabled={quotes !== null}
+                        saved={quotes?.find(
+                          (q) => q.requestId === row.requestId,
+                        )}
+                      />
                     </td>
                   </tr>
                 );

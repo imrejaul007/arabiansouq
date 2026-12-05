@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  variantAvailableStockSql,
+  variantSellableSql,
+} from "../commerce/inventory";
 import { query } from "../db";
 import { getPublishedInfoSlugs, salesPolicySlugs } from "../content-store";
 import { getReviewedResearchGuides, researchGuides } from "../research-library";
@@ -70,7 +74,7 @@ export async function getOwnerSeoReadiness() {
         (SELECT count(*)::int FROM variants v
           JOIN products p ON p.id=v.product_id JOIN brands b ON b.id=p.brand_id
           WHERE p.status='ACTIVE' AND NOT p.is_sample AND b.active
-            AND v.active AND v.price_minor>0 AND v.stock_on_hand>v.stock_reserved) AS "availableVariants",
+            AND ${variantSellableSql("v")} AND ${variantAvailableStockSql("v")}>0) AS "availableVariants",
         (SELECT count(*)::int FROM editorial_entries WHERE kind='guide' AND status='published') AS "publishedGuides",
         (SELECT count(*)::int FROM editorial_entries WHERE kind='guide' AND status='draft') AS "draftGuides",
         (SELECT count(*)::int FROM editorial_entries WHERE kind='landing' AND status='draft') AS "draftLandings"`),
@@ -81,7 +85,7 @@ export async function getOwnerSeoReadiness() {
         p.image, jsonb_array_length(p.gallery)::int AS "galleryCount",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active) AS "activeVariants",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.price_minor>0) AS "pricedVariants",
-        (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.stock_on_hand>v.stock_reserved) AS "stockedVariants"
+        (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND ${variantSellableSql("v")} AND ${variantAvailableStockSql("v")}>0) AS "stockedVariants"
         FROM products p WHERE p.status='ACTIVE' AND NOT p.is_sample
         ORDER BY p.category,p.slug LIMIT 200`),
       getPublishedInfoSlugs({ strict: true }),

@@ -1,3 +1,5 @@
+import { budgets, budgetPath } from "@/lib/budget-pages";
+import { BudgetPage, budgetMetadata } from "@/components/budget-page";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,6 +31,8 @@ type Props = {
 
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, intent } = await params;
+  const entry = budgets.find(([n]) => budgetPath(n) === giftGuidePath(intent));
+  if (isLocale(locale) && entry) return budgetMetadata(locale, entry);
   const guide = getGiftGuide(intent);
   if (!isLocale(locale) || !guide) notFound();
   return {
@@ -53,6 +57,9 @@ export async function generateMetadata({ params, searchParams }: Props) {
 
 export default async function GiftGuidePage({ params, searchParams }: Props) {
   const { locale, intent } = await params;
+  const entry = budgets.find(([n]) => budgetPath(n) === giftGuidePath(intent));
+  if (isLocale(locale) && entry)
+    return <BudgetPage locale={locale} entry={entry} />;
   const guide = getGiftGuide(intent);
   if (!isLocale(locale) || !guide) notFound();
 
@@ -143,17 +150,6 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
           />
         </div>
       </header>
-      <section className={styles.block} id="ideas">
-        <h2>{t("What to choose", "كيف تختار الهدية؟")}</h2>
-        <div className={styles.choices}>
-          {guide.choices.map((choice) => (
-            <div className={styles.choice} key={choice.title.en}>
-              <h3>{choice.title[locale]}</h3>
-              <p>{choice.body[locale]}</p>
-            </div>
-          ))}
-        </div>
-      </section>
       <section className={styles.block}>
         <h2>{t("Explore the collection", "اكتشف المجموعة")}</h2>
         {products.length > 0 ? (
@@ -200,6 +196,17 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
             >
               {category.name[locale]}
             </Link>
+          ))}
+        </div>
+      </section>
+      <section className={styles.block} id="ideas">
+        <h2>{t("What to choose", "كيف تختار الهدية؟")}</h2>
+        <div className={styles.choices}>
+          {guide.choices.map((choice) => (
+            <div className={styles.choice} key={choice.title.en}>
+              <h3>{choice.title[locale]}</h3>
+              <p>{choice.body[locale]}</p>
+            </div>
           ))}
         </div>
       </section>

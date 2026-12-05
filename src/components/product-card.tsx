@@ -1,4 +1,7 @@
 "use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { resolveSavedProducts } from "@/lib/client-product-resolution";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
@@ -26,6 +29,8 @@ export function ProductCard({
   priority?: boolean;
 }) {
   const cart = useCart();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
   const favorite = cart.saved.includes(product.id);
   const price = productCardPrice(product);
   const priceVaries = product.priceRange
@@ -90,6 +95,46 @@ export function ProductCard({
             <span>{text(locale, "Preview price", "سعر استرشادي")}</span>
           )}
         </div>
+        {!product.sample && product.variants.some((v) => v.available) && (
+          <button
+            className="card-action"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const [fresh] = await resolveSavedProducts(
+                  [product.slug],
+                  locale,
+                );
+                const variant = fresh?.variants[0];
+                if (
+                  !fresh ||
+                  fresh.sample ||
+                  fresh.id !== product.id ||
+                  fresh.variants.length !== 1 ||
+                  !variant?.available ||
+                  variant.price !== price.price ||
+                  fresh.category === "fashion" ||
+                  fresh.gifting?.sizeRequired ||
+                  variant.attributes?.size
+                ) {
+                  router.push(href);
+                  return;
+                }
+                if (cart.add(fresh, variant.id, 1))
+                  cart.notify(text(locale, "Added to bag", "أُضيف إلى الحقيبة"));
+              } catch {
+                router.push(href);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy
+              ? text(locale, "Checking…", "جارٍ التحقّق…")
+              : text(locale, "Add or choose options", "أضف أو اختر المواصفات")}
+          </button>
+        )}
       </div>
     </article>
   );

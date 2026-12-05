@@ -281,6 +281,33 @@ export function ProductDetail({
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
+        {!product.sample && (
+          <div className="choices">
+            <Link
+              href={`/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variant?.id ?? "")}#gift-enquiry`}
+            >
+              {text(
+                locale,
+                variant?.available
+                  ? "Ask about this piece"
+                  : "Ask about availability",
+                variant?.available ? "استفسر عن القطعة" : "استفسر عن التوفّر",
+              )}
+            </Link>
+            {(product.category === "fashion" ||
+              product.category === "jewellery") && (
+              <Link href={`/${locale}/size-guide`}>
+                {text(locale, "Size guide", "دليل المقاسات")}
+              </Link>
+            )}
+            <Link href={`/${locale}/delivery`}>
+              {text(locale, "Delivery", "التوصيل")}
+            </Link>
+            <Link href={`/${locale}/returns`}>
+              {text(locale, "Returns", "الإرجاع")}
+            </Link>
+          </div>
+        )}
         {product.sample && (
           <p className="preview-note">
             {giftBoxPreview
