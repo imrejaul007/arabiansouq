@@ -1,3 +1,9 @@
+import {
+  activeCoverage,
+  readCoverage,
+  uaeDate,
+} from "@/lib/destination-coverage";
+import { cities } from "@/lib/shopping";
 import { checkoutDetails } from "@/lib/commerce/settings";
 import { merchantFeedBlockers } from "@/lib/google-feed";
 import Link from "next/link";
@@ -57,6 +63,9 @@ export default async function SeoReadinessPage({
       "حدّد رسوم الشحن الفعلية داخل الإمارات.",
     ),
   };
+  const approvedCities = readCoverage(process.env.UAE_CITY_COVERAGE, uaeDate());
+  const liveCities = await activeCoverage();
+  const reviewBy = uaeDate(Date.now() + 7 * 86400000);
   const metrics = [
     {
       label: t("Real active products", "المنتجات الفعلية النشطة"),
@@ -219,6 +228,44 @@ export default async function SeoReadinessPage({
               English XML
             </a>
           </p>
+        </div>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-body">
+          <h2>
+            {t("UAE city coverage and renewal", "تغطية المدن وتجديد الموافقة")}
+          </h2>
+          <ul>
+            {cities.map(([id, en, ar]) => {
+              const approval = approvedCities.get(id);
+              return (
+                <li key={id}>
+                  {t(en, ar)} —{" "}
+                  {approval ? (
+                    <>
+                      {liveCities.has(id)
+                        ? t("Eligible", "مؤهلة")
+                        : t(
+                            "Check checkout, policies, UAE rates and inventory",
+                            "راجع الدفع والسياسات ورسوم التوصيل والمخزون",
+                          )}{" "}
+                      · {approval.until}{" "}
+                      {approval.until <= reviewBy && (
+                        <strong>
+                          {t("Review within seven days", "راجع خلال سبعة أيام")}
+                        </strong>
+                      )}
+                    </>
+                  ) : (
+                    t(
+                      "No current bilingual approval",
+                      "لا توجد موافقة سارية باللغتين",
+                    )
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
       <section className="admin-panel">
