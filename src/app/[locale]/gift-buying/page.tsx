@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/collection-guide-links";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { buyingBook as book } from "@/lib/content/gift-guidebooks";
@@ -11,5 +12,12 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <GuidebookIndex locale={locale} book={book} />;
+  return (
+    <>
+      <GuidebookIndex locale={locale} book={book} />
+      <div className="container page-section">
+        <GuideLinks locale={locale} />
+      </div>
+    </>
+  );
 }

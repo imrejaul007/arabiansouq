@@ -189,3 +189,23 @@
     padding: 14px;
   }
 }
+.allowance-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+.allowance-fields label {
+  display: grid;
+  align-content: end;
+  gap: 0.45rem;
+}
+.allowance-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
