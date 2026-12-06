@@ -1,3 +1,4 @@
+import { activeMarkets, marketPath } from "./international-coverage";
 import { collectionGuides, guidePath } from "./collection-guides";
 import "server-only";
 import { activeCoverage } from "./destination-coverage";
@@ -51,6 +52,8 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
   );
   staticPaths.push(
     "/locations",
+    "/international",
+    ...(await activeMarkets()).map((m) => marketPath(m.country)),
     "/glossary",
     ...collectionGuides.map(guidePath),
     ...giftBuyingPaths,
