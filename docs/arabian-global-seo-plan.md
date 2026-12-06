@@ -137,3 +137,41 @@ The following observations concern the first retrieved source per query. Test co
 | JP       | buy Arabian perfume Japan ウード 香水                                          | FragranceNavi offers Japanese brand discovery and prices. Use reviewed Japanese profiles only with retail support.               |
 | AE       | Arabian perfume gift returns UAE                                               | Swiss Arabian addresses promotional gift returns. Publish how bundles, opened items and damaged deliveries are handled.          |
 | AE       | Al Mutalib oud UAE                                                             | Your Al Mutalib store already answers local oud shopping. Differentiate Arabian Souq through mixed-house boxes and gifting.      |
+
+## Implementation record · 6 December 2026
+
+The checklist above tracks acceptance in production. Implemented code can be tested independently of merchant approval.
+
+| Phase | Implemented                                                                                                                                             | Remaining verification                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 1     | The owner SEO dashboard shares the feed configuration rules and shows each failed prerequisite.                                                         | Supply approved policies, stock, checkout and tax details. Test payment, refund and both feeds.         |
+| 2     | Nine bilingual product guides share one route registry with XML, parent links and eligible stock cards.                                                 | Check all 18 URLs on the deployed origin. Inspect variant markup and merchant acceptance separately.    |
+| 3     | Recipient guides link to relevant product decisions. Personal and corporate budget calculators accept Arabic numerals and account for extra costs.      | Supply actual box contents, photos, quotes and deadlines. Review overlapping articles using query data. |
+| 4     | Invalid dates are isolated by city. The owner sees active coverage and seven-day renewal warnings.                                                      | Confirm actual service areas, measure mobile performance and verify seller profiles.                    |
+| 5     | The bilingual international guide separates remote senders and exports. Approved country terms share checkout fees, navigation and sitemap eligibility. | Follow [international publication instructions](international-gifts.md) for each verified lane.         |
+| 6     | Commercial smoke checks and a reproducible answer visibility summary are available.                                                                     | Collect observed answers, search impressions, referrals and conversions over time.                      |
+
+### Release checks
+
+Run `npm run verify`, `npm run format:check` and `npm run build`. After deployment run `npm run seo:smoke -- --full`. When the shop is intended to sell, run `npm run seo:commercial` as well. The commercial check should fail on a preview catalogue. It checks both languages, commercial path counts, policy pages and feed variant parity. It cannot determine Google approval.
+
+### Measure actual AI answers
+
+Keep observations outside Git. Use one JSON object per line. The following is a **synthetic format example**.
+
+```json
+{
+  "date": "2026-12-06",
+  "market": "AE",
+  "locale": "ar",
+  "surface": "example-model",
+  "query": "Q1",
+  "run": "1",
+  "segment": "generic",
+  "success": true,
+  "citations": [],
+  "recommended": false
+}
+```
+
+Use a stable query identifier from the panel, a distinct run number as a string and the exact answer surface. Exclude the site diagnostic. Label brand prompts with segment `brand`. Record failed retrievals with success set to false. A valid answer without citations is successful. Mark recommended only for an explicit recommendation of this portal. Enter actual cited URLs. Run `npm run seo:answers -- /path/to/observations.jsonl`. The report separates languages, markets, dates, surfaces and branded intent. Each successful answer contributes at most one citation hit. Review failed runs separately.

@@ -84,6 +84,70 @@ const draft = await request("/en/research/build-your-own-ramadan-gift-set");
 if (!meta(draft.body, "robots").includes("noindex"))
   failures.push("draft research must remain noindex");
 
+// Count only the top-level commercial category paths. Editorial buying guides
+// below them must never make a closed catalogue look ready.
+const commercial = process.argv.includes("--commercial");
+const idsByLocale = [];
+for (const locale of ["ar", "en"]) {
+  const paths = urls
+    .filter((u) => u.startsWith(base.origin + "/" + locale + "/"))
+    .map((u) => new URL(u).pathname.slice(3));
+  const counts = {
+    products: paths.filter((p) => p.startsWith("/products/")).length,
+    collections: paths.filter((p) => /^\/collections\/[^/]+$/.test(p)).length,
+    brands: paths.filter((p) => p.startsWith("/brands/")).length,
+  };
+  report.push(locale + " commercial sitemap " + JSON.stringify(counts));
+  if (!commercial) continue;
+  for (const [family, count] of Object.entries(counts))
+    if (!count) failures.push(locale + " has no " + family + " in the sitemap");
+  for (const path of [
+    "/shop",
+    "/brands",
+    "/contact",
+    "/delivery",
+    "/returns",
+    "/privacy",
+    "/terms",
+  ]) {
+    const url = base.origin + "/" + locale + path;
+    if (!urls.includes(url)) failures.push(url + " missing from sitemap");
+    const { response, body } = await request(url);
+    if (
+      canonical(body) !== url ||
+      /noindex|none/i.test(
+        meta(body, "robots") +
+          " " +
+          (response.headers.get("x-robots-tag") || ""),
+      )
+    )
+      failures.push(url + " blocked or noncanonical");
+  }
+  const feed = await request("/feeds/google/" + locale);
+  const items = [...feed.body.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+  const ids = new Set();
+  if (!items.length) failures.push(locale + " merchant feed has no items");
+  for (const [, item] of items) {
+    const id = item.match(/<g:id>([^<]+)</)?.[1];
+    if (
+      !id ||
+      ids.has(id) ||
+      !item.includes("<g:price>") ||
+      !item.includes("<g:availability>") ||
+      !item.includes("<g:image_link>")
+    )
+      failures.push(locale + " incomplete or duplicate feed item");
+    if (id) ids.add(id);
+  }
+  report.push(locale + " merchant variants " + ids.size);
+  idsByLocale.push(ids);
+}
+if (
+  commercial &&
+  (idsByLocale[0].size !== idsByLocale[1].size ||
+    [...idsByLocale[0]].some((id) => !idsByLocale[1].has(id)))
+)
+  failures.push("Merchant variant IDs differ between languages");
 if (process.argv.includes("--full")) {
   const seenTitles = new Map(),
     targets = new Set(urls),

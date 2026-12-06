@@ -1,3 +1,4 @@
+import { guideProductTypes } from "@/lib/content/gift-guide-types";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { GiftAllowance } from "@/components/gift-allowance";
 import { giftProductInterests } from "@/lib/gift-product-interests";
@@ -265,7 +266,7 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
         </h2>
         <div className={styles.links}>
           {collectionGuides
-            .filter((g) => shopTypes.some((type) => type === g.type))
+            .filter((g) => guideProductTypes(guide).includes(g.type))
             .map((g) => (
               <Link key={g.type} href={"/" + locale + guidePath(g)}>
                 {g.title[locale]}
