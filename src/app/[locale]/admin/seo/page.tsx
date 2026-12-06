@@ -1,3 +1,5 @@
+import { getStoreProduct } from "@/lib/store-catalog";
+import { inspectFeedProduct, type FeedIssue } from "@/lib/google-feed";
 import {
   activeCoverage,
   readCoverage,
@@ -24,7 +26,10 @@ export default async function SeoReadinessPage({
   params,
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    inspect?: string | string[];
+  }>;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -36,6 +41,31 @@ export default async function SeoReadinessPage({
   if (page > report.totalPages) notFound();
   const t = (en: string, ar: string) => text(locale, en, ar);
 
+  const inspect = (await searchParams).inspect;
+  const selected =
+    typeof inspect === "string" &&
+    report.products.some((p) => p.slug === inspect)
+      ? await getStoreProduct(inspect, locale)
+      : null;
+  const reasons: Record<FeedIssue, string> = {
+    sample: t("Sample excluded", "عينة مستبعدة"),
+    copy: t(
+      "Complete the translated name and description",
+      "أكمل الاسم والوصف المترجمين",
+    ),
+    options: t(
+      "Check the group ID and distinguish every option by label or attributes",
+      "راجع معرّف المجموعة وميّز الخيارات بالأسماء أو المواصفات",
+    ),
+    photo: t(
+      "Add a genuine product or option photograph",
+      "أضف صورة فعلية للمنتج أو الخيار",
+    ),
+    sku: t("Add the merchant SKU", "أضف رمز الصنف"),
+    identity: t("Check the variant identifier", "راجع معرّف الخيار"),
+    price: t("Check the positive AED price", "راجع السعر بالدرهم"),
+    empty: t("No eligible variants", "لا توجد خيارات مؤهلة"),
+  };
   const { configuration, settings } = await checkoutDetails();
   const blockers = merchantFeedBlockers({
     indexable: report.commercialIndexReady,
@@ -325,7 +355,64 @@ export default async function SeoReadinessPage({
                   <strong>{product.name}</strong>{" "}
                   <span>({product.category})</span>
                   <div>
-                    <bdi>{product.slug}</bdi>
+                    <bdi>{product.slug}</bdi>{" "}
+                    <Link
+                      prefetch={false}
+                      className="text-link"
+                      href={
+                        "?page=" +
+                        page +
+                        "&inspect=" +
+                        encodeURIComponent(product.slug) +
+                        "#feed-check"
+                      }
+                    >
+                      {t("Check both feed languages", "فحص الخلاصة باللغتين")}
+                    </Link>
+                    {inspect === product.slug && (
+                      <section id="feed-check">
+                        <h3>
+                          {t(
+                            "Item checks before store approval",
+                            "فحص الأصناف قبل اعتماد المتجر",
+                          )}
+                        </h3>
+                        {selected ? (
+                          ["en", "ar"].map((lang) => {
+                            const result = inspectFeedProduct(
+                              selected,
+                              lang === "ar" ? "ar" : "en",
+                              report.canonical,
+                            );
+                            return (
+                              <div key={lang}>
+                                <strong>
+                                  {lang.toUpperCase()} · {result.count}{" "}
+                                  {t(
+                                    "eligible item rows before store checks",
+                                    "صفوف مؤهلة قبل فحص المتجر",
+                                  )}
+                                </strong>
+                                <ul>
+                                  {result.excluded.map((x, i) => (
+                                    <li key={i}>
+                                      <bdi>{x.variant}</bdi> {reasons[x.issue]}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <p>
+                            {t(
+                              "Check the active brand, product and priced variants.",
+                              "راجع تفعيل العلامة والمنتج والخيارات المسعّرة.",
+                            )}
+                          </p>
+                        )}
+                      </section>
+                    )}
                   </div>
                   {product.blocking.length > 0 && (
                     <p>

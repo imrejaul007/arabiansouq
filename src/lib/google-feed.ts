@@ -111,16 +111,42 @@ function productDetail(name: string, value: string): string {
   return `<g:product_detail>${tag("attribute_name", name)}${tag("attribute_value", value)}</g:product_detail>`;
 }
 
+export type FeedIssue =
+  | "sample"
+  | "copy"
+  | "options"
+  | "photo"
+  | "sku"
+  | "identity"
+  | "price"
+  | "empty";
+type Exclusion = { variant?: string; issue: FeedIssue };
+export function inspectFeedProduct(
+  product: Product,
+  locale: Locale,
+  base: string,
+) {
+  const excluded: Exclusion[] = [];
+  // Exercise the exact item renderer without publishing XML or inventing a shipping quote.
+  const count = feedItems(product, locale, base, 0, excluded).length;
+  return { count, excluded };
+}
 function feedItems(
   product: Product,
   locale: Locale,
   base: string,
   shippingFeeMinor: number,
+  excluded?: Exclusion[],
 ): string[] {
-  if (product.sample) return [];
+  const skip = (issue: FeedIssue, variant?: string): string[] => {
+    excluded?.push({ issue, variant });
+    return [];
+  };
+  if (product.sample) return skip("sample");
+  if (!product.variants.length) return skip("empty");
   const name = plain(localize(product.name, locale), 150);
   const description = plain(localize(product.description, locale), 5000);
-  if (!name || !description) return [];
+  if (!name || !description) return skip("copy");
   const labels = product.variants.map((variant) =>
     plain(localize(variant.label, locale), 250),
   );
@@ -150,7 +176,7 @@ function feedItems(
       product.id.length > 50 ||
       (!uniqueLabels && !uniqueAttributes))
   )
-    return [];
+    return skip("options");
   const brand = product.brandName
     ? plain(localize(product.brandName, locale), 70)
     : "";
@@ -162,16 +188,20 @@ function feedItems(
       const image = new URL(value);
       return !(image.origin === base && image.pathname.startsWith("/images/"));
     });
+    const ref = variant.sku?.trim() || variant.id;
+    const issues: FeedIssue[] = [];
+    if (!images.length) issues.push("photo");
+    if (!variant.sku?.trim()) issues.push("sku");
+    if (!variant.id?.trim() || variant.id.length > 50) issues.push("identity");
     if (
-      !images.length ||
-      !variant.sku ||
-      !variant.id ||
-      variant.id.length > 50 ||
-      !Number.isFinite(variant.price) ||
-      variant.price <= 0 ||
-      !Number.isSafeInteger(Math.round(variant.price * 100))
+      !Number.isSafeInteger(Math.round(variant.price * 100)) ||
+      Math.round(variant.price * 100) <= 0
     )
+      issues.push("price");
+    if (issues.length) {
+      for (const issue of issues) skip(issue, ref);
       return [];
+    }
     const selection = uniqueLabels
       ? labels[index]
       : dimensions
@@ -214,7 +244,7 @@ function feedItems(
         ...(category
           ? [tag("product_type", localize(category.name, locale))]
           : []),
-        productDetail("SKU", variant.sku),
+        productDetail("SKU", variant.sku!.trim()),
         ...Object.entries(values[index]).map(([key, value]) =>
           ["size", "color", "material"].includes(key)
             ? tag(key, value)

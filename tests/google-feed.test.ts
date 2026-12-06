@@ -327,3 +327,31 @@ test("owner diagnostics expose every independent feed configuration failure", ()
     [],
   );
 });
+
+import { inspectFeedProduct } from "../src/lib/google-feed";
+test("owner item checks match actual feed exclusions and expose locale-specific gaps", async () => {
+  const item = {
+    ...realProduct,
+    description: { en: "Gift", ar: " " },
+    variants: [
+      {
+        ...realProduct.variants[0],
+        sku: "  ",
+        attributes: { image: "/images/oud.webp" },
+      },
+      realProduct.variants[1],
+    ],
+  };
+  const en = inspectFeedProduct(item, "en", base);
+  assert.equal(en.count, 1);
+  assert.deepEqual(
+    en.excluded.map((x) => x.issue),
+    ["photo", "sku"],
+  );
+  assert.deepEqual(
+    inspectFeedProduct(item, "ar", base).excluded.map((x) => x.issue),
+    ["copy"],
+  );
+  assert.doesNotMatch(await feed([item]), /variant-small/);
+  await assert.rejects(feed([item], "ar"));
+});
