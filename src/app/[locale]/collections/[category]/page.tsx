@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftBuyingChapters, giftBuyingBase } from "@/lib/content/gift-buying";
 import { collectionGiftCopy } from "@/lib/content/gift-collections";
@@ -117,6 +118,7 @@ export default async function Collection({ params, searchParams }: Props) {
           </ul>
         </section>
       )}
+      <GuideLinks locale={locale} category={c.id} />
       <BuyingGuides category={c.id} locale={locale} />
     </section>
   );

@@ -1,3 +1,4 @@
+import { collectionGuides, guidePath } from "./collection-guides";
 import "server-only";
 import { activeCoverage } from "./destination-coverage";
 import {
@@ -51,6 +52,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
   staticPaths.push(
     "/locations",
     "/glossary",
+    ...collectionGuides.map(guidePath),
     ...giftBuyingPaths,
     ...giftEditorialPaths,
     ...ramadanGuidebookPaths,
