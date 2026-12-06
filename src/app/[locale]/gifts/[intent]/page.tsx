@@ -1,4 +1,3 @@
-import { guideProductTypes } from "@/lib/content/gift-guide-types";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { GiftAllowance } from "@/components/gift-allowance";
 import { giftProductInterests } from "@/lib/gift-product-interests";
