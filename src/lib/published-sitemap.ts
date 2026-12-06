@@ -1,3 +1,6 @@
+import { categories } from "./catalog";
+import { getStoreBrands } from "./brands";
+import { editorialHousePaths } from "./house-profiles";
 import { activeMarkets, marketPath } from "./international-coverage";
 import { collectionGuides, guidePath } from "./collection-guides";
 import "server-only";
@@ -51,6 +54,8 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     landings,
   );
   staticPaths.push(
+    ...categories.map((c) => "/collections/" + c.id),
+    ...editorialHousePaths(await getStoreBrands()),
     "/locations",
     "/international",
     ...(await activeMarkets()).map((m) => marketPath(m.country)),

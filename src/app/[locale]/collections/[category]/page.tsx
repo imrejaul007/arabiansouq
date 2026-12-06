@@ -1,3 +1,5 @@
+import { DiscoverySchema } from "@/components/discovery-schema";
+import { isStoreIndexable } from "@/lib/site-indexing";
 import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftBuyingChapters, giftBuyingBase } from "@/lib/content/gift-buying";
@@ -33,6 +35,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
     `/collections/${category}`,
     page,
     { category },
+    true,
   );
 }
 export default async function Collection({ params, searchParams }: Props) {
@@ -50,6 +53,9 @@ export default async function Collection({ params, searchParams }: Props) {
     fixed,
   );
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
+  const landing = !options.after && isIndexableBrowse(options, fixed);
+  const displayCatalogue =
+    !landing || ((await isStoreIndexable()) && result.products.length > 0);
   const copy = collectionGiftCopy[c.id];
   const guidebookChapter = giftBuyingChapters.find(
     (chapter) =>
@@ -73,15 +79,46 @@ export default async function Collection({ params, searchParams }: Props) {
         <h1>{copy.title[locale]}</h1>
         <p>{copy.description[locale]}</p>
       </div>
-      <Catalogue
-        key={JSON.stringify(options)}
-        locale={locale}
-        brands={await getStoreBrands()}
-        products={result.products}
-        options={options}
-        pageInfo={result.pageInfo}
-        fixedCategory={category}
-      />
+      {landing && (
+        <DiscoverySchema
+          locale={locale}
+          path={"/collections/" + category}
+          title={copy.title[locale]}
+          description={copy.description[locale]}
+          products={displayCatalogue ? result.products : []}
+        />
+      )}
+      {displayCatalogue ? (
+        <Catalogue
+          key={JSON.stringify(options)}
+          locale={locale}
+          brands={await getStoreBrands()}
+          products={result.products}
+          options={options}
+          pageInfo={result.pageInfo}
+          fixedCategory={category}
+        />
+      ) : (
+        <nav className="prose-card">
+          <Link
+            className="text-link"
+            href={"/" + locale + "/contact?topic=gift-advice#gift-enquiry"}
+          >
+            {text(
+              locale,
+              "Ask which pieces are available",
+              "اسأل عن القطع المتوفرة",
+            )}
+          </Link>
+          {" · "}
+          <Link
+            className="text-link"
+            href={"/" + locale + "/shop?category=" + category}
+          >
+            {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
+          </Link>
+        </nav>
+      )}
       {!options.after && isIndexableBrowse(options, { category }) && (
         <section
           className="prose-card"

@@ -5,6 +5,8 @@ import { isLocale, localize } from "@/lib/catalog";
 import { getStoreBrands } from "@/lib/brands";
 import { text, pageMetadata, launchReady } from "@/lib/site";
 import { isStoreIndexable } from "@/lib/site-indexing";
+import { editorialHousePaths, houseProfile } from "@/lib/house-profiles";
+import { DiscoverySchema } from "@/components/discovery-schema";
 export async function generateMetadata({
   params,
 }: {
@@ -12,18 +14,24 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const hasBrands = (await getStoreBrands()).some(
-    (brand) => brand.id !== "arabian-souq",
-  );
-  const indexable = hasBrands && (await isStoreIndexable());
+  const brands = await getStoreBrands();
+  const indexable =
+    launchReady() &&
+    (editorialHousePaths(brands).length > 0 ||
+      (brands.some((b) => b.id !== "arabian-souq") &&
+        (await isStoreIndexable())));
   return {
     ...pageMetadata(
       locale,
-      text(locale, "Our houses", "علاماتنا"),
       text(
         locale,
-        "Meet Al Mutalib, 10 Stone and Al Rida.",
-        "تعرّف إلى المطالب و10 ستون والرضا.",
+        "Arabian SouQ brands in fragrance, clothing and jewellery",
+        "علامات السوق العربي للعطور والأزياء والمجوهرات",
+      ),
+      text(
+        locale,
+        "Compare our fragrance, clothing and jewellery houses and find guidance on choosing a gift.",
+        "تعرّف إلى علاماتنا للعطور والأزياء والمجوهرات واختر هدية تناسب ذوق المستلم.",
       ),
       "/brands",
     ),
@@ -57,6 +65,17 @@ export default async function Brands({
           )}
         </p>
       </div>
+      <DiscoverySchema
+        locale={locale}
+        path="/brands"
+        title={text(locale, "Our family of houses.", "عائلة علاماتنا.")}
+        description={text(
+          locale,
+          "Fragrance, jewellery and style.",
+          "عطور ومجوهرات وأناقة.",
+        )}
+        houses={brands.filter((b) => b.id !== "arabian-souq")}
+      />
       <div className="brand-grid">
         {brands
           .filter((b) => b.id !== "arabian-souq")
@@ -76,7 +95,9 @@ export default async function Brands({
               </div>
               <div className="brand-card-body">
                 <span className="brand-wordmark">{b.wordmark}</span>
-                <p>{localize(b.tagline, locale)}</p>
+                <p>
+                  {localize(houseProfile(b.id)?.summary ?? b.tagline, locale)}
+                </p>
                 <span className="text-link">
                   {text(locale, "Discover the house", "اكتشف العلامة")}
                 </span>
