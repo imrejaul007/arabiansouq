@@ -321,6 +321,22 @@ test("ProductGroup is emitted only for complete, verified dimensions that identi
   );
   assert.equal("aggregateRating" in group, false);
 
+  const measured = productStructuredData(
+    {
+      ...product,
+      variants: product.variants.map((v, i) => ({
+        ...v,
+        attributes: { volumeMl: i === 0 ? 50 : 100 },
+      })),
+    },
+    "en",
+    base,
+  )!;
+  assert.equal(measured["@type"], "ProductGroup");
+  assert.deepEqual(
+    measured.hasVariant.map((v) => v.size),
+    ["50 ml", "100 ml"],
+  );
   for (const incomplete of [
     {
       ...sized,
@@ -347,7 +363,7 @@ test("ProductGroup is emitted only for complete, verified dimensions that identi
       ...product,
       variants: product.variants.map((variant, index) => ({
         ...variant,
-        attributes: { volumeMl: index === 0 ? 50 : 100 },
+        attributes: index === 0 ? { volumeMl: 50 } : undefined,
       })),
     },
   ]) {

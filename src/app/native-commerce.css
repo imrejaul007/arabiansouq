@@ -209,3 +209,19 @@
   font: inherit;
   font-size: 1rem;
 }
+.pack-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pack-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.pack-table th,
+.pack-table td {
+  text-align: start;
+  border-bottom: 1px solid currentColor;
+  padding: 0.75rem 0.5rem;
+  vertical-align: top;
+}

@@ -1,3 +1,4 @@
+import { comparablePacks } from "./pack-comparison";
 import {
   categories,
   isLocale,
@@ -152,9 +153,16 @@ function feedItems(
   );
   const uniqueLabels =
     labels.every(Boolean) && new Set(labels).size === labels.length;
-  const values = product.variants.map((variant) =>
-    attributeValues(variant, locale),
+  const packs = new Map(
+    comparablePacks(product).map((row) => [row.variant.id, row]),
   );
+  const values = product.variants.map((variant) => {
+    const attributes = attributeValues(variant, locale),
+      pack = packs.get(variant.id);
+    if (pack && !attributes.size)
+      attributes.size = pack.amount + " " + pack.unit;
+    return attributes;
+  });
   const dimensions = Object.keys(values[0] ?? {}).filter(
     (key) =>
       values.every((value) => Boolean(value[key])) &&

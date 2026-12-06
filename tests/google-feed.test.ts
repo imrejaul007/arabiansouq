@@ -99,6 +99,7 @@ test("feed exports every native SKU with matching variant links, price, stock, s
     /<g:attribute_name>SKU<\/g:attribute_name><g:attribute_value>OUD-S<\/g:attribute_value>/,
   );
   assert.match(xml, /<g:item_group_id>real-product<\/g:item_group_id>/);
+  assert.ok(xml.includes("<g:size>50 ml</g:size>"));
   assert.match(xml, /<g:name>volume<\/g:name><g:value>50 ml<\/g:value>/);
   assert.match(
     xml,
