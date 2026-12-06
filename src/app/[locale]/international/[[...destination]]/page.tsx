@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { formatPrice, isLocale } from "@/lib/catalog";
 import {
   activeMarkets,
+  destinationOptions,
   marketName,
   marketPath,
   details,
@@ -164,12 +165,41 @@ export default async function International({ params }: Props) {
         </>
       )}
       <div className="prose-card">
-        <Link
-          className="button dark"
-          href={root + "/contact?topic=gift-advice#gift-enquiry"}
+        <h2>{t("Check a gift destination", "استفسر عن وجهة الهدية")}</h2>
+        <p>
+          {t(
+            "Choose where the gift will arrive. This prepares an editable question. A country in this list does not guarantee delivery. Add the city, items and date on the next page.",
+            "اختر وجهة وصول الهدية لتجهيز سؤال يمكنك تعديله. ظهور الدولة في القائمة لا يضمن التوصيل. أضف المدينة والقطع والتاريخ في الصفحة التالية.",
+          )}
+        </p>
+        <form
+          className="destination-question"
+          action={root + "/contact#gift-enquiry"}
+          method="get"
         >
-          {t("Ask about a destination", "استفسر عن وجهة")}
-        </Link>
+          <input type="hidden" name="topic" value="gift-advice" />
+          <label htmlFor="gift-country">
+            {t("Recipient country or territory", "دولة المستلم أو منطقته")}
+          </label>
+          <select
+            id="gift-country"
+            name="destination"
+            defaultValue={market?.country ?? ""}
+            required
+          >
+            <option value="" disabled>
+              {t("Select a destination", "اختر الوجهة")}
+            </option>
+            {destinationOptions(locale).map((o) => (
+              <option key={o.country} value={o.country}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+          <button className="button dark" type="submit">
+            {t("Prepare my enquiry", "جهّز استفساري")}
+          </button>
+        </form>
         <p>
           <Link className="text-link" href={root + "/delivery"}>
             {t("Delivery information", "معلومات التوصيل")}

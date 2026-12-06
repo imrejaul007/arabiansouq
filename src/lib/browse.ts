@@ -308,6 +308,9 @@ export function languageSearch(
   }
   if (context === "contact") {
     if (giftAdvice) {
+      const destination = unique(source, "destination");
+      if (destination && /^[A-Z]{2}$/.test(destination))
+        result.set("destination", destination);
       const question = unique(source, "question");
       if (isGiftEvidenceQuestion(question)) result.set("question", question);
       const type = unique(source, "type");

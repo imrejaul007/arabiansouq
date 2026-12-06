@@ -37,3 +37,31 @@ test("only current, documented export destinations with a real zone are listed",
   assert.deepEqual(readMarkets(raw, "2027-01-02", zones), []);
   assert.deepEqual(readMarkets("{", "2027-01-01", zones), []);
 });
+import {
+  destinationOptions,
+  destinationQuestion,
+} from "../src/lib/international-coverage";
+import { languageSearch } from "../src/lib/browse";
+test("international enquiries use known country names and never echo arbitrary text", () => {
+  const options = destinationOptions("ar");
+  assert.ok(options.length > 240);
+  assert.match(destinationQuestion("SA", "ar"), /السعودية/);
+  assert.match(destinationQuestion("AE", "en"), /within the UAE/);
+  assert.match(destinationQuestion("GB", "en"), /United Kingdom/);
+  for (const x of ["ZZ", "sa", "<script>", ["SA", "AE"]])
+    assert.equal(destinationQuestion(x, "ar"), "");
+  assert.equal(
+    languageSearch(
+      "?topic=gift-advice&destination=GB&email=private",
+      "contact",
+    ),
+    "?topic=gift-advice&destination=GB",
+  );
+  assert.equal(
+    languageSearch(
+      "?topic=gift-advice&destination=GB&destination=US",
+      "contact",
+    ),
+    "?topic=gift-advice",
+  );
+});

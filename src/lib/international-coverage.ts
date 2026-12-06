@@ -87,3 +87,26 @@ export const activeMarkets = cache(async () => {
     return [];
   return markets;
 });
+
+export function destinationQuestion(value: unknown, locale: "ar" | "en") {
+  if (typeof value !== "string" || !COUNTRY_CODES.has(value)) return "";
+  const name = marketName(value, locale);
+  if (value === "AE")
+    return locale === "ar"
+      ? "أرغب في إرسال هدية داخل الإمارات. يرجى تأكيد المنطقة والموعد ورسوم التوصيل وخيارات بطاقة الإهداء."
+      : "I am arranging a gift within the UAE. Please check the area, timing, delivery fee and gift card options.";
+  return locale === "ar"
+    ? "هل يمكن توصيل الهدية إلى " +
+        name +
+        "؟ يرجى تأكيد القطع المسموح بشحنها والمدة والتكلفة بالدرهم ومن يتحمل الرسوم الجمركية وشروط الاسترجاع."
+    : "Can you deliver a gift to " +
+        name +
+        "? Please confirm which pieces can travel, the delivery window, total in AED, who pays import charges and how returns work.";
+}
+export function destinationOptions(locale: "ar" | "en") {
+  const names = new Intl.DisplayNames([locale], { type: "region" });
+  const order = new Intl.Collator(locale);
+  return [...COUNTRY_CODES]
+    .map((country) => ({ country, name: names.of(country) ?? country }))
+    .sort((a, b) => order.compare(a.name, b.name));
+}

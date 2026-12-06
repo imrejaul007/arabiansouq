@@ -1,3 +1,4 @@
+import { destinationQuestion } from "@/lib/international-coverage";
 import { GiftAllowance } from "@/components/gift-allowance";
 import { getStoreProduct } from "@/lib/store-catalog";
 import { Ideas } from "@/components/shopping";
@@ -160,7 +161,11 @@ export default async function InformationPage({ params, searchParams }: Props) {
               {...(personal.guide && !piece
                 ? { guide: personal.guide }
                 : { service: "gift-advice" as const })}
-              initialMessage={[productQuestion, personal.message]
+              initialMessage={[
+                productQuestion,
+                destinationQuestion(search.destination, locale),
+                personal.message,
+              ]
                 .filter(Boolean)
                 .join("\n")}
               received={search.enquiry === "received"}

@@ -1,3 +1,9 @@
+import {
+  activeMarkets,
+  marketName,
+  marketPath,
+  readMarkets,
+} from "@/lib/international-coverage";
 import { getStoreProduct } from "@/lib/store-catalog";
 import { inspectFeedProduct, type FeedIssue } from "@/lib/google-feed";
 import {
@@ -96,6 +102,14 @@ export default async function SeoReadinessPage({
   const approvedCities = readCoverage(process.env.UAE_CITY_COVERAGE, uaeDate());
   const liveCities = await activeCoverage();
   const reviewBy = uaeDate(Date.now() + 7 * 86400000);
+  const exportZones =
+    settings?.shippingZones.filter((z) => z.country !== "AE") ?? [];
+  const terms = readMarkets(
+    process.env.INTERNATIONAL_GIFT_COVERAGE,
+    uaeDate(),
+    exportZones,
+  );
+  const liveMarkets = await activeMarkets();
   const metrics = [
     {
       label: t("Real active products", "المنتجات الفعلية النشطة"),
@@ -296,6 +310,63 @@ export default async function SeoReadinessPage({
               );
             })}
           </ul>
+        </div>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-body">
+          <h2>{t("International delivery pages", "صفحات التوصيل الدولي")}</h2>
+          <p>
+            {t(
+              "Each checkout destination needs current bilingual terms covering eligible items, timing, duties and returns. Check carrier acceptance for each item before enabling the route.",
+              "تحتاج كل وجهة دفع إلى شروط سارية باللغتين تشمل القطع والمدة والجمارك والإرجاع. راجع قبول الناقل لكل قطعة قبل تفعيل الوجهة.",
+            )}
+          </p>
+          {exportZones.length ? (
+            <ul>
+              {exportZones.map(({ country }) => {
+                const approval = terms.find((x) => x.country === country),
+                  live = liveMarkets.some((x) => x.country === country);
+                return (
+                  <li key={country}>
+                    {marketName(country, locale)} —{" "}
+                    {live ? (
+                      <Link
+                        className="text-link"
+                        href={"/" + locale + marketPath(country)}
+                      >
+                        {t("View eligible page", "عرض الصفحة المؤهلة")}
+                      </Link>
+                    ) : approval ? (
+                      t(
+                        "Check checkout, tax and available stock",
+                        "راجع الدفع والضريبة والمخزون المتوفر",
+                      )
+                    ) : (
+                      t(
+                        "Missing, expired or incomplete terms",
+                        "الشروط غير مكتملة أو منتهية أو مفقودة",
+                      )
+                    )}{" "}
+                    {approval && (
+                      <time dateTime={approval.until}>{approval.until}</time>
+                    )}{" "}
+                    {approval && approval.until <= reviewBy && (
+                      <strong>
+                        {t("Review within seven days", "راجع خلال سبعة أيام")}
+                      </strong>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p>
+              {t(
+                "No international checkout zones configured.",
+                "لم تُضبط وجهات دولية للدفع.",
+              )}
+            </p>
+          )}
         </div>
       </section>
       <section className="admin-panel">
