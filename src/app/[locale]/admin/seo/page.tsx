@@ -1,3 +1,5 @@
+import { checkoutDetails } from "@/lib/commerce/settings";
+import { merchantFeedBlockers } from "@/lib/google-feed";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
@@ -28,6 +30,33 @@ export default async function SeoReadinessPage({
   if (page > report.totalPages) notFound();
   const t = (en: string, ar: string) => text(locale, en, ar);
 
+  const { configuration, settings } = await checkoutDetails();
+  const blockers = merchantFeedBlockers({
+    indexable: report.commercialIndexReady,
+    checkoutEnabled: configuration.checkoutEnabled,
+    taxRateBps: settings?.taxRateBps ?? NaN,
+    pricesIncludeTax: settings?.pricesIncludeTax,
+    shippingFeeMinor: settings?.shippingZones.find((z) => z.country === "AE")
+      ?.feeMinor,
+  });
+  const steps = {
+    catalogue: t(
+      "Resolve the catalogue and policy checks above.",
+      "أكمل متطلبات الكتالوج والسياسات أعلاه.",
+    ),
+    checkout: t(
+      "Verify payment configuration, approved policies and enabled checkout.",
+      "راجع إعدادات الدفع واعتماد السياسات وتفعيل إتمام الطلب.",
+    ),
+    tax: t(
+      "Check the actual tax rate and confirm that displayed prices include applicable tax.",
+      "راجع معدل الضريبة الفعلي وتأكد من شمول الأسعار المعروضة للضريبة المستحقة.",
+    ),
+    shipping: t(
+      "Configure the actual UAE shipping fee.",
+      "حدّد رسوم الشحن الفعلية داخل الإمارات.",
+    ),
+  };
   const metrics = [
     {
       label: t("Real active products", "المنتجات الفعلية النشطة"),
@@ -161,6 +190,34 @@ export default async function SeoReadinessPage({
               "Review seller identity, delivery, returns, privacy and terms with the merchant before publication.",
               "يجب مراجعة هوية البائع والتوصيل والإرجاع والخصوصية والشروط قبل النشر.",
             )}
+          </p>
+        </div>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-body">
+          <h2>{t("Google product feeds", "خلاصات المنتجات في Google")}</h2>
+          {blockers.length ? (
+            <ul>
+              {blockers.map((k) => (
+                <li key={k}>{steps[k]}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              {t(
+                "Configuration checks passed. Open both exports to verify real items, prices and availability. A 503 can also mean missing eligible photos or variants, an export limit or a temporary database error. Check approval separately in Merchant Center.",
+                "اجتازت الإعدادات الفحص. افتح الخلاصتين وراجع المنتجات والأسعار والتوفر. قد يعني الخطأ 503 نقص الصور أو الخيارات المؤهلة أو تجاوز حدود التصدير أو خطأ مؤقتاً في قاعدة البيانات. راجع الاعتماد في Merchant Center بشكل مستقل.",
+              )}
+            </p>
+          )}
+          <p>
+            <a className="text-link" href="/feeds/google/ar">
+              العربية XML
+            </a>
+            {" · "}
+            <a className="text-link" href="/feeds/google/en">
+              English XML
+            </a>
           </p>
         </div>
       </section>

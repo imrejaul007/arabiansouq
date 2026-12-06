@@ -56,84 +56,84 @@ Measure weekly by page family, country and language. Track eligible URLs, indexe
 
 Use these as sections or curated destinations when inventory supports them. Consolidate overlapping intent. Avoid creating every possible combination of recipient, city and budget.
 
-|Topic|English|Arabic|Destination|Evidence|
-|---|---|---|---|---|
-|Oud oil|dehn al oud, dahn al oudh, pure Hindi oud oil price per ml|دهن عود هندي أصلي، سعر تولة دهن العود|collections/oud → oil|Origin evidence, dilution, lot, measured volume and price. Never assume weight equals volume.|
-|Wood|agarwood chips, oud wood for majlis, 12g vs 60g|خشب عود للمجلس، عود هندي للبخور|collections/oud → chips|Real lot photos, net weight, treatment and pack comparison.|
-|Incense|bakhoor, bukhoor, dukhoon for home|بخور إماراتي، دخون للبيت|collections/oud → bakhoor|Explain prepared incense versus plain chips. Show contents and format.|
-|Perfume oil|attar, ittar, alcohol free perfume oil|عطر زيتي، عطر بدون كحول|collections/fragrance → attar|Composition, scent family, application format and sample availability.|
-|Spray|Arabian perfume for men, women's musk, unisex oud spray|عطر عربي رجالي، مسك نسائي، عطر عود للجنسين|collections/fragrance|Format, concentration, size and actual notes. Avoid untested longevity promises.|
-|Abaya|open abaya, black closed abaya, abaya length by height|عباية مفتوحة، عباية سوداء، طول العباية|collections/fashion → abayas|Length chart, opacity, sleeve, lining, model height, exchange.|
-|Jalabiya|Eid jalabiya, Emirati dress, Ramadan kaftan|جلابية عيد، جلابيات رمضان، مخور إماراتي|collections/fashion → jalabiyas|Show fabric, fit and distinct regional cuts. Split only stocked styles.|
-|Jewellery|Arabic necklace, bracelet gift, ring size|عقد عربي، هدية إسورة، مقاس الخاتم|collections/jewellery|Metal, finish, dimensions, sizing, care and packaging. Hold unavailable types.|
-|Tasbih|misbaha gift, prayer beads set for father|سبحة هدية للأب، مسبحة رجالية|collections/gifts → tasbih|Count, material, cord, case and ready date.|
-|Mixed boxes|abaya and attar gift, jewellery and perfume hamper|بوكس عباية وعطر، هدية مجوهرات وعطر|collections/gifts|Exact items, size options, component stock and gift exchange.|
-|Custom|build your own Arabian gift box|صمم بوكس هديتك|gift-builder|Live total, alternatives, card preview and dispatch time.|
-|Seasonal|Ramadan gifts Abu Dhabi, iftar host gift|هدايا رمضان أبوظبي، هدية عزيمة فطور|ramadan-gifts|Show family, host and company options with dates and availability.|
-|Eid|Eid al Fitr gift, Eid al Adha gifts for parents|هدايا عيد الفطر، هدية عيد الأضحى للوالدين|gifts/eid|Separate occasions in sections and refresh deadlines annually.|
-|Recipient|gift for sister who dislikes perfume|هدية لأختي ما تحب العطور|gifts/for-sister|Show jewellery or clothing and a size-free alternative.|
-|Budget|gifts under AED 250 including delivery|هدايا بحدود ٢٥٠ درهم مع التوصيل|gifts/under-250-aed|Distinguish item subtotal from delivered total.|
-|Urgent|last minute gift Abu Dhabi today|هدية اليوم في أبوظبي|gifts/last-minute|Show live cutoff or request confirmation. Avoid unverified same-day promises.|
-|Corporate|100 logo gift boxes Dubai, employee Eid hampers quote|هدايا موظفين بالجملة، بوكسات بشعار الشركة|corporate-gifting|Show quantity, proof, cost bands and quote form.|
-|Remote|send Dubai gift from London or New York|أرسل هدية للإمارات من الخارج|gifts/sending-a-gift-from-abroad|Payment acceptance, recipient coordination and discreet invoice.|
-|Local|gift delivery Abu Dhabi, Dubai hotel gifts|توصيل هدايا أبوظبي، هدايا فنادق دبي|locations/abu-dhabi and locations/dubai|Verify service area, fee and reception handoff.|
-|Comparison|oud chips vs bakhoor, which needs a burner|الفرق بين العود والبخور|research/oud-chips-vs-bakhoor|Answer first, then show two photographed examples and links.|
-|Trust|how to read oud grades, is super a standard|كيف أعرف جودة العود، معنى سوبر|research/reading-oud-grades|Name reviewer, cite evidence and disclose limits of grading.|
-|Navigation|Arabian SouQ official UAE, Al Rida, 10 Stone, Al Mutalib|السوق العربي، الرضا، المطالب، 10 ستون|about and brands|Verified house relationships and customer service.|
-|Support|return a gift without receipt, exchange abaya|استبدال هدية بدون فاتورة، تبديل مقاس عباية|returns|Explain actual rules, exceptions, contact and next step.|
-|Retention|how to store oud oil, care for plated jewellery|طريقة حفظ دهن العود، العناية بالمجوهرات|care|Product-specific instructions reviewed by the supplier.|
+| Topic       | English                                                    | Arabic                                     | Destination                             | Evidence                                                                                      |
+| ----------- | ---------------------------------------------------------- | ------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Oud oil     | dehn al oud, dahn al oudh, pure Hindi oud oil price per ml | دهن عود هندي أصلي، سعر تولة دهن العود      | collections/oud → oil                   | Origin evidence, dilution, lot, measured volume and price. Never assume weight equals volume. |
+| Wood        | agarwood chips, oud wood for majlis, 12g vs 60g            | خشب عود للمجلس، عود هندي للبخور            | collections/oud → chips                 | Real lot photos, net weight, treatment and pack comparison.                                   |
+| Incense     | bakhoor, bukhoor, dukhoon for home                         | بخور إماراتي، دخون للبيت                   | collections/oud → bakhoor               | Explain prepared incense versus plain chips. Show contents and format.                        |
+| Perfume oil | attar, ittar, alcohol free perfume oil                     | عطر زيتي، عطر بدون كحول                    | collections/fragrance → attar           | Composition, scent family, application format and sample availability.                        |
+| Spray       | Arabian perfume for men, women's musk, unisex oud spray    | عطر عربي رجالي، مسك نسائي، عطر عود للجنسين | collections/fragrance                   | Format, concentration, size and actual notes. Avoid untested longevity promises.              |
+| Abaya       | open abaya, black closed abaya, abaya length by height     | عباية مفتوحة، عباية سوداء، طول العباية     | collections/fashion → abayas            | Length chart, opacity, sleeve, lining, model height, exchange.                                |
+| Jalabiya    | Eid jalabiya, Emirati dress, Ramadan kaftan                | جلابية عيد، جلابيات رمضان، مخور إماراتي    | collections/fashion → jalabiyas         | Show fabric, fit and distinct regional cuts. Split only stocked styles.                       |
+| Jewellery   | Arabic necklace, bracelet gift, ring size                  | عقد عربي، هدية إسورة، مقاس الخاتم          | collections/jewellery                   | Metal, finish, dimensions, sizing, care and packaging. Hold unavailable types.                |
+| Tasbih      | misbaha gift, prayer beads set for father                  | سبحة هدية للأب، مسبحة رجالية               | collections/gifts → tasbih              | Count, material, cord, case and ready date.                                                   |
+| Mixed boxes | abaya and attar gift, jewellery and perfume hamper         | بوكس عباية وعطر، هدية مجوهرات وعطر         | collections/gifts                       | Exact items, size options, component stock and gift exchange.                                 |
+| Custom      | build your own Arabian gift box                            | صمم بوكس هديتك                             | gift-builder                            | Live total, alternatives, card preview and dispatch time.                                     |
+| Seasonal    | Ramadan gifts Abu Dhabi, iftar host gift                   | هدايا رمضان أبوظبي، هدية عزيمة فطور        | ramadan-gifts                           | Show family, host and company options with dates and availability.                            |
+| Eid         | Eid al Fitr gift, Eid al Adha gifts for parents            | هدايا عيد الفطر، هدية عيد الأضحى للوالدين  | gifts/eid                               | Separate occasions in sections and refresh deadlines annually.                                |
+| Recipient   | gift for sister who dislikes perfume                       | هدية لأختي ما تحب العطور                   | gifts/for-sister                        | Show jewellery or clothing and a size-free alternative.                                       |
+| Budget      | gifts under AED 250 including delivery                     | هدايا بحدود ٢٥٠ درهم مع التوصيل            | gifts/under-250-aed                     | Distinguish item subtotal from delivered total.                                               |
+| Urgent      | last minute gift Abu Dhabi today                           | هدية اليوم في أبوظبي                       | gifts/last-minute                       | Show live cutoff or request confirmation. Avoid unverified same-day promises.                 |
+| Corporate   | 100 logo gift boxes Dubai, employee Eid hampers quote      | هدايا موظفين بالجملة، بوكسات بشعار الشركة  | corporate-gifting                       | Show quantity, proof, cost bands and quote form.                                              |
+| Remote      | send Dubai gift from London or New York                    | أرسل هدية للإمارات من الخارج               | gifts/sending-a-gift-from-abroad        | Payment acceptance, recipient coordination and discreet invoice.                              |
+| Local       | gift delivery Abu Dhabi, Dubai hotel gifts                 | توصيل هدايا أبوظبي، هدايا فنادق دبي        | locations/abu-dhabi and locations/dubai | Verify service area, fee and reception handoff.                                               |
+| Comparison  | oud chips vs bakhoor, which needs a burner                 | الفرق بين العود والبخور                    | research/oud-chips-vs-bakhoor           | Answer first, then show two photographed examples and links.                                  |
+| Trust       | how to read oud grades, is super a standard                | كيف أعرف جودة العود، معنى سوبر             | research/reading-oud-grades             | Name reviewer, cite evidence and disclose limits of grading.                                  |
+| Navigation  | Arabian SouQ official UAE, Al Rida, 10 Stone, Al Mutalib   | السوق العربي، الرضا، المطالب، 10 ستون      | about and brands                        | Verified house relationships and customer service.                                            |
+| Support     | return a gift without receipt, exchange abaya              | استبدال هدية بدون فاتورة، تبديل مقاس عباية | returns                                 | Explain actual rules, exceptions, contact and next step.                                      |
+| Retention   | how to store oud oil, care for plated jewellery            | طريقة حفظ دهن العود، العناية بالمجوهرات    | care                                    | Product-specific instructions reviewed by the supplier.                                       |
 
 ## Repeatable research panel and market priorities
 
 The following observations concern the first retrieved source per query. Test country demand before translating. Prioritize UAE recipients including overseas senders, then GCC exports, then measured international routes.
 
-|Market|Query|Observed opportunity|
-|---|---|---|
-|AE|Ramadan oud gift sets Abu Dhabi delivery|Takeit names the contents, branding and starting price. Show actual sets by recipient with total, cutoff and destination.|
-|AE|هدايا رمضان عود أبوظبي|Ribbon & Seal speaks directly to Abu Dhabi corporate buyers. Separate family boxes from logo orders and give Arabic deadlines.|
-|AE|Eid gifts for sister under AED 300 Dubai|SFIVA dedicates a shelf to sisters. Add live choices below AED 300 and show wrapping and delivery separately.|
-|AE|corporate Ramadan gifts Dubai custom bulk|The Fab Store combines Ramadan timing with staff and client boxes. Show minimums, proof approval and quantity bands.|
-|AE|buy pure Hindi oud oil UAE|Carrefour specifies a named 12 ml item. Distinguish attar blends from documented Hindi oil with batch and unit price.|
-|SA|أفضل دهن عود هندي أصلي السعودية|Scentra lists named grades with local prices. Provide Arabic provenance, blend disclosure and tested Saudi delivery.|
-|US|buy oud wood chips USA|Amir Oud gives weights and shipping exclusions. Add pack comparisons and item-specific destination eligibility.|
-|Global|bakhoor vs oud difference|Aadhya answers the exact distinction. Use side-by-side photographs, composition and a household buying decision.|
-|GB|buy alcohol free attar UK|Sands of Arabia explains attar and UK delivery. Verify alcohol claims per formula and display checkout costs.|
-|AE|buy Emirati abaya online Dubai size guide|RAKNAH explains where orders ship from. Add garment measurements, model height, exchange terms and Dubai timing.|
-|SA|عبايات إماراتية توصيل السعودية|Zahi matches Emirati style but the excerpt promotes UAE shipping. Answer Saudi eligibility explicitly.|
-|GB|mens Emirati kandura online UK|Madyna uses thobe and kandura with GBP pricing. Distinguish cuts and garment lengths. Hold if unavailable.|
-|AE|Arabic name necklace gift UAE|Top Tito specifies preparation and presentation. Show script proof, metal, length and approval deadline only if offered.|
-|US to AE|send Eid gifts from USA to Dubai|IGP separates delivery destination from payment currency. Explain foreign payment, UAE phone and gift receipt.|
-|CA|buy Arabian perfume Canada|Andalucia groups scent families and states Canadian shipping. Show eligible oils and delivered cost.|
-|AU|buy oud oil Australia|Ateesha names oil types. Separate pure agarwood, blends and perfume oils. Verify the Australian route.|
-|FR|parfum oud sans alcool France|ADN Paris gives a French product description and format. Use native copy and documented formulation.|
-|DE|Oud Öl kaufen Deutschland|MediPreis compares a diluted 5% item. Separate dilution from pure perfume oil and compare like units.|
-|IN|buy bakhoor India|Ayyub Ali lists named bakhoor in rupees. Add weight, preparation type and India delivery evidence.|
-|AE|هدايا للأم في الإمارات|FNP shows many priced Arabic options. Curate by how she uses scent and show gift-ready totals.|
-|AE|Arabian Souq online UAE|A similarly named .ae domain surfaced. Make the .online identity, seller, contacts and three houses consistent across profiles.|
-|Global|site:arabiansouq.online|No result returned. Inspect actual indexing in Google and Bing. A site query cannot establish total indexed pages.|
-|SG|buy oud Singapore|Kazura provides SGD and stock state. Offer eligible alternatives when a size sells out.|
-|QA|Eid gift delivery Qatar|Hadiyah has a Qatar destination collection. Give Doha coverage, cutoff and recipient requirements.|
-|ZA|buy oud oil South Africa|Niche Perfumery pairs weight with rand pricing and cart access. Show units and landed charges.|
-|MY|beli minyak gaharu Malaysia|Lazada surfaces local gaharu terminology. Use native terms alongside species evidence and truthful origin.|
-|KW|عطر عود هدية الكويت|Original Brand answers with named scents and pricing. Avoid implying stock of a different house.|
-|AE|where to buy oud oil near me Dubai|Dubai Tourisme answers physical shopping questions. Publish real pickup details only where available. Otherwise target delivery.|
-|Global|how to choose oud oil for beginners|Your Oud Guide appears here. Let it explain terminology and give Arabian Souq distinct lot comparisons and purchase evidence.|
-|NL|buy oud perfume Netherlands|Desertnote lists multiple houses. Explain the narrower Al Mutalib selection and Dutch shipping if available.|
-|AE|What should I buy my Emirati mother for Ramadan in Abu Dhabi if she likes oud?|Experience Abu Dhabi explains formats. Give two concrete options for personal wear versus hosting, with a link to Ramadan stock.|
-|AE|Where can I order 100 branded Eid gift boxes in Dubai with prices?|Maxprint covers packaging costs. Distinguish empty packaging from 100 filled boxes. Itemise setup, tax and delivery.|
-|AE|وين أطلب هدية لأختي في أبوظبي بحدود ٢٥٠ درهم|Meem uses a recipient and budget finder. Support Arabic numerals and show in-stock choices with total under the ceiling.|
-|Global|Which is a better gift attar or oud oil for a beginner?|Arees frames advice around gifting. Compare composition, intensity, uncertainty and sample options.|
-|AE|Where can I buy a jalabiya for Eid UAE?|Mirad answers Eid dress discovery. Distinguish jalabiya and mukhawar and show alteration deadlines.|
-|AE|buy tasbih gift set Dubai|Qarm shows set pricing and scarcity. Give bead material, count, box contents and actual availability.|
-|BH|Arabian oud gift sets delivery Bahrain|Noon surfaces Arabian Oud the brand. Target generic oud gifts and actual brands with Bahrain eligibility.|
-|OM|هدايا بخور مسقط عمان|An Oman gift directory surfaced. Provide Muscat-specific delivery evidence and seek legitimate local editorial coverage.|
-|BR|buy Arabian oud perfume Brazil|Magazine Luiza presents local payment terms. Research Portuguese demand before promising import costs or instalments.|
-|ES|comprar perfume árabe oud España|Casa del Oud states Spanish delivery timing. Verify destination rates and translate service pages before expansion.|
-|ID|beli parfum oud Indonesia|Asba names a specific 100 ml fragrance. Use actual house, concentration, size and Indonesian terms.|
-|SA|Arabic jewellery gift Saudi Arabia|ULIA highlights wrapping and ready pieces. Separate stocked from custom items and explain Saudi delivery.|
-|NZ|Arabian perfume gifts New Zealand|Trade Me names quantity and volume. State every component and validate the shipping lane.|
-|EG|عود هدية توصيل مصر|Noon identifies spray and oil volumes. Use precise Arabic set contents and check Egypt availability.|
-|NG|where to buy Arabian perfume in Nigeria|Perfumes For Less connects education to buying in Nigeria. Test demand and payment feasibility before local pages.|
-|JP|buy Arabian perfume Japan ウード 香水|FragranceNavi offers Japanese brand discovery and prices. Use reviewed Japanese profiles only with retail support.|
-|AE|Arabian perfume gift returns UAE|Swiss Arabian addresses promotional gift returns. Publish how bundles, opened items and damaged deliveries are handled.|
-|AE|Al Mutalib oud UAE|Your Al Mutalib store already answers local oud shopping. Differentiate Arabian Souq through mixed-house boxes and gifting.|
+| Market   | Query                                                                          | Observed opportunity                                                                                                             |
+| -------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| AE       | Ramadan oud gift sets Abu Dhabi delivery                                       | Takeit names the contents, branding and starting price. Show actual sets by recipient with total, cutoff and destination.        |
+| AE       | هدايا رمضان عود أبوظبي                                                         | Ribbon & Seal speaks directly to Abu Dhabi corporate buyers. Separate family boxes from logo orders and give Arabic deadlines.   |
+| AE       | Eid gifts for sister under AED 300 Dubai                                       | SFIVA dedicates a shelf to sisters. Add live choices below AED 300 and show wrapping and delivery separately.                    |
+| AE       | corporate Ramadan gifts Dubai custom bulk                                      | The Fab Store combines Ramadan timing with staff and client boxes. Show minimums, proof approval and quantity bands.             |
+| AE       | buy pure Hindi oud oil UAE                                                     | Carrefour specifies a named 12 ml item. Distinguish attar blends from documented Hindi oil with batch and unit price.            |
+| SA       | أفضل دهن عود هندي أصلي السعودية                                                | Scentra lists named grades with local prices. Provide Arabic provenance, blend disclosure and tested Saudi delivery.             |
+| US       | buy oud wood chips USA                                                         | Amir Oud gives weights and shipping exclusions. Add pack comparisons and item-specific destination eligibility.                  |
+| Global   | bakhoor vs oud difference                                                      | Aadhya answers the exact distinction. Use side-by-side photographs, composition and a household buying decision.                 |
+| GB       | buy alcohol free attar UK                                                      | Sands of Arabia explains attar and UK delivery. Verify alcohol claims per formula and display checkout costs.                    |
+| AE       | buy Emirati abaya online Dubai size guide                                      | RAKNAH explains where orders ship from. Add garment measurements, model height, exchange terms and Dubai timing.                 |
+| SA       | عبايات إماراتية توصيل السعودية                                                 | Zahi matches Emirati style but the excerpt promotes UAE shipping. Answer Saudi eligibility explicitly.                           |
+| GB       | mens Emirati kandura online UK                                                 | Madyna uses thobe and kandura with GBP pricing. Distinguish cuts and garment lengths. Hold if unavailable.                       |
+| AE       | Arabic name necklace gift UAE                                                  | Top Tito specifies preparation and presentation. Show script proof, metal, length and approval deadline only if offered.         |
+| US to AE | send Eid gifts from USA to Dubai                                               | IGP separates delivery destination from payment currency. Explain foreign payment, UAE phone and gift receipt.                   |
+| CA       | buy Arabian perfume Canada                                                     | Andalucia groups scent families and states Canadian shipping. Show eligible oils and delivered cost.                             |
+| AU       | buy oud oil Australia                                                          | Ateesha names oil types. Separate pure agarwood, blends and perfume oils. Verify the Australian route.                           |
+| FR       | parfum oud sans alcool France                                                  | ADN Paris gives a French product description and format. Use native copy and documented formulation.                             |
+| DE       | Oud Öl kaufen Deutschland                                                      | MediPreis compares a diluted 5% item. Separate dilution from pure perfume oil and compare like units.                            |
+| IN       | buy bakhoor India                                                              | Ayyub Ali lists named bakhoor in rupees. Add weight, preparation type and India delivery evidence.                               |
+| AE       | هدايا للأم في الإمارات                                                         | FNP shows many priced Arabic options. Curate by how she uses scent and show gift-ready totals.                                   |
+| AE       | Arabian Souq online UAE                                                        | A similarly named .ae domain surfaced. Make the .online identity, seller, contacts and three houses consistent across profiles.  |
+| Global   | site:arabiansouq.online                                                        | No result returned. Inspect actual indexing in Google and Bing. A site query cannot establish total indexed pages.               |
+| SG       | buy oud Singapore                                                              | Kazura provides SGD and stock state. Offer eligible alternatives when a size sells out.                                          |
+| QA       | Eid gift delivery Qatar                                                        | Hadiyah has a Qatar destination collection. Give Doha coverage, cutoff and recipient requirements.                               |
+| ZA       | buy oud oil South Africa                                                       | Niche Perfumery pairs weight with rand pricing and cart access. Show units and landed charges.                                   |
+| MY       | beli minyak gaharu Malaysia                                                    | Lazada surfaces local gaharu terminology. Use native terms alongside species evidence and truthful origin.                       |
+| KW       | عطر عود هدية الكويت                                                            | Original Brand answers with named scents and pricing. Avoid implying stock of a different house.                                 |
+| AE       | where to buy oud oil near me Dubai                                             | Dubai Tourisme answers physical shopping questions. Publish real pickup details only where available. Otherwise target delivery. |
+| Global   | how to choose oud oil for beginners                                            | Your Oud Guide appears here. Let it explain terminology and give Arabian Souq distinct lot comparisons and purchase evidence.    |
+| NL       | buy oud perfume Netherlands                                                    | Desertnote lists multiple houses. Explain the narrower Al Mutalib selection and Dutch shipping if available.                     |
+| AE       | What should I buy my Emirati mother for Ramadan in Abu Dhabi if she likes oud? | Experience Abu Dhabi explains formats. Give two concrete options for personal wear versus hosting, with a link to Ramadan stock. |
+| AE       | Where can I order 100 branded Eid gift boxes in Dubai with prices?             | Maxprint covers packaging costs. Distinguish empty packaging from 100 filled boxes. Itemise setup, tax and delivery.             |
+| AE       | وين أطلب هدية لأختي في أبوظبي بحدود ٢٥٠ درهم                                   | Meem uses a recipient and budget finder. Support Arabic numerals and show in-stock choices with total under the ceiling.         |
+| Global   | Which is a better gift attar or oud oil for a beginner?                        | Arees frames advice around gifting. Compare composition, intensity, uncertainty and sample options.                              |
+| AE       | Where can I buy a jalabiya for Eid UAE?                                        | Mirad answers Eid dress discovery. Distinguish jalabiya and mukhawar and show alteration deadlines.                              |
+| AE       | buy tasbih gift set Dubai                                                      | Qarm shows set pricing and scarcity. Give bead material, count, box contents and actual availability.                            |
+| BH       | Arabian oud gift sets delivery Bahrain                                         | Noon surfaces Arabian Oud the brand. Target generic oud gifts and actual brands with Bahrain eligibility.                        |
+| OM       | هدايا بخور مسقط عمان                                                           | An Oman gift directory surfaced. Provide Muscat-specific delivery evidence and seek legitimate local editorial coverage.         |
+| BR       | buy Arabian oud perfume Brazil                                                 | Magazine Luiza presents local payment terms. Research Portuguese demand before promising import costs or instalments.            |
+| ES       | comprar perfume árabe oud España                                               | Casa del Oud states Spanish delivery timing. Verify destination rates and translate service pages before expansion.              |
+| ID       | beli parfum oud Indonesia                                                      | Asba names a specific 100 ml fragrance. Use actual house, concentration, size and Indonesian terms.                              |
+| SA       | Arabic jewellery gift Saudi Arabia                                             | ULIA highlights wrapping and ready pieces. Separate stocked from custom items and explain Saudi delivery.                        |
+| NZ       | Arabian perfume gifts New Zealand                                              | Trade Me names quantity and volume. State every component and validate the shipping lane.                                        |
+| EG       | عود هدية توصيل مصر                                                             | Noon identifies spray and oil volumes. Use precise Arabic set contents and check Egypt availability.                             |
+| NG       | where to buy Arabian perfume in Nigeria                                        | Perfumes For Less connects education to buying in Nigeria. Test demand and payment feasibility before local pages.               |
+| JP       | buy Arabian perfume Japan ウード 香水                                          | FragranceNavi offers Japanese brand discovery and prices. Use reviewed Japanese profiles only with retail support.               |
+| AE       | Arabian perfume gift returns UAE                                               | Swiss Arabian addresses promotional gift returns. Publish how bundles, opened items and damaged deliveries are handled.          |
+| AE       | Al Mutalib oud UAE                                                             | Your Al Mutalib store already answers local oud shopping. Differentiate Arabian Souq through mixed-house boxes and gifting.      |

@@ -22,25 +22,33 @@ export class MerchantFeedUnavailable extends Error {
   }
 }
 
-export function merchantFeedReady(settings: {
+type FeedSettings = {
   indexable: boolean;
   checkoutEnabled: boolean;
   taxRateBps: number;
   pricesIncludeTax?: boolean;
   shippingFeeMinor?: number;
-}): boolean {
-  return (
-    settings.indexable &&
-    settings.checkoutEnabled &&
-    Number.isSafeInteger(settings.taxRateBps) &&
-    settings.taxRateBps >= 0 &&
-    settings.taxRateBps <= 10000 &&
-    // VAT must already be included in the displayed catalogue and feed prices.
-    // Historical net-price records remain blocked until explicitly corrected.
-    (settings.taxRateBps === 0 || settings.pricesIncludeTax === true) &&
-    Number.isSafeInteger(settings.shippingFeeMinor) &&
-    Number(settings.shippingFeeMinor) >= 0
-  );
+};
+export function merchantFeedBlockers(settings: FeedSettings) {
+  const issues: ("catalogue" | "checkout" | "tax" | "shipping")[] = [];
+  if (!settings.indexable) issues.push("catalogue");
+  if (!settings.checkoutEnabled) issues.push("checkout");
+  if (
+    !Number.isSafeInteger(settings.taxRateBps) ||
+    settings.taxRateBps < 0 ||
+    settings.taxRateBps > 10000 ||
+    (settings.taxRateBps > 0 && settings.pricesIncludeTax !== true)
+  )
+    issues.push("tax");
+  if (
+    !Number.isSafeInteger(settings.shippingFeeMinor) ||
+    Number(settings.shippingFeeMinor) < 0
+  )
+    issues.push("shipping");
+  return issues;
+}
+export function merchantFeedReady(settings: FeedSettings) {
+  return merchantFeedBlockers(settings).length === 0;
 }
 
 const plain = (value: string, maximum: number): string =>

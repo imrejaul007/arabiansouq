@@ -305,3 +305,25 @@ test("empty, incomplete, repeated and failed pagination cannot publish a partial
   );
   assert.equal(healthy.headers.get("X-Robots-Tag"), "noindex, nofollow");
 });
+
+import { merchantFeedBlockers } from "../src/lib/google-feed";
+test("owner diagnostics expose every independent feed configuration failure", () => {
+  assert.deepEqual(
+    merchantFeedBlockers({
+      indexable: false,
+      checkoutEnabled: false,
+      taxRateBps: 500,
+    }),
+    ["catalogue", "checkout", "tax", "shipping"],
+  );
+  assert.deepEqual(
+    merchantFeedBlockers({
+      indexable: true,
+      checkoutEnabled: true,
+      taxRateBps: 500,
+      pricesIncludeTax: true,
+      shippingFeeMinor: 0,
+    }),
+    [],
+  );
+});
