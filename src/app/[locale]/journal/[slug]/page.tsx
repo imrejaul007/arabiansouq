@@ -104,26 +104,9 @@ export default async function JournalArticlePage({ params }: Props) {
           priority
         />
       </div>
-      <nav
-        className="prose-card article-contents"
-        aria-label={text(locale, "In this guide", "في هذا الدليل")}
-      >
-        <p className="eyebrow">
-          {text(locale, "IN THIS GUIDE", "في هذا الدليل")}
-        </p>
-        <ol>
-          {guide.sections.map((section, index) => (
-            <li key={index}>
-              <a href={`#guide-section-${index}`}>
-                {localize(section.heading, locale)}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      {guide.sections.length > 1 && (
+      {(guide.sections.length > 1 || Boolean(guide.sources?.length)) && (
         <nav
-          className="prose-card"
+          className="prose-card article-contents"
           aria-label={text(locale, "In this guide", "في هذا الدليل")}
         >
           <strong>{text(locale, "In this guide", "في هذا الدليل")}</strong>

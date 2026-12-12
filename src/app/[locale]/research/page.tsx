@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/collection-guide-links";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -197,6 +198,7 @@ export default async function ResearchLibraryPage({
           </Link>
         )}
       </nav>
+      <GuideLinks locale={locale} />
     </section>
   );
 }

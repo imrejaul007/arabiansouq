@@ -1243,6 +1243,11 @@ html[dir="rtl"] select {
   border: 1px solid var(--line);
   padding: 5px 12px;
 }
+.product-reference {
+  margin: 0 0 13px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
 .variant-heading {
   display: flex;
   align-items: center;
@@ -3271,6 +3276,12 @@ html[dir="rtl"] .admin-topbar h1 {
 }
 .article-contents ol {
   padding-inline-start: 22px;
+}
+.prose-card .text-link {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 0;
 }
 .article-contents a,
 .article-sources a,

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /** Read-only SEO smoke check. Usage: SITE_URL=https://www.arabiansouq.online node scripts/audit-public-seo.mjs */
+import { feedItem, compareLanding } from "./merchant-parity.mjs";
 const base = new URL(process.env.SITE_URL || "https://www.arabiansouq.online");
 if (
   base.protocol !== "https:" ||
@@ -84,10 +85,161 @@ const draft = await request("/en/research/build-your-own-ramadan-gift-set");
 if (!meta(draft.body, "robots").includes("noindex"))
   failures.push("draft research must remain noindex");
 
-if (process.argv.includes("--full")) {
+// Count only the top-level commercial category paths. Editorial buying guides
+// below them must never make a closed catalogue look ready.
+const commercial = process.argv.includes("--commercial");
+const variants = new Map();
+const listed = new Set(urls);
+for (const locale of ["ar", "en"]) {
+  const paths = urls
+    .filter((u) => u.startsWith(base.origin + "/" + locale + "/"))
+    .map((u) => new URL(u).pathname.slice(3));
+  const counts = {
+    products: paths.filter((p) => p.startsWith("/products/")).length,
+    collections: paths.filter((p) => /^\/collections\/[^/]+$/.test(p)).length,
+    brands: paths.filter((p) => p.startsWith("/brands/")).length,
+  };
+  report.push(locale + " sitemap counts " + JSON.stringify(counts));
+  if (!commercial) continue;
+  for (const [family, count] of Object.entries(counts))
+    if (!count) failures.push(locale + " has no " + family + " in the sitemap");
+  for (const path of [
+    "/shop",
+    "/brands",
+    "/contact",
+    "/delivery",
+    "/returns",
+    "/privacy",
+    "/terms",
+  ]) {
+    const url = base.origin + "/" + locale + path;
+    if (!urls.includes(url)) failures.push(url + " missing from sitemap");
+    const { response, body } = await request(url);
+    if (
+      canonical(body) !== url ||
+      /noindex|none/i.test(
+        meta(body, "robots") +
+          " " +
+          (response.headers.get("x-robots-tag") || ""),
+      )
+    )
+      failures.push(url + " blocked or noncanonical");
+  }
+  const feed = await request("/feeds/google/" + locale);
+  const items = [...feed.body.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+  const entries = new Map();
+  variants.set(locale, entries);
+  if (!items.length) failures.push(locale + " merchant feed has no items");
+  for (const [index, [, xml]] of items.entries()) {
+    try {
+      const item = feedItem(xml, base.origin, locale, listed);
+      if (entries.has(item.id)) throw Error("duplicate ID " + item.id);
+      entries.set(item.id, item);
+    } catch (error) {
+      failures.push(locale + " feed row " + (index + 1) + " " + error.message);
+    }
+  }
+  report.push(locale + " merchant variants " + entries.size);
+}
+if (commercial) {
+  const ar = variants.get("ar"),
+    en = variants.get("en");
+  const queue = [];
+  for (const id of new Set([...ar.keys(), ...en.keys()])) {
+    const a = ar.get(id),
+      b = en.get(id);
+    if (!a || !b) {
+      failures.push("Missing bilingual variant " + id);
+      continue;
+    }
+    for (const key of ["sku", "price", "stock", "shipping", "image"])
+      if (a[key] !== b[key])
+        failures.push(id + " bilingual mismatch in " + key);
+    queue.push(a, b);
+  }
+  async function checkVariants() {
+    while (queue.length) {
+      const item = queue.pop();
+      try {
+        const { response, body } = await request(item.link);
+        if (response.status !== 200) throw Error("HTTP " + response.status);
+        const issues = compareLanding(item, body);
+        if (canonical(body) !== item.canonical) issues.push("canonical");
+        if (
+          /noindex|\bnone\b/i.test(
+            meta(body, "robots") +
+              " " +
+              (response.headers.get("x-robots-tag") || ""),
+          )
+        )
+          issues.push("indexing blocked");
+        if (issues.length)
+          failures.push(item.link + " mismatch in " + issues.join(", "));
+      } catch (error) {
+        failures.push(item.link + " " + error.message);
+      }
+    }
+  }
+  await Promise.all([checkVariants(), checkVariants()]);
+}
+const full = process.argv.includes("--full");
+const discovery = process.argv.includes("--discovery");
+const required = new Set();
+if (discovery) {
+  // Keep an independent route list so an accidental sitemap omission fails CI.
+  const paths = [
+    "brands",
+    "brands/10-stone",
+    "brands/al-rida",
+    "brands/al-mutalib",
+    "international",
+    "locations",
+    ...[
+      "oud",
+      "fragrance",
+      "jewellery",
+      "fashion",
+      "gifts",
+      "fragrance/oud-oil",
+      "fragrance/attar",
+      "oud/wood-chips",
+      "oud/bakhoor",
+      "jewellery/gift-fit",
+      "fashion/abayas",
+      "fashion/jalabiyas",
+      "gifts/tasbih",
+      "gifts/gift-boxes",
+    ].map((path) => "collections/" + path),
+  ];
+  for (const locale of ["en", "ar"]) {
+    for (const path of paths) {
+      const url = base.origin + "/" + locale + "/" + path;
+      required.add(url);
+      if (!urls.includes(url))
+        failures.push(url + " missing from discovery sitemap");
+    }
+    const clean = base.origin + "/" + locale + "/collections/oud";
+    const filtered = clean + "?sort=low";
+    const { body } = await request(filtered);
+    if (
+      !meta(body, "robots").includes("noindex") ||
+      canonical(body) !== clean ||
+      urls.includes(filtered)
+    )
+      failures.push(
+        filtered + " must be noindex and canonicalize to the clean collection",
+      );
+  }
+}
+const hasProductPages = urls.some((url) =>
+  /^\/(ar|en)\/products\//.test(new URL(url).pathname),
+);
+if (full || discovery) {
   const seenTitles = new Map(),
     targets = new Set(urls),
-    queue = urls.filter((u) => u.startsWith(base.origin + "/"));
+    queue = full
+      ? urls.filter((u) => u.startsWith(base.origin + "/"))
+      : [...required];
   const alternates = new Map();
   async function inspect(url) {
     const { response, body } = await request(url);
@@ -127,6 +279,13 @@ if (process.argv.includes("--full")) {
     }
     if (langs.get(locale) !== url || !langs.has("x-default"))
       fail("missing self or default alternate");
+    if (required.has(url)) {
+      for (const language of ["en", "ar"]) {
+        const expected = url.replace("/" + locale + "/", "/" + language + "/");
+        if (langs.get(language) !== expected)
+          fail("incorrect alternate " + language);
+      }
+    }
     alternates.set(url, langs);
     const scripts = [
       ...body.matchAll(
@@ -136,7 +295,18 @@ if (process.argv.includes("--full")) {
     if (!scripts.length) fail("missing structured data");
     for (const [, json] of scripts)
       try {
-        JSON.parse(json);
+        JSON.parse(json, (key, value) => {
+          if (
+            required.has(url) &&
+            !hasProductPages &&
+            key === "@type" &&
+            [value]
+              .flat()
+              .some((type) => ["Offer", "AggregateOffer"].includes(type))
+          )
+            fail("offer markup without a published product catalogue");
+          return value;
+        });
       } catch {
         fail("invalid JSON-LD");
       }

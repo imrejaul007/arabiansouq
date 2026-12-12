@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/collection-guide-links";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -126,6 +127,7 @@ export default async function JournalPage({ params }: Props) {
           );
         })}
       </div>
+      <GuideLinks locale={locale} />
     </section>
   );
 }

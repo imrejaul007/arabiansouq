@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftSearchAdvice } from "@/lib/gift-search-enquiry";
 import {
@@ -285,6 +286,7 @@ export default async function Shop({
         options={options}
         pageInfo={result.pageInfo}
       />
+      <GuideLinks locale={locale} />
     </section>
   );
 }

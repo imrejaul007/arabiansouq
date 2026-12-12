@@ -442,6 +442,7 @@ export function SiteShell({
             )}
             {[
               ["contact", "Contact us", "تواصل معنا"],
+              ["international", "International gifts", "الهدايا الدولية"],
               ["locations", "Plan by city", "اختر المدينة"],
               ["gift-builder", "Design a gift", "نسّق هدية"],
               ["delivery", "Delivery", "التوصيل"],

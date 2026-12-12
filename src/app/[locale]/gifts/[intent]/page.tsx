@@ -1,3 +1,5 @@
+import { collectionGuides, guidePath } from "@/lib/collection-guides";
+import { GiftAllowance } from "@/components/gift-allowance";
 import { giftProductInterests } from "@/lib/gift-product-interests";
 import { giftProductTypeLabels, isGiftProductType } from "@/lib/gifting";
 import { budgets, budgetPath } from "@/lib/budget-pages";
@@ -244,6 +246,9 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
           </div>
         </section>
       )}
+      {guide.belowAed !== undefined && (
+        <GiftAllowance locale={locale} limit={guide.belowAed} />
+      )}
       <GiftChoices guide={guide} locale={locale} />
       {primaryCategory && <GiftGuideConcepts guide={guide} locale={locale} />}
       <GiftSituations guide={guide} locale={locale} />
@@ -259,6 +264,13 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
           {t("More gift ideas", "المزيد من أفكار الهدايا")}
         </h2>
         <div className={styles.links}>
+          {collectionGuides
+            .filter((g) => guideProductTypes(guide).includes(g.type))
+            .map((g) => (
+              <Link key={g.type} href={"/" + locale + guidePath(g)}>
+                {g.title[locale]}
+              </Link>
+            ))}
           {guide.related
             .map(getGiftGuide)
             .filter((item) => !!item)
