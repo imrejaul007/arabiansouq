@@ -191,3 +191,11 @@ Keep observations outside Git. Use one JSON object per line. The following is a 
 ```
 
 Use a stable query identifier from the panel, a distinct run number as a string and the exact answer surface. Exclude the site diagnostic. Label brand prompts with segment `brand`. Record failed retrievals with success set to false. A valid answer without citations is successful. Mark recommended only for an explicit recommendation of this portal. Enter actual cited URLs. Run `npm run seo:answers -- /path/to/observations.jsonl`. The report separates languages, markets, dates, surfaces and branded intent. Each successful answer contributes at most one citation hit. Review failed runs separately.
+
+### Bilingual answer and internal link review · 12 December 2026
+
+The 15 reviewed Ramadan and Eid guides and five reviewed oud guides now lead with one specific question and answer per language. The description and the visible answer use the same text. Existing numbered section anchors remain valid. Illustrative prices and quantities are examples. The 85 draft topics retain their publication status.
+
+Use the buying guide to select a product format and the research page to answer a narrower question. For instance, wood chip selection links to grade interpretation and pack comparisons. The bakhoor guide links to the incense comparison and two hosting scenarios. Maintain these links in `src/lib/research-links.ts`. Keep at least two other reviewed reading options on each article.
+
+Run `npm run verify` to catch exact paragraph reuse across reviewed articles in each language, missing answers, broken reading links and links to drafts. Similar ideas expressed in different words still need editorial review. Compare the same research prompts after release and log actual citations. This release does not establish an improvement in rankings.

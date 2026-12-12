@@ -1,3 +1,4 @@
+import { readingFor } from "@/lib/research-links";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, isLocale } from "@/lib/catalog";
@@ -39,6 +40,7 @@ export default async function GuidePage({ params }: Props) {
       })
     : null;
   const products = result?.products.filter((p) => !p.sample) ?? [];
+  const reading = readingFor(g.type);
   const crumbs = [
     { name: "Arabian SouQ", path: home },
     { name: parent.name[locale], path: category },
@@ -122,6 +124,22 @@ export default async function GuidePage({ params }: Props) {
           )}
         </Link>
       </section>
+      {reading.length > 0 && (
+        <nav aria-labelledby="further-reading" className="prose-card">
+          <h2 id="further-reading">
+            {t("Questions before you buy", "أسئلة قبل الشراء")}
+          </h2>
+          <ul>
+            {reading.map((article) => (
+              <li key={article.slug}>
+                <Link href={home + "/research/" + article.slug}>
+                  {article.title[locale]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <GuideLinks locale={locale} omit={g.type} />
     </article>
   );

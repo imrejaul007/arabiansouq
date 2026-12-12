@@ -7,18 +7,19 @@
       "ar": "الفرق بين قطع العود والبخور المعطّر"
     },
     "excerpt": {
-      "en": "Oud chips are pieces of fragrant wood; bakhoor is a broader household incense category that may be prepared or scented. A description should not use the ter",
-      "ar": "قطع العود خشب عطري، أما البخور فقد يكون خليطاً أو خشباً معطراً ولا تعني الكلمتان التركيبة نفسها."
+      "en": "Choose chips for someone who likes comparing individual woods. Choose a named bakhoor blend for someone who already enjoys that particular scent. If the label simply says oud, ask whether the pack contains untreated wood, perfumed pieces or a mixture.",
+      "ar": "اختَر خشب العود لمن يستمتع بمقارنة أنواع الخشب، وبخوراً بخلطة معروفة لمن يحب رائحتها بالذات. إذا كُتبت على العلبة كلمة عود فقط، اسأل هل تحتوي على خشب غير معطّر أو قطع معطّرة أو خليط."
     },
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": ["zura-yaumi"],
+    "relatedProducts": [
+      "zura-yaumi"
+    ],
     "relatedGuides": [
-      "select-oud-for-majlis",
-      "heating-oud-safely-at-home",
-      "oud-samples-before-bulk"
+      "oud-oil-vs-oud-chips",
+      "select-oud-for-majlis"
     ],
     "sources": [
       {
@@ -50,8 +51,8 @@
             "ar": "قطع العود خشب عطري، أما البخور فقد يكون خليطاً أو خشباً معطراً ولا تعني الكلمتان التركيبة نفسها."
           },
           {
-            "en": "Agarwood is associated with resin-bearing wood from particular tree groups. CITES continues to maintain classification work for Aquilaria and Gyrinops; that is a useful reminder that a botanical claim requires documentation rather than persuasive wording.",
-            "ar": "يرتبط العود بخشب راتنجي من أنواع نباتية معينة، وتتابع اتفاقية سايتس تصنيف الأكيولاريا والجيرينوبس. لذلك لا يكفي الوصف التجاري لإثبات الهوية النباتية."
+            "en": "Look at the product name and the ingredient line side by side. A rose-scented piece of wood may look like a plain chip in a photograph. The label should tell you whether the rose describes the natural scent impression or an added fragrance.",
+            "ar": "قارن اسم المنتج بقائمة مكوّناته. قد تبدو قطعة معطّرة بالورد مثل قطعة خشب عادية في الصورة. اسأل هل الورد وصف للرائحة التي لاحظها البائع أم عطر أضيف إلى الخشب."
           }
         ]
       },
@@ -66,8 +67,8 @@
             "ar": "تحقق من كون المنتج قطعاً طبيعية أو خشباً معالجاً أو بخوراً مركباً، وراجع تعليمات الاستخدام."
           },
           {
-            "en": "For oud wood chips vs bakhoor: what is the difference?, record the actual product format, its measurement unit, lot information and intended use before making a price comparison. That creates a fairer comparison than descriptions such as 'finest' or 'rare' without a defined standard. Ask which parts of the claim come from supplier documentation and which are simply fragrance impressions.",
-            "ar": "في موضوع «الفرق بين قطع العود والبخور المعطّر»، سجل صيغة المنتج ووحدات القياس والدفعة وطريقة الاستعمال قبل مقارنة الأسعار. اطلب توضيح ما يستند إلى وثائق وما هو انطباع عطري."
+            "en": "A buyer replacing a favourite dukhoon can send the seller a picture of the old tin. Include the back label and the blend name. Two tins with the same colour and artwork can contain different fragrances or different weights.",
+            "ar": "إذا كنت تشتري دخوناً سبق أن أعجبك، أرسل صورة لظهر العلبة القديمة مع اسم الخلطة. قد تتشابه الألوان والرسوم على علبتين تختلفان في الرائحة أو الوزن."
           }
         ]
       },
@@ -82,8 +83,8 @@
             "ar": "للهدايا يُفضل بيان محتويات القطع والمبخرة بشكل مستقل."
           },
           {
-            "en": "For any gift containing wood or scented materials, the packaging should explain the exact number or weight of pieces and whether accessories are included. If a source photograph is shared across several listings, do not treat it as proof that the delivered chips are from that particular lot.",
-            "ar": "في أي هدية للعود يجب بيان عدد القطع أو الوزن والمستلزمات المرفقة. إذا استُخدمت صورة واحدة لمنتجات مختلفة فلا تعتبرها دليلاً على الدفعة التي ستستلمها."
+            "en": "For a mixed gift, put the wood and prepared incense in separate labelled packs. Add a card naming each one so the recipient can easily reorder the blend they enjoyed without having to describe the whole box.",
+            "ar": "في الهدية المختلطة، افصل الخشب عن البخور المحضّر واكتب اسم كل نوع على عبوته. بهذه الطريقة يستطيع المستلم طلب النوع الذي أعجبه من دون وصف الصندوق كله."
           }
         ]
       },
@@ -98,32 +99,32 @@
             "ar": "الصورة الداكنة لا تثبت نقاء الخشب أو خلوه من العطور المضافة."
           },
           {
-            "en": "International trade and conservation requirements can differ by source, shipment, destination and product form. CITES-related documentation should be discussed with a qualified supplier or relevant authority where applicable; this buying guide is not a permit or legal clearance. Avoid claiming any wood is sustainably harvested without evidence.",
-            "ar": "قد تختلف متطلبات التجارة الدولية باختلاف المصدر والوجهة وصيغة المنتج. راجع الوثائق مع المورد المختص أو الجهة المعنية، ولا تدعِ الاستدامة دون دليل."
+            "en": "If a listing mentions several woods, ask which ones are in the particular pack you will receive. A photograph showing the entire collection can include varieties that are sold separately or have since sold out.",
+            "ar": "إذا عرض المتجر عدّة أنواع من الخشب، اسأل أيّها يدخل في العبوة المطلوبة. صورة المجموعة الكاملة قد تتضمّن أنواعاً تُباع منفردة أو نفدت من المخزون."
           }
         ]
       },
       {
         "heading": {
-          "en": "Before you order",
-          "ar": "قبل أن تطلب"
+          "en": "How can I compare two incense offers?",
+          "ar": "كيف أقارن بين عرضين للبخور؟"
         },
         "paragraphs": [
           {
-            "en": "Check source identity, documented weight or volume, batch selection, image accuracy, heat/application instructions, the actual price and the delivery and return terms. For a first purchase, a representative sample and clear record often answer more questions than a large unverified pack.",
-            "ar": "تحقق من المصدر والوزن والدفعة ومطابقة الصورة وتعليمات الاستخدام والسعر والتوصيل والإرجاع. للعينة الموثقة قيمة أكبر من شراء كمية كبيرة غير مفهومة."
+            "en": "Copy the description of each pack into a separate column. Underline every ingredient the seller actually names. If one column describes only a scent and the other identifies wood, added perfume and net weight, ask for the missing details before comparing prices.",
+            "ar": "اكتب وصف كل عبوة في عمود منفصل وضع خطاً تحت كل مكوّن يسمّيه البائع. إذا ذكر أحدهما الرائحة فقط بينما حدّد الآخر الخشب والعطر المضاف والوزن الصافي، اطلب التفاصيل الناقصة قبل مقارنة السعرين."
           }
         ]
       },
       {
         "heading": {
-          "en": "The short answer",
-          "ar": "الجواب المختصر"
+          "en": "Should I buy oud chips or bakhoor as a gift?",
+          "ar": "أختار خشب العود أو البخور للهدية؟"
         },
         "paragraphs": [
           {
-            "en": "Oud Wood Chips vs Bakhoor: What Is the Difference? is ultimately a question of evidence and suitability. Choose the format for the way it will be used, insist on a readable product specification and reject claims that cannot be checked.",
-            "ar": "«الفرق بين قطع العود والبخور المعطّر» قرار يتطلب مواصفات وأدلة وملاءمة للاستخدام. اختر الصيغة الصحيحة ولا تعتمد وعوداً لا يمكن التحقق منها."
+            "en": "Choose chips for someone who likes comparing individual woods. Choose a named bakhoor blend for someone who already enjoys that particular scent. If the label simply says oud, ask whether the pack contains untreated wood, perfumed pieces or a mixture.",
+            "ar": "اختَر خشب العود لمن يستمتع بمقارنة أنواع الخشب، وبخوراً بخلطة معروفة لمن يحب رائحتها بالذات. إذا كُتبت على العلبة كلمة عود فقط، اسأل هل تحتوي على خشب غير معطّر أو قطع معطّرة أو خليط."
           }
         ]
       },
@@ -201,18 +202,19 @@
       "ar": "دهن العود أم قطع العود: اختيار الصيغة المناسبة"
     },
     "excerpt": {
-      "en": "Wood chips and distilled oil are distinct formats. Wood is usually assessed for burning or heating suitability; oil demands a different conversation about i",
-      "ar": "قطع العود ودهن العود شكلان مختلفان ويتطلب كل منهما معلومات مختلفة."
+      "en": "For a recipient who wants to wear oud, look for an oil labelled for personal fragrance. For a household that scents a room with a burner, check which wood format they use. A bottle and a bag of chips serve different purposes even when the origin names match.",
+      "ar": "لمن يحب التعطّر بالعود، ابحث عن دهن مخصّص للتعطّر الشخصي. ولأهل بيت يبخّرون المجلس، اسأل عن شكل الخشب الذي يستخدمونه. يختلف استعمال الدهن عن الخشب حتى لو تشابه اسم المنشأ."
     },
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": ["seyufi-salla-naqwah"],
+    "relatedProducts": [
+      "seyufi-salla-naqwah"
+    ],
     "relatedGuides": [
-      "reading-oud-grades",
-      "oud-wood-gift-packaging",
-      "sweet-saffron-oud-descriptions"
+      "oud-chips-vs-bakhoor",
+      "reading-oud-grades"
     ],
     "sources": [
       {
@@ -244,8 +246,8 @@
             "ar": "قطع العود ودهن العود شكلان مختلفان ويتطلب كل منهما معلومات مختلفة."
           },
           {
-            "en": "One seller's product name can be useful for navigation without functioning as an internationally agreed quality grade. A buyer should retain the original seller wording, then separately evaluate lot, weight, treatment, intended use and available evidence.",
-            "ar": "يساعد اسم المنتج التجاري على التعرّف إليه لكنه لا يساوي درجة جودة علمية موحدة. راجع الدفعة والوزن والمعالجة والاستخدام والوثائق بشكل مستقل."
+            "en": "Someone asking for Hindi oud may be remembering a bottle worn on special occasions or a particular wood used at home. A useful first question is where they remember the scent, on a person or in a room.",
+            "ar": "قد يقصد من يطلب عوداً هندياً زجاجة يتعطّر منها في المناسبات أو خشباً اعتاد عليه في البيت. اسأله أين يتذكّر الرائحة، على شخص أم في مجلس؟"
           }
         ]
       },
@@ -260,8 +262,8 @@
             "ar": "للتبخير تحقق من المبخرة والتهوية؛ وللزيت راجع التركيبة وتعليمات الاستخدام."
           },
           {
-            "en": "For dehnal oud oil vs oud chips: choosing the right format, record the actual product format, its measurement unit, lot information and intended use before making a price comparison. That creates a fairer comparison than descriptions such as 'finest' or 'rare' without a defined standard. Ask which parts of the claim come from supplier documentation and which are simply fragrance impressions.",
-            "ar": "في موضوع «دهن العود أم قطع العود: اختيار الصيغة المناسبة»، سجل صيغة المنتج ووحدات القياس والدفعة وطريقة الاستعمال قبل مقارنة الأسعار. اطلب توضيح ما يستند إلى وثائق وما هو انطباع عطري."
+            "en": "For a repeat purchase of oil, ask whether the previous bottle was a pure distillate or a composed perfume. If you have the old invoice, use its product reference to narrow the search before comparing scent descriptions.",
+            "ar": "عند تكرار شراء الدهن، تأكّد هل كانت العبوة السابقة من دهن مقطّر أم عطر مركّب. استخدم رمز المنتج في الفاتورة القديمة لتحديد الاختيار قبل مقارنة أوصاف الروائح."
           }
         ]
       },
@@ -276,8 +278,8 @@
             "ar": "قد يفضل صاحب المجلس قطع العود بينما يفضل محب العطور قارورة صغيرة."
           },
           {
-            "en": "For any gift containing wood or scented materials, the packaging should explain the exact number or weight of pieces and whether accessories are included. If a source photograph is shared across several listings, do not treat it as proof that the delivered chips are from that particular lot.",
-            "ar": "في أي هدية للعود يجب بيان عدد القطع أو الوزن والمستلزمات المرفقة. إذا استُخدمت صورة واحدة لمنتجات مختلفة فلا تعتبرها دليلاً على الدفعة التي ستستلمها."
+            "en": "A traveller may prefer a small bottle with a secure closure and a case that holds it upright. Check the actual dimensions of the bottle with its cap before ordering a fitted pouch or a personalised presentation box.",
+            "ar": "قد يفضّل المسافر عبوة صغيرة محكمة الإغلاق وحافظة تثبّتها بوضع قائم. قِس ارتفاع الزجاجة مع الغطاء قبل شراء حافظة مفصّلة أو علبة خاصة."
           }
         ]
       },
@@ -292,32 +294,32 @@
             "ar": "لا تقارن قيمة الخشب والزيت اعتماداً على السعر وحده."
           },
           {
-            "en": "International trade and conservation requirements can differ by source, shipment, destination and product form. CITES-related documentation should be discussed with a qualified supplier or relevant authority where applicable; this buying guide is not a permit or legal clearance. Avoid claiming any wood is sustainably harvested without evidence.",
-            "ar": "قد تختلف متطلبات التجارة الدولية باختلاف المصدر والوجهة وصيغة المنتج. راجع الوثائق مع المورد المختص أو الجهة المعنية، ولا تدعِ الاستدامة دون دليل."
+            "en": "Compare value within each format. Two bottles with the same declared volume are easier to compare once the composition is clear. For chips, use the net weight of the wood after excluding the container and decorative lining.",
+            "ar": "قارن القيمة داخل كل فئة. تسهل مقارنة زجاجتين متساويتين في السعة بعد معرفة تركيبتهما. وللخشب استخدم الوزن الصافي بعد استبعاد العلبة والبطانة."
           }
         ]
       },
       {
         "heading": {
-          "en": "Before you order",
-          "ar": "قبل أن تطلب"
+          "en": "What should I compare on two oil bottles?",
+          "ar": "ماذا أقارن بين عبوتين من دهن العود؟"
         },
         "paragraphs": [
           {
-            "en": "Check source identity, documented weight or volume, batch selection, image accuracy, heat/application instructions, the actual price and the delivery and return terms. For a first purchase, a representative sample and clear record often answer more questions than a large unverified pack.",
-            "ar": "تحقق من المصدر والوزن والدفعة ومطابقة الصورة وتعليمات الاستخدام والسعر والتوصيل والإرجاع. للعينة الموثقة قيمة أكبر من شراء كمية كبيرة غير مفهومة."
+            "en": "Record the stated volume in millilitres, whether each bottle contains a single oil or a blend, and whether a sample from the same batch is available. A description of the wood used in a fragrance can be useful, but it does not tell you the contents of the finished bottle.",
+            "ar": "سجّل السعة بالملليلتر واسأل إن كانت كل زجاجة تحتوي على دهن منفرد أو خلطة، وهل تتوفر عيّنة من الدفعة نفسها. وصف الخشب المستخدم يفيدك في المقارنة، لكنك تحتاج أيضاً إلى معرفة مكوّنات العطر النهائي."
           }
         ]
       },
       {
         "heading": {
-          "en": "The short answer",
-          "ar": "الجواب المختصر"
+          "en": "Is oud oil a substitute for wood chips?",
+          "ar": "هل يغني دهن العود عن خشب العود؟"
         },
         "paragraphs": [
           {
-            "en": "Dehnal Oud Oil vs Oud Chips: Choosing the Right Format is ultimately a question of evidence and suitability. Choose the format for the way it will be used, insist on a readable product specification and reject claims that cannot be checked.",
-            "ar": "«دهن العود أم قطع العود: اختيار الصيغة المناسبة» قرار يتطلب مواصفات وأدلة وملاءمة للاستخدام. اختر الصيغة الصحيحة ولا تعتمد وعوداً لا يمكن التحقق منها."
+            "en": "For a recipient who wants to wear oud, look for an oil labelled for personal fragrance. For a household that scents a room with a burner, check which wood format they use. A bottle and a bag of chips serve different purposes even when the origin names match.",
+            "ar": "لمن يحب التعطّر بالعود، ابحث عن دهن مخصّص للتعطّر الشخصي. ولأهل بيت يبخّرون المجلس، اسأل عن شكل الخشب الذي يستخدمونه. يختلف استعمال الدهن عن الخشب حتى لو تشابه اسم المنشأ."
           }
         ]
       },
@@ -395,18 +397,20 @@
       "ar": "كيف تختار قطع العود للمجلس؟"
     },
     "excerpt": {
-      "en": "Buying oud for a shared sitting room is about the desired experience as well as the wood itself. Ask how often the burner will be used and how prominent a s",
-      "ar": "عند اختيار العود للمجلس فكر في عدد مرات التبخير ومدى قوة الرائحة المقبولة للضيوف."
+      "en": "Start with the host’s usual wood and ask what they would change. A host who likes the opening but finds the scent too persistent needs a different comparison from someone who wants a richer first impression. Test a small selection before ordering for a gathering.",
+      "ar": "ابدأ بالعود المعتاد عند صاحب المجلس واسأله عمّا يحب تغييره. من تعجبه بداية الرائحة ويضايقه بقاؤها طويلاً يحتاج إلى مقارنة مختلفة عمّن يبحث عن بداية أغنى. جرّب كمية صغيرة قبل طلب كمية للمناسبة."
     },
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": ["zura-yaumi", "seyufi-salla-naqwah"],
+    "relatedProducts": [
+      "zura-yaumi",
+      "seyufi-salla-naqwah"
+    ],
     "relatedGuides": [
-      "oud-packs-12g-60g-250g",
-      "oud-origin-claims-assam-cambodia",
-      "corporate-oud-gifts-uae"
+      "oud-chips-vs-bakhoor",
+      "oud-packs-12g-60g-250g"
     ],
     "sources": [
       {
@@ -438,8 +442,8 @@
             "ar": "عند اختيار العود للمجلس فكر في عدد مرات التبخير ومدى قوة الرائحة المقبولة للضيوف."
           },
           {
-            "en": "Oud as wood, oil and a compounded home-fragrance product involves different practical decisions. The Al Mutalib overview distinguishes these formats; the correct question is which product the buyer is receiving, not which category sounds more prestigious.",
-            "ar": "يختلف قرار شراء قطع العود عن الزيت وعن البخور المركب. يوضح دليل المطالب اختلاف الصيغ؛ الأهم معرفة ما سيصل للمشتري بالفعل لا جاذبية الاسم."
+            "en": "Ask whether the majlis is used for short visits or long evenings with a regular group. A familiar scent may have particular meaning for the family, especially if it recalls a gathering they host every year.",
+            "ar": "اسأل إن كان المجلس للزيارات السريعة أو للسهرات الطويلة مع الأهل. قد تحمل الرائحة المعتادة ذكرى خاصة، خصوصاً إذا ارتبطت بجمعة سنوية للعائلة."
           }
         ]
       },
@@ -454,8 +458,8 @@
             "ar": "جرب كمية صغيرة موثقة على أداة التبخير المستخدمة قبل شراء كمية كبيرة."
           },
           {
-            "en": "For how to choose oud wood for a majlis, record the actual product format, its measurement unit, lot information and intended use before making a price comparison. That creates a fairer comparison than descriptions such as 'finest' or 'rare' without a defined standard. Ask which parts of the claim come from supplier documentation and which are simply fragrance impressions.",
-            "ar": "في موضوع «كيف تختار قطع العود للمجلس؟»، سجل صيغة المنتج ووحدات القياس والدفعة وطريقة الاستعمال قبل مقارنة الأسعار. اطلب توضيح ما يستند إلى وثائق وما هو انطباع عطري."
+            "en": "Use a sample of the usual wood as a reference alongside the alternatives. Invite the host to describe each one in their own words before sharing the seller’s notes. This helps distinguish a preferred scent from an appealing product name.",
+            "ar": "اجعل العود المعتاد مرجعاً عند مقارنة العيّنات. دع صاحب المجلس يصف الرائحة بكلماته قبل أن يقرأ وصف البائع حتى يختار بناءً على تجربته."
           }
         ]
       },
@@ -470,8 +474,8 @@
             "ar": "قد تفيد عينة واحدة معروفة أكثر من مجموعة كبيرة مجهولة الدفعات."
           },
           {
-            "en": "For any gift containing wood or scented materials, the packaging should explain the exact number or weight of pieces and whether accessories are included. If a source photograph is shared across several listings, do not treat it as proof that the delivered chips are from that particular lot.",
-            "ar": "في أي هدية للعود يجب بيان عدد القطع أو الوزن والمستلزمات المرفقة. إذا استُخدمت صورة واحدة لمنتجات مختلفة فلا تعتبرها دليلاً على الدفعة التي ستستلمها."
+            "en": "If two relatives share hosting duties, give each a copy of the same comparison sheet. They may agree on the preferred wood yet have different plans for the quantity needed between regular visits and a larger celebration.",
+            "ar": "إذا كان شخصان يتناوبان على الضيافة، أعطِ كل واحد ورقة مقارنة. قد يتفقان على النوع ويختلف احتياجهما للكمية بين الزيارات المعتادة والمناسبات الكبيرة."
           }
         ]
       },
@@ -486,32 +490,32 @@
             "ar": "لا تفترض أن الدخان الكثيف أفضل للضيافة؛ التهوية والحساسية مهمتان."
           },
           {
-            "en": "International trade and conservation requirements can differ by source, shipment, destination and product form. CITES-related documentation should be discussed with a qualified supplier or relevant authority where applicable; this buying guide is not a permit or legal clearance. Avoid claiming any wood is sustainably harvested without evidence.",
-            "ar": "قد تختلف متطلبات التجارة الدولية باختلاف المصدر والوجهة وصيغة المنتج. راجع الوثائق مع المورد المختص أو الجهة المعنية، ولا تدعِ الاستدامة دون دليل."
+            "en": "Before ordering a presentation box, check whether the host prefers one consistent selection or a rotation of several woods. A divided case is useful only if each compartment can be identified after the outer wrapping is gone.",
+            "ar": "اسأل المضيف هل يفضّل نوعاً ثابتاً أم التنويع بين عدّة أخشاب. تفيد العلبة المقسّمة إذا أمكن تمييز كل قسم بعد إزالة الغلاف الخارجي."
           }
         ]
       },
       {
         "heading": {
-          "en": "Before you order",
-          "ar": "قبل أن تطلب"
+          "en": "What should the host record after a trial?",
+          "ar": "ماذا يسجّل صاحب المجلس بعد التجربة؟"
         },
         "paragraphs": [
           {
-            "en": "Check source identity, documented weight or volume, batch selection, image accuracy, heat/application instructions, the actual price and the delivery and return terms. For a first purchase, a representative sample and clear record often answer more questions than a large unverified pack.",
-            "ar": "تحقق من المصدر والوزن والدفعة ومطابقة الصورة وتعليمات الاستخدام والسعر والتوصيل والإرجاع. للعينة الموثقة قيمة أكبر من شراء كمية كبيرة غير مفهومة."
+            "en": "Give each sample a letter and note the room, the occasion and the host’s first impression. Return to the room later and record what remains noticeable. Keep those notes alongside the pack label so the seller can identify the preferred lot when you reorder.",
+            "ar": "ضع حرفاً على كل عيّنة ودوّن مكان التجربة والمناسبة والانطباع الأول. ارجع إلى المجلس لاحقاً وسجّل ما بقي من الرائحة. احتفظ بالملاحظات مع ملصق العبوة ليعرف البائع الدفعة التي فضّلتها عند تكرار الطلب."
           }
         ]
       },
       {
         "heading": {
-          "en": "The short answer",
-          "ar": "الجواب المختصر"
+          "en": "How do I choose oud for a busy majlis?",
+          "ar": "كيف أختار عوداً لمجلس كثير الضيوف؟"
         },
         "paragraphs": [
           {
-            "en": "How to Choose Oud Wood for a Majlis is ultimately a question of evidence and suitability. Choose the format for the way it will be used, insist on a readable product specification and reject claims that cannot be checked.",
-            "ar": "«كيف تختار قطع العود للمجلس؟» قرار يتطلب مواصفات وأدلة وملاءمة للاستخدام. اختر الصيغة الصحيحة ولا تعتمد وعوداً لا يمكن التحقق منها."
+            "en": "Start with the host’s usual wood and ask what they would change. A host who likes the opening but finds the scent too persistent needs a different comparison from someone who wants a richer first impression. Test a small selection before ordering for a gathering.",
+            "ar": "ابدأ بالعود المعتاد عند صاحب المجلس واسأله عمّا يحب تغييره. من تعجبه بداية الرائحة ويضايقه بقاؤها طويلاً يحتاج إلى مقارنة مختلفة عمّن يبحث عن بداية أغنى. جرّب كمية صغيرة قبل طلب كمية للمناسبة."
           }
         ]
       },
@@ -589,18 +593,19 @@
       "ar": "كيف تفهم أسماء درجات العود دون تضليل؟"
     },
     "excerpt": {
-      "en": "Trade names such as super, double super, malaki and naqwah may describe a seller's range, but they are not universal laboratory grades. Meaning varies betwe",
-      "ar": "أسماء مثل سوبر وملكي ونقوة قد تكون تصنيفات تجارية تختلف بين الموردين."
+      "en": "A grade name is useful within a seller’s own range when the seller explains the difference. Across two shops, ask what earned each lot its label. A cut sorted for larger pieces and a lot selected for aroma may both carry the same name.",
+      "ar": "يفيد اسم الدرجة داخل تشكيلة البائع إذا شرح الفرق بين درجاته. عند المقارنة بين متجرين، اسأل عن سبب التسمية. قد تحمل قطع فُرزت لكبر حجمها ودفعة اختيرت لرائحتها الاسم نفسه."
     },
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": ["seyufi-salla-naqwah"],
+    "relatedProducts": [
+      "seyufi-salla-naqwah"
+    ],
     "relatedGuides": [
-      "beginner-oud-buying",
-      "sustainable-agarwood-questions",
-      "oud-authenticity-verification"
+      "oud-packs-12g-60g-250g",
+      "oud-chips-vs-bakhoor"
     ],
     "sources": [
       {
@@ -632,8 +637,8 @@
             "ar": "أسماء مثل سوبر وملكي ونقوة قد تكون تصنيفات تجارية تختلف بين الموردين."
           },
           {
-            "en": "Agarwood is associated with resin-bearing wood from particular tree groups. CITES continues to maintain classification work for Aquilaria and Gyrinops; that is a useful reminder that a botanical claim requires documentation rather than persuasive wording.",
-            "ar": "يرتبط العود بخشب راتنجي من أنواع نباتية معينة، وتتابع اتفاقية سايتس تصنيف الأكيولاريا والجيرينوبس. لذلك لا يكفي الوصف التجاري لإثبات الهوية النباتية."
+            "en": "One useful distinction is whether the label applies to an entire shipment or to a selection made after sorting. Ask how the rest of the shipment is sold and whether the next delivery will be sorted by the same criteria.",
+            "ar": "اسأل هل يخصّ الاسم الشحنة كاملة أم قطعاً منتقاة بعد الفرز، وكيف يُباع الباقي، وهل ستُفرز الشحنة القادمة بالمعايير نفسها."
           }
         ]
       },
@@ -648,8 +653,8 @@
             "ar": "اسأل عن معايير التصنيف والدفعة والصور الحقيقية وطريقة المقارنة."
           },
           {
-            "en": "For how to read oud grade names without getting misled, record the actual product format, its measurement unit, lot information and intended use before making a price comparison. That creates a fairer comparison than descriptions such as 'finest' or 'rare' without a defined standard. Ask which parts of the claim come from supplier documentation and which are simply fragrance impressions.",
-            "ar": "في موضوع «كيف تفهم أسماء درجات العود دون تضليل؟»، سجل صيغة المنتج ووحدات القياس والدفعة وطريقة الاستعمال قبل مقارنة الأسعار. اطلب توضيح ما يستند إلى وثائق وما هو انطباع عطري."
+            "en": "Ask for a picture of a representative handful alongside the most attractive piece. If you care about uniform size for a gift, a view of the full portion will tell you more than one close photograph.",
+            "ar": "اطلب صورة لكمية تمثّل العبوة إلى جانب أجمل قطعة. إذا كان تجانس الحجم يهمك للهدية، تفيدك صورة الكمية كاملة أكثر من لقطة مقرّبة لقطعة واحدة."
           }
         ]
       },
@@ -664,8 +669,8 @@
             "ar": "عند مقارنة منتجين باسم واحد راجع الوزن والمعالجة وتجربة العينة."
           },
           {
-            "en": "For any gift containing wood or scented materials, the packaging should explain the exact number or weight of pieces and whether accessories are included. If a source photograph is shared across several listings, do not treat it as proof that the delivered chips are from that particular lot.",
-            "ar": "في أي هدية للعود يجب بيان عدد القطع أو الوزن والمستلزمات المرفقة. إذا استُخدمت صورة واحدة لمنتجات مختلفة فلا تعتبرها دليلاً على الدفعة التي ستستلمها."
+            "en": "If a seller offers both a sample and a larger portion, ask for the lot reference on both labels. Save a photograph of the sample label with your receipt so that a future comparison starts from a specific purchase.",
+            "ar": "عند توفر عيّنة وعبوة كبيرة، اطلب رقم الدفعة على الملصقين. احتفظ بصورة ملصق العيّنة مع الفاتورة للرجوع إلى عملية شراء محدّدة لاحقاً."
           }
         ]
       },
@@ -680,32 +685,32 @@
             "ar": "لا تعتبر الاسم دليلاً علمياً على المنشأ أو العمر أو النقاء."
           },
           {
-            "en": "International trade and conservation requirements can differ by source, shipment, destination and product form. CITES-related documentation should be discussed with a qualified supplier or relevant authority where applicable; this buying guide is not a permit or legal clearance. Avoid claiming any wood is sustainably harvested without evidence.",
-            "ar": "قد تختلف متطلبات التجارة الدولية باختلاف المصدر والوجهة وصيغة المنتج. راجع الوثائق مع المورد المختص أو الجهة المعنية، ولا تدعِ الاستدامة دون دليل."
+            "en": "If two labels sound equally prestigious, cover the grade names while comparing your notes. Which portion would you still select at the quoted price? That answer gives you a useful limit for the premium you are prepared to pay.",
+            "ar": "غطِّ أسماء الدرجات عند مراجعة ملاحظاتك. أي عبوة ستختار بالسعر المعروض؟ تساعدك الإجابة على تحديد المبلغ الإضافي الذي يستحق الدفع."
           }
         ]
       },
       {
         "heading": {
-          "en": "Before you order",
-          "ar": "قبل أن تطلب"
+          "en": "What question reveals the price difference?",
+          "ar": "ما السؤال الذي يوضّح فرق السعر؟"
         },
         "paragraphs": [
           {
-            "en": "Check source identity, documented weight or volume, batch selection, image accuracy, heat/application instructions, the actual price and the delivery and return terms. For a first purchase, a representative sample and clear record often answer more questions than a large unverified pack.",
-            "ar": "تحقق من المصدر والوزن والدفعة ومطابقة الصورة وتعليمات الاستخدام والسعر والتوصيل والإرجاع. للعينة الموثقة قيمة أكبر من شراء كمية كبيرة غير مفهومة."
+            "en": "Ask the seller to place two adjacent grades side by side and point out what changes at the higher price. Write down whether the answer concerns appearance, selection, scent or documented origin. Decide which of those differences matters to the person who will receive the wood.",
+            "ar": "اطلب من البائع عرض درجتين متقاربتين وتوضيح ما يتغيّر عند دفع السعر الأعلى. سجّل هل يتعلّق الفرق بالشكل أو الفرز أو الرائحة أو توثيق المنشأ. اختر الصفة التي تهم الشخص الذي سيستلم الهدية."
           }
         ]
       },
       {
         "heading": {
-          "en": "The short answer",
-          "ar": "الجواب المختصر"
+          "en": "Does double super oud always outrank super oud?",
+          "ar": "هل عود دبل سوبر أفضل دائماً من السوبر؟"
         },
         "paragraphs": [
           {
-            "en": "How to Read Oud Grade Names Without Getting Misled is ultimately a question of evidence and suitability. Choose the format for the way it will be used, insist on a readable product specification and reject claims that cannot be checked.",
-            "ar": "«كيف تفهم أسماء درجات العود دون تضليل؟» قرار يتطلب مواصفات وأدلة وملاءمة للاستخدام. اختر الصيغة الصحيحة ولا تعتمد وعوداً لا يمكن التحقق منها."
+            "en": "A grade name is useful within a seller’s own range when the seller explains the difference. Across two shops, ask what earned each lot its label. A cut sorted for larger pieces and a lot selected for aroma may both carry the same name.",
+            "ar": "يفيد اسم الدرجة داخل تشكيلة البائع إذا شرح الفرق بين درجاته. عند المقارنة بين متجرين، اسأل عن سبب التسمية. قد تحمل قطع فُرزت لكبر حجمها ودفعة اختيرت لرائحتها الاسم نفسه."
           }
         ]
       },
@@ -783,18 +788,20 @@
       "ar": "مقارنة عبوات العود ١٢ و٦٠ و٢٥٠ غراماً"
     },
     "excerpt": {
-      "en": "A small pack is useful for testing a new seller or scent direction; larger packs may suit a repeat user who knows exactly what they are buying. Pack weight ",
-      "ar": "تساعد العبوة الصغيرة على التجربة بينما تناسب الكبيرة من يعرف الصنف جيداً."
+      "en": "Choose 12 g to assess an unfamiliar lot, 60 g for a known wood you use regularly, and 250 g only when you can account for the quantity and confirm it matches the sample. Ask whether all three packs come from the same batch.",
+      "ar": "ابدأ بوزن ١٢ غراماً لتجربة دفعة جديدة، و٦٠ غراماً لعود تعرفه وتستخدمه بانتظام. اختَر ٢٥٠ غراماً إذا كنت تحتاج هذه الكمية وتأكّدت من مطابقتها للعيّنة. اسأل عن دفعة كل وزن."
     },
     "image": "/images/oud.webp",
     "readingMinutes": 5,
     "sample": false,
     "editorialStatus": "reviewed",
-    "relatedProducts": ["zura-yaumi", "seyufi-salla-naqwah"],
+    "relatedProducts": [
+      "zura-yaumi",
+      "seyufi-salla-naqwah"
+    ],
     "relatedGuides": [
-      "heating-oud-safely-at-home",
-      "store-oud-chips",
-      "oud-chips-vs-bakhoor"
+      "reading-oud-grades",
+      "select-oud-for-majlis"
     ],
     "sources": [
       {
@@ -826,8 +833,8 @@
             "ar": "تساعد العبوة الصغيرة على التجربة بينما تناسب الكبيرة من يعرف الصنف جيداً."
           },
           {
-            "en": "One seller's product name can be useful for navigation without functioning as an internationally agreed quality grade. A buyer should retain the original seller wording, then separately evaluate lot, weight, treatment, intended use and available evidence.",
-            "ar": "يساعد اسم المنتج التجاري على التعرّف إليه لكنه لا يساوي درجة جودة علمية موحدة. راجع الدفعة والوزن والمعالجة والاستخدام والوثائق بشكل مستقل."
+            "en": "A pack size describes the weight of the contents. It tells you little about the number of individual pieces. If you intend to divide the wood among relatives, request a photograph of the actual portion before choosing boxes.",
+            "ar": "الوزن وحده لا يحدّد عدد القطع. إذا كنت تنوي توزيع الخشب على الأقارب، اطلب صورة للكمية الفعلية قبل اختيار علب التوزيع."
           }
         ]
       },
@@ -842,8 +849,8 @@
             "ar": "قارن سعر الغرام واسأل إن كانت الخيارات من الدفعة نفسها ونوع القصاصة نفسه."
           },
           {
-            "en": "For comparing 12 g, 60 g and 250 g oud packs, record the actual product format, its measurement unit, lot information and intended use before making a price comparison. That creates a fairer comparison than descriptions such as 'finest' or 'rare' without a defined standard. Ask which parts of the claim come from supplier documentation and which are simply fragrance impressions.",
-            "ar": "في موضوع «مقارنة عبوات العود ١٢ و٦٠ و٢٥٠ غراماً»، سجل صيغة المنتج ووحدات القياس والدفعة وطريقة الاستعمال قبل مقارنة الأسعار. اطلب توضيح ما يستند إلى وثائق وما هو انطباع عطري."
+            "en": "Check whether a larger pack includes the same mix of cuts as the smaller one. If it contains more fragments or a different selection, record that difference beside the unit price before deciding which offer is better.",
+            "ar": "تحقّق من تشابه توزيع أحجام القطع بين العبوتين. إذا زادت الكسور أو اختلف الفرز، دوّن الفرق بجانب سعر الغرام قبل الاختيار."
           }
         ]
       },
@@ -858,8 +865,8 @@
             "ar": "قد تكون تجربة ١٢ غراماً أذكى من شراء ٢٥٠ غراماً دون معرفة الرائحة."
           },
           {
-            "en": "For any gift containing wood or scented materials, the packaging should explain the exact number or weight of pieces and whether accessories are included. If a source photograph is shared across several listings, do not treat it as proof that the delivered chips are from that particular lot.",
-            "ar": "في أي هدية للعود يجب بيان عدد القطع أو الوزن والمستلزمات المرفقة. إذا استُخدمت صورة واحدة لمنتجات مختلفة فلا تعتبرها دليلاً على الدفعة التي ستستلمها."
+            "en": "For four equal gifts of 15 g, the required wood totals 60 g. Ask whether the seller can supply four individually weighed portions, and whether separate containers change the quote. Keep the wrapping charge separate from the wood cost.",
+            "ar": "لأربع هدايا وزن الواحدة ١٥ غراماً تحتاج إلى ٦٠ غراماً. اسأل عن وزن كل حصة منفردة وتكلفة العلب، وافصل ثمن التغليف عن ثمن الخشب."
           }
         ]
       },
@@ -874,32 +881,32 @@
             "ar": "لا تقارن عبوتين مختلفتي الجودة بالوزن والسعر فقط."
           },
           {
-            "en": "International trade and conservation requirements can differ by source, shipment, destination and product form. CITES-related documentation should be discussed with a qualified supplier or relevant authority where applicable; this buying guide is not a permit or legal clearance. Avoid claiming any wood is sustainably harvested without evidence.",
-            "ar": "قد تختلف متطلبات التجارة الدولية باختلاف المصدر والوجهة وصيغة المنتج. راجع الوثائق مع المورد المختص أو الجهة المعنية، ولا تدعِ الاستدامة دون دليل."
+            "en": "Compare the amount payable today as well as the unit saving. When a large order would leave most of the wood unused, a smaller purchase can free up enough of the budget for a second, different gift.",
+            "ar": "قارن ما ستدفعه اليوم إلى جانب التوفير في سعر الغرام. إذا كان أغلب الخشب سيبقى دون استخدام، فقد تتيح العبوة الأصغر شراء هدية ثانية مختلفة."
           }
         ]
       },
       {
         "heading": {
-          "en": "Before you order",
-          "ar": "قبل أن تطلب"
+          "en": "How much would I save per gram?",
+          "ar": "كم أوفّر في الغرام الواحد؟"
         },
         "paragraphs": [
           {
-            "en": "Check source identity, documented weight or volume, batch selection, image accuracy, heat/application instructions, the actual price and the delivery and return terms. For a first purchase, a representative sample and clear record often answer more questions than a large unverified pack.",
-            "ar": "تحقق من المصدر والوزن والدفعة ومطابقة الصورة وتعليمات الاستخدام والسعر والتوصيل والإرجاع. للعينة الموثقة قيمة أكبر من شراء كمية كبيرة غير مفهومة."
+            "en": "Suppose 12 g costs AED 96 and 60 g costs AED 420. Divide each price by its weight. The smaller pack costs AED 8 per gram and the larger AED 7. Buying 60 g saves AED 60 against five small packs, provided you would actually use all five. These are illustrative amounts.",
+            "ar": "لنفترض أن سعر ١٢ غراماً هو ٩٦ درهماً وسعر ٦٠ غراماً هو ٤٢٠ درهماً. اقسم كل سعر على الوزن لتحصل على ٨ دراهم للغرام في العبوة الصغيرة و٧ في الكبيرة. توفّر ٦٠ درهماً مقارنة بخمس عبوات صغيرة إذا كنت ستستخدم الكمية كاملة. الأرقام للتوضيح."
           }
         ]
       },
       {
         "heading": {
-          "en": "The short answer",
-          "ar": "الجواب المختصر"
+          "en": "Which pack should I try first, 12 g, 60 g or 250 g?",
+          "ar": "بأي وزن أبدأ، ١٢ أم ٦٠ أم ٢٥٠ غراماً؟"
         },
         "paragraphs": [
           {
-            "en": "Comparing 12 g, 60 g and 250 g Oud Packs is ultimately a question of evidence and suitability. Choose the format for the way it will be used, insist on a readable product specification and reject claims that cannot be checked.",
-            "ar": "«مقارنة عبوات العود ١٢ و٦٠ و٢٥٠ غراماً» قرار يتطلب مواصفات وأدلة وملاءمة للاستخدام. اختر الصيغة الصحيحة ولا تعتمد وعوداً لا يمكن التحقق منها."
+            "en": "Choose 12 g to assess an unfamiliar lot, 60 g for a known wood you use regularly, and 250 g only when you can account for the quantity and confirm it matches the sample. Ask whether all three packs come from the same batch.",
+            "ar": "ابدأ بوزن ١٢ غراماً لتجربة دفعة جديدة، و٦٠ غراماً لعود تعرفه وتستخدمه بانتظام. اختَر ٢٥٠ غراماً إذا كنت تحتاج هذه الكمية وتأكّدت من مطابقتها للعيّنة. اسأل عن دفعة كل وزن."
           }
         ]
       },
