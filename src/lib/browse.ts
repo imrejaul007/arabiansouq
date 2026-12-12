@@ -256,7 +256,11 @@ export function browseCanonicalPath(
 ) {
   return scopedBrowseHref(
     path,
-    { ...options, gift: undefined },
+    {
+      ...options,
+      gift: undefined,
+      sort: options.after ? options.sort : "curated",
+    },
     fixed,
     options.after,
   );

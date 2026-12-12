@@ -151,9 +151,16 @@ The checklist above tracks acceptance in production. Implemented code can be tes
 | 5     | The bilingual international guide separates remote senders and exports. Approved country terms share checkout fees, navigation and sitemap eligibility. | Follow [international publication instructions](international-gifts.md) for each verified lane.         |
 | 6     | Commercial smoke checks and a reproducible answer visibility summary are available.                                                                     | Collect observed answers, search impressions, referrals and conversions over time.                      |
 
+## Implementation record · 12 December 2026
+
+- **Commercial controls.** Feed diagnostics report SKU eligibility. Measured packs show unit prices where comparable. Check live inventory, published policies and checkout configuration before opening sales.
+- **Discovery.** Five collection hubs and the directory with three active house profiles can qualify independently of checkout. Journal and research indexes link to nine buying guides. Articles have a single contents list with a sources link where applicable.
+- **Destinations.** Eight UAE gift questions are available in English and Arabic on the locations hub and their corresponding pages. A city still needs current approved coverage for indexing. The international form carries the requested destination through a language change. A selectable destination does not establish a shipping commitment.
+- **Regression checks.** Run `npm run seo:smoke -- --discovery` against a public release. This checks 20 expected paths per language, including the locations and international hubs. Investigate missing brands against the active merchant list before changing the expected paths. Sorted first pages should be excluded from indexing and point to their unsorted equivalent. Cursors retain their sorting context.
+
 ### Release checks
 
-Run `npm run verify`, `npm run format:check` and `npm run build`. After deployment run `npm run seo:smoke -- --full`. When the shop is intended to sell, run `npm run seo:commercial` as well. The commercial check should fail on a preview catalogue. It checks both languages, commercial path counts, policy pages and feed variant parity. It cannot determine Google approval.
+Run `npm run verify`, `npm run format:check` and `npm run build`. After deployment run `npm run seo:smoke -- --full --discovery`. When the shop is intended to sell, run `npm run seo:commercial` as well. The commercial check should fail on a preview catalogue. It checks both languages, commercial path counts, policy pages and feed variant parity. It cannot determine Google approval.
 
 ### Measure actual AI answers
 

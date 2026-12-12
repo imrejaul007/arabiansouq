@@ -97,7 +97,7 @@ for (const locale of ["ar", "en"]) {
     collections: paths.filter((p) => /^\/collections\/[^/]+$/.test(p)).length,
     brands: paths.filter((p) => p.startsWith("/brands/")).length,
   };
-  report.push(locale + " commercial sitemap " + JSON.stringify(counts));
+  report.push(locale + " sitemap counts " + JSON.stringify(counts));
   if (!commercial) continue;
   for (const [family, count] of Object.entries(counts))
     if (!count) failures.push(locale + " has no " + family + " in the sitemap");
@@ -148,10 +148,64 @@ if (
     [...idsByLocale[0]].some((id) => !idsByLocale[1].has(id)))
 )
   failures.push("Merchant variant IDs differ between languages");
-if (process.argv.includes("--full")) {
+const full = process.argv.includes("--full");
+const discovery = process.argv.includes("--discovery");
+const required = new Set();
+if (discovery) {
+  // Keep an independent route list so an accidental sitemap omission fails CI.
+  const paths = [
+    "brands",
+    "brands/10-stone",
+    "brands/al-rida",
+    "brands/al-mutalib",
+    "international",
+    "locations",
+    ...[
+      "oud",
+      "fragrance",
+      "jewellery",
+      "fashion",
+      "gifts",
+      "fragrance/oud-oil",
+      "fragrance/attar",
+      "oud/wood-chips",
+      "oud/bakhoor",
+      "jewellery/gift-fit",
+      "fashion/abayas",
+      "fashion/jalabiyas",
+      "gifts/tasbih",
+      "gifts/gift-boxes",
+    ].map((path) => "collections/" + path),
+  ];
+  for (const locale of ["en", "ar"]) {
+    for (const path of paths) {
+      const url = base.origin + "/" + locale + "/" + path;
+      required.add(url);
+      if (!urls.includes(url))
+        failures.push(url + " missing from discovery sitemap");
+    }
+    const clean = base.origin + "/" + locale + "/collections/oud";
+    const filtered = clean + "?sort=low";
+    const { body } = await request(filtered);
+    if (
+      !meta(body, "robots").includes("noindex") ||
+      canonical(body) !== clean ||
+      urls.includes(filtered)
+    )
+      failures.push(
+        filtered + " must be noindex and canonicalize to the clean collection",
+      );
+  }
+}
+const hasProductPages = urls.some((url) =>
+  /^\/(ar|en)\/products\//.test(new URL(url).pathname),
+);
+if (full || discovery) {
   const seenTitles = new Map(),
     targets = new Set(urls),
-    queue = urls.filter((u) => u.startsWith(base.origin + "/"));
+    queue = full
+      ? urls.filter((u) => u.startsWith(base.origin + "/"))
+      : [...required];
   const alternates = new Map();
   async function inspect(url) {
     const { response, body } = await request(url);
@@ -191,6 +245,13 @@ if (process.argv.includes("--full")) {
     }
     if (langs.get(locale) !== url || !langs.has("x-default"))
       fail("missing self or default alternate");
+    if (required.has(url)) {
+      for (const language of ["en", "ar"]) {
+        const expected = url.replace("/" + locale + "/", "/" + language + "/");
+        if (langs.get(language) !== expected)
+          fail("incorrect alternate " + language);
+      }
+    }
     alternates.set(url, langs);
     const scripts = [
       ...body.matchAll(
@@ -200,7 +261,18 @@ if (process.argv.includes("--full")) {
     if (!scripts.length) fail("missing structured data");
     for (const [, json] of scripts)
       try {
-        JSON.parse(json);
+        JSON.parse(json, (key, value) => {
+          if (
+            required.has(url) &&
+            !hasProductPages &&
+            key === "@type" &&
+            [value]
+              .flat()
+              .some((type) => ["Offer", "AggregateOffer"].includes(type))
+          )
+            fail("offer markup without a published product catalogue");
+          return value;
+        });
       } catch {
         fail("invalid JSON-LD");
       }

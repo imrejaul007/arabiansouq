@@ -382,3 +382,18 @@ test("unpriced planning samples never appear as free products", () => {
   assert.equal(previewPricePending({ ...campaign, sample: false }, 349), false);
   assert.equal(previewPricePending({ sample: false }, 0), false);
 });
+test("sorting consolidates first-page canonicals and preserves cursor context", () => {
+  const scope = { category: "oud" } as const;
+  const path = "/collections/oud";
+  for (const sort of ["low", "high", "name"]) {
+    const options = browseOptions({ sort }, scope);
+    assert.equal(browseCanonicalPath(path, options, scope), path);
+    assert.equal(isIndexableBrowse(options, scope), false);
+    const cursor = new URL(
+      browseCanonicalPath(path, { ...options, after: "next" }, scope),
+      base,
+    );
+    assert.equal(cursor.searchParams.get("sort"), sort);
+    assert.equal(cursor.searchParams.get("after"), "next");
+  }
+});
