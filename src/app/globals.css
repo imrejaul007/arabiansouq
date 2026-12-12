@@ -1243,6 +1243,11 @@ html[dir="rtl"] select {
   border: 1px solid var(--line);
   padding: 5px 12px;
 }
+.product-reference {
+  margin: 0 0 13px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
 .variant-heading {
   display: flex;
   align-items: center;

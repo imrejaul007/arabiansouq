@@ -158,6 +158,15 @@ The checklist above tracks acceptance in production. Implemented code can be tes
 - **Destinations.** Eight UAE gift questions are available in English and Arabic on the locations hub and their corresponding pages. A city still needs current approved coverage for indexing. The international form carries the requested destination through a language change. A selectable destination does not establish a shipping commitment.
 - **Regression checks.** Run `npm run seo:smoke -- --discovery` against a public release. This checks 20 expected paths per language, including the locations and international hubs. Investigate missing brands against the active merchant list before changing the expected paths. Sorted first pages should be excluded from indexing and point to their unsorted equivalent. Cursors retain their sorting context.
 
+### Merchant feed and product verification · 12 December 2026
+
+The selected SKU is visible on genuine product pages in both languages. Run `npm run seo:commercial` against the published store when commercial settings are active. It reads both Google feeds and requests the exact variant links with two workers. Each link must belong to the same origin and resolve to a product canonical listed in the sitemap.
+
+- Match English and Arabic IDs, SKUs, AED prices, stock, primary images and UAE shipping fees.
+- Compare each selected variant with the server-rendered price, SKU, selection link and purchase button. Match its Product or ProductGroup variant, offer URL, price, currency, image, availability and UAE shipping rate.
+- Investigate mismatches against the same SKU in the merchant catalogue. If a stock update occurred during the crawl, repeat the check after the feed refreshes. Keep publication controls enabled.
+- The isolated tests use generated feed XML, product structured data and rendered storefront components. A closed catalogue must fail the commercial check. A passing discovery crawl alone provides no evidence of live feed acceptance.
+
 ### Release checks
 
 Run `npm run verify`, `npm run format:check` and `npm run build`. After deployment run `npm run seo:smoke -- --full --discovery`. When the shop is intended to sell, run `npm run seo:commercial` as well. The commercial check should fail on a preview catalogue. It checks both languages, commercial path counts, policy pages and feed variant parity. It cannot determine Google approval.
