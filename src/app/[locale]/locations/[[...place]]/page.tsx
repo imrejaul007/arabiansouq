@@ -1,3 +1,4 @@
+import { cityGuidance } from "@/lib/city-guidance";
 import { activeCoverage } from "@/lib/destination-coverage";
 import Link from "next/link";
 import Image from "next/image";
@@ -86,7 +87,22 @@ export default async function Locations({ params }: Props) {
           priority
         />
       </section>
-      <CityLinks locale={locale} />
+      {!city && <CityLinks locale={locale} />}
+      {(city ? [city] : cities).map(([slug, en, ar]) => {
+        const [question, answer] = cityGuidance[slug][locale];
+        return (
+          <section key={slug} className="prose-card" id={slug}>
+            <h2>{question}</h2>
+            <p>{answer}</p>
+            {!city && (
+              <Link className="text-link" href={`/${locale}/locations/${slug}`}>
+                {t("Plan a gift for " + en, "خطّط لهدية في " + ar)}
+              </Link>
+            )}
+          </section>
+        );
+      })}
+      {city && <CityLinks locale={locale} />}
       {products.length > 0 && (
         <section className="section">
           <h2>{t("Explore the collection", "اكتشف المجموعة")}</h2>

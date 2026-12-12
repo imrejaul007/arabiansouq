@@ -146,3 +146,14 @@ test("a malformed city expiry cannot remove other cities at UAE midnight", () =>
   assert.deepEqual([...readCoverage(raw, "2027-02-28").keys()], ["dubai"]);
   assert.equal(readCoverage(raw, "2027-03-02").size, 0);
 });
+import { cityGuidance } from "../src/lib/city-guidance";
+test("each UAE destination answers a distinct question in both languages", () => {
+  for (const locale of ["ar", "en"] as const) {
+    const entries = cities.map(([slug]) => cityGuidance[slug][locale]);
+    assert.equal(new Set(entries.map(([q]) => q)).size, cities.length);
+    for (const [question, answer] of entries) {
+      assert.ok(question.endsWith(locale === "ar" ? "؟" : "?"));
+      assert.match(answer, locale === "ar" ? /\p{Script=Arabic}/u : /[a-z]/);
+    }
+  }
+});
