@@ -1,3 +1,4 @@
+import { quickAnswers } from "@/lib/quick-answers";
 import { readingFor } from "@/lib/research-links";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -124,6 +125,16 @@ export default async function GuidePage({ params }: Props) {
           )}
         </Link>
       </section>
+      {quickAnswers.some((item) => item.type === g.type) && (
+        <p>
+          <Link href={home + "/answers#group-" + g.type}>
+            {t(
+              "More questions about this choice",
+              "أسئلة إضافية عن هذا الاختيار",
+            )}
+          </Link>
+        </p>
+      )}
       {reading.length > 0 && (
         <nav aria-labelledby="further-reading" className="prose-card">
           <h2 id="further-reading">

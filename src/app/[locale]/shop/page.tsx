@@ -1,11 +1,8 @@
+import { searchAnswers } from "@/lib/answer-search";
 import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftSearchAdvice } from "@/lib/gift-search-enquiry";
-import {
-  bookForScope,
-  buyingBook,
-  ramadanBook,
-} from "@/lib/content/gift-guidebooks";
+import { bookForScope } from "@/lib/content/gift-guidebooks";
 import { GiftQuestionResults } from "@/components/gift-question-results";
 import { browseOptions, browseHref, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
@@ -99,6 +96,7 @@ export default async function Shop({
   const { city, limit, requestedLimit, statedBudget, budgetOnly } =
     shoppingMatches(q);
   // Inclusive searches can include the item at the cap; an “under” guide excludes it.
+  const answers = showGuides ? searchAnswers(q) : [];
   const matches = showGuides
     ? searchGiftGuides(q, 12).filter((g) => !statedBudget || !g.belowAed)
     : [];
@@ -261,19 +259,31 @@ export default async function Shop({
             )}
         </section>
       )}
-      {showGuides && (
-        <>
-          <GiftQuestionResults book={ramadanBook} locale={locale} query={q} />
-          <GiftQuestionResults book={buyingBook} locale={locale} query={q} />
-        </>
+      {answers.length > 0 && (
+        <section className={styles.guides} aria-labelledby="answer-results">
+          <h2 id="answer-results">{t("Buying questions", "أسئلة الشراء")}</h2>
+          <ul className={styles.results}>
+            {answers.map((item) => (
+              <li key={item.path}>
+                <Link prefetch={false} href={"/" + locale + item.path}>
+                  {item.question[locale]}
+                </Link>
+                <p>{item.answer[locale]}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href={"/" + locale + "/answers"}>
+            {t("Browse buying questions", "تصفّح أسئلة الشراء")}
+          </Link>
+        </section>
       )}
-      {hasGiftGuidance && (
+      {(hasGiftGuidance || answers.length > 0) && (
         <h2 className={styles.productsTitle}>
           {t("Product results", "نتائج المنتجات")}
         </h2>
       )}
       <Catalogue
-        hasGiftGuidance={hasGiftGuidance}
+        hasGiftGuidance={hasGiftGuidance || answers.length > 0}
         hasEnquiryLink={
           hasGiftGuidance &&
           isDatabaseConfigured() &&

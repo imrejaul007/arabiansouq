@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { answerFeed, publicAnswers } from "../src/lib/public-answers";
+import { searchAnswers } from "../src/lib/answer-search";
+import {
+  researchGuides,
+  isReviewedResearchGuide,
+} from "../src/lib/research-library";
+import { researchGiftLink } from "../src/lib/content/gift-buying";
+import { GET } from "../src/app/feeds/answers/[locale]/route";
+
+test("all draft intents lead to different public answer anchors without publishing manuscripts", () => {
+  const drafts = researchGuides.filter((x) => !isReviewedResearchGuide(x));
+  const destinations = drafts.map((x) => researchGiftLink(x.slug)?.target);
+  const paths = new Set(publicAnswers.map((a) => a.path));
+  assert.equal(paths.size, publicAnswers.length);
+  assert.equal(new Set(destinations).size, 85);
+  for (const dest of destinations)
+    assert.ok(dest && dest.includes("#") && paths.has(dest), String(dest));
+  for (const g of drafts) assert.ok(!paths.has("/research/" + g.slug));
+});
+
+test("answer search supports full questions, UAE spellings, Arabic and commercial identifiers", () => {
+  for (const a of publicAnswers)
+    for (const l of ["en", "ar"] as const)
+      assert.equal(
+        searchAnswers(a.question[l])[0]?.path,
+        a.path,
+        a.question[l],
+      );
+  for (const q of ["oud grades", "oudh grade", "درجات العود", "دَرَجات العُود"])
+    assert.equal(searchAnswers(q)[0]?.path, "/research/reading-oud-grades");
+  for (const q of ["دهن العود", "what is dehn al oud"])
+    assert.equal(searchAnswers(q)[0]?.path, "/answers#what-is-dehnal-oud");
+  for (const q of [
+    "",
+    "oud",
+    "SKU oud grades",
+    "ASQ-AM-ZY-12G",
+    "overhead projector",
+  ])
+    assert.deepEqual(searchAnswers(q), []);
+});
+
+test("English and Arabic guidance feeds match and cite public HTML", () => {
+  const base = "https://www.arabiansouq.online";
+  const en = answerFeed(base, "en"),
+    ar = answerFeed(base, "ar");
+  assert.ok(en.items.length >= 198);
+  assert.equal(ar.items.length, en.items.length);
+  en.items.forEach((entry, i) => {
+    assert.equal(entry.alternate, ar.items[i].url);
+    assert.equal(entry.url, ar.items[i].alternate);
+    assert.ok(entry.url.startsWith(base + "/en/"));
+    assert.match(ar.items[i].answer, /\p{Script=Arabic}/u);
+    assert.ok(entry.references.every((s) => s.startsWith("https://")));
+  });
+});
+
+test("the guidance feed stays closed on preview and rejects unknown locales", async () => {
+  for (const locale of ["en", "ar", "fr"]) {
+    const r = await GET(
+      new Request("https://example.org/feeds/answers/" + locale),
+      { params: Promise.resolve({ locale }) },
+    );
+    assert.equal(r.status, 404);
+    assert.equal(r.headers.get("x-robots-tag"), "noindex");
+  }
+});
+
+test("shopping phrases return the right subject even when the visitor uses a different wording", () => {
+  for (const [q, path] of [
+    ["how much oud should I buy", "/research/oud-packs-12g-60g-250g"],
+    ["شو الفرق بين العود والبخور", "/research/oud-chips-vs-bakhoor"],
+    ["مقاس الخاتم", "/answers#ring-sizing-as-a-gift"],
+    [
+      "hotel reception",
+      "/ramadan-gifts/guidebook/abu-dhabi#sending-a-ramadan-gift-to-someone-staying-at-a-hotel",
+    ],
+  ])
+    assert.equal(searchAnswers(q)[0]?.path, path);
+});

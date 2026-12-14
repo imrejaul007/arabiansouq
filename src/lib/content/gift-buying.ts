@@ -1,3 +1,4 @@
+import { quickAnswers } from "../quick-answers";
 import existingLinks from "./gift-research-links.json";
 import type { Localized } from "../catalog";
 import type { GiftChapter } from "./gift-guide-types";
@@ -48,6 +49,11 @@ const researchLinks = new Map<
   string,
   { target: string | null; itemEvidence: boolean }
 >(Object.entries(existingLinks));
+for (const item of quickAnswers)
+  researchLinks.set(item.slug, {
+    target: "/answers#" + item.slug,
+    itemEvidence: researchLinks.get(item.slug)?.itemEvidence ?? false,
+  });
 for (const chapter of giftBuyingChapters) {
   for (const topic of chapter.topics) {
     researchLinks.set(topic.slug, {

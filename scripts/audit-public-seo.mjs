@@ -185,9 +185,12 @@ if (commercial) {
 const full = process.argv.includes("--full");
 const discovery = process.argv.includes("--discovery");
 const required = new Set();
+const answerPages = new Map();
+const answerPairs = new Map();
 if (discovery) {
   // Keep an independent route list so an accidental sitemap omission fails CI.
   const paths = [
+    "answers",
     "brands",
     "brands/10-stone",
     "brands/al-rida",
@@ -218,6 +221,45 @@ if (discovery) {
       if (!urls.includes(url))
         failures.push(url + " missing from discovery sitemap");
     }
+    const feed = await request("/feeds/answers/" + locale);
+    const { items, language } = JSON.parse(feed.body);
+    if (language !== locale || !Array.isArray(items) || items.length < 198)
+      failures.push(locale + " incomplete answer feed");
+    const seen = new Set();
+    for (const entry of items) {
+      const u = new URL(entry.url);
+      const page = u.origin + u.pathname;
+      const other = locale === "ar" ? "en" : "ar";
+      if (
+        !page.startsWith(base.origin + "/" + locale + "/") ||
+        !listed.has(page) ||
+        seen.has(entry.url) ||
+        u.search ||
+        entry.alternate !==
+          base.origin + "/" + other + u.pathname.slice(3) + u.hash
+      ) {
+        failures.push("Invalid answer URL " + entry.url);
+        continue;
+      }
+      seen.add(entry.url);
+      answerPairs.set(entry.url, entry.alternate);
+      if (!answerPages.has(page)) answerPages.set(page, []);
+      answerPages.get(page).push(entry);
+    }
+    report.push(locale + " public answers " + seen.size);
+    const query = locale === "ar" ? "درجات العود" : "oud grades";
+    const searched = await request(
+      "/" + locale + "/shop?" + new URLSearchParams({ q: query }),
+    );
+    if (
+      !meta(searched.body, "robots").includes("noindex") ||
+      !searched.body.includes(
+        'href="/' + locale + '/research/reading-oud-grades"',
+      )
+    )
+      failures.push(
+        locale + " missing reviewed search result or search noindex",
+      );
     const clean = base.origin + "/" + locale + "/collections/oud";
     const filtered = clean + "?sort=low";
     const { body } = await request(filtered);
@@ -231,6 +273,17 @@ if (discovery) {
       );
   }
 }
+for (const [url, alternate] of answerPairs)
+  if (answerPairs.get(alternate) !== url)
+    failures.push("Unpaired answer " + url);
+function escapeText(s) {
+  return s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#x27;");
+}
 const hasProductPages = urls.some((url) =>
   /^\/(ar|en)\/products\//.test(new URL(url).pathname),
 );
@@ -239,12 +292,26 @@ if (full || discovery) {
     targets = new Set(urls),
     queue = full
       ? urls.filter((u) => u.startsWith(base.origin + "/"))
-      : [...required];
+      : [...new Set([...required, ...answerPages.keys()])];
   const alternates = new Map();
   async function inspect(url) {
     const { response, body } = await request(url);
     if (response.status !== 200) return;
     const fail = (reason) => failures.push(url + " " + reason);
+    if (answerPages.has(url)) {
+      const html = body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+      for (const item of answerPages.get(url)) {
+        const id = new URL(item.url).hash.slice(1);
+        const section = id
+          ? html.split('id="' + id + '"')[1]?.split("</section>")[0]
+          : html;
+        if (
+          !section?.includes(escapeText(item.question)) ||
+          !section.includes(escapeText(item.answer))
+        )
+          fail("feed text missing at " + item.url);
+      }
+    }
     if (
       /noindex|none/i.test(
         meta(body, "robots") +

@@ -462,6 +462,7 @@ export function SiteShell({
               ["brands", "Our houses", "علاماتنا"],
               ["journal", "The journal", "المجلّة"],
               ["research", "Research library", "المكتبة البحثية"],
+              ["answers", "Buying questions", "أسئلة الشراء"],
               ["glossary", "Arabian gift glossary", "دليل مصطلحات الهدايا"],
               ["corporate-gifting", "Corporate gifting", "هدايا الشركات"],
             ].map(([slug, en, ar]) => (

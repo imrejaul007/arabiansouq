@@ -60,6 +60,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     "/international",
     ...(await activeMarkets()).map((m) => marketPath(m.country)),
     "/glossary",
+    "/answers",
     ...collectionGuides.map(guidePath),
     ...giftBuyingPaths,
     ...giftEditorialPaths,

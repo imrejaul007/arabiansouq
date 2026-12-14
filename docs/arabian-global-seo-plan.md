@@ -199,3 +199,23 @@ The 15 reviewed Ramadan and Eid guides and five reviewed oud guides now lead wit
 Use the buying guide to select a product format and the research page to answer a narrower question. For instance, wood chip selection links to grade interpretation and pack comparisons. The bakhoor guide links to the incense comparison and two hosting scenarios. Maintain these links in `src/lib/research-links.ts`. Keep at least two other reviewed reading options on each article.
 
 Run `npm run verify` to catch exact paragraph reuse across reviewed articles in each language, missing answers, broken reading links and links to drafts. Similar ideas expressed in different words still need editorial review. Compare the same research prompts after release and log actual citations. This release does not establish an improvement in rankings.
+
+## Search, answers and agent access · 14 December 2026
+
+**Live baseline.** The storefront displayed a collection preview. Searching the English shop for “oud grades” showed no matching guide despite an existing reviewed article. Verify the same search and “درجات العود” after release. Record the deployment SHA and repeat on both desktop and mobile.
+
+**Topic decisions.** The 85 draft research manuscripts remain excluded from indexing. The buying guides already cover 38 topics and the Ramadan guidebook covers 21 more at unique section anchors. The remaining 26 now have dedicated English and Arabic responses on the answers page. The original 20 reviewed articles retain their own URLs. Give each search intent one public destination. Add another long article only when it serves a distinct question with additional evidence.
+
+| Public source              | Answers per language | Canonical path                                               |
+| -------------------------- | -------------------: | ------------------------------------------------------------ |
+| Quick buying questions     |                   26 | /{locale}/answers with section IDs                           |
+| Reviewed research articles |                   20 | /{locale}/research/{slug}                                    |
+| Product buying guides      |                    9 | /{locale}/collections/{category}/{guide}                     |
+| Gift buying chapters       |                   38 | /{locale}/gift-buying/{chapter} with section IDs             |
+| Ramadan guidebook          |                  105 | /{locale}/ramadan-gifts/guidebook/{chapter} with section IDs |
+
+**Agent access.** The English and Arabic answer directories link to all entries in server-rendered HTML. Each offers a read-only alternate JSON representation at `/feeds/answers/en` or `/feeds/answers/ar`. Each record contains a question, an answer, a public source URL, its language counterpart and any listed references. Check the public page for context before quoting it. These feeds carry editorial advice only. For checkout, availability, tax or shipping use current merchant data. The JSON endpoints are noindex and disabled on preview deployments. They are an integration convenience and confer no guaranteed ranking or citation.
+
+**Release checks.** Run `npm run verify`, `npm run format:check`, `npm run build` and `npm run seo:smoke -- --full --discovery` against a production-configured test build. The last check compares each feed item with the visible HTML, confirms that the page appears in the sitemap, verifies reciprocal language links and checks the oud grade searches. Run the commercial check separately once verified stock, approved policies and checkout are available.
+
+**Measure results.** Use the existing prompt panel and record citations by market and language separately from organic clicks. Once the domain is available in Search Console, check the answers hub and a sample of linked pages with URL Inspection. Compare 28 days before and after release by query, country, language and destination. Track referrals, qualified enquiries and purchases separately. An internal search match does not establish an external search position.
