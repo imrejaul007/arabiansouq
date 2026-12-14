@@ -151,5 +151,239 @@
     "en": "For a travel or return gift, compare compact attar, prayer beads and incense according to the recipient’s preferences. Confirm any electrical or import requirements and the ZAR-equivalent total.",
     "ar": "لهدية السفر أو العودة قارن العطر الزيتي الصغير والسبحة والبخور حسب رغبة المستلم. تحقق من متطلبات الكهرباء والاستيراد والتكلفة بما يعادل الراند.",
     "categories": ["gifts", "oud"]
+  },
+  {
+    "country": "ES",
+    "language": "es",
+    "terms": "aceite perfumado árabe; incienso bakhour; cofre de regalo de oud",
+    "questions": "Arabian perfume oil; bakhour incense; oud gift box",
+    "en": "Compare a skin-use oil with a spray and a prepared incense. Request the net volume or weight of each item and a total including delivery and possible import charges.",
+    "ar": "قارن العطر الزيتي المخصص للبشرة بالبخاخ والبخور الجاهز. اطلب الحجم أو الوزن الصافي لكل قطعة والتكلفة مع التوصيل ورسوم الاستيراد المحتملة.",
+    "categories": ["fragrance", "oud"]
+  },
+  {
+    "country": "IT",
+    "language": "it",
+    "terms": "profumi in olio arabi; olio profumato unisex; regalo con oud",
+    "questions": "Arabian perfume oils; unisex perfume oil; oud gift",
+    "en": "Compare bottle sizes in ml and the intended use of the oil. Ask about scent families, packaging and the cost of returning an unopened item before ordering to Italy.",
+    "ar": "قارن أحجام العبوات بالملليلتر والاستخدام المقصود للدهن. اسأل عن العائلات العطرية والتغليف وتكلفة إرجاع المنتج غير المفتوح قبل الطلب لإيطاليا.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "NL",
+    "language": "nl",
+    "terms": "Arabische parfumolie; parfumolie geschenkset; bakhoor kopen",
+    "questions": "Arabian perfume oil; perfume oil gift set; buying bakhoor",
+    "en": "For a perfume-oil selection, compare the total volume and individual scent descriptions. For incense, confirm burner compatibility and ask about Netherlands delivery separately.",
+    "ar": "لتشكيلة عطور زيتية قارن الحجم الإجمالي ووصف كل رائحة. للبخور تأكد من توافق المبخرة واستفسر عن التوصيل لهولندا بشكل منفصل.",
+    "categories": ["fragrance", "oud"]
+  },
+  {
+    "country": "PL",
+    "language": "pl",
+    "terms": "arabskie perfumy w olejku; olejek perfumowany 12 ml; zestaw prezentowy oud",
+    "questions": "Arabian oil perfumes; 12 ml perfume oil; oud gift set",
+    "en": "Compare the price per ml only among comparable finished perfumes. Check whether the oud name describes a scent accord or documented agarwood content.",
+    "ar": "قارن السعر لكل مل بين العطور الجاهزة المتشابهة فقط. تحقق هل اسم العود يشير إلى طابع عطري أم إلى محتوى عود موثق.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "BR",
+    "language": "pt-BR",
+    "terms": "óleo perfumado attar; perfume árabe oud; kit presente árabe",
+    "questions": "Attar perfume oil; Arabian oud perfume; Arabian gift kit",
+    "en": "A smoky bakhoor-style attar is a skin perfume only if labelled for that use; it is not incense. Compare volume and scent notes, and ask for the total in AED and approximate BRL.",
+    "ar": "العطر الزيتي بطابع البخور المدخن مناسب للبشرة فقط إذا نص الملصق على ذلك، وليس بخوراً. قارن الحجم والنفحات واطلب الإجمالي بالدرهم وما يعادله تقريباً بالريال البرازيلي.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "CL",
+    "language": "es",
+    "terms": "perfumes árabes unisex; perfume de oud y ámbar; set de regalo",
+    "questions": "Unisex Arabian perfumes; oud and amber perfume; gift set",
+    "en": "Start with a preferred scent family rather than a gender label. Request the exact bottle size, what the gift set contains and a delivery estimate for the Chilean address.",
+    "ar": "ابدأ بالعائلة العطرية المفضلة بدلاً من تصنيف الجنس. اطلب حجم العبوة ومحتويات الهدية وتقدير التوصيل للعنوان في تشيلي.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "MX",
+    "language": "es",
+    "terms": "perfumes árabes originales; aceite perfumado de oud; regalo de perfume árabe",
+    "questions": "Original Arabian perfumes; oud perfume oil; Arabian perfume gift",
+    "en": "Check the house, bottle format and traceable product details rather than assuming the word original guarantees provenance. Ask about total costs for your Mexican postcode.",
+    "ar": "تحقق من العلامة وشكل العبوة وبيانات المنتج القابلة للتتبع بدلاً من افتراض أن كلمة أصلي تضمن المنشأ. اسأل عن التكلفة الكاملة لرمزك البريدي في المكسيك.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "NG",
+    "language": "en",
+    "terms": "Arabian perfume Nigeria; mukhallat perfume oil; oud gift box",
+    "questions": "Arabian perfume Nigeria; mukhallat perfume oil; oud gift box",
+    "en": "Compare spray sizes and mukhallat oil volumes separately. For a gift, specify your budget in NGN and ask whether the box and all components can travel together.",
+    "ar": "قارن أحجام البخاخات وأحجام المخلطات الزيتية كل على حدة. حدّد ميزانية الهدية بالنيرة النيجيرية واسأل هل يمكن شحن الصندوق ومحتوياته معاً.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "KE",
+    "language": "en",
+    "terms": "Bakhoor 100g Kenya; perfume oil 12 ml; oud gift Nairobi",
+    "questions": "Bakhoor 100g Kenya; perfume oil 12 ml; oud gift Nairobi",
+    "en": "Compare incense by net grams, and finished perfume oil by ml. A refill concentrate is not automatically ready for skin use; confirm the intended use and Nairobi or Mombasa delivery eligibility.",
+    "ar": "قارن البخور بالوزن الصافي والعطر الزيتي الجاهز بالملليلتر. المركز المخصص للتعبئة ليس بالضرورة جاهزاً للبشرة؛ تحقق من الاستخدام وإمكانية التوصيل لنيروبي أو مومباسا.",
+    "categories": ["oud", "fragrance"]
+  },
+  {
+    "country": "EG",
+    "language": "ar",
+    "terms": "عطور زيتية في مصر؛ بخور معمول؛ طقم هدايا عود",
+    "questions": "Perfume oils in Egypt; maamoul bakhoor; oud gift set",
+    "en": "Check whether the listing uses grams, ml or tola fractions, then compare like with like. Ask for the total in AED, an approximate EGP conversion and delivery eligibility.",
+    "ar": "تحقق هل العرض بالجرام أو الملليلتر أو أجزاء التولة ثم قارن الوحدات المتشابهة. اطلب الإجمالي بالدرهم وما يعادله تقريباً بالجنيه المصري وإمكانية التوصيل.",
+    "categories": ["fragrance", "oud"]
+  },
+  {
+    "country": "SG",
+    "language": "en",
+    "terms": "Dehn Al Oud Singapore; bakhoor woodchips; attar roll-on gift",
+    "questions": "Dehn Al Oud Singapore; bakhoor woodchips; attar roll-on gift",
+    "en": "Distinguish naturally distilled oil from perfume blends and perfumed woodchips. Ask for provenance evidence where relevant and confirm the full cost for a Singapore address.",
+    "ar": "ميّز الدهن المقطر الطبيعي من المخلطات وخشب البخور المعطر. اطلب دليل المنشأ عند الحاجة وتأكد من التكلفة الكاملة لعنوان سنغافورة.",
+    "categories": ["oud", "fragrance"]
+  },
+  {
+    "country": "HK",
+    "language": "zh-Hant",
+    "terms": "阿拉伯香油; 阿拉伯熏香; 阿拉伯香爐",
+    "questions": "Arabian perfume oil; Arabian incense; Arabian incense burner",
+    "en": "Separate personal fragrance oils from home incense and burner accessories. Ask whether the heater and its power supply suit your setup and confirm Hong Kong delivery.",
+    "ar": "افصل العطور الزيتية الشخصية عن بخور المنزل وملحقات المبخرة. اسأل عن ملاءمة جهاز التسخين ومصدر الكهرباء وتأكد من إمكانية التوصيل لهونغ كونغ.",
+    "categories": ["fragrance", "oud"]
+  },
+  {
+    "country": "PT",
+    "language": "pt",
+    "terms": "perfume árabe em óleo; incenso bakhoor; conjunto de oferta oud",
+    "questions": "Arabian oil perfume; bakhoor incense; oud gift set",
+    "en": "For a gift in Portugal, ask for separate prices for the perfume, incense and presentation box; confirm possible import charges and whether a return is practical.",
+    "ar": "لهدية في البرتغال اطلب أسعار العطر والبخور وصندوق التقديم كل على حدة وتأكد من رسوم الاستيراد المحتملة وإمكانية الإرجاع.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "BE",
+    "language": "fr",
+    "terms": "huile de parfum arabe; abaya de fête; coffret de bakhour",
+    "questions": "Arabian perfume oil; celebration abaya; bakhour gift box",
+    "en": "Provide the recipient's preferred language for the card and confirm garment measurements before choosing a sized gift. Check the full cost for Belgium.",
+    "ar": "حدّد لغة بطاقة الإهداء المفضلة للمستلم وتأكد من قياسات الثوب قبل اختيار هدية بمقاس. تحقق من التكلفة الكاملة لبلجيكا.",
+    "categories": ["fashion", "gifts"]
+  },
+  {
+    "country": "CH",
+    "language": "de",
+    "terms": "arabisches Parfümöl Schweiz; Oud Holz; Geschenkset",
+    "questions": "Arabian perfume oil Switzerland; oud wood; gift set",
+    "en": "Ask for the exact composition and net quantity before comparing offers. Request a Swiss destination quote and distinguish the AED price from any CHF estimate.",
+    "ar": "اطلب التركيب والكمية الصافية قبل مقارنة العروض. استفسر عن عرض سعر للوجهة السويسرية وميّز سعر الدرهم من تقدير الفرنك.",
+    "categories": ["oud", "fragrance"]
+  },
+  {
+    "country": "TR",
+    "language": "tr",
+    "terms": "Arap parfüm yağı; ud ağacı; buhur hediyesi",
+    "questions": "Arabian perfume oil; agarwood; incense gift",
+    "en": "A perfume described as oud-scented need not contain natural agarwood. Ask for evidence when natural origin matters, and confirm a Turkish destination quote.",
+    "ar": "العطر برائحة العود لا يحتوي بالضرورة على عود طبيعي. اطلب الدليل عندما يهمك المنشأ الطبيعي وتأكد من عرض السعر للوجهة التركية.",
+    "categories": ["oud", "fragrance"]
+  },
+  {
+    "country": "MA",
+    "language": "ar",
+    "terms": "عطر زيتي بدون كحول؛ بخور العود؛ هدية العيد",
+    "questions": "Alcohol-free perfume oil; oud incense; Eid gift",
+    "en": "Check alcohol-free claims against the actual product information. For a gift, compare incense and ready-to-use oil with the recipient’s preferences and ask about delivery to Morocco.",
+    "ar": "تحقق من وصف خلو العطر من الكحول وفق بيانات المنتج الفعلية. قارن البخور والعطر الزيتي الجاهز حسب رغبة المستلم واستفسر عن التوصيل للمغرب.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "DZ",
+    "language": "ar",
+    "terms": "دهن العود؛ عباية للعيد؛ علبة هدية عطور",
+    "questions": "Oud oil; Eid abaya; perfume gift box",
+    "en": "For a sized garment, check its finished length and exchange options. A perfume gift may avoid sizing uncertainty, but confirm the formula and parcel eligibility for Algeria.",
+    "ar": "للملابس تحقق من الطول النهائي وخيارات الاستبدال. قد تتجنب هدية العطر مشكلة المقاس لكن تأكد من التركيبة وإمكانية شحنها للجزائر.",
+    "categories": ["fashion", "gifts"]
+  },
+  {
+    "country": "TN",
+    "language": "ar",
+    "terms": "عطر شرقي زيتي؛ بخور للدار؛ هدية للعرس",
+    "questions": "Oriental perfume oil; home incense; wedding gift",
+    "en": "Choose a gift by the recipient’s scent preferences and intended use. Request the net quantity, wrapping details and a quote for Tunisia.",
+    "ar": "اختر الهدية حسب تفضيلات المستلم والاستخدام المقصود. اطلب الكمية الصافية وتفاصيل التغليف وعرض السعر لتونس.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "TZ",
+    "language": "sw",
+    "terms": "mafuta ya manukato; udi wa nyumbani; zawadi ya Eid",
+    "questions": "Perfume oils; home incense; Eid gifts",
+    "en": "Compare prepared udi or bakhoor with raw agarwood before deciding on a burner. Specify the recipient’s city or island and ask about delivery eligibility.",
+    "ar": "قارن البخور الجاهز بخشب العود الخام قبل اختيار المبخرة. حدّد مدينة المستلم أو الجزيرة واستفسر عن إمكانية التوصيل.",
+    "categories": ["oud", "gifts"]
+  },
+  {
+    "country": "GH",
+    "language": "en",
+    "terms": "Arabic perfume oil Ghana; bakhoor incense; gift set for her",
+    "questions": "Arabic perfume oil Ghana; bakhoor incense; gift set for her",
+    "en": "For a gift, separate personal perfume from home fragrance and choose a scent the recipient likes. Ask about the exact contents and landed cost to Ghana.",
+    "ar": "لهدية مميزة افصل العطر الشخصي عن عطر المنزل واختر الرائحة المفضلة للمستلم. اسأل عن المحتويات المحددة والتكلفة الكاملة إلى غانا.",
+    "categories": ["fragrance", "gifts"]
+  },
+  {
+    "country": "BD",
+    "language": "bn",
+    "terms": "আরবিয়ান আতর; উদ কাঠ; ঈদের উপহার",
+    "questions": "Arabian attar; oud wood; Eid gift",
+    "en": "Check the actual volume of each attar and whether the oud is wood, oil or a scent blend. Confirm delivery eligibility and the total before purchasing for Bangladesh.",
+    "ar": "تحقق من حجم كل عطر زيتي وهل العود خشب أم دهن أم مخلط عطري. أكّد إمكانية التوصيل والإجمالي قبل الشراء لبنغلاديش.",
+    "categories": ["fragrance", "oud"]
+  },
+  {
+    "country": "LK",
+    "language": "en",
+    "terms": "Attar perfume Sri Lanka; Arabian oud oil; wedding gift box",
+    "questions": "Attar perfume Sri Lanka; Arabian oud oil; wedding gift box",
+    "en": "For a wedding gift, ask if separate wrapping and a personalised card are available. If choosing natural oud, check the documented origin and parcel eligibility.",
+    "ar": "لهدية العرس اسأل عن توفر التغليف المنفصل والبطاقة الشخصية. عند اختيار العود الطبيعي تحقق من المنشأ الموثق وإمكانية الشحن.",
+    "categories": ["oud", "gifts"]
+  },
+  {
+    "country": "PH",
+    "language": "en",
+    "terms": "Arabic perfume oil Philippines; oud incense; modest dress gift",
+    "questions": "Arabic perfume oil Philippines; oud incense; modest dress gift",
+    "en": "Confirm the garment measurements if shopping for a dress. For an oil or incense, check intended use and shipping eligibility to the recipient’s island or city.",
+    "ar": "تأكد من قياسات الثوب عند اختيار الملابس. للعطر الزيتي أو البخور تحقق من الاستخدام وإمكانية الشحن لجزيرة المستلم أو مدينته.",
+    "categories": ["fashion", "fragrance"]
+  },
+  {
+    "country": "JP",
+    "language": "ja",
+    "terms": "アラブ香水 オイル; ウード香水; お香 ギフト",
+    "questions": "Arabian perfume oil; oud perfume; incense gift",
+    "en": "Check whether the product is a perfume oil, spray or incense before comparing sizes. Ask for Japanese destination eligibility and any required product labelling.",
+    "ar": "تحقق هل المنتج عطر زيتي أم بخاخ أم بخور قبل مقارنة الأحجام. استفسر عن إمكانية التوصيل لليابان وأي متطلبات خاصة بالملصقات.",
+    "categories": ["fragrance", "oud"]
+  },
+  {
+    "country": "NZ",
+    "language": "en",
+    "terms": "Arabian perfume oil New Zealand; Eid gift box; abaya gift",
+    "questions": "Arabian perfume oil New Zealand; Eid gift box; abaya gift",
+    "en": "Ask separately about raw wood, liquids and garments in a mixed gift. Compare a clothing or finished-perfume option if plant material cannot be confirmed eligible.",
+    "ar": "استفسر بشكل منفصل عن الخشب الخام والسوائل والملابس داخل الهدية المختلطة. قارن الملابس أو العطر الجاهز إذا لم تتأكد إمكانية شحن المواد النباتية.",
+    "categories": ["fashion", "gifts"]
   }
 ]

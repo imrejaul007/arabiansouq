@@ -3,10 +3,12 @@ import { ramadanBook, buyingBook } from "./content/gift-guidebooks";
 import { getReviewedResearchGuides } from "./research-library";
 import { quickAnswers } from "./quick-answers";
 import type { Locale } from "./catalog";
+import { countryShoppingAnswers } from "./country-shopping";
 
 // An explicit allow-list of public content. Never serialize the draft corpus,
 // unpublished inventory, contact form submissions or internal catalogue data.
 export const publicAnswers = [
+  ...countryShoppingAnswers,
   ...quickAnswers.map(({ slug, question, answer, reference }) => ({
     path: "/answers#" + slug,
     question,

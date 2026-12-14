@@ -155,6 +155,17 @@ export default async function Collection({ params, searchParams }: Props) {
           </ul>
         </section>
       )}
+      {landing && (
+        <p className="prose-card">
+          <Link className="text-link" href={"/" + locale + "/international"}>
+            {text(
+              locale,
+              "International shopping and country-specific buying advice",
+              "دليل التسوق الدولي ونصائح الشراء حسب البلد",
+            )}
+          </Link>
+        </p>
+      )}
       <GuideLinks locale={locale} category={c.id} />
       <BuyingGuides category={c.id} locale={locale} />
     </section>

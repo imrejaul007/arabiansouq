@@ -1,4 +1,5 @@
 import { publicAnswers } from "./public-answers";
+import { countryShoppingPhrases } from "./country-shopping";
 import { normalizeGiftText } from "./gift-search";
 import { terms } from "./gift-question-search";
 import { searchQueryMaxLength } from "./browse";
@@ -42,6 +43,7 @@ function tokens(input: string) {
   return new Set([...terms(input)].map((term) => aliases.get(term) ?? term));
 }
 const phrases: Record<string, string[]> = {
+  ...countryShoppingPhrases,
   "/research/oud-packs-12g-60g-250g": [
     "how much oud should I buy",
     "how much oud do I need",
