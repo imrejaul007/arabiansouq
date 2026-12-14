@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /** Read-only SEO smoke check. Usage: SITE_URL=https://www.arabiansouq.online node scripts/audit-public-seo.mjs */
+import { pageLinks, crawlDepths } from "./search-links.mjs";
 import { feedItem, compareLanding } from "./merchant-parity.mjs";
 const base = new URL(process.env.SITE_URL || "https://www.arabiansouq.online");
 if (
@@ -301,10 +302,12 @@ if (full || discovery) {
     queue = full
       ? urls.filter((u) => u.startsWith(base.origin + "/"))
       : [...new Set([...required, ...answerPages.keys()])];
+  const graph = new Map();
   const alternates = new Map();
   async function inspect(url) {
     const { response, body } = await request(url);
     if (response.status !== 200) return;
+    if (full) graph.set(url, pageLinks(url, body));
     const fail = (reason) => failures.push(url + " " + reason);
     if (answerPages.has(url)) {
       const html = body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
@@ -397,6 +400,17 @@ if (full || discovery) {
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
+  if (full) {
+    const depths = crawlDepths(base.origin, graph);
+    const counts = {};
+    for (const url of graph.keys()) {
+      const depth = depths.get(url);
+      if (depth === undefined)
+        failures.push(url + " unreachable via same-language sitemap pages");
+      else counts[depth] = (counts[depth] ?? 0) + 1;
+    }
+    report.push("Navigation depth " + JSON.stringify(counts));
+  }
   for (const [url, langs] of alternates) {
     for (const target of langs.values()) {
       const reverse = alternates.get(target);

@@ -227,3 +227,11 @@ Run `npm run verify` to catch exact paragraph reuse across reviewed articles in 
 3. Use the stock and pricing links to find each active product. Confirm the physical count, reservations, price, photo and pack measurement for each SKU. Keep samples excluded. Verify the warehouse count before changing stock.
 4. In checkout settings confirm the delivery zone and fees, payment readiness, tax treatment and policy approval. Test an order in a controlled test environment, including cancellation and inventory reconciliation.
 5. After deployment run `npm run seo:smoke -- --full --discovery` on the public domain. Compare the English and Arabic results for oud grades and open the linked guide. Run `npm run seo:commercial` once trading is enabled. Record the production deployment identifier separately from GitHub checks. Check indexing and actual referral data when the Search Console domain property is available.
+
+### Navigation and product visibility review, 14 December 2026
+
+The production audit at fa75138 reached all 332 sitemap URLs from the corresponding language homepage. Two were homepages, 62 took one link, 266 took two links and two took three links. The English and Arabic feeds each matched 198 visible answers. This measures paths through listed pages, not search engine indexing.
+
+Run `npm run seo:smoke -- --full --discovery` after each deployment. The full check follows same-language HTML anchors between sitemap pages and reports the shortest path counts. It ignores fragments, external links, nofollow links, language switchers and script data. When a page is unreachable, add a contextual link from a reachable category, guide or directory and repeat the check. CI runs the isolated build with an empty catalogue, so published database entries still need the production check.
+
+Both languages had zero product URLs. The policy gate requires published contact, delivery, returns, privacy and terms pages. A genuine, active bilingual product with an active brand and individually sold, positively priced option can remain indexed when temporarily sold out. Do not change stock to unlock indexing. After policy approval, verify the sitemap again and check actual availability separately before enabling checkout or running the commercial audit.
