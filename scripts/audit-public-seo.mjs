@@ -9,11 +9,19 @@ if (
   base.hash
 )
   throw new Error("SITE_URL must be a public HTTPS origin.");
+const local = process.argv.includes("--local");
+const port = process.env.SEO_TEST_PORT;
+if (local && (!/^[1-9]\d{0,4}$/.test(port ?? "") || Number(port) > 65535))
+  throw Error("Invalid local audit port");
 const failures = [];
 const report = [];
 async function request(path, optional = false) {
   const url = new URL(path, base);
-  const response = await fetch(url, {
+  if (url.origin !== base.origin) throw Error("Unexpected audit origin");
+  const endpoint = local
+    ? "http://127.0.0.1:" + port + url.pathname + url.search
+    : url;
+  const response = await fetch(endpoint, {
     redirect: "manual",
     signal: AbortSignal.timeout(60000),
     headers: { "user-agent": "ArabianSouqPublicSearchAudit/1.0" },

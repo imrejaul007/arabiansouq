@@ -343,6 +343,7 @@ export function AdminStudio({
   setupAvailable,
   initialTab = "overview",
   initialSearch = "",
+  initialPolicy,
 }: {
   locale: Locale;
   authConfigured: boolean;
@@ -351,6 +352,7 @@ export function AdminStudio({
   setupAvailable: boolean;
   initialTab?: Tab;
   initialSearch?: string;
+  initialPolicy?: import("@/lib/admin/admin-view").PolicyKey;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -2277,7 +2279,13 @@ export function AdminStudio({
                 </div>
               </div>
             )}
-            {tab === "content" && <AdminPages locale={locale} />}
+            {tab === "content" && (
+              <AdminPages
+                key={initialPolicy}
+                locale={locale}
+                initialPolicy={initialPolicy}
+              />
+            )}
             {tab === "editorial" && <AdminEditorial locale={locale} />}
             {tab === "settings" && settings && (
               <div className="admin-panel">

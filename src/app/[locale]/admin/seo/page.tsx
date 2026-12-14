@@ -226,7 +226,9 @@ export default async function SeoReadinessPage({
             <ul>
               {report.missingPolicies.map((slug) => (
                 <li key={slug}>
-                  <Link href={"/" + locale + "/" + slug}>{slug}</Link>
+                  <Link href={`/${locale}/admin?tab=content&policy=${slug}`}>
+                    {t("Edit", "تحرير")} <bdi>{slug}</bdi>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -249,6 +251,22 @@ export default async function SeoReadinessPage({
       <section className="admin-panel">
         <div className="admin-panel-body">
           <h2>{t("Google product feeds", "خلاصات المنتجات في Google")}</h2>
+          <p>
+            <Link className="text-link" href={`/${locale}/admin?tab=settings`}>
+              {t(
+                "Review checkout and delivery settings",
+                "راجع إعدادات الدفع والتوصيل",
+              )}
+            </Link>
+          </p>
+          {report.counts?.availableVariants === 0 && (
+            <p>
+              {t(
+                "No genuine variants have available stock. Confirm physical counts and reservations before accepting orders.",
+                "لا توجد خيارات فعلية بمخزون متاح. راجع الكميات الفعلية والمحجوزة قبل قبول الطلبات.",
+              )}
+            </p>
+          )}
           {blockers.length ? (
             <ul>
               {blockers.map((k) => (
@@ -427,6 +445,13 @@ export default async function SeoReadinessPage({
                   <span>({product.category})</span>
                   <div>
                     <bdi>{product.slug}</bdi>{" "}
+                    <Link
+                      className="text-link"
+                      href={`/${locale}/admin?tab=products&q=${encodeURIComponent(product.slug)}`}
+                    >
+                      {t("Review stock and pricing", "مراجعة المخزون والأسعار")}
+                    </Link>
+                    {" · "}
                     <Link
                       prefetch={false}
                       className="text-link"

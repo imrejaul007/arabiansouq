@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/answer-visibility.test.mjs && node scripts/test.mjs",
     "seo:answers": "node scripts/answer-visibility.mjs",
+    "seo:release": "node scripts/check-search-release.mjs",
     "seo:commercial": "node scripts/audit-public-seo.mjs --commercial",
     "audit:security": "npm audit --omit=dev --audit-level=high",
     "format": "prettier --write .",
