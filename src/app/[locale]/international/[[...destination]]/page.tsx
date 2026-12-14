@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountryShopping } from "@/components/country-shopping";
 import { notFound } from "next/navigation";
 import { formatPrice, isLocale } from "@/lib/catalog";
 import {
@@ -164,6 +165,7 @@ export default async function International({ params }: Props) {
           </section>
         </>
       )}
+      <CountryShopping locale={locale} country={market?.country} />
       <div className="prose-card">
         <h2>{t("Check a gift destination", "استفسر عن وجهة الهدية")}</h2>
         <p>
