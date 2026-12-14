@@ -321,6 +321,22 @@ test("ProductGroup is emitted only for complete, verified dimensions that identi
   );
   assert.equal("aggregateRating" in group, false);
 
+  const measured = productStructuredData(
+    {
+      ...product,
+      variants: product.variants.map((v, i) => ({
+        ...v,
+        attributes: { volumeMl: i === 0 ? 50 : 100 },
+      })),
+    },
+    "en",
+    base,
+  )!;
+  assert.equal(measured["@type"], "ProductGroup");
+  assert.deepEqual(
+    measured.hasVariant.map((v) => v.size),
+    ["50 ml", "100 ml"],
+  );
   for (const incomplete of [
     {
       ...sized,
@@ -347,7 +363,7 @@ test("ProductGroup is emitted only for complete, verified dimensions that identi
       ...product,
       variants: product.variants.map((variant, index) => ({
         ...variant,
-        attributes: { volumeMl: index === 0 ? 50 : 100 },
+        attributes: index === 0 ? { volumeMl: 50 } : undefined,
       })),
     },
   ]) {
@@ -365,4 +381,19 @@ test("unpriced planning samples never appear as free products", () => {
   assert.equal(previewPricePending(campaign, 349), true);
   assert.equal(previewPricePending({ ...campaign, sample: false }, 349), false);
   assert.equal(previewPricePending({ sample: false }, 0), false);
+});
+test("sorting consolidates first-page canonicals and preserves cursor context", () => {
+  const scope = { category: "oud" } as const;
+  const path = "/collections/oud";
+  for (const sort of ["low", "high", "name"]) {
+    const options = browseOptions({ sort }, scope);
+    assert.equal(browseCanonicalPath(path, options, scope), path);
+    assert.equal(isIndexableBrowse(options, scope), false);
+    const cursor = new URL(
+      browseCanonicalPath(path, { ...options, after: "next" }, scope),
+      base,
+    );
+    assert.equal(cursor.searchParams.get("sort"), sort);
+    assert.equal(cursor.searchParams.get("after"), "next");
+  }
 });

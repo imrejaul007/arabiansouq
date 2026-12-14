@@ -16,6 +16,7 @@ export async function catalogueMetadata(
   path: string,
   page: Awaited<ReturnType<typeof getBrowsePage>>,
   fixed: BrowseScope = {},
+  editorial = false,
 ) {
   const metadata = pageMetadata(
     locale,
@@ -27,8 +28,9 @@ export async function catalogueMetadata(
   const indexable =
     launchReady() &&
     isIndexableBrowse(page.options, fixed) &&
-    page.result.products.some((product) => !product.sample) &&
-    (await isStoreIndexable());
+    ((editorial && !page.options.after) ||
+      (page.result.products.some((product) => !product.sample) &&
+        (await isStoreIndexable())));
   return {
     ...metadata,
     robots: { index: indexable, follow: launchReady() },

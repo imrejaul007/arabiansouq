@@ -442,6 +442,7 @@ export function SiteShell({
             )}
             {[
               ["contact", "Contact us", "تواصل معنا"],
+              ["international", "International gifts", "الهدايا الدولية"],
               ["locations", "Plan by city", "اختر المدينة"],
               ["gift-builder", "Design a gift", "نسّق هدية"],
               ["delivery", "Delivery", "التوصيل"],
@@ -461,6 +462,7 @@ export function SiteShell({
               ["brands", "Our houses", "علاماتنا"],
               ["journal", "The journal", "المجلّة"],
               ["research", "Research library", "المكتبة البحثية"],
+              ["answers", "Buying questions", "أسئلة الشراء"],
               ["glossary", "Arabian gift glossary", "دليل مصطلحات الهدايا"],
               ["corporate-gifting", "Corporate gifting", "هدايا الشركات"],
             ].map(([slug, en, ar]) => (

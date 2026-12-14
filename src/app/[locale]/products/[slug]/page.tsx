@@ -1,3 +1,5 @@
+import { PackComparison } from "@/components/pack-comparison";
+import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { GiftEnquiry } from "@/components/gift-enquiry";
 import { getGiftBoxReading } from "@/lib/content/gift-box-reading";
 import { isDatabaseConfigured } from "@/lib/db";
@@ -142,6 +144,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
     )
     .slice(0, 4);
 
+  const buyingGuide = collectionGuides.find(
+    (g) => g.type === product.gifting?.productType,
+  );
   const shippingZones = checkout?.configuration.checkoutEnabled
     ? checkout.settings?.shippingZones
     : undefined;
@@ -207,6 +212,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
           selectedVariantId={variant?.id}
           giftBoxPreview={design ? { canEnquire } : undefined}
         />
+        <PackComparison product={product} locale={locale} />
+        {buyingGuide && (
+          <p>
+            <Link
+              className="text-link"
+              href={"/" + locale + guidePath(buyingGuide)}
+            >
+              {buyingGuide.title[locale]}
+            </Link>
+          </p>
+        )}
         {design && (
           <>
             <GiftBoxReadingNotes notes={design} locale={locale} />
@@ -270,7 +286,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
         {launchReady() &&
           productSchema &&
           !product.sample &&
-          checkout?.configuration.checkoutEnabled && (
+          checkout?.configuration.checkoutEnabled &&
+          checkout.settings &&
+          (checkout.settings.taxRateBps === 0 ||
+            checkout.settings.pricesIncludeTax === true) && (
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}

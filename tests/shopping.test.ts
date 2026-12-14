@@ -129,3 +129,31 @@ test("search recognises Arabic and English destination and budget phrases", () =
   assert.equal(shoppingMatches("Dubai gifts under AED 1,000").limit, 1000);
   assert.equal(shoppingMatches("gifts under USD 100").limit, undefined);
 });
+import { uaeDate } from "../src/lib/destination-coverage";
+test("a malformed city expiry cannot remove other cities at UAE midnight", () => {
+  const approval = {
+    approved: true,
+    en: "Coverage",
+    ar: "تغطية",
+    until: "2027-03-01",
+  };
+  const raw = JSON.stringify({
+    "abu-dhabi": { ...approval, until: "2099-99-99" },
+    dubai: approval,
+    sharjah: { ...approval, until: "2027-02-29" },
+  });
+  assert.equal(uaeDate(Date.parse("2027-02-28T20:00:00Z")), "2027-03-01");
+  assert.deepEqual([...readCoverage(raw, "2027-02-28").keys()], ["dubai"]);
+  assert.equal(readCoverage(raw, "2027-03-02").size, 0);
+});
+import { cityGuidance } from "../src/lib/city-guidance";
+test("each UAE destination answers a distinct question in both languages", () => {
+  for (const locale of ["ar", "en"] as const) {
+    const entries = cities.map(([slug]) => cityGuidance[slug][locale]);
+    assert.equal(new Set(entries.map(([q]) => q)).size, cities.length);
+    for (const [question, answer] of entries) {
+      assert.ok(question.endsWith(locale === "ar" ? "؟" : "?"));
+      assert.match(answer, locale === "ar" ? /\p{Script=Arabic}/u : /[a-z]/);
+    }
+  }
+});

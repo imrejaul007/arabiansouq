@@ -98,3 +98,5 @@ Public routes include localized metadata, canonical URLs, reciprocal Arabic/Engl
 The existing Vercel project uses Node.js 24, `npm ci`, and `npm run verify && npm run build`. Configure secrets in the correct project and environment, with production and development branches kept separate. Apply reviewed migrations using the migration identity, then deploy using the application role. Verify the deployed health and owner-setup state before treating configured variables as working services. Source deployment is supported while the ReZ account's GitHub login connection is being completed. Automatic deployments require connecting this exact repository in the existing project's Git settings; publishing a Git commit alone does not establish that connection.
 
 The frontend is separate from the Aroma Souq repository. The approved Al Mutalib logo is the reused brand asset; provenance is recorded in [Assets](docs/ASSETS.md).
+
+See the [Arabian Global SEO Plan](docs/arabian-global-seo-plan.md) for the phased search release and verification checklist.

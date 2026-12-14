@@ -1,3 +1,5 @@
+import { buyingGuidesFor } from "@/lib/research-links";
+import { guidePath } from "@/lib/collection-guides";
 import Image from "next/image";
 import { researchGiftLink } from "@/lib/content/gift-buying";
 import Link from "next/link";
@@ -48,6 +50,16 @@ export default async function ResearchArticlePage({ params }: Props) {
   const giftLink = !isReviewedResearchGuide(guide)
     ? researchGiftLink(slug)
     : undefined;
+  // Preserve existing fragment IDs when moving the direct answer above the cover.
+  const answerIndex = isReviewedResearchGuide(guide)
+    ? guide.sections.findIndex(
+        (s) => s.paragraphs[0]?.[locale] === guide.excerpt[locale],
+      )
+    : -1;
+  const answer = guide.sections[answerIndex];
+  const sections = guide.sections
+    .map((section, index) => ({ section, index }))
+    .filter(({ index }) => index !== answerIndex);
   const base = getSiteUrl();
   const url = `${base}/${locale}/research/${guide.slug}`;
   const related = guide.relatedGuides.flatMap((handle) => {
@@ -102,8 +114,26 @@ export default async function ResearchArticlePage({ params }: Props) {
           )}
         </p>
         <h1>{guide.title[locale]}</h1>
-        <p>{guide.excerpt[locale]}</p>
+        {!answer && <p>{guide.excerpt[locale]}</p>}
       </header>
+      {answer && (
+        <section
+          className="prose-card"
+          aria-labelledby={`research-section-${answerIndex}`}
+        >
+          <h2 id={`research-section-${answerIndex}`}>
+            {answer.heading[locale]}
+          </h2>
+          {answer.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph[locale]}</p>
+          ))}
+          {buyingGuidesFor(slug).map((g) => (
+            <p key={g.type}>
+              <Link href={`/${locale}${guidePath(g)}`}>{g.title[locale]}</Link>
+            </p>
+          ))}
+        </section>
+      )}
       {giftLink && (
         <aside
           className="prose-card"
@@ -163,7 +193,7 @@ export default async function ResearchArticlePage({ params }: Props) {
       >
         <strong>{text(locale, "In this guide", "في هذا الدليل")}</strong>
         <ol>
-          {guide.sections.map((section, i) => (
+          {sections.map(({ section, index: i }) => (
             <li key={i}>
               <a href={"#research-section-" + i}>{section.heading[locale]}</a>
             </li>
@@ -175,7 +205,7 @@ export default async function ResearchArticlePage({ params }: Props) {
           </li>
         </ol>
       </nav>
-      {guide.sections.map((section, index) => (
+      {sections.map(({ section, index }) => (
         <section key={index} aria-labelledby={`research-section-${index}`}>
           <h2 id={`research-section-${index}`}>{section.heading[locale]}</h2>
           {section.paragraphs.map((paragraph, paragraphIndex) => (

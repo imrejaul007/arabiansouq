@@ -203,3 +203,49 @@ test("reviewed research emits citations and breadcrumbs but drafts do not", () =
   )!;
   assert.equal(getResearchStructuredData(draft, "en", base), null);
 });
+
+import {
+  buyingGuidesFor,
+  readingByType,
+  readingFor,
+} from "../src/lib/research-links";
+import { collectionGuides } from "../src/lib/collection-guides";
+test("reviewed answers have unique bilingual paragraphs and published next steps", () => {
+  const articles = getReviewedResearchGuides();
+  for (const locale of ["en", "ar"] as const) {
+    const seen = new Set<string>();
+    for (const article of articles) {
+      const answers = article.sections.filter(
+        (s) => s.paragraphs[0]?.[locale] === article.excerpt[locale],
+      );
+      assert.equal(answers.length, 1, article.slug);
+      assert.ok(
+        answers[0].heading[locale].endsWith(locale === "ar" ? "؟" : "?"),
+        article.slug,
+      );
+      for (const section of article.sections)
+        for (const p of section.paragraphs) {
+          const key = p[locale].trim().replace(/\s+/g, " ");
+          assert.ok(
+            !seen.has(key),
+            article.slug + " repeats " + key.slice(0, 50),
+          );
+          seen.add(key);
+        }
+      const next = articles.filter(
+        (a) =>
+          a.slug !== article.slug && article.relatedGuides.includes(a.slug),
+      );
+      assert.ok(next.length >= 2, article.slug);
+    }
+  }
+  for (const { type } of collectionGuides) {
+    const articles = readingFor(type);
+    assert.deepEqual(
+      articles.map((a) => a.slug),
+      readingByType[type] ?? [],
+    );
+    for (const article of articles)
+      assert.ok(buyingGuidesFor(article.slug).some((g) => g.type === type));
+  }
+});

@@ -87,3 +87,37 @@ test("owner audit flags inactive brands and non-catalogue image hosts in Arabic"
     ),
   );
 });
+
+import {
+  adminViewFromSearch,
+  policyPrompts,
+} from "../src/lib/admin/admin-view";
+import { salesPolicySlugs } from "../src/lib/content-store";
+test("only known single policy keys can open a specific bilingual editor", () => {
+  assert.deepEqual(
+    Object.keys(policyPrompts).sort(),
+    [...salesPolicySlugs].sort(),
+  );
+  for (const policy of salesPolicySlugs) {
+    assert.equal(
+      adminViewFromSearch({ tab: "content", policy }).initialPolicy,
+      policy,
+    );
+    assert.equal(
+      adminViewFromSearch({ tab: "settings", policy }).initialPolicy,
+      undefined,
+    );
+    assert.match(policyPrompts[policy][1], /\p{Script=Arabic}/u);
+  }
+  for (const policy of [
+    "__proto__",
+    "constructor",
+    "/terms",
+    "",
+    ["terms", "contact"],
+  ])
+    assert.equal(
+      adminViewFromSearch({ tab: "content", policy }).initialPolicy,
+      undefined,
+    );
+});

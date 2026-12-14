@@ -60,3 +60,17 @@
   font: inherit;
   border: 1px solid var(--line);
 }
+
+.directory {
+  border-block-start: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.directory summary {
+  cursor: pointer;
+  padding-block: 1rem;
+  font-weight: 600;
+}
+.directory li {
+  margin-block: 0.8rem;
+  line-height: 1.6;
+}

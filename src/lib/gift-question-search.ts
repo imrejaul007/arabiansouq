@@ -61,7 +61,7 @@ const equivalents = new Map(
   }),
 );
 
-function terms(value: string): Set<string> {
+export function terms(value: string): Set<string> {
   const result = new Set<string>();
   for (const word of normalizeGiftText(value).split(" ")) {
     if (word.length < 2 || commonWords.has(word)) continue;

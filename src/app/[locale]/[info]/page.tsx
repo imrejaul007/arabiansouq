@@ -1,3 +1,5 @@
+import { destinationQuestion } from "@/lib/international-coverage";
+import { GiftAllowance } from "@/components/gift-allowance";
 import { getStoreProduct } from "@/lib/store-catalog";
 import { Ideas } from "@/components/shopping";
 import { getGiftEvidenceBrief } from "@/lib/content/gift-evidence-briefs";
@@ -100,6 +102,7 @@ export default async function InformationPage({ params, searchParams }: Props) {
         <h1>{localize(published?.title ?? page.title, locale)}</h1>
         {!published && <p>{localize(page.intro, locale)}</p>}
       </header>
+      {info === "corporate-gifting" && <GiftAllowance locale={locale} />}
       {info === "corporate-gifting" && <Ideas locale={locale} business />}
       {published && (
         <section
@@ -158,7 +161,11 @@ export default async function InformationPage({ params, searchParams }: Props) {
               {...(personal.guide && !piece
                 ? { guide: personal.guide }
                 : { service: "gift-advice" as const })}
-              initialMessage={[productQuestion, personal.message]
+              initialMessage={[
+                productQuestion,
+                destinationQuestion(search.destination, locale),
+                personal.message,
+              ]
                 .filter(Boolean)
                 .join("\n")}
               received={search.enquiry === "received"}

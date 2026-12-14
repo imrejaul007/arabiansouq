@@ -189,3 +189,54 @@
     padding: 14px;
   }
 }
+.allowance-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+.allowance-fields label {
+  display: grid;
+  align-content: end;
+  gap: 0.45rem;
+}
+.allowance-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+.pack-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pack-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.pack-table th,
+.pack-table td {
+  text-align: start;
+  border-bottom: 1px solid currentColor;
+  padding: 0.75rem 0.5rem;
+  vertical-align: top;
+}
+.destination-question {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 32rem;
+}
+.destination-question select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.8rem;
+  background: white;
+  color: #252525;
+  border: 1px solid currentColor;
+  font: inherit;
+  font-size: 1rem;
+}

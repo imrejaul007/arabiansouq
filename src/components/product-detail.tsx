@@ -155,6 +155,12 @@ export function ProductDetail({
             </Link>
           )}
         </div>
+        {!product.sample && variant?.sku?.trim() && (
+          <p className="product-reference">
+            {text(locale, "SKU", "رمز المنتج")}{" "}
+            <bdi dir="ltr">{variant.sku.trim()}</bdi>
+          </p>
+        )}
         <div className="variant-options">
           {product.variants.map((v) => (
             <Link

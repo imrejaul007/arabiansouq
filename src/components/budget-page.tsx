@@ -1,3 +1,4 @@
+import { GiftAllowance } from "@/components/gift-allowance";
 import Link from "next/link";
 import type { Locale } from "@/lib/catalog";
 import {
@@ -66,6 +67,7 @@ export async function BudgetPage({
           "الحد يخص خياراً متوفراً من المنتج. قد تختلف تكلفة المقاسات الأخرى والتغليف والتوصيل.",
         )}
       </p>
+      <GiftAllowance locale={locale} limit={n} />
       <div className="choices">
         {ceilings
           .filter((x) => x !== n)

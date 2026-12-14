@@ -1,0 +1,104 @@
+import { publicAnswers } from "./public-answers";
+import { normalizeGiftText } from "./gift-search";
+import { terms } from "./gift-question-search";
+import { searchQueryMaxLength } from "./browse";
+
+const aliases = new Map(
+  Object.entries({
+    oudh: "oud",
+    agarwood: "oud",
+    بخور: "bakhoor",
+    دخون: "bakhoor",
+    بخورعود: "bakhoor",
+    bakhour: "bakhoor",
+    bukhoor: "bakhoor",
+    dukhon: "bakhoor",
+    دهن: "oil",
+    عود: "oud",
+    عطور: "perfume",
+    درجات: "grade",
+    درجه: "grade",
+    تصنيف: "grade",
+    عيار: "karat",
+    عباءه: "abaya",
+    عباءات: "abaya",
+    عبايه: "abaya",
+    دبل: "double",
+    سوبر: "super",
+    عطر: "perfume",
+    dehn: "oil",
+    dehnal: "oil",
+    dahn: "oil",
+    دهنالعود: "oud",
+    oudhwood: "oud",
+    dukhoon: "bakhoor",
+    خاتم: "ring",
+    مقاس: "size",
+    هدايا: "gift",
+    giftbox: "box",
+  }),
+);
+function tokens(input: string) {
+  return new Set([...terms(input)].map((term) => aliases.get(term) ?? term));
+}
+const phrases: Record<string, string[]> = {
+  "/research/oud-packs-12g-60g-250g": [
+    "how much oud should I buy",
+    "how much oud do I need",
+    "كم غرام عود اشتري",
+    "كم جرام عود اشتري",
+  ],
+  "/research/oud-chips-vs-bakhoor": [
+    "oud vs bakhoor",
+    "شو الفرق بين العود والبخور",
+    "ما الفرق بين العود والبخور",
+  ],
+  "/research/reading-oud-grades": [
+    "oud grading",
+    "oud quality grades",
+    "تصنيف العود",
+  ],
+  "/answers#what-is-dehnal-oud": [
+    "dehn al oud",
+    "dehnal oud",
+    "دهن العود",
+    "ما هو دهن العود",
+  ],
+  "/ramadan-gifts/guidebook/abu-dhabi#sending-a-ramadan-gift-to-someone-staying-at-a-hotel":
+    ["hotel reception", "توصيل هدية لفندق"],
+};
+const index = publicAnswers.map((item) => {
+  const names = [
+    item.question.en,
+    item.question.ar,
+    ...(phrases[item.path] ?? []),
+    item.path.split(/[/#]/).at(-1)!,
+  ].map(normalizeGiftText);
+  return {
+    item,
+    names,
+    title: tokens(names.join(" ")),
+    body: tokens(item.answer.en + " " + item.answer.ar),
+  };
+});
+export function searchAnswers(query: string) {
+  const key = normalizeGiftText(query.slice(0, searchQueryMaxLength));
+  if (!key || /(?:^| )(sku|demo|concept ram27)(?: |$)/.test(key)) return [];
+  const exact = index.find((x) => x.names.includes(key));
+  if (exact) return [exact.item];
+  const words = tokens(key);
+  if (words.size < 2) return [];
+  return index
+    .flatMap(({ title, body, item }) => {
+      let hits = 0,
+        support = 0;
+      for (const term of words)
+        if (title.has(term)) hits++;
+        else if (body.has(term)) support++;
+      if (hits < 2 || hits + support < Math.ceil(words.size * 0.6)) return [];
+      return [{ item, score: hits * 4 + support }];
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((r) => r.item);
+}

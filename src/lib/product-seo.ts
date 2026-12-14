@@ -1,3 +1,5 @@
+import { brandIdentity, housePath } from "./house-profiles";
+import { comparablePacks } from "./pack-comparison";
 import type { Locale, Localized, Product } from "./catalog";
 import { localize } from "./catalog";
 import { isProductImageUrl } from "./media";
@@ -72,11 +74,23 @@ export function productStructuredData(
   const description = localize(product.description, locale);
   const brand = {
     "@type": "Brand" as const,
+    "@id": brandIdentity(base, product.brand),
+    url: base + "/" + locale + housePath(product.brand),
     name: localize(
       brandName ??
         product.brandName ?? { en: product.brand, ar: product.brand },
       locale,
     ),
+  };
+  const packs = new Map(
+    comparablePacks(product).map((row) => [row.variant.id, row]),
+  );
+  const attributesFor = (item: Variant) => {
+    const attrs = schemaAttributes(item, locale),
+      pack = packs.get(item.id);
+    return pack && !attrs.size
+      ? { ...attrs, size: pack.amount + " " + pack.unit }
+      : attrs;
   };
   const selectionName = locale === "ar" ? "الاختيار" : "Selection";
   const describeVariant = (item: Variant) => {
@@ -101,7 +115,7 @@ export function productStructuredData(
       ...(item.sku ? { sku: item.sku } : {}),
       ...(images.length ? { image: images } : {}),
       brand,
-      ...schemaAttributes(item, locale),
+      ...attributesFor(item),
       additionalProperty: [
         ...(selection
           ? [
@@ -124,6 +138,7 @@ export function productStructuredData(
         url,
         price: item.price,
         priceCurrency: "AED",
+        seller: { "@id": base + "#organization" },
         ...(shippingZones.length
           ? {
               shippingDetails: shippingZones.map((zone) => ({
@@ -150,7 +165,7 @@ export function productStructuredData(
   // Google's ProductGroup dimensions are narrower than merchant feed custom
   // options. Only emit a group when complete, supported facts distinguish all
   // variants; size/colour/material are never parsed from a display label.
-  const values = product.variants.map((item) => schemaAttributes(item, locale));
+  const values = product.variants.map(attributesFor);
   const dimensions = (["size", "color", "material"] as const).filter(
     (key) =>
       values.every((value) => Boolean(value[key])) &&

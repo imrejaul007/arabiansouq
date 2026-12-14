@@ -41,6 +41,7 @@ type ReadPage = (options: {
   locale: Locale;
   first: number;
   after?: string;
+  includeVariants?: boolean;
 }) => Promise<SitemapPage>;
 type SitemapProduct = {
   id: string;
@@ -87,7 +88,12 @@ async function readAllProducts(
   let after: string | undefined;
 
   for (let page = 0; page < MAX_PAGES_PER_LOCALE; page++) {
-    const result = await readPage({ locale, first: PAGE_SIZE, after });
+    const result = await readPage({
+      locale,
+      first: PAGE_SIZE,
+      after,
+      includeVariants: true,
+    });
     for (const product of result.products) {
       if (product.sample) continue;
       if (

@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/collection-guide-links";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -111,6 +112,15 @@ export default async function ResearchLibraryPage({
           )}
         </p>
         <p>
+          <Link className="text-link" href={`/${locale}/answers`}>
+            {text(
+              locale,
+              "Quick answers on oud, fashion and gifts",
+              "إجابات سريعة عن العود والأزياء والهدايا",
+            )}
+          </Link>
+        </p>
+        <p>
           <Link className="text-link" href={`/${locale}/gift-buying`}>
             {text(
               locale,
@@ -197,6 +207,7 @@ export default async function ResearchLibraryPage({
           </Link>
         )}
       </nav>
+      <GuideLinks locale={locale} />
     </section>
   );
 }

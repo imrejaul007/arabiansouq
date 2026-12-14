@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { compareLanding, feedItem } from "../scripts/merchant-parity.mjs";
+import { productStructuredData } from "../src/lib/product-seo";
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { products, type Product } from "../src/lib/catalog";
@@ -99,6 +103,7 @@ test("feed exports every native SKU with matching variant links, price, stock, s
     /<g:attribute_name>SKU<\/g:attribute_name><g:attribute_value>OUD-S<\/g:attribute_value>/,
   );
   assert.match(xml, /<g:item_group_id>real-product<\/g:item_group_id>/);
+  assert.ok(xml.includes("<g:size>50 ml</g:size>"));
   assert.match(xml, /<g:name>volume<\/g:name><g:value>50 ml<\/g:value>/);
   assert.match(
     xml,
@@ -304,4 +309,152 @@ test("empty, incomplete, repeated and failed pagination cannot publish a partial
     "application/xml; charset=utf-8",
   );
   assert.equal(healthy.headers.get("X-Robots-Tag"), "noindex, nofollow");
+});
+
+import { merchantFeedBlockers } from "../src/lib/google-feed";
+test("owner diagnostics expose every independent feed configuration failure", () => {
+  assert.deepEqual(
+    merchantFeedBlockers({
+      indexable: false,
+      checkoutEnabled: false,
+      taxRateBps: 500,
+    }),
+    ["catalogue", "checkout", "tax", "shipping"],
+  );
+  assert.deepEqual(
+    merchantFeedBlockers({
+      indexable: true,
+      checkoutEnabled: true,
+      taxRateBps: 500,
+      pricesIncludeTax: true,
+      shippingFeeMinor: 0,
+    }),
+    [],
+  );
+});
+
+import { inspectFeedProduct } from "../src/lib/google-feed";
+test("owner item checks match actual feed exclusions and expose locale-specific gaps", async () => {
+  const item = {
+    ...realProduct,
+    description: { en: "Gift", ar: " " },
+    variants: [
+      {
+        ...realProduct.variants[0],
+        sku: "  ",
+        attributes: { image: "/images/oud.webp" },
+      },
+      realProduct.variants[1],
+    ],
+  };
+  const en = inspectFeedProduct(item, "en", base);
+  assert.equal(en.count, 1);
+  assert.deepEqual(
+    en.excluded.map((x) => x.issue),
+    ["photo", "sku"],
+  );
+  assert.deepEqual(
+    inspectFeedProduct(item, "ar", base).excluded.map((x) => x.issue),
+    ["copy"],
+  );
+  assert.doesNotMatch(await feed([item]), /variant-small/);
+  await assert.rejects(feed([item], "ar"));
+});
+
+test("merchant audit reconciles real feed output with selected offers and rejects inconsistent landing pages", async () => {
+  for (const locale of ["en", "ar"] as const) {
+    for (const variants of [realProduct.variants, [realProduct.variants[1]]]) {
+      const product = {
+        ...realProduct,
+        variants: variants.map((v) => ({
+          ...v,
+          sku: v.sku + "&X",
+          price: v.price + 0.25,
+        })),
+      };
+      const xml = await feed([product], locale);
+      const canonical = base + "/" + locale + "/products/oud-gift";
+      const sitemap = new Set([canonical]);
+      const rows = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+      assert.equal(rows.length, variants.length);
+      for (const [, row] of rows) {
+        const item = feedItem(row, base, locale, sitemap);
+        const schema = productStructuredData(
+          product,
+          locale,
+          base,
+          item.id,
+          undefined,
+          [{ country: "AE", feeMinor: 2500 }],
+        );
+        const markup = execFileSync(
+          process.execPath,
+          ["--import", "tsx", "tests/fixtures/render-merchant.cjs"],
+          {
+            env: { ...process.env, NODE_ENV: "test" },
+            input: JSON.stringify({
+              product,
+              locale,
+              selectedVariantId: item.id,
+            }),
+            encoding: "utf8",
+          },
+        );
+        const html =
+          markup +
+          `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
+        assert.deepEqual(compareLanding(item, html), []);
+        const errors = compareLanding(
+          {
+            ...item,
+            sku: "other",
+            price: 1,
+            image: "wrong",
+            shipping: 0,
+            stock: item.stock === "in_stock" ? "out_of_stock" : "in_stock",
+          },
+          html,
+        );
+        for (const error of [
+          "schema SKU",
+          "visible SKU",
+          "visible price",
+          "offer price",
+          "offer availability",
+          "purchase button",
+          "primary image",
+          "visible image",
+          "UAE shipping",
+        ])
+          assert.ok(errors.includes(error), error);
+        assert.ok(
+          compareLanding(
+            item,
+            html.replace('aria-current="true"', ""),
+          ).includes("selected variant"),
+        );
+        assert.throws(() => feedItem(row, base, locale, new Set()), /unlisted/);
+        assert.throws(
+          () =>
+            feedItem(
+              row.replace(base, "https://other.example"),
+              base,
+              locale,
+              sitemap,
+            ),
+          /invalid variant/,
+        );
+        assert.throws(
+          () =>
+            feedItem(
+              row.replace("<g:price>", "<g:price>0.00 AED<\/g:price><g:price>"),
+              base,
+              locale,
+              sitemap,
+            ),
+          /duplicate/,
+        );
+      }
+    }
+  }
 });

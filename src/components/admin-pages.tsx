@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/catalog";
 import type { EditablePage } from "@/lib/content-store";
+import {
+  policyPrompts,
+  isPolicyKey,
+  type PolicyKey,
+} from "@/lib/admin/admin-view";
 import { text } from "@/lib/site";
 
 const pageLabels: Record<string, { en: string; ar: string }> = {
@@ -44,9 +49,15 @@ function errorText(locale: Locale, code: string) {
   );
 }
 
-export function AdminPages({ locale }: { locale: Locale }) {
+export function AdminPages({
+  locale,
+  initialPolicy,
+}: {
+  locale: Locale;
+  initialPolicy?: PolicyKey;
+}) {
   const [pages, setPages] = useState<EditablePage[]>([]);
-  const [selected, setSelected] = useState("contact");
+  const [selected, setSelected] = useState<string>(initialPolicy ?? "contact");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -203,6 +214,11 @@ export function AdminPages({ locale }: { locale: Locale }) {
             onSubmit={save}
             style={{ display: "grid", gap: 20 }}
           >
+            {isPolicyKey(page.slug) && (
+              <p role="note">
+                {policyPrompts[page.slug][locale === "ar" ? 1 : 0]}
+              </p>
+            )}
             <div
               style={{
                 display: "grid",
