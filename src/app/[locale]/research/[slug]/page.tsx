@@ -81,7 +81,7 @@ export default async function ResearchArticlePage({ params }: Props) {
       }),
     )
   ).filter((p): p is Product => p !== null && !p.sample);
-  const schema = getResearchStructuredData(guide, locale, base);
+  const schema = getResearchStructuredData(guide, locale, base, "Arabian SouQ");
   return (
     <article className="container prose-page">
       {schema && (
@@ -114,6 +114,13 @@ export default async function ResearchArticlePage({ params }: Props) {
           )}
         </p>
         <h1>{guide.title[locale]}</h1>
+        {schema && (
+          <p>
+            <Link href={`/${locale}/about`}>
+              {text(locale, "By Arabian SouQ", "إعداد السوق العربي")}
+            </Link>
+          </p>
+        )}
         {!answer && <p>{guide.excerpt[locale]}</p>}
       </header>
       {answer && (

@@ -115,8 +115,14 @@ const index = publicAnswers.map((item) => {
 export function searchAnswers(query: string) {
   const key = normalizeGiftText(query.slice(0, searchQueryMaxLength));
   if (!key || /(?:^| )(sku|demo|concept ram27)(?: |$)/.test(key)) return [];
-  const exact = index.find((x) => x.names.includes(key));
-  if (exact) return [exact.item];
+  // A country term may be a generic product alias too. Preserve full questions
+  // and prefer the general product answer unless the shopper specifies a market.
+  const exact = index.filter((x) => x.names.includes(key));
+  const match =
+    exact.find((x) => x.names.slice(0, 2).includes(key)) ??
+    exact.find((x) => !x.item.path.startsWith("/international#")) ??
+    exact[0];
+  if (match) return [match.item];
   const words = tokens(key);
   if (words.size < 2) return [];
   return index

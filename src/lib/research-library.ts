@@ -88,6 +88,7 @@ export function getResearchStructuredData(
   article: ResearchArticle,
   locale: Locale,
   base: string,
+  byline?: "Arabian SouQ",
 ) {
   if (!isReviewedResearchGuide(article)) return null;
   const url = `${base}/${locale}/research/${encodeURIComponent(article.slug)}`;
@@ -96,12 +97,16 @@ export function getResearchStructuredData(
     "@graph": [
       {
         "@type": "Article",
-        author: {
-          "@type": "Organization",
-          "@id": base + "#organization",
-          name: "Arabian SouQ",
-          url: base,
-        },
+        ...(byline
+          ? {
+              author: {
+                "@type": "Organization",
+                "@id": base + "#organization",
+                name: byline,
+                url: base,
+              },
+            }
+          : {}),
         "@id": `${url}#article`,
         headline: article.title[locale],
         description: article.excerpt[locale],
