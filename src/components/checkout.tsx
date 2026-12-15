@@ -1,4 +1,5 @@
 "use client";
+import { measure } from "./measurement";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { LockKeyhole, ArrowRight } from "lucide-react";
@@ -296,6 +297,7 @@ export function Checkout({
           /* Keep the verified outcome in memory when browser storage is disabled. */
         }
       }
+      measure("order_created");
       cart.rememberOrder(data.orderId);
       setCreated(data);
     } catch (failure) {

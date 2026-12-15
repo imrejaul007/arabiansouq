@@ -344,7 +344,11 @@ export function Catalogue({
             </span>
           )}
         </button>
-        <span className="results-count" aria-live="polite">
+        <span
+          data-result-count={products.length}
+          className="results-count"
+          aria-live="polite"
+        >
           {pending
             ? text(locale, "Finding your collection…", "نبحث عن اختياراتك…")
             : resultCount(

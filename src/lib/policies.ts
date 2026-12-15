@@ -247,6 +247,14 @@ export const infoPages: InfoPage[] = [
             ar: "يستخدم الموقع التخزين المحلي في متصفّحك لتذكّر محتويات حقيبة التسوّق والمنتجات المحفوظة على هذا الجهاز. لا تنشئ هذه التفضيلات حساب عميل. يمكنك إزالة القطع من الموقع أو مسح بياناته المحفوظة من إعدادات المتصفّح.",
           },
           {
+            en: "Privacy choices in the footer let you reject optional tracking, allow store analytics, or also allow marketing. Store analytics uses a random browser-tab session ID, page paths, campaign labels, screen category, controls and shopping actions. Reports cover up to 90 days. Older events are cleared as new events arrive. We record WhatsApp taps without message contents. Orders are recorded separately for fulfilment and accounting.",
+            ar: "من خيارات الخصوصية أسفل الصفحة يمكنك رفض التتبع الاختياري أو السماح بتحليلات المتجر أو إضافة التسويق. نستخدم معرّف جلسة عشوائياً ومسارات الصفحات والحملات وفئة الشاشة والنقرات ونشاط التسوّق. تغطي التقارير حتى ٩٠ يوماً وتُحذف الأحداث الأقدم مع وصول أحداث جديدة. نسجل نقرات واتساب دون الرسائل ونحتفظ بالطلبات بشكل منفصل.",
+          },
+          {
+            en: "Allow all permits configured partners such as Meta, Google and tags managed through Google Tag Manager to receive activity, product and purchase details including a transaction identifier. Partners may use cookies and process device and network information for measurement and advertising. Change your choice any time to stop future sharing. Clear site data in your browser to remove saved preferences and cookies.",
+            ar: "السماح بالكل يتيح للشركاء المفعّلين مثل ميتا وغوغل وأدوات إدارة العلامات استلام النشاط وتفاصيل المنتجات والشراء ومعرّف المعاملة. قد يستخدمون ملفات الارتباط وبيانات الجهاز والشبكة للقياس والإعلانات. يمكنك تغيير اختيارك لإيقاف المشاركة مستقبلاً ومسح بيانات الموقع من المتصفح.",
+          },
+          {
             en: "On a shared device, another person using the same browser may see these choices. Avoid adding personal or sensitive information to the preview. The saved collection is for your convenience and is not a confirmed order.",
             ar: "على جهاز مشترك، قد يرى شخص آخر يستخدم المتصفّح نفسه هذه الاختيارات. تجنّب إضافة معلومات شخصية أو حسّاسة إلى المعاينة. والمجموعة المحفوظة وسيلة لتسهيل التصفّح، وليست طلباً مؤكّداً.",
           },

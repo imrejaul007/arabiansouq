@@ -1,4 +1,5 @@
 "use client";
+import { measure } from "./measurement";
 import {
   createContext,
   useCallback,
@@ -187,6 +188,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         showError(result.error);
         return false;
       }
+      for (const { product, variantId, quantity = 1 } of additions) {
+        const price =
+          product.variants.find((v) => v.id === variantId)?.price ??
+          product.price;
+        measure(product.sample ? "preview_add" : "add_to_cart", {
+          product: product.slug,
+          variant: variantId,
+          quantity,
+          value: price * quantity,
+        });
+      }
       commitItems(result.items);
       return true;
     },
@@ -199,10 +211,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
   const update = useCallback(
     (key: string, quantity: number): boolean => {
+      const before = itemsRef.current.find((i) => i.key === key);
       const result = applyBagQuantity(itemsRef.current, key, quantity);
       if (!result.ok) {
         showError(result.error);
         return false;
+      }
+      if (before && quantity !== before.quantity && !before.sample) {
+        const delta = Math.abs(quantity - before.quantity);
+        measure(
+          quantity > before.quantity ? "add_to_cart" : "remove_from_cart",
+          {
+            product: before.slug,
+            variant: before.variantId,
+            quantity: delta,
+            value: delta * before.price,
+          },
+        );
       }
       commitItems(result.items);
       return true;
@@ -210,8 +235,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [commitItems, showError],
   );
   const remove = useCallback(
-    (key: string) =>
-      commitItems(itemsRef.current.filter((item) => item.key !== key)),
+    (key: string) => {
+      const item = itemsRef.current.find((i) => i.key === key);
+      if (item && !item.sample)
+        measure("remove_from_cart", {
+          product: item.slug,
+          variant: item.variantId,
+          quantity: item.quantity,
+          value: item.quantity * item.price,
+        });
+      commitItems(itemsRef.current.filter((i) => i.key !== key));
+    },
     [commitItems],
   );
   const toggleSaved = useCallback(
@@ -222,6 +256,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       const current = savedRef.current;
       if (current.some((piece) => piece.id === id)) {
+        measure("remove_saved", { product: slug || id });
         commitSaved(current.filter((piece) => piece.id !== id));
         return true;
       }
@@ -229,6 +264,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         showError("saved_limit");
         return false;
       }
+      measure("add_to_wishlist", { product: slug || id });
       commitSaved([
         ...current,
         { id, ...(safeProductSlug(slug) ? { slug } : {}) },

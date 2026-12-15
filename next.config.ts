@@ -60,6 +60,17 @@ const config: NextConfig = {
           },
         ],
       },
+      {
+        source: "/api/analytics/frame",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'none'; frame-ancestors 'self'; base-uri 'none'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com https://analytics.tiktok.com; connect-src 'self' https://*.facebook.com https://*.facebook.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://analytics.tiktok.com; img-src data: https://*.facebook.com https://*.google-analytics.com https://*.googletagmanager.com https://analytics.tiktok.com",
+          },
+        ],
+      },
     ];
   },
 };

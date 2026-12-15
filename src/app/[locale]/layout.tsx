@@ -64,7 +64,7 @@ export default async function LocaleLayout({
         description: text(
           locale,
           "Bilingual shopping and gift guides for oud, fragrance, clothing and jewellery from Al Mutalib, Al Rida and 10 Stone.",
-          "دليل تسوّق وهدايا باللغتين العربية والإنجليزية للعود والعطور والأزياء والمجوهرات من المطّلب والرضا و10 ستون.",
+          "دليل تسوّق وهدايا باللغتين العربية والإنجليزية للعود والعطور والأزياء والمجوهرات من المطالب والرضا و10 ستون.",
         ),
         ...(/^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
           ? {
