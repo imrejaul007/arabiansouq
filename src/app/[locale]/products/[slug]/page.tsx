@@ -287,6 +287,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           productSchema &&
           !product.sample &&
           checkout?.configuration.checkoutEnabled &&
+          (await isStoreIndexable()) &&
           checkout.settings &&
           (checkout.settings.taxRateBps === 0 ||
             checkout.settings.pricesIncludeTax === true) && (

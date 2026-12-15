@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { query } from "@/lib/db";
 import { hasPublishedSalesPolicies } from "@/lib/content-store";
 import { CommerceError } from "./errors";
@@ -96,7 +97,8 @@ export async function getCommerceSettings(): Promise<CommerceSettings | null> {
     return null;
   }
 }
-export async function checkoutDetails() {
+/** Share only within a single render. Payment mutations still re-read settings. */
+export const checkoutDetails = cache(async function checkoutDetails() {
   const status = getCommerceStatus();
   const settings = await getCommerceSettings();
   const policiesReady =
@@ -115,7 +117,7 @@ export async function checkoutDetails() {
     },
     settings,
   };
-}
+});
 
 export async function checkoutConfiguration() {
   return (await checkoutDetails()).configuration;

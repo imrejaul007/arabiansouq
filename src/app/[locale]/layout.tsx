@@ -5,6 +5,7 @@ import { SiteShell } from "@/components/site-shell";
 import { isLocale } from "@/lib/catalog";
 import { getSiteUrl, launchReady, safeJsonLd } from "@/lib/site";
 import { getCommerceStatus } from "@/lib/commerce";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
@@ -47,6 +48,11 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const preview =
+    !getCommerceStatus().checkoutEnabled ||
+    !(await checkoutConfiguration()
+      .then((c) => c.checkoutEnabled)
+      .catch(() => false));
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -81,7 +87,7 @@ export default async function LocaleLayout({
         <CartProvider>
           <SiteShell
             locale={locale}
-            preview={!getCommerceStatus().checkoutEnabled}
+            preview={preview}
             whatsapp={
               /^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
                 ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
