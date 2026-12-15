@@ -15,10 +15,15 @@ export function productVariantPath(
 }
 
 export function selectedProductVariant(product: Product, value?: string) {
-  return (
-    product.variants.find((variant) => variant.id === value) ||
-    product.variants.find((variant) => variant.available) ||
-    product.variants[0]
+  const explicit = product.variants.find((v) => v.id === value);
+  if (explicit) return explicit;
+  // Match the card's lowest available price, including when every pack is sold out.
+  const available = product.variants.filter((v) => v.available);
+  const choices = available.length ? available : product.variants;
+  if (product.sample) return choices[0];
+  return choices.reduce(
+    (best, v) => (v.price < best.price ? v : best),
+    choices[0],
   );
 }
 

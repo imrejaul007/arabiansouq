@@ -481,9 +481,6 @@ export function SiteShell({
             <Link href={`/${locale}/terms`}>
               {text(locale, "Terms", "الشروط")}
             </Link>
-            <Link href={`/${locale}/admin`}>
-              {text(locale, "Studio", "الإدارة")}
-            </Link>
           </div>
           <span>
             {text(locale, "Made for meaningful moments.", "للحظات التي تستحق.")}

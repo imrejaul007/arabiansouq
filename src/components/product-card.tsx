@@ -14,6 +14,7 @@ import {
 } from "@/lib/catalog";
 import { text } from "@/lib/site";
 import {
+  selectedProductVariant,
   productCardPrice,
   previewPricePending,
   productImageSources,
@@ -35,23 +36,32 @@ export function ProductCard({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const favorite = cart.saved.includes(product.id);
-  const price = productCardPrice(product);
-  const priceVaries = product.priceRange
-    ? price.from
-    : (product.priceVaries ?? price.from);
+  const selected = selectedProductVariant(product, selectedVariantId);
+  const explicit = selectedVariantId && selected?.id === selectedVariantId;
+  const price =
+    explicit && !product.sample
+      ? { price: selected.price, from: false }
+      : productCardPrice(product);
+  const priceVaries =
+    explicit && !product.sample
+      ? false
+      : product.priceRange
+        ? price.from
+        : (product.priceVaries ?? price.from);
   const pendingPrice = previewPricePending(product, price.price);
-  const href = selectedVariantId
-    ? productVariantPath(product, selectedVariantId, locale)
+  const pack =
+    explicit || (!product.sample && selected?.price === price.price)
+      ? selected
+      : undefined;
+  const href = pack
+    ? productVariantPath(product, pack.id, locale)
     : `/${locale}${productPath(product)}`;
   return (
     <article className="product-card">
       <div className="product-visual">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Image
-            src={
-              productImageSources(product, selectedVariantId)[0] ||
-              product.image
-            }
+            src={productImageSources(product, pack?.id)[0] || product.image}
             alt={localize(product.name, locale)}
             fill
             sizes="(max-width: 600px) 48vw, (max-width: 1000px) 32vw, 25vw"
@@ -93,6 +103,9 @@ export function ProductCard({
           {pendingPrice
             ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
             : `${priceVaries ? `${text(locale, "From", "ابتداءً من")} ` : ""}${formatPrice(price.price, locale)}`}
+          {!product.sample && pack && (
+            <span>{localize(pack.label, locale)}</span>
+          )}
           {!product.sample &&
             !product.variants.some((variant) => variant.available) && (
               <span>

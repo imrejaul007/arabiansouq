@@ -29,6 +29,19 @@ import {
 } from "@/lib/browse";
 import { text } from "@/lib/site";
 
+export function resultCount(n: number, locale: "ar" | "en", paged: boolean) {
+  if (locale === "en")
+    return `${n} ${n === 1 ? "piece" : "pieces"}${paged ? " on this page" : ""}`;
+  const label =
+    n === 0
+      ? "لا توجد قطع"
+      : n === 1
+        ? "قطعة واحدة"
+        : n === 2
+          ? "قطعتان"
+          : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? "قطع" : "قطعة"}`;
+  return label + (paged ? " في هذه الصفحة" : "");
+}
 export function Catalogue({
   products,
   locale,
@@ -334,7 +347,11 @@ export function Catalogue({
         <span className="results-count" aria-live="polite">
           {pending
             ? text(locale, "Finding your collection…", "نبحث عن اختياراتك…")
-            : `${products.length} ${text(locale, pageInfo.hasNextPage || options.after ? "pieces on this page" : "pieces", pageInfo.hasNextPage || options.after ? "قطعة في هذه الصفحة" : "قطعة")}`}
+            : resultCount(
+                products.length,
+                locale,
+                !!(pageInfo.hasNextPage || options.after),
+              )}
         </span>
         <label data-enhanced-filters className="sort-select">
           <span>{text(locale, "Sort by", "الترتيب")}</span>

@@ -27,6 +27,7 @@ import {
   previewPricePending,
 } from "@/lib/product-presentation";
 import styles from "./product-detail.module.css";
+import { comparablePacks } from "@/lib/pack-comparison";
 import { VariantAttributes } from "./variant-attributes";
 export function ProductDetail({
   product,
@@ -41,6 +42,12 @@ export function ProductDetail({
 }) {
   const variant = selectedProductVariant(product, selectedVariantId);
   const variantId = variant?.id || "";
+  const packs = comparablePacks(product);
+  const variants = packs.length
+    ? packs.map((p) => p.variant)
+    : product.variants;
+  const unavailable = !product.sample && !variant?.available;
+  const enquiry = `/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variantId)}#gift-enquiry`;
   const pendingPrice = previewPricePending(
     product,
     variant?.price ?? product.price,
@@ -124,6 +131,14 @@ export function ProductDetail({
             : pendingPrice
               ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
               : formatPrice(variant?.price ?? product.price, locale)}
+          {!product.sample && variant && (
+            <bdi>{localize(variant.label, locale)}</bdi>
+          )}
+          {unavailable && (
+            <span>
+              {text(locale, "Currently unavailable", "غير متوفر حالياً")}
+            </span>
+          )}
           {product.sample && !giftBoxPreview && !pendingPrice && (
             <span>
               {text(
@@ -162,7 +177,7 @@ export function ProductDetail({
           </p>
         )}
         <div className="variant-options">
-          {product.variants.map((v) => (
+          {variants.map((v) => (
             <Link
               className={`${styles.variant} ${v.id === variantId ? styles.selected : ""}`}
               href={productVariantPath(product, v.id, locale)}
@@ -233,7 +248,12 @@ export function ProductDetail({
               {text(locale, "Ask about this design", "استفسر عن هذا التصميم")}
             </a>
           )}
-          {!giftBoxPreview && (
+          {unavailable && !giftBoxPreview && (
+            <Link className="button dark add-bag" href={enquiry}>
+              {text(locale, "Ask about availability", "استفسر عن التوفّر")}
+            </Link>
+          )}
+          {!giftBoxPreview && !unavailable && (
             <>
               <div className="quantity-control">
                 <button
@@ -289,17 +309,11 @@ export function ProductDetail({
         </div>
         {!product.sample && (
           <div className="choices">
-            <Link
-              href={`/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variant?.id ?? "")}#gift-enquiry`}
-            >
-              {text(
-                locale,
-                variant?.available
-                  ? "Ask about this piece"
-                  : "Ask about availability",
-                variant?.available ? "استفسر عن القطعة" : "استفسر عن التوفّر",
-              )}
-            </Link>
+            {!unavailable && (
+              <Link href={enquiry}>
+                {text(locale, "Ask about this piece", "استفسر عن القطعة")}
+              </Link>
+            )}
             {(product.category === "fashion" ||
               product.category === "jewellery") && (
               <Link href={`/${locale}/size-guide`}>

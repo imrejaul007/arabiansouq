@@ -2,8 +2,8 @@
   --forest: #173e33;
   --forest-deep: #102d26;
   --ink: #222d28;
-  --muted: #6d756f;
-  --gold: #a17f48;
+  --muted: #525e56;
+  --gold: #805a24;
   --paper: #faf9f6;
   --soft: #f1f1ec;
   --line: #dedfd8;
@@ -405,7 +405,7 @@ html[dir="rtl"] .eyebrow {
 }
 .hero-description {
   font-size: 0.9rem;
-  color: #6d736b;
+  color: #515f56;
   max-width: 365px;
   line-height: 1.9;
   margin-bottom: 30px;
