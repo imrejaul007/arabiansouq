@@ -1,3 +1,4 @@
+import { shoppingQuestion } from "@/lib/country-shopping";
 import Link from "next/link";
 import { categories, type Locale } from "@/lib/catalog";
 import countryShopping from "@/lib/content/country-shopping.json";
@@ -14,7 +15,6 @@ export function CountryShopping({
     : countryShopping;
   if (!entries.length) return null;
   const ar = locale === "ar";
-  const names = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <section className="prose-card" aria-labelledby="country-shopping-heading">
       <h2 id="country-shopping-heading">
@@ -37,7 +37,7 @@ export function CountryShopping({
             key={entry.country}
             id={"shopping-" + entry.country.toLowerCase()}
           >
-            <h3>{names.of(entry.country) ?? entry.country}</h3>
+            <h3>{shoppingQuestion(entry.country, locale)}</h3>
             <p lang={entry.language} dir={rtl ? "rtl" : "ltr"}>
               {entry.terms}
             </p>

@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { answerFeed, publicAnswers } from "../src/lib/public-answers";
-import { searchAnswers } from "../src/lib/answer-search";
+import {
+  giftSearchAdvice,
+  searchGiftBrief,
+} from "../src/lib/gift-search-enquiry";
+import {
+  categoryEnquiryInterest,
+  searchAnswers,
+} from "../src/lib/answer-search";
 import {
   researchGuides,
   isReviewedResearchGuide,
@@ -95,5 +102,36 @@ test("category searches lead with a direct bilingual answer, never an unrelated 
     publicAnswers.every((a) =>
       a.sources.every((s) => !s.endsWith("/social-responsibility")),
     ),
+  );
+});
+
+test("direct shopping queries preserve only the recognised category in a bilingual enquiry", () => {
+  for (const [phrase, expected] of [
+    ["oud oil", "dehn-al-oud"],
+    ["دهن العود", "dehn-al-oud"],
+    ["عطر", "perfume"],
+    ["perfume", "perfume"],
+    ["عباية", "abaya"],
+    ["abaya", "abaya"],
+    ["بخور", "bakhoor"],
+    ["bakhoor", "bakhoor"],
+    ["oud wood", "oud"],
+    ["attar", "attar"],
+  ] as const) {
+    const interest = categoryEnquiryInterest(phrase);
+    assert.equal(interest, expected);
+    const path = giftSearchAdvice([], { interests: [interest] }).path;
+    assert.ok(path);
+    const url = new URL(path, "https://example.org");
+    assert.equal(url.searchParams.get("interest"), expected);
+    assert.equal(url.searchParams.has("q"), false);
+    for (const locale of ["ar", "en"] as const)
+      assert.ok(
+        searchGiftBrief(locale, Object.fromEntries(url.searchParams)).message,
+      );
+  }
+  assert.equal(
+    categoryEnquiryInterest("perfume for someone in London"),
+    undefined,
   );
 });

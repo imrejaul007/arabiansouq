@@ -1,4 +1,4 @@
-import { searchAnswers } from "@/lib/answer-search";
+import { categoryEnquiryInterest, searchAnswers } from "@/lib/answer-search";
 import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftSearchAdvice } from "@/lib/gift-search-enquiry";
@@ -102,6 +102,9 @@ export default async function Shop({
     : [];
   const guides = matches.slice(0, 3);
   const interests = showGuides ? searchGiftProductInterests(q) : [];
+  const directInterest =
+    showGuides && !interests.length ? categoryEnquiryInterest(q) : undefined;
+  if (directInterest) interests.push(directInterest);
   const shopInterests = interests.filter(isGiftProductType);
   const advice = showGuides
     ? giftSearchAdvice(matches, {
@@ -123,7 +126,9 @@ export default async function Shop({
     ? giftSearchDestination(q, guides.length > 0)
     : undefined;
   const hasGiftGuidance =
-    guides.length > 0 || !!destination || Boolean(budgetOnly && briefPath);
+    guides.length > 0 ||
+    !!destination ||
+    Boolean((budgetOnly || directInterest) && briefPath);
   const t = (en: string, ar: string) => text(locale, en, ar);
 
   return (
@@ -237,10 +242,16 @@ export default async function Shop({
           </Link>
           {briefPath && isDatabaseConfigured() && (
             <Link className="text-link" href={`/${locale}${briefPath}`}>
-              {t(
-                "Ask for ideas with these preferences",
-                "اطلب أفكاراً تناسب هذه الاختيارات",
-              )}
+              {directInterest
+                ? t(
+                    "Ask about availability of " +
+                      giftProductInterests[directInterest].en.toLowerCase(),
+                    "استفسر عن توفر " + giftProductInterests[directInterest].ar,
+                  )
+                : t(
+                    "Ask for ideas with these preferences",
+                    "اطلب أفكاراً تناسب هذه الاختيارات",
+                  )}
             </Link>
           )}
           {!briefPath &&

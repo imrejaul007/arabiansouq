@@ -10,7 +10,7 @@ export function shoppingAnchor(country: string) {
   return "/international#shopping-" + country.toLowerCase();
 }
 
-function question(country: string, locale: Locale) {
+export function shoppingQuestion(country: string, locale: Locale) {
   const name = names[locale].of(country) ?? country;
   return locale === "ar"
     ? "كيف أختار العطور والهدايا للشراء من " + name + "؟"
@@ -20,8 +20,8 @@ function question(country: string, locale: Locale) {
 export const countryShoppingAnswers = countryShopping.map((entry) => ({
   path: shoppingAnchor(entry.country),
   question: {
-    en: question(entry.country, "en"),
-    ar: question(entry.country, "ar"),
+    en: shoppingQuestion(entry.country, "en"),
+    ar: shoppingQuestion(entry.country, "ar"),
   },
   answer: { en: entry.en, ar: entry.ar },
   sources: [] as string[],

@@ -1,3 +1,4 @@
+import type { GiftProductInterest } from "./gift-product-interests";
 import { publicAnswers } from "./public-answers";
 import { countryShoppingPhrases } from "./country-shopping";
 import { normalizeGiftText } from "./gift-search";
@@ -98,6 +99,25 @@ const phrases: Record<string, string[]> = {
   "/ramadan-gifts/guidebook/abu-dhabi#sending-a-ramadan-gift-to-someone-staying-at-a-hotel":
     ["hotel reception", "توصيل هدية لفندق"],
 };
+// Only explicit category aliases may prefill an enquiry. Loose matches and
+// country guidance must never infer a product preference from prose.
+const categoryAliases = new Map<string, GiftProductInterest>();
+for (const [path, interest] of [
+  ["/answers#abaya-fit-and-length-guide", "abaya"],
+  ["/answers#how-to-read-fragrance-notes", "perfume"],
+  ["/answers#beginner-oud-buying", "oud"],
+  ["/collections/oud/bakhoor", "bakhoor"],
+  ["/collections/fragrance/attar", "attar"],
+  ["/answers#what-is-dehnal-oud", "dehn-al-oud"],
+] as const) {
+  for (const alias of phrases[path])
+    categoryAliases.set(normalizeGiftText(alias), interest);
+}
+
+export function categoryEnquiryInterest(query: string) {
+  return categoryAliases.get(normalizeGiftText(query));
+}
+
 const index = publicAnswers.map((item) => {
   const names = [
     item.question.en,
