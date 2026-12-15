@@ -1,3 +1,4 @@
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { DiscoverySchema } from "@/components/discovery-schema";
 import { isStoreIndexable } from "@/lib/site-indexing";
 import { GuideLinks } from "@/components/collection-guide-links";
@@ -118,6 +119,9 @@ export default async function Collection({ params, searchParams }: Props) {
             {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
           </Link>
         </nav>
+      )}
+      {!displayCatalogue && (
+        <CatalogueReferences locale={locale} products={result.products} />
       )}
       {!options.after && isIndexableBrowse(options, { category }) && (
         <section

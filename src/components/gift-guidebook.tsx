@@ -243,6 +243,8 @@ export function GuidebookChapter({
                 "@type": "Article",
                 "@id": url + "#article",
                 mainEntityOfPage: url,
+                image: base + "/images/gifting.webp",
+                publisher: { "@id": base + "#organization" },
                 headline: chapter.title[locale],
                 description: chapter.summary[locale],
                 inLanguage: locale,

@@ -416,6 +416,12 @@ export function getGuideStructuredData(
     "@graph": [
       {
         "@type": "Article",
+        author: {
+          "@type": "Organization",
+          "@id": base + "#organization",
+          name: "Arabian SouQ",
+          url: base,
+        },
         "@id": `${url}#article`,
         headline: guide.title[locale],
         ...(guide.sources?.length

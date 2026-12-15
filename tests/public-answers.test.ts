@@ -80,3 +80,20 @@ test("shopping phrases return the right subject even when the visitor uses a dif
   ])
     assert.equal(searchAnswers(q)[0]?.path, path);
 });
+test("category searches lead with a direct bilingual answer, never an unrelated grading question", () => {
+  for (const [query, slug] of [
+    ["oud oil", "what-is-dehnal-oud"],
+    ["زيت العود", "what-is-dehnal-oud"],
+    ["abaya", "abaya-fit-and-length-guide"],
+    ["عبايات", "abaya-fit-and-length-guide"],
+    ["perfume", "how-to-read-fragrance-notes"],
+    ["بخور", "bakhoor"],
+  ]) {
+    assert.ok(searchAnswers(query)[0]?.path.endsWith(slug), query);
+  }
+  assert.ok(
+    publicAnswers.every((a) =>
+      a.sources.every((s) => !s.endsWith("/social-responsibility")),
+    ),
+  );
+});

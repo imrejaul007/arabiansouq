@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { isLocale } from "@/lib/catalog";
-import { getSiteUrl, launchReady, safeJsonLd } from "@/lib/site";
+import { getSiteUrl, launchReady, safeJsonLd, text } from "@/lib/site";
 import { getCommerceStatus } from "@/lib/commerce";
 import { checkoutConfiguration } from "@/lib/commerce/settings";
 import "@fontsource/dm-sans/latin-400.css";
@@ -60,6 +60,23 @@ export default async function LocaleLayout({
         "@type": "Organization",
         "@id": `${getSiteUrl()}#organization`,
         name: "Arabian SouQ",
+        alternateName: "السوق العربي",
+        description: text(
+          locale,
+          "Bilingual shopping and gift guides for oud, fragrance, clothing and jewellery from Al Mutalib, Al Rida and 10 Stone.",
+          "دليل تسوّق وهدايا باللغتين العربية والإنجليزية للعود والعطور والأزياء والمجوهرات من المطّلب والرضا و10 ستون.",
+        ),
+        ...(/^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
+          ? {
+              contactPoint: {
+                "@type": "ContactPoint",
+                contactType: "customer support",
+                url:
+                  "https://wa.me/" +
+                  process.env.PUBLIC_WHATSAPP_NUMBER!.slice(1),
+              },
+            }
+          : {}),
         url: getSiteUrl(),
       },
       {

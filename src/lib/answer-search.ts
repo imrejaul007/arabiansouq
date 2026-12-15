@@ -44,6 +44,30 @@ function tokens(input: string) {
 }
 const phrases: Record<string, string[]> = {
   ...countryShoppingPhrases,
+  "/answers#abaya-fit-and-length-guide": [
+    "abaya",
+    "abayas",
+    "عباية",
+    "عبايات",
+    "عباءة",
+    "عباءات",
+  ],
+  "/answers#how-to-read-fragrance-notes": [
+    "perfume",
+    "perfumes",
+    "fragrance",
+    "عطر",
+    "عطور",
+  ],
+  "/answers#beginner-oud-buying": [
+    "oud wood",
+    "oud chips",
+    "agarwood chips",
+    "خشب العود",
+    "عود بخور",
+  ],
+  "/collections/oud/bakhoor": ["bakhoor", "bukhoor", "بخور", "دخون"],
+  "/collections/fragrance/attar": ["attar", "عطر زيتي", "عطور زيتية"],
   "/research/oud-packs-12g-60g-250g": [
     "how much oud should I buy",
     "how much oud do I need",
@@ -61,6 +85,11 @@ const phrases: Record<string, string[]> = {
     "تصنيف العود",
   ],
   "/answers#what-is-dehnal-oud": [
+    "oud oil",
+    "oudh oil",
+    "agarwood oil",
+    "دهن عود",
+    "زيت العود",
     "dehn al oud",
     "dehnal oud",
     "دهن العود",

@@ -96,6 +96,12 @@ export function getResearchStructuredData(
     "@graph": [
       {
         "@type": "Article",
+        author: {
+          "@type": "Organization",
+          "@id": base + "#organization",
+          name: "Arabian SouQ",
+          url: base,
+        },
         "@id": `${url}#article`,
         headline: article.title[locale],
         description: article.excerpt[locale],
