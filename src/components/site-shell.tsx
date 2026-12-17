@@ -24,14 +24,14 @@ import { searchQueryMaxLength } from "@/lib/browse";
 import { localeNavigationHref } from "@/lib/locale-navigation";
 
 const nav = [
-  { slug: "shop", en: "Discover", ar: "اكتشف" },
-  { slug: "gifts", en: "Gift ideas", ar: "أفكار الهدايا" },
-  { slug: "ramadan-gifts", en: "Ramadan gifts", ar: "هدايا رمضان" },
+  { slug: "shop", en: "Shop all", ar: "تسوّق الكل" },
   { slug: "collections/fragrance", en: "Fragrance", ar: "العطور" },
   { slug: "collections/oud", en: "Oud & bakhoor", ar: "العود والبخور" },
   { slug: "collections/fashion", en: "Fashion", ar: "الأزياء" },
   { slug: "collections/jewellery", en: "Jewellery", ar: "المجوهرات" },
-  { slug: "brands", en: "Our houses", ar: "علاماتنا" },
+  { slug: "gifts", en: "Gifts", ar: "الهدايا" },
+  { slug: "ramadan-gifts", en: "Ramadan gifts", ar: "هدايا رمضان" },
+  { slug: "brands", en: "Brands", ar: "العلامات التجارية" },
 ];
 export function Wordmark() {
   return (
@@ -156,8 +156,8 @@ export function SiteShell({
               )}
               placeholder={text(
                 locale,
-                "Search products or gift ideas…",
-                "ابحث عن منتج أو فكرة هدية…",
+                "Search perfumes, oud, fashion, jewellery…",
+                "ابحث عن العطور والعود والأزياء والمجوهرات…",
               )}
             />
             <button type="submit" aria-label={text(locale, "Search", "بحث")}>
@@ -323,7 +323,7 @@ export function SiteShell({
           </button>
         </form>
         <p className="eyebrow">
-          {text(locale, "A little inspiration", "بعض الإلهام")}
+          {text(locale, "Shop by department", "تسوّق حسب القسم")}
         </p>
         <div className="search-suggestions">
           {nav
@@ -363,7 +363,7 @@ export function SiteShell({
           </Link>
           <Link href={`/${locale}/cart`}>
             <ShoppingBag />
-            {text(locale, "Bag", "الحقيبة")}
+            {text(locale, "Cart", "السلة")}
           </Link>
         </nav>
       )}
@@ -393,8 +393,8 @@ export function SiteShell({
             </p>
           </div>
           <div className="newsletter-action">
-            <Link className="button outline" href={`/${locale}/journal`}>
-              {text(locale, "Explore the journal", "تصفّح المجلّة")}
+            <Link className="button outline" href={`/${locale}/shop`}>
+              {text(locale, "Shop collections", "تسوّق المجموعات")}
             </Link>
             {preview ? (
               <span>

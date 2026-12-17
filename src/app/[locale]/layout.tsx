@@ -15,6 +15,7 @@ import "@fontsource/noto-sans-arabic/arabic-400.css";
 import "@fontsource/noto-sans-arabic/arabic-600.css";
 import "../globals.css";
 import "../native-commerce.css";
+import "../retail-storefront.css";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: "Arabian SouQ | The art of Arabian living",
+      default: "Arabian SouQ | Fragrance, Oud, Fashion & Gifts",
       template: "%s | Arabian SouQ",
     },
     description:

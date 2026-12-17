@@ -90,7 +90,7 @@ export function ProductCard({
         </button>
         <Link className="quick-view" href={href}>
           <Plus size={16} />
-          {text(locale, "Discover piece", "اكتشف القطعة")}
+          {text(locale, "View product", "عرض المنتج")}
         </Link>
       </div>
       <div className="product-caption">

@@ -1,0 +1,98 @@
+/* Retail overrides, loaded after the shared legacy styles. */
+.retail-hero {
+  min-height: 0;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  margin-block: 16px 0;
+  overflow: hidden;
+}
+.retail-hero .hero-copy {
+  background: #f6f5f0;
+  padding: clamp(24px, 4vw, 56px);
+}
+.retail-hero .hero-image {
+  min-height: clamp(280px, 29vw, 420px);
+}
+.retail-hero h1 {
+  font-family: var(--sans);
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  margin-block: 14px;
+}
+.retail-hero .hero-description {
+  margin-block-end: 18px;
+  line-height: 1.6;
+}
+.retail-hero .hero-footnote {
+  display: none;
+}
+.section-heading h2,
+.product-caption h3,
+.reference-piece h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+}
+.product-caption h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.product-brand {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+.product-price {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.product-price > span {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.product-visual {
+  border: 1px solid var(--line);
+  aspect-ratio: 1;
+}
+.wish-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.category-card {
+  aspect-ratio: 1;
+}
+.category-card h3 {
+  font-family: var(--sans);
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  font-weight: 600;
+}
+.category-card > div {
+  inset-inline: 14px;
+  bottom: 14px;
+}
+.reference-piece h3 {
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+}
+.card-action {
+  font-weight: 600;
+}
+@media (max-width: 800px) {
+  .retail-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .retail-hero .hero-copy {
+    padding: 24px;
+    order: 0;
+  }
+  .retail-hero .hero-image {
+    min-height: 190px;
+    order: 1;
+  }
+  .retail-hero h1 {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+  }
+  .product-caption h3 {
+    font-size: 0.95rem;
+  }
+  .product-price {
+    font-size: 0.95rem;
+  }
+}
