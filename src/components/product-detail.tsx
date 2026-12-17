@@ -115,13 +115,10 @@ export function ProductDetail({
         key={JSON.stringify([variantId, ...images])}
         images={images}
         locale={locale}
-        caption={photoLabel(images[0] ?? "", product, locale)}
+        captions={images.map((src) => photoLabel(src, product, locale))}
         alt={
-          (product.sample
-            ? photoLabel(images[0] ?? "", product, locale) + " · "
-            : "") +
           localize(product.name, locale) +
-          (variant?.attributes?.image
+          (variant?.attributes?.image || variant?.referencePhotos?.length
             ? " — " + localize(variant.label, locale)
             : "")
         }

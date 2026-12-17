@@ -1,5 +1,5 @@
 import "server-only";
-import { supplierPhotos } from "./supplier-photos";
+import { cataloguePhotos } from "./supplier-photos";
 import { catalogueImage } from "./product-photos";
 import { createHash } from "node:crypto";
 import { query, isDatabaseConfigured, type DatabaseClient } from "@/lib/db";
@@ -276,7 +276,7 @@ function normalized(row: Record<string, any>): Product {
   if (dto.sample && dto.enquiryListing && !dto.gallery.length) {
     for (const v of dto.variants) {
       if (v.attributes?.image) continue;
-      const photos = supplierPhotos(dto.slug, v.sku, row.image);
+      const photos = cataloguePhotos(dto.slug, v.sku, row.image);
       if (photos.length) v.referencePhotos = photos;
     }
     if (dto.variants.every((v) => v.referencePhotos?.length)) {

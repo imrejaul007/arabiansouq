@@ -11,16 +11,17 @@ export function ProductGallery({
   images,
   alt,
   locale,
-  caption,
+  captions,
 }: {
   images: string[];
   alt: string;
   locale: Locale;
-  caption?: string;
+  captions?: string[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const caption = captions?.[index];
   const src = images[index] || images[0] || "";
   const t = (en: string, ar: string) => text(locale, en, ar);
 
@@ -37,7 +38,7 @@ export function ProductGallery({
         >
           <ProductPhoto
             src={src}
-            alt={alt}
+            alt={caption ? caption + " · " + alt : alt}
             locale={locale}
             sizes="(max-width:800px) 100vw,52vw"
             preload
@@ -98,7 +99,12 @@ export function ProductGallery({
           aria-label={alt}
         >
           <div className={zoom ? styles.enlarged : styles.full}>
-            <ProductPhoto src={src} alt={alt} locale={locale} sizes="1200px" />
+            <ProductPhoto
+              src={src}
+              alt={caption ? caption + " · " + alt : alt}
+              locale={locale}
+              sizes="1200px"
+            />
           </div>
         </div>
       </dialog>

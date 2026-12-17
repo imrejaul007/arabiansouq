@@ -1,4 +1,5 @@
 import type { Locale, Product } from "./catalog";
+import studio from "./studio-images.json";
 import manifest from "./supplier-photos.json";
 import { isProductImageUrl } from "./media";
 
@@ -30,8 +31,35 @@ export function supplierPhotos(
     .filter(isProductImageUrl);
 }
 
+const designs: typeof matches = studio;
+export function cataloguePhotos(
+  slug: string,
+  sku: string | undefined,
+  original: string,
+) {
+  const photos = supplierPhotos(slug, sku, original);
+  const design = Object.hasOwn(designs, slug) ? designs[slug] : undefined;
+  if (
+    !design ||
+    !sku ||
+    design.prior !== original ||
+    !Object.hasOwn(design.options, sku)
+  )
+    return photos;
+  const concepts = design.options[sku]
+    .map((name) => "/images/studio/" + name + ".webp")
+    .filter(isProductImageUrl);
+  return [
+    ...concepts,
+    ...photos,
+    ...(original.startsWith("https://") && isProductImageUrl(original)
+      ? [original]
+      : []),
+  ];
+}
+
 export const referenceFile = (src: string) =>
-  /^\/images\/(supplier|products)\/[a-z0-9-]+\.webp$/.test(src);
+  /^\/images\/(supplier|products|studio)\/[a-z0-9-]+\.webp$/.test(src);
 export function photoLabel(
   src: string,
   p: Pick<Product, "sample" | "category" | "slug">,
@@ -39,6 +67,8 @@ export function photoLabel(
 ) {
   const t = (en: string, ar: string) => (l === "ar" ? ar : en);
   if (!p.sample) return "";
+  if (src.startsWith("/images/studio/"))
+    return t("AI-generated preview", "تصوّر بالذكاء الاصطناعي");
   if (referenceFile(src)) {
     if (p.category === "gifts")
       return t("Component example", "مثال لإحدى القطع");
@@ -49,6 +79,8 @@ export function photoLabel(
   if (
     src.startsWith("https://") &&
     [
+      "demo-al-mutalib-dehnal-oud-royal-trat",
+      "demo-al-mutalib-dehnal-oud-seylani-qadim",
       "demo-al-mutalib-bol-muri-naqwah",
       "demo-al-mutalib-muri-double-super",
     ].includes(p.slug)
@@ -59,6 +91,11 @@ export function photoLabel(
 
 export function photoNotice(src: string, p: Product, l: Locale) {
   const t = (en: string, ar: string) => (l === "ar" ? ar : en);
+  if (src.startsWith("/images/studio/"))
+    return t(
+      "The main image is an AI-generated preview. Appearance, packaging and contents may vary. Request a current photo and confirm the details before ordering.",
+      "الصورة الرئيسية تصوّر بالذكاء الاصطناعي. قد يختلف الشكل والتغليف والمحتوى. اطلب صورة حديثة وأكّد التفاصيل قبل الطلب.",
+    );
   if (referenceFile(src) && p.category === "gifts")
     return t(
       "The photos show individual pieces or example styles. Ask for a photo of the assembled box and confirm the contents, packaging and total before ordering.",
@@ -73,6 +110,8 @@ export function photoNotice(src: string, p: Product, l: Locale) {
     referenceFile(src) ||
     (src.startsWith("https://") &&
       [
+        "demo-al-mutalib-dehnal-oud-royal-trat",
+        "demo-al-mutalib-dehnal-oud-seylani-qadim",
         "demo-al-mutalib-bol-muri-naqwah",
         "demo-al-mutalib-muri-double-super",
       ].includes(p.slug))

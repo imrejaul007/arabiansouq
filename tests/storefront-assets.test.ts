@@ -143,3 +143,29 @@ test("public style references stay tied to their exact SKU, existing artwork, an
     "Component example",
   );
 });
+
+import designs from "../src/lib/studio-images.json";
+import { cataloguePhotos } from "../src/lib/supplier-photos";
+test("studio previews match exact packs, disclose origin and yield to uploads", async () => {
+  const paths = new Set<string>();
+  let count = 0;
+  for (const [slug, { prior, options }] of Object.entries(designs)) {
+    for (const sku of Object.keys(options)) {
+      count++;
+      const [src] = cataloguePhotos(slug, sku, prior);
+      assert.match(src, /^\/images\/studio\//);
+      if (!paths.has(src)) await image(src);
+      paths.add(src);
+      const p = { slug, sample: true, category: "gifts" as const };
+      assert.match(photoLabel(src, p, "en"), /AI-generated/);
+      assert.match(photoLabel(src, p, "ar"), /الذكاء/);
+      assert.deepEqual(
+        cataloguePhotos(slug, sku, "/images/replacement.webp"),
+        [],
+      );
+      assert.deepEqual(cataloguePhotos(slug, "unknown", prior), []);
+    }
+  }
+  assert.equal(count, 96);
+  assert.equal(paths.size, 68);
+});
