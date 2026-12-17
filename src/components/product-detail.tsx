@@ -35,11 +35,13 @@ export function ProductDetail({
   locale,
   selectedVariantId,
   giftBoxPreview,
+  inlineEnquiry,
 }: {
   whatsapp?: string;
   product: Product;
   locale: Locale;
   selectedVariantId?: string;
+  inlineEnquiry?: boolean;
   giftBoxPreview?: { canEnquire: boolean };
 }) {
   const variant = selectedProductVariant(product, selectedVariantId);
@@ -50,7 +52,9 @@ export function ProductDetail({
     : product.variants;
   const unavailable =
     product.enquiryListing || (!product.sample && !variant?.available);
-  const enquiry = `/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variantId)}#gift-enquiry`;
+  const enquiry = inlineEnquiry
+    ? "#gift-enquiry"
+    : `/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variantId)}#gift-enquiry`;
   const pendingPrice = previewPricePending(
     product,
     variant?.price ?? product.price,
@@ -207,15 +211,17 @@ export function ProductDetail({
             </ul>
           </section>
         ) : null}
-        {!giftBoxPreview && product.gifting?.giftPackagingIncluded && (
-          <p className="bag-status">
-            {text(
-              locale,
-              "Gift packaging is included in the price.",
-              "تغليف الهدية مشمول في السعر.",
-            )}
-          </p>
-        )}
+        {!product.sample &&
+          !giftBoxPreview &&
+          product.gifting?.giftPackagingIncluded && (
+            <p className="bag-status">
+              {text(
+                locale,
+                "Gift packaging is included in the price.",
+                "تغليف الهدية مشمول في السعر.",
+              )}
+            </p>
+          )}
         {!giftBoxPreview &&
           !product.sample &&
           product.gifting?.sizeRequired && (
@@ -302,7 +308,7 @@ export function ProductDetail({
             className="button outline"
             data-track="product WhatsApp"
             rel="noreferrer"
-            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text(locale, "I would like to ask about ", "أود الاستفسار عن ") + localize(product.name, locale) + " — " + (variant ? localize(variant.label, locale) + " · " + (variant.sku ? variant.sku + " · " : "") : "") + product.slug)}`}
+            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text(locale, "I would like to ask about ", "أود الاستفسار عن ") + localize(product.name, locale) + " — " + (variant ? localize(variant.label, locale) + " · " + (!product.sample && variant.sku ? variant.sku + " · " : "") : "") + (product.sample ? "" : product.slug))}`}
           >
             {text(
               locale,

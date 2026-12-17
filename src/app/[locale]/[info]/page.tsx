@@ -79,6 +79,16 @@ export default async function InformationPage({ params, searchParams }: Props) {
       ? await getStoreProduct(search.piece, locale)
       : null;
   const option = piece?.variants.find((v) => v.id === search.option);
+  const pack =
+    piece &&
+    (!piece.sample || piece.enquiryListing) &&
+    option &&
+    piece.slug.length <= 78
+      ? {
+          slug: piece.slug + "-" + option.id,
+          title: [piece.name[locale], option.label[locale]].join(" · "),
+        }
+      : undefined;
   const productQuestion =
     piece && (!piece.sample || piece.enquiryListing)
       ? [
@@ -159,9 +169,11 @@ export default async function InformationPage({ params, searchParams }: Props) {
           ) : (
             <GiftEnquiry
               locale={locale}
-              {...(personal.guide && !piece
-                ? { guide: personal.guide }
-                : { service: "gift-advice" as const })}
+              {...(pack
+                ? { pack }
+                : personal.guide && !piece
+                  ? { guide: personal.guide }
+                  : { service: "gift-advice" as const })}
               initialMessage={[
                 productQuestion,
                 destinationQuestion(search.destination, locale),
@@ -193,8 +205,8 @@ export default async function InformationPage({ params, searchParams }: Props) {
           <p>
             {text(
               locale,
-              "When you submit a gift enquiry, Arabian Souq stores your reply email, the guide, buying question, design or gift service you selected, your language, your message and the submission date. A corporate enquiry also includes any quantity, budget, city or requested date you supply. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
-              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ والدليل أو سؤال الشراء أو التصميم أو خدمة الهدايا التي اخترتها ولغتك ورسالتك وتاريخ الإرسال. ويشمل استفسار الشركات كذلك ما تذكره من عدد الهدايا والميزانية والمدينة والموعد المطلوب. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
+              "When you submit a gift enquiry, Arabian Souq stores your reply email, the product and option, guide, buying question, design or gift service you selected, your language, your message and the submission date. A product or corporate enquiry also includes any quantity, budget, city or requested date you supply. The store owner can read your enquiry in the private dashboard and use your email to respond. Please leave out payment details and information about other people.",
+              "عند إرسال استفسار عن هدية، يحفظ السوق العربي بريدك للردّ والمنتج والخيار أو الدليل أو سؤال الشراء أو التصميم أو خدمة الهدايا التي اخترتها ولغتك ورسالتك وتاريخ الإرسال. ويشمل استفسار المنتجات أو الشركات كذلك ما تذكره من عدد الهدايا والميزانية والمدينة والموعد المطلوب. يستطيع مالك المتجر الاطلاع على الاستفسار في لوحة الإدارة الخاصة واستخدام بريدك للردّ. يُرجى عدم إدراج بيانات الدفع أو معلومات شخصية تخصّ الآخرين.",
             )}
           </p>
         </section>

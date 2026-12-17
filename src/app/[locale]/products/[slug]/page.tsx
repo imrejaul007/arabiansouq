@@ -215,9 +215,41 @@ export default async function ProductPage({ params, searchParams }: Props) {
           product={product}
           locale={locale}
           selectedVariantId={variant?.id}
+          inlineEnquiry={
+            !design &&
+            product.slug.length <= 78 &&
+            isDatabaseConfigured() &&
+            (!product.sample || product.enquiryListing)
+          }
           giftBoxPreview={design ? { canEnquire } : undefined}
         />
         <PackComparison product={product} locale={locale} />
+        {!design &&
+          variant &&
+          (!product.sample || product.enquiryListing) &&
+          product.slug.length <= 78 &&
+          isDatabaseConfigured() && (
+            <GiftEnquiry
+              locale={locale}
+              pack={{
+                slug: product.slug + "-" + variant.id,
+                title: [
+                  product.name[locale],
+                  variant.label[locale],
+                  formatPrice(variant.price, locale),
+                ].join(" · "),
+              }}
+              initialMessage={[
+                text(locale, "Please check availability", "يرجى تأكيد التوفر"),
+                product.name[locale],
+                variant.label[locale],
+                product.sample ? undefined : variant.sku,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              received={query.enquiry === "received"}
+            />
+          )}
         {buyingGuide && (
           <p>
             <Link

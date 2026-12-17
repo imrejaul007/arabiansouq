@@ -12,6 +12,7 @@ const enquiry = z
   .strictObject({
     requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
     locale: z.enum(["ar", "en"]),
+    pack: z.string().max(115).optional(),
     question: z.string().max(120).optional(),
     guide: z.string().max(120).optional(),
     design: z.string().max(120).optional(),
@@ -49,17 +50,21 @@ const enquiry = z
   .refine(
     (input) =>
       input.service === "corporate-gifting" ||
+      Boolean(input.pack) ||
       (input.quantity === undefined &&
         input.unitBudget === undefined &&
         input.city === undefined &&
         input.requestedDate === undefined),
   )
   .transform(({ quantity, unitBudget, city, requestedDate, ...input }) => {
-    if (input.service !== "corporate-gifting") return input;
+    if (input.service !== "corporate-gifting" && !input.pack) return input;
     const brief = { quantity, unitBudget, city, requestedDate };
     const lines = (Object.keys(briefLabels) as (keyof typeof briefLabels)[])
       .filter((key) => brief[key])
-      .map((key) => `${briefLabels[key][input.locale]} — ${brief[key]}`);
+      .map(
+        (key) =>
+          `${input.pack && key === "quantity" ? (input.locale === "ar" ? "الكمية" : "Quantity") : briefLabels[key][input.locale]} — ${brief[key]}`,
+      );
     if (input.message) lines.push(input.message);
     return { ...input, message: lines.join("\n") };
   })
@@ -102,6 +107,18 @@ export async function saveGiftEnquiry(
     );
     if (existing.rows.length)
       return { status: existing.rows[0].matches ? "received" : "conflict" };
+    if (topic.pack) {
+      const piece = await createStoreCatalog(db, () => true).getStoreProduct(
+        topic.pack.slug,
+        input.locale,
+      );
+      if (
+        !piece ||
+        (piece.sample && !piece.enquiryListing) ||
+        !piece.variants.some((v) => v.id === topic.pack?.id && v.price > 0)
+      )
+        return { status: "invalid" };
+    }
     if (topic.design) {
       // Recheck the actual storefront at submission. A bookmarked illustration
       // may have been withdrawn or replaced since the shopper opened the form.

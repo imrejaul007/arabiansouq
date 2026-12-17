@@ -18,7 +18,7 @@ type Props = {
   initialRequestId: string;
   topic?: Topic &
     (
-      | { kind: "guide" | "question" }
+      | { kind: "guide" | "question" | "pack" }
       | { kind: "design"; exampleQuestion: string }
       | { kind: "service"; slug: GiftService }
     );
@@ -38,12 +38,13 @@ export function GiftEnquiryForm({
   const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const design = topic?.kind === "design" ? topic : undefined;
   const service = topic?.kind === "service" ? topic.slug : undefined;
+  const pack = topic?.kind === "pack";
   const corporate = service === "corporate-gifting";
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("");
   const estimate = plannedTotal(quantity, unit);
   const [message, setMessage] = useState(initialMessage ?? "");
-  const limit = corporate ? 700 : 1000;
+  const limit = corporate || pack ? 700 : 1000;
   const topicField = topic?.kind ?? "guide";
   const [status, setStatus] = useState<"idle" | "sending" | "received">(
     received ? "received" : "idle",
@@ -61,7 +62,7 @@ export function GiftEnquiryForm({
       [topicField]: String(form.get(topicField) || ""),
       email: String(form.get("email") || "").trim(),
       message: String(form.get("message") || "").trim(),
-      ...(corporate
+      ...(corporate || pack
         ? Object.fromEntries(
             Object.keys(briefLabels).map((key) => [
               key,
@@ -133,16 +134,18 @@ export function GiftEnquiryForm({
       aria-labelledby="gift-enquiry-title"
     >
       <h2 id="gift-enquiry-title">
-        {service
-          ? giftServices[service].title[locale]
-          : topic?.kind === "question"
-            ? t("Ask about your item or order", "استفسر عن قطعتك أو طلبك")
-            : design
-              ? t(
-                  "Ask about this gift-box design",
-                  "استفسر عن تصميم صندوق الهدية",
-                )
-              : t("Ask about a gift", "استفسر عن هدية")}
+        {pack
+          ? t("Ask about this product", "استفسر عن هذا المنتج")
+          : service
+            ? giftServices[service].title[locale]
+            : topic?.kind === "question"
+              ? t("Ask about your item or order", "استفسر عن قطعتك أو طلبك")
+              : design
+                ? t(
+                    "Ask about this gift-box design",
+                    "استفسر عن تصميم صندوق الهدية",
+                  )
+                : t("Ask about a gift", "استفسر عن هدية")}
       </h2>
       {(design || topic?.kind === "question") && (
         <p className={styles.topic}>{topic?.title}</p>
@@ -157,22 +160,27 @@ export function GiftEnquiryForm({
       ) : (
         <>
           <p>
-            {service
-              ? giftServices[service].description[locale]
-              : topic?.kind === "question"
-                ? t(
-                    "Add the item name, product link or order reference so we can check the right item. You can edit the request below.",
-                    "أضف اسم القطعة أو رابطها أو مرجع الطلب حتى نتحقّق من التفاصيل الصحيحة. يمكنك تعديل نص الاستفسار أدناه.",
-                  )
-                : design
+            {pack
+              ? t(
+                  "The selected option will be sent with your enquiry. Add your quantity and city for an availability and delivery check.",
+                  "سيُرفق الخيار المحدد باستفسارك. أضف الكمية والمدينة للتحقق من التوفر والتوصيل.",
+                )
+              : service
+                ? giftServices[service].description[locale]
+                : topic?.kind === "question"
                   ? t(
-                      "Which details would help you decide? The design name is included with your enquiry.",
-                      "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
+                      "Add the item name, product link or order reference so we can check the right item. You can edit the request below.",
+                      "أضف اسم القطعة أو رابطها أو مرجع الطلب حتى نتحقّق من التفاصيل الصحيحة. يمكنك تعديل نص الاستفسار أدناه.",
                     )
-                  : t(
-                      "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
-                      "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
-                    )}
+                  : design
+                    ? t(
+                        "Which details would help you decide? The design name is included with your enquiry.",
+                        "ما التفاصيل التي تودّ معرفتها قبل الاختيار؟ يُرفق اسم التصميم باستفسارك تلقائياً.",
+                      )
+                    : t(
+                        "Tell us who the gift is for and what you’d like to know. If a particular gift box caught your eye, you can also ask about it from its design page.",
+                        "أخبرنا لمن تختار الهدية وما الذي تودّ معرفته. وإذا لفت نظرك صندوق معيّن، يمكنك الاستفسار عنه من صفحة تصميمه.",
+                      )}
           </p>
           <form
             method="post"
@@ -216,13 +224,17 @@ export function GiftEnquiryForm({
                 required
               />
             </label>
-            {corporate && (
+            {(corporate || pack) && (
               <fieldset className={styles.brief}>
                 <legend>
-                  {t("Gift brief (optional)", "تفاصيل الهدية (اختياري)")}
+                  {pack
+                    ? t("Request details (optional)", "تفاصيل الطلب (اختياري)")
+                    : t("Gift brief (optional)", "تفاصيل الهدية (اختياري)")}
                 </legend>
                 <label>
-                  {briefLabels.quantity[locale]}
+                  {pack
+                    ? t("Quantity", "الكمية")
+                    : briefLabels.quantity[locale]}
                   <input
                     type="number"
                     name="quantity"
@@ -292,7 +304,7 @@ export function GiftEnquiryForm({
                   "Please check the earliest arrival date.",
                   "يرجى تأكيد أقرب موعد للوصول.",
                 ],
-                ...(corporate
+                ...(corporate || pack
                   ? [
                       [
                         "Logo proof",
@@ -333,7 +345,7 @@ export function GiftEnquiryForm({
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                maxLength={corporate ? 700 : 1000}
+                maxLength={limit}
                 aria-describedby={
                   design ? "design-example-question" : undefined
                 }
@@ -359,7 +371,9 @@ export function GiftEnquiryForm({
             <button className="button dark" disabled={status === "sending"}>
               {status === "sending"
                 ? t("Sending…", "جارٍ الإرسال…")
-                : t("Send gift enquiry", "أرسل الاستفسار")}
+                : pack
+                  ? t("Send product enquiry", "أرسل استفسار المنتج")
+                  : t("Send gift enquiry", "أرسل الاستفسار")}
             </button>
           </form>
         </>
