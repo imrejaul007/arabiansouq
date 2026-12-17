@@ -396,6 +396,8 @@ test("merchant audit reconciles real feed output with selected offers and reject
               product,
               locale,
               selectedVariantId: item.id,
+              checkoutEnabled: true,
+              siteUrl: base,
             }),
             encoding: "utf8",
           },

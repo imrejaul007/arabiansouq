@@ -41,7 +41,7 @@ export function ProductDetail({
   giftBoxPreview,
   inlineEnquiry,
 }: {
-  checkoutEnabled?: boolean;
+  checkoutEnabled: boolean;
   whatsapp?: string;
   siteUrl: string;
   product: Product;
@@ -69,7 +69,6 @@ export function ProductDetail({
   const images = productImageSources(product, variantId);
   const [quantity, setQuantity] = useState(1);
   const chat = productChat(
-    checkoutEnabled,
     whatsapp,
     siteUrl,
     locale,
