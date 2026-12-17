@@ -1,3 +1,4 @@
+import { articles as ramadanArticles } from "./content/ramadan-articles";
 import { publicProductSlug } from "./product-presentation";
 import { hasPublicProductDetails } from "./product-discovery";
 import { categories } from "./catalog";
@@ -67,6 +68,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     ...giftBuyingPaths,
     ...giftEditorialPaths,
     ...ramadanGuidebookPaths,
+    ...ramadanArticles.map((a) => a.path),
   );
   if (commercialReady) {
     for (const id of (await activeCoverage()).keys())
