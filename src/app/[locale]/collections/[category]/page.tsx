@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CatalogueReferences } from "@/components/catalogue-references";
 import { DiscoverySchema } from "@/components/discovery-schema";
 import { isStoreIndexable } from "@/lib/site-indexing";
@@ -73,12 +74,33 @@ export default async function Collection({ params, searchParams }: Props) {
   );
   return (
     <section className="container page-section">
-      <div className="page-intro">
-        <p className="eyebrow">
-          {text(locale, "EXPLORE THE COLLECTION", "اكتشف المجموعة")}
-        </p>
-        <h1>{copy.title[locale]}</h1>
-        <p>{copy.description[locale]}</p>
+      <div className={landing ? "collection-intro" : "page-intro"}>
+        {landing && (
+          <div className="collection-art">
+            <Image
+              src={c.image}
+              alt=""
+              fill
+              preload
+              sizes="(max-width:700px) 92vw,35vw"
+            />
+          </div>
+        )}
+        <div>
+          <p className="eyebrow">
+            {text(locale, "EXPLORE THE COLLECTION", "اكتشف المجموعة")}
+          </p>
+          <h1>{copy.title[locale]}</h1>
+          <p>{copy.description[locale]}</p>
+          {landing && !displayCatalogue && (
+            <Link
+              className="text-link"
+              href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
+            >
+              {text(locale, "Ask about availability", "استفسر عن التوفّر")}
+            </Link>
+          )}
+        </div>
       </div>
       {landing && (
         <DiscoverySchema
@@ -100,28 +122,31 @@ export default async function Collection({ params, searchParams }: Props) {
           fixedCategory={category}
         />
       ) : (
-        <nav className="prose-card">
+        <CatalogueReferences locale={locale} products={result.products} />
+      )}
+      {landing && !result.products.length && (
+        <nav className="collection-options">
+          <p>
+            {text(
+              locale,
+              "No items in this collection are currently listed for sale.",
+              "لا توجد قطع معروضة للبيع في هذه المجموعة حالياً.",
+            )}
+          </p>
           <Link
             className="text-link"
-            href={"/" + locale + "/contact?topic=gift-advice#gift-enquiry"}
+            href={`/${locale}/ramadan-gifts#gift-concepts`}
           >
             {text(
               locale,
-              "Ask which pieces are available",
-              "اسأل عن القطع المتوفرة",
+              "Explore gift box ideas",
+              "تصفّح أفكار صناديق الهدايا",
             )}
           </Link>
-          {" · "}
-          <Link
-            className="text-link"
-            href={"/" + locale + "/shop?category=" + category}
-          >
-            {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
+          <Link className="text-link" href={`/${locale}/shop`}>
+            {text(locale, "Browse the catalogue", "تصفّح الكتالوج")}
           </Link>
         </nav>
-      )}
-      {!displayCatalogue && (
-        <CatalogueReferences locale={locale} products={result.products} />
       )}
       {!options.after && isIndexableBrowse(options, { category }) && (
         <section

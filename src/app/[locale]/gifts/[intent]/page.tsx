@@ -173,7 +173,7 @@ export default async function GiftGuidePage({ params, searchParams }: Props) {
               alt=""
               fill
               sizes="(max-width: 700px) 90vw, 37vw"
-              priority
+              preload
             />
           </div>
         )}

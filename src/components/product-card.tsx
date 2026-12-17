@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { resolveSavedProducts } from "@/lib/client-product-resolution";
-import Image from "next/image";
+import { ProductPhoto } from "./product-photo";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
 import { useCart } from "./cart-provider";
@@ -60,12 +60,12 @@ export function ProductCard({
     <article data-product={product.slug} className="product-card">
       <div className="product-visual">
         <Link href={href} tabIndex={-1} aria-hidden="true">
-          <Image
-            src={productImageSources(product, pack?.id)[0] || product.image}
+          <ProductPhoto
+            locale={locale}
+            src={productImageSources(product, pack?.id)[0] || ""}
             alt={localize(product.name, locale)}
-            fill
             sizes="(max-width: 600px) 48vw, (max-width: 1000px) 32vw, 25vw"
-            priority={priority}
+            preload={priority}
           />
         </Link>
         {product.badge && (
@@ -116,6 +116,11 @@ export function ProductCard({
             <span>{text(locale, "Preview price", "سعر استرشادي")}</span>
           )}
         </div>
+        {!product.sample && !product.variants.some((v) => v.available) && (
+          <Link className="card-action" prefetch={false} href={href}>
+            {text(locale, "View details & enquire", "التفاصيل والاستفسار")}
+          </Link>
+        )}
         {!product.sample && product.variants.some((v) => v.available) && (
           <button
             className="card-action"

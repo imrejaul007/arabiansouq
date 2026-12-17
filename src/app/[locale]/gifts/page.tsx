@@ -152,7 +152,7 @@ export default async function Gifts({
               "تصوّرات لهدايا عربية بتغليف أنيق",
             )}
             fill
-            priority
+            preload
             sizes="(max-width:600px) 100vw,50vw"
           />
         </div>

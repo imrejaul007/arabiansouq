@@ -88,7 +88,8 @@ export function auditProducts(database: DatabaseClient, page: number) {
         p.name->>'ar' AS "nameAr",
         p.description->>'en' AS "descriptionEn",
         p.description->>'ar' AS "descriptionAr",
-        p.image, jsonb_array_length(p.gallery)::int AS "galleryCount",
+        p.image, (SELECT COUNT(DISTINCT photo)::int FROM jsonb_array_elements_text(p.gallery) AS photos(photo)
+          WHERE photo <> p.image AND photo LIKE 'https://%.public.blob.vercel-storage.com/%') AS "galleryCount",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.sold_individually) AS "activeVariants",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND ${variantSellableSql("v")}) AS "pricedVariants",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND ${variantSellableSql("v")} AND ${variantAvailableStockSql("v")}>0) AS "stockedVariants"

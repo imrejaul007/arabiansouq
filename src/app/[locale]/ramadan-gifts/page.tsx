@@ -247,7 +247,7 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
               "تصوّر لتقديم هدية عربية",
             )}
             fill
-            priority
+            preload
             sizes="(max-width: 720px) 100vw, 45vw"
           />
         </div>

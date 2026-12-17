@@ -3859,3 +3859,192 @@ html[dir="rtl"] .ramadan-concept-group-heading h3 {
   font-weight: bold;
   text-decoration: underline;
 }
+
+/* Keep actual stock photographs uncropped, including square originals on mobile. */
+.hero-image img {
+  object-position: 50% 50%;
+}
+.hero-image:before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 65% 0 0;
+  background: linear-gradient(transparent, #10251ee0);
+  pointer-events: none;
+}
+.hero-image-caption {
+  z-index: 2;
+}
+.collection-intro {
+  display: grid;
+  grid-template-columns: minmax(240px, 37%) 1fr;
+  align-items: center;
+  background: #f1ede5;
+  gap: clamp(30px, 5vw, 80px);
+  margin-bottom: 32px;
+  padding-inline-end: 5%;
+}
+.collection-art {
+  position: relative;
+  height: clamp(300px, 28vw, 415px);
+}
+.collection-art img {
+  object-position: center 55%;
+}
+.collection-intro h1 {
+  font-size: clamp(2.4rem, 4vw, 4.2rem);
+  margin: 10px 0 16px;
+  text-wrap: balance;
+}
+.collection-intro > div:last-child {
+  padding-block: 28px;
+}
+.collection-intro p:not(.eyebrow),
+.reference-piece p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.collection-options {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding-bottom: 24px;
+}
+.collection-options p {
+  margin: 0;
+}
+.reference-section {
+  margin: 32px 0 50px;
+}
+.reference-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.reference-piece {
+  background: white;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(100px, 35%) 1fr;
+  gap: 5%;
+  padding: 16px;
+  border: 1px solid var(--line);
+}
+.reference-piece:hover {
+  border-color: var(--gold);
+}
+.reference-photo {
+  position: relative;
+  aspect-ratio: 1;
+}
+.reference-piece h3 {
+  font-size: clamp(1.4rem, 2.1vw, 2rem);
+  margin: 0.4rem 0;
+}
+.reference-piece p {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+}
+.photo-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+  background: var(--soft);
+}
+.pdp-main-image,
+.product-visual,
+.bag-item-image,
+.pdp-thumbnails button {
+  background-color: #fff;
+}
+.pdp-main-image {
+  aspect-ratio: 1;
+}
+.pdp-gallery:has(.pdp-main-image:only-child) {
+  display: block;
+}
+.image-caption {
+  pointer-events: none;
+  font-size: 0.75rem;
+}
+.pdp-thumbnails {
+  padding: 4px;
+  overflow: auto;
+  max-height: 500px;
+}
+.pdp-thumbnails button {
+  flex: none;
+}
+.card-action {
+  text-align: center;
+  font-size: 0.88rem;
+}
+button.card-action:not(.button) {
+  background: var(--forest);
+}
+@media (max-width: 800px) {
+  .reference-list {
+    grid-template-columns: 1fr;
+  }
+  .collection-intro {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .collection-intro > div:last-child {
+    padding: 24px;
+  }
+  .collection-art {
+    height: clamp(195px, 50vw, 315px);
+  }
+  .reference-piece {
+    padding: 12px;
+  }
+  .reference-piece .text-link {
+    font-size: 0.78rem;
+  }
+}
+@media (min-width: 801px) {
+  .home-search {
+    display: none;
+  }
+}
+.header-search:focus-within {
+  border-color: var(--forest);
+}
+.header-search button {
+  display: grid;
+  place-items: center;
+  border: none;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--forest);
+}
+@media (max-width: 800px) {
+  .site-footer .measure-panel {
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    inset: auto 8px 8px;
+  }
+  .site-footer .measure-panel p {
+    margin: 5px 0;
+  }
+  .site-footer .measure-panel button {
+    padding: 6px 8px;
+    min-height: 44px;
+    font-size: 12px;
+    margin: 2px;
+  }
+  .hero .hero-image {
+    order: 0;
+  }
+  .hero .hero-copy {
+    padding-block: 24px;
+  }
+}

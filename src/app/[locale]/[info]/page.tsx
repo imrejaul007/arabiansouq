@@ -85,6 +85,7 @@ export default async function InformationPage({ params, searchParams }: Props) {
           text(locale, "Please check availability", "يرجى تأكيد التوفر"),
           piece.name[locale],
           option?.label[locale],
+          option?.sku,
           piece.slug,
         ]
           .filter(Boolean)

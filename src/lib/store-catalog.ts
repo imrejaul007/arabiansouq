@@ -1,4 +1,5 @@
 import "server-only";
+import { catalogueImage } from "./product-photos";
 import { createHash } from "node:crypto";
 import { query, isDatabaseConfigured, type DatabaseClient } from "@/lib/db";
 import {
@@ -233,7 +234,7 @@ function normalized(row: Record<string, any>): Product {
     priceVaries:
       minorAmount(row.max_price ?? row.min_price) !==
       minorAmount(row.min_price),
-    image: row.image,
+    image: catalogueImage(row.slug, row.is_sample, row.image),
     gallery: row.gallery || [],
     specs: row.specs || [],
     notes: row.notes || [],

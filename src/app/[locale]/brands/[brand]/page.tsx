@@ -1,3 +1,4 @@
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { houseProfile } from "@/lib/house-profiles";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { DiscoverySchema } from "@/components/discovery-schema";
@@ -105,7 +106,7 @@ export default async function Brand({ params, searchParams }: Props) {
             src={b.image}
             alt={localize(b.name, locale)}
             fill
-            priority
+            preload
             sizes="(max-width:600px) 100vw,50vw"
           />
         </div>
@@ -120,6 +121,9 @@ export default async function Brand({ params, searchParams }: Props) {
             brand={b}
             products={displayCatalogue ? result.products : []}
           />
+        )}
+        {!displayCatalogue && (
+          <CatalogueReferences products={result.products} locale={locale} />
         )}
         {profile && landing && (
           <section className="prose-card">
@@ -183,7 +187,11 @@ export default async function Brand({ params, searchParams }: Props) {
             {" · "}
             <Link
               className="text-link"
-              href={"/" + locale + "/shop?brand=" + encodeURIComponent(brand)}
+              href={
+                result.products.length
+                  ? "/" + locale + "/shop?brand=" + encodeURIComponent(brand)
+                  : "/" + locale + "/shop"
+              }
             >
               {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
             </Link>

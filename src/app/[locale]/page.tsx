@@ -1,3 +1,4 @@
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { ShoppingLinks } from "@/components/shopping";
 import Link from "next/link";
 import Image from "next/image";
@@ -40,15 +41,21 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [catalogue, brands] = await Promise.all([
-    isStoreIndexable().then(async (indexable) =>
-      indexable
-        ? await getCatalogPage({ locale, first: 4, availableOnly: true })
-        : { products: [] },
-    ),
+  const [selection, brands] = await Promise.all([
+    isStoreIndexable().then(async (indexable) => {
+      const available = indexable
+        ? (await getCatalogPage({ locale, first: 4, availableOnly: true }))
+            .products
+        : [];
+      const references = available.length
+        ? []
+        : (await getCatalogPage({ locale, first: 4, includeSamples: false }))
+            .products;
+      return { available, references };
+    }),
     getStoreBrands(),
   ]);
-  const products = catalogue.products;
+  const products = selection.available;
   const houses = brands.filter((brand) => brand.id !== "arabian-souq");
   return (
     <>
@@ -126,11 +133,11 @@ export default async function Home({
             src="/images/hero.webp"
             alt={text(
               locale,
-              "Sunlight and palm shadows in an Arabian courtyard",
-              "ضوء الشمس وظلال النخيل في فناء عربي",
+              "Gift idea with perfume, drop earrings and a brass bowl of oud",
+              "فكرة هدية تجمع عطراً وأقراطاً وقطع عود في وعاء نحاسي",
             )}
             fill
-            priority
+            preload
             sizes="(max-width: 720px) 100vw, 60vw"
           />
           <div className="hero-image-caption">
@@ -197,8 +204,8 @@ export default async function Home({
               href={`/${locale}/collections/${c.id}`}
             >
               <Image
-                src={c.image}
-                alt={localize(c.name, locale)}
+                src={`/images/departments/${c.id}.webp`}
+                alt=""
                 fill
                 sizes="(max-width: 600px) 46vw, 20vw"
               />
@@ -212,6 +219,14 @@ export default async function Home({
           ))}
         </div>
       </section>
+      {selection.references.length > 0 && (
+        <div className="container">
+          <CatalogueReferences
+            products={selection.references}
+            locale={locale}
+          />
+        </div>
+      )}
       <ShoppingLinks locale={locale} ready={products.length > 0} />
       {products.length > 0 ? (
         <section className="section section-soft">
@@ -408,11 +423,11 @@ export default async function Home({
         </div>
         <div className="journal-teaser-image">
           <Image
-            src="/images/oud.webp"
+            src="/images/architecture.webp"
             alt={text(
               locale,
-              "Oud and the ritual of fragrance",
-              "العود وطقوس العطر",
+              "Incense in a sunlit courtyard",
+              "بخور في فناء مضاء بالشمس",
             )}
             fill
             sizes="(max-width:720px) 90vw,45vw"

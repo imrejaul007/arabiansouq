@@ -117,7 +117,7 @@ export default async function JournalArticlePage({ params }: Props) {
           alt=""
           fill
           sizes="(max-width: 850px) 100vw, 800px"
-          priority
+          preload
         />
       </div>
       {(guide.sections.length > 1 || Boolean(guide.sources?.length)) && (

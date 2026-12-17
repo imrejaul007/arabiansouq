@@ -140,8 +140,11 @@ export function SiteShell({
           >
             <Wordmark />
           </Link>
-          <form className="header-search" action={`/${locale}/shop`}>
-            <Search size={18} />
+          <form
+            role="search"
+            className="header-search"
+            action={`/${locale}/shop`}
+          >
             <input
               type="search"
               maxLength={searchQueryMaxLength}
@@ -157,7 +160,9 @@ export function SiteShell({
                 "ابحث عن منتج أو فكرة هدية…",
               )}
             />
-            <kbd>⌕</kbd>
+            <button type="submit" aria-label={text(locale, "Search", "بحث")}>
+              <Search size={18} />
+            </button>
           </form>
           <div className="header-actions">
             <a

@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import sharp from "sharp";
+import { categories, products } from "../src/lib/catalog";
+import { productImageSources } from "../src/lib/product-presentation";
+import {
+  catalogueImage,
+  illustratedPreviews,
+  photoSources,
+} from "../src/lib/product-photos";
+
+async function image(path: string) {
+  const bytes = await readFile("public" + path);
+  const data = await sharp(bytes).metadata();
+  assert.equal(data.format, "webp");
+  assert.ok(data.width >= 400 && data.height >= 400, path);
+  assert.ok(bytes.length < 300000, path);
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+test("verified uploads resolve only to their exact original and never shadow a replacement SKU photo", async () => {
+  const { items } = JSON.parse(
+    await readFile("data/merchant-catalogue-batch-01.json", "utf8"),
+  );
+  const hashes: Record<string, string> = {
+    "seyufi-salla-naqwah":
+      "50b980d11f4a62a08f9094ef12c5d9323ec22a8d33ff584d07de65cbbf5cca5e",
+    "zura-yaumi":
+      "f1f0b4f4c76221a6be311e3b74b2c3bf0163b735da41d80a5981f5e142a3dd79",
+  };
+  for (const { payload } of items) {
+    const path = "/images/products/" + payload.slug + ".webp";
+    assert.deepEqual(photoSources(payload.image), [payload.image, path]);
+    assert.equal(await image(path), hashes[payload.slug]);
+    const changed = payload.image.replace(".webp", "-new.webp");
+    assert.deepEqual(photoSources(changed), [changed]);
+  }
+  assert.deepEqual(photoSources("https://example.org/image.webp"), []);
+});
+
+test("editorial images remain separate from merchandise and all campaign concepts have distinct files", async () => {
+  const concepts = JSON.parse(
+    await readFile("data/ramadan-gifts-20-concepts.json", "utf8"),
+  );
+  assert.equal(concepts.length, 20);
+  const paths = [
+    "/images/hero.webp",
+    "/images/architecture.webp",
+    "/images/departments/courtyard.webp",
+    ...categories.flatMap((c) => [
+      c.image,
+      "/images/departments/" + c.id + ".webp",
+    ]),
+  ];
+  for (const concept of concepts) {
+    assert.equal(concept.is_sample, true);
+    assert.equal(concept.available_stock, 0);
+    paths.push(concept.image);
+  }
+  assert.equal(new Set(await Promise.all(paths.map(image))).size, paths.length);
+  const original = products[0];
+  const preview = {
+    ...original,
+    sample: true,
+    image: concepts[0].image,
+    gallery: [],
+    variants: [
+      { ...original.variants[0], attributes: { image: concepts[0].image } },
+    ],
+  };
+  assert.deepEqual(productImageSources(preview), [concepts[0].image]);
+  assert.deepEqual(productImageSources({ ...preview, sample: false }), []);
+});
+
+test("preview art only replaces the old demo placeholders, never merchant uploads or real stock", async () => {
+  const placeholder = "/images/fashion.webp";
+  const real = "https://catalogue.public.blob.vercel-storage.com/pack.webp";
+  assert.equal(illustratedPreviews.size, 16);
+  for (const slug of illustratedPreviews) {
+    const path = catalogueImage(slug, true, placeholder);
+    assert.equal(path, "/images/previews/" + slug + ".webp");
+    const meta = await sharp("public" + path).metadata();
+    assert.equal(meta.width, 307);
+    assert.equal(meta.height, 307);
+    assert.equal(catalogueImage(slug, false, placeholder), placeholder);
+    assert.equal(catalogueImage(slug, true, real), real);
+  }
+  assert.equal(catalogueImage("another", true, placeholder), placeholder);
+});

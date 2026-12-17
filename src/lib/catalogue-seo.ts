@@ -1,5 +1,5 @@
 import "server-only";
-import type { Locale } from "./catalog";
+import { categories, type Locale } from "./catalog";
 import type { getBrowsePage } from "./catalogue-page";
 import {
   browseCanonicalPath,
@@ -18,12 +18,18 @@ export async function catalogueMetadata(
   fixed: BrowseScope = {},
   editorial = false,
 ) {
+  const category = categories.find((c) => c.id === fixed.category);
   const metadata = pageMetadata(
     locale,
     title,
     description,
     browseCanonicalPath(path, page.options, fixed),
-    { includeLanguageAlternates: !page.options.after },
+    {
+      includeLanguageAlternates: !page.options.after,
+      ...(category
+        ? { image: category.image, imageAlt: category.name[locale] }
+        : {}),
+    },
   );
   const indexable =
     launchReady() &&

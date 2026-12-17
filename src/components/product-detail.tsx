@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { ProductGallery } from "./product-gallery";
 import Link from "next/link";
 import {
   Heart,
@@ -55,9 +55,7 @@ export function ProductDetail({
     variant?.price ?? product.price,
   );
   const images = productImageSources(product, variantId);
-  const primaryImage = images[0] || product.image;
   const [quantity, setQuantity] = useState(1);
-  const [active, setActive] = useState(primaryImage);
   const [added, setAdded] = useState(false);
   const cart = useCart();
   const favorite = cart.saved.includes(product.id);
@@ -86,40 +84,18 @@ export function ProductDetail({
       data-product={product.slug}
       data-variant={variantId}
     >
-      <div className="pdp-gallery">
-        <div className="pdp-main-image">
-          <Image
-            src={images.includes(active) ? active : primaryImage}
-            alt={`${localize(product.name, locale)}${variant ? ` — ${localize(variant.label, locale)}` : ""}`}
-            fill
-            priority
-            sizes="(max-width:800px) 100vw,52vw"
-          />
-          {product.sample && (
-            <span className="image-caption">
-              {text(locale, "Editorial concept image", "صورة تصوّرية للمجموعة")}
-            </span>
-          )}
-        </div>
-        {images.length > 1 && (
-          <div className="pdp-thumbnails">
-            {images.map((image, i) => (
-              <button
-                key={image}
-                className={active === image ? "selected" : ""}
-                onClick={() => setActive(image)}
-                aria-label={text(
-                  locale,
-                  `View image ${i + 1}`,
-                  `عرض الصورة ${i + 1}`,
-                )}
-              >
-                <Image src={image} alt="" fill sizes="80px" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <ProductGallery
+        key={JSON.stringify([variantId, ...images])}
+        images={images}
+        locale={locale}
+        sample={product.sample}
+        alt={
+          localize(product.name, locale) +
+          (variant?.attributes?.image
+            ? " — " + localize(variant.label, locale)
+            : "")
+        }
+      />
       <div className="pdp-info">
         <Link className="eyebrow" href={`/${locale}/brands/${product.brand}`}>
           {product.brandName
@@ -309,7 +285,11 @@ export function ProductDetail({
             className={`save-large ${favorite ? "active" : ""}`}
             aria-pressed={favorite}
             onClick={() => cart.toggleSaved(product.id, product.slug)}
-            aria-label={text(locale, "Save this piece", "احفظ هذه القطعة")}
+            aria-label={
+              favorite
+                ? text(locale, "Remove from wishlist", "إزالة من المفضلة")
+                : text(locale, "Save this piece", "احفظ هذه القطعة")
+            }
           >
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
@@ -319,7 +299,7 @@ export function ProductDetail({
             className="button outline"
             data-track="product WhatsApp"
             rel="noreferrer"
-            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text(locale, "I would like to ask about ", "أود الاستفسار عن ") + localize(product.name, locale) + " — " + (variant ? localize(variant.label, locale) + " · " : "") + product.slug)}`}
+            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text(locale, "I would like to ask about ", "أود الاستفسار عن ") + localize(product.name, locale) + " — " + (variant ? localize(variant.label, locale) + " · " + (variant.sku ? variant.sku + " · " : "") : "") + product.slug)}`}
           >
             {text(
               locale,

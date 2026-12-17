@@ -84,7 +84,7 @@ export default async function Locations({ params }: Props) {
           alt=""
           width={720}
           height={600}
-          priority
+          preload
         />
       </section>
       {!city && <CityLinks locale={locale} />}

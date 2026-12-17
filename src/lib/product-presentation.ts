@@ -34,13 +34,16 @@ export function productImageSources(
 ): string[] {
   const override = selectedProductVariant(product, variantId)?.attributes
     ?.image;
-  if (override && isProductImageUrl(override)) return [override];
+  if (override && isProductImageUrl(override)) {
+    // A concept assigned to a specific pack cannot silently acquire an unrelated shared image.
+    return product.sample || !override.startsWith("/images/") ? [override] : [];
+  }
   const sources = [
     ...new Set([product.image, ...product.gallery].filter(isProductImageUrl)),
   ];
   // Prefer actual uploaded photographs to the repository's concept artwork.
   const photographs = sources.filter((image) => !image.startsWith("/images/"));
-  return !product.sample && photographs.length ? photographs : sources;
+  return product.sample ? sources : photographs;
 }
 
 export function productCardPrice(product: Product) {

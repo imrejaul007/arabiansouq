@@ -401,8 +401,9 @@ export function Catalogue({
           )}
           {products.length ? (
             <div className="product-grid">
-              {products.map((p) => (
+              {products.map((p, i) => (
                 <ProductCard
+                  priority={i === 0}
                   product={p}
                   locale={locale}
                   key={p.id}

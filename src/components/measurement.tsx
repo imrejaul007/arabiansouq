@@ -296,8 +296,8 @@ export function Measurement() {
           <strong>{ar ? "خيارات الخصوصية" : "Your privacy choices"}</strong>
           <p>
             {ar
-              ? "بموافقتك، نقيس الزيارات والنقرات والتسوّق. السماح بالكل يشارك النشاط مع أدوات التسويق المفعّلة مثل ميتا وغوغل. يمكنك تغيير اختيارك من أسفل الصفحة."
-              : "Allow store analytics to measure visits, clicks and shopping. Allow all also shares activity with configured advertising and analytics partners such as Meta and Google. Change your choice in the footer."}{" "}
+              ? "تحليلات المتجر تقيس الزيارات والتسوّق. السماح بالكل يشارك النشاط مع شركاء الإعلان والتحليلات المفعّلين. غيّر اختيارك أسفل الصفحة."
+              : "Store analytics measures visits and shopping. Allow all also shares activity with enabled advertising and analytics partners. Change your choice in the footer."}{" "}
             <a href={ar ? "/ar/privacy" : "/en/privacy"}>
               {ar ? "التفاصيل" : "Details"}
             </a>

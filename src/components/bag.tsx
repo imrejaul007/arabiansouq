@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { ProductPhoto } from "./product-photo";
 import Link from "next/link";
 import { ShoppingBag, Minus, Plus, Trash2, LockKeyhole } from "lucide-react";
 import { useCart } from "./cart-provider";
@@ -13,6 +13,7 @@ import {
 import { BAG_LIMITS, bagErrorMessage } from "@/lib/bag-state";
 import { resolveSavedProducts } from "@/lib/client-product-resolution";
 import { text } from "@/lib/site";
+import { productVariantPath } from "@/lib/product-presentation";
 import { ProductCard } from "./product-card";
 
 export function Bag({
@@ -112,12 +113,16 @@ export function Bag({
           >
             <Link
               className="bag-item-image"
-              href={"/" + locale + "/products/" + item.slug}
+              href={productVariantPath(item, item.variantId, locale)}
             >
-              <Image
-                src={item.image}
+              <ProductPhoto
+                locale={locale}
+                src={
+                  !item.sample && item.image.startsWith("/images/")
+                    ? ""
+                    : item.image
+                }
                 alt={localize(item.name, locale)}
-                fill
                 sizes="115px"
               />
             </Link>
@@ -128,7 +133,7 @@ export function Bag({
                   : item.brand.replaceAll("-", " ").toUpperCase()}
               </span>
               <h3>
-                <Link href={"/" + locale + "/products/" + item.slug}>
+                <Link href={productVariantPath(item, item.variantId, locale)}>
                   {localize(item.name, locale)}
                 </Link>
               </h3>

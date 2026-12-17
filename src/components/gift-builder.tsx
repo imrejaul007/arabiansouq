@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { ProductPhoto } from "./product-photo";
 import Link from "next/link";
 import { Check, X, Gift } from "lucide-react";
 import {
@@ -247,15 +247,15 @@ export function GiftBuilder({
                       }}
                     >
                       <div>
-                        <Image
+                        <ProductPhoto
+                          locale={locale}
                           src={
                             productImageSources(
                               selection?.product ?? p,
                               selection?.variantId || undefined,
-                            )[0] || p.image
+                            )[0] || ""
                           }
                           alt={localize(p.name, locale)}
-                          fill
                           sizes="(max-width:600px) 30vw,16vw"
                         />
                       </div>
