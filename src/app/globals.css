@@ -4078,3 +4078,24 @@ button.card-action:not(.button) {
   white-space: normal;
   text-align: center;
 }
+
+.preview-note.ordering-guide {
+  font-size: 0.95rem;
+  color: var(--ink);
+  line-height: 1.55;
+  margin-block: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.ordering-guide .choices {
+  margin-block: 0.8rem 0;
+}
+.ordering-guide summary {
+  padding-block: 0.5rem;
+  font-weight: 600;
+}
+.ordering-guide .button {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}

@@ -1,5 +1,6 @@
 import { categoryEnquiryInterest, searchAnswers } from "@/lib/answer-search";
 import { GuideLinks } from "@/components/collection-guide-links";
+import { OrderingHelp } from "@/components/ordering-help";
 import Link from "next/link";
 import { giftSearchAdvice } from "@/lib/gift-search-enquiry";
 import { bookForScope } from "@/lib/content/gift-guidebooks";
@@ -161,6 +162,7 @@ export default async function Shop({
           </p>
         )}
       </div>
+      <OrderingHelp locale={locale} />
       {showGuides && (city || showBudgetShortcut || showInclusiveShortcut) && (
         <div className="choices">
           {city && (

@@ -1,4 +1,5 @@
 "use client";
+import { briefChat } from "@/lib/enquiry-chat";
 import { measure } from "./measurement";
 
 import { plannedTotal } from "@/lib/shopping";
@@ -14,6 +15,7 @@ import styles from "./gift-enquiry-form.module.css";
 
 type Topic = { slug: string; title: string };
 type Props = {
+  whatsapp?: string;
   locale: Locale;
   initialRequestId: string;
   topic?: Topic &
@@ -29,6 +31,7 @@ type Props = {
 };
 
 export function GiftEnquiryForm({
+  whatsapp,
   locale,
   initialRequestId,
   topic,
@@ -423,6 +426,43 @@ export function GiftEnquiryForm({
                     ? t("Send product enquiry", "أرسل استفسار المنتج")
                     : t("Send gift enquiry", "أرسل الاستفسار")}
             </button>
+            {whatsapp && (
+              <div>
+                <p className={styles.notice}>
+                  {t(
+                    "Prefer WhatsApp? Open a draft with your selection, brief and message. Your reply email is excluded. Review it in WhatsApp before sending. This option skips the website form.",
+                    "تفضّل واتساب؟ افتح مسودة تتضمن اختيارك وتفاصيل الطلب ورسالتك دون حقل البريد الإلكتروني. راجعها في واتساب قبل إرسالها. لن يُرسل نموذج الموقع.",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="button outline"
+                  disabled={status === "sending"}
+                  data-track="brief-whatsapp"
+                  onClick={(event) => {
+                    const form = event.currentTarget.form;
+                    if (!form) return;
+                    const values = new FormData(form);
+                    const title =
+                      topic?.title ||
+                      topics?.find((g) => g.slug === values.get("guide"))
+                        ?.title ||
+                      t("Arabian SouQ gifts", "هدايا السوق العربي");
+                    const link = briefChat(
+                      whatsapp,
+                      locale,
+                      title,
+                      values,
+                      pack,
+                    );
+                    if (link)
+                      window.open(link, "_blank", "noopener,noreferrer");
+                  }}
+                >
+                  {t("Review in WhatsApp", "راجع في واتساب")}
+                </button>
+              </div>
+            )}
           </form>
         </>
       )}

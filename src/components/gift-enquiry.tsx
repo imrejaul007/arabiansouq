@@ -1,3 +1,4 @@
+import { chatNumber } from "@/lib/enquiry-chat";
 import { randomUUID } from "node:crypto";
 import type { Locale } from "@/lib/i18n";
 import { isDatabaseConfigured } from "@/lib/db";
@@ -58,6 +59,7 @@ export function GiftEnquiry({
             : undefined;
   return (
     <GiftEnquiryForm
+      whatsapp={chatNumber(process.env.PUBLIC_WHATSAPP_NUMBER)}
       key={JSON.stringify([selected?.slug, initialMessage, received])}
       locale={locale}
       initialRequestId={randomUUID()}

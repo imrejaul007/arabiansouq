@@ -186,9 +186,10 @@ function capture(e: Event) {
       : "submit_form";
   else if (e.type === "change") action = "change_option";
   else if (
-    url &&
-    (/(^|\.)(wa\.me|whatsapp\.com)$/.test(url.hostname) ||
-      url.protocol === "whatsapp:")
+    el.dataset.track === "brief-whatsapp" ||
+    (url &&
+      (/(^|\.)(wa\.me|whatsapp\.com)$/.test(url.hostname) ||
+        url.protocol === "whatsapp:"))
   )
     action = "whatsapp";
   else if (url?.protocol === "tel:") action = "phone";

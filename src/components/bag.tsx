@@ -14,9 +14,59 @@ import {
 import { BAG_LIMITS, bagErrorMessage } from "@/lib/bag-state";
 import { resolveSavedProducts } from "@/lib/client-product-resolution";
 import { text } from "@/lib/site";
-import { productVariantPath } from "@/lib/product-presentation";
+import { selectionChats } from "@/lib/enquiry-chat";
+import { productPath, productVariantPath } from "@/lib/product-presentation";
 import { ProductCard } from "./product-card";
 
+function AskAboutSelection({
+  phone,
+  locale,
+  lines,
+}: {
+  phone?: string;
+  locale: Locale;
+  lines: string[];
+}) {
+  const groups = selectionChats(phone, locale, lines);
+  if (!groups.length) return null;
+  return (
+    <details className="preview-note ordering-guide">
+      <summary style={{ cursor: "pointer" }}>
+        {text(
+          locale,
+          "Ask about these pieces on WhatsApp",
+          "استفسر عن هذه القطع عبر واتساب",
+        )}
+      </summary>
+      <p>
+        {text(
+          locale,
+          "Review the items before sending. Prices and delivery need confirmation.",
+          "راجع القطع قبل الإرسال. الأسعار والتوصيل بحاجة إلى تأكيد.",
+        )}
+      </p>
+      {groups.map(({ href, lines }, i) => (
+        <div key={i}>
+          <ul style={{ overflowWrap: "anywhere" }}>
+            {lines.map((line, j) => (
+              <li key={j}>{line}</li>
+            ))}
+          </ul>
+          <a
+            className="button outline"
+            href={href}
+            data-track="selection-whatsapp"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {text(locale, "Open WhatsApp", "افتح واتساب")}{" "}
+            {groups.length > 1 && i + 1 + " / " + groups.length}
+          </a>
+        </div>
+      ))}
+    </details>
+  );
+}
 export function Bag({
   locale,
   checkoutEnabled,
@@ -265,11 +315,13 @@ export function Bag({
 
 const WISHLIST_PAGE_SIZE = 24;
 export function Wishlist({
+  whatsapp,
   locale,
   products,
 }: {
   locale: Locale;
   products: Product[];
+  whatsapp?: string;
 }) {
   const { savedEntries, hydrated, rememberSavedProducts, toggleSaved } =
     useCart();
@@ -402,6 +454,20 @@ export function Wishlist({
             {text(locale, "Try again", "حاول مجدّدًا")}
           </button>
         </div>
+      )}
+      {!fetchError && !requestSignature && (
+        <AskAboutSelection
+          phone={whatsapp}
+          locale={locale}
+          lines={selected.map(
+            (product) =>
+              localize(product.name, locale) +
+              " · " +
+              "/" +
+              locale +
+              productPath(product),
+          )}
+        />
       )}
       {selected.length > 0 && (
         <div className="product-grid">
