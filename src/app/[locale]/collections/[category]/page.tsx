@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { CatalogueReferences } from "@/components/catalogue-references";
 import { DiscoverySchema } from "@/components/discovery-schema";
-import { isStoreIndexable } from "@/lib/site-indexing";
 import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftBuyingChapters, giftBuyingBase } from "@/lib/content/gift-buying";
@@ -56,8 +55,7 @@ export default async function Collection({ params, searchParams }: Props) {
   );
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const landing = !options.after && isIndexableBrowse(options, fixed);
-  const displayCatalogue =
-    !landing || ((await isStoreIndexable()) && result.products.length > 0);
+  const displayCatalogue = !landing || result.products.length > 0;
   const copy = collectionGiftCopy[c.id];
   const guidebookChapter = giftBuyingChapters.find(
     (chapter) =>

@@ -2,7 +2,6 @@ import { CatalogueReferences } from "@/components/catalogue-references";
 import { houseProfile } from "@/lib/house-profiles";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { DiscoverySchema } from "@/components/discovery-schema";
-import { isStoreIndexable } from "@/lib/site-indexing";
 import { isIndexableBrowse } from "@/lib/browse";
 import {
   browseOptions,
@@ -65,10 +64,7 @@ export default async function Brand({ params, searchParams }: Props) {
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const profile = houseProfile(brand);
   const landing = !options.after && isIndexableBrowse(options, fixed);
-  const displayCatalogue =
-    !profile ||
-    !landing ||
-    ((await isStoreIndexable()) && result.products.length > 0);
+  const displayCatalogue = !profile || !landing || result.products.length > 0;
   const guide = getGiftGuide(brandGuideSlugs.get(b.id) ?? "");
   return (
     <>

@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { localize, type Locale, type Product } from "@/lib/catalog";
+import {
+  formatPrice,
+  localize,
+  type Locale,
+  type Product,
+} from "@/lib/catalog";
 import { text } from "@/lib/site";
 import {
   giftConceptGroup,
@@ -55,7 +60,7 @@ const groups: {
   },
 ];
 
-/** Marketing inspiration only. No price, Add to Cart, Offer schema or stock promise. */
+/** Marketing inspiration only. Only display released enquiry prices. */
 export function RamadanConceptGallery({
   concepts,
   locale,
@@ -87,8 +92,8 @@ export function RamadanConceptGallery({
       <p className="section-intro">
         {text(
           locale,
-          "Browse our design previews before choosing a final combination. These pictures are AI-generated concepts, not photographs of assembled or stocked boxes. Contents, packaging, sizes and prices have not been approved; no preview can be ordered.",
-          "تصفّح تصوّراتنا قبل اختيار التنسيق النهائي. هذه الصور تصوّرات مولّدة بالذكاء الاصطناعي وليست صوراً لصناديق مجهّزة أو متوفّرة في المخزون. لم تُعتمد المحتويات أو التغليف أو المقاسات أو الأسعار، ولا يمكن طلب أي تصوّر حالياً.",
+          "Browse our design previews before choosing a final combination. These pictures are AI-generated concepts, not photographs of assembled or stocked boxes. Prices shown are indicative. Ask us to confirm contents, packaging, sizes and availability.",
+          "تصفّح تصوّراتنا قبل اختيار التنسيق النهائي. هذه الصور تصوّرات مولّدة بالذكاء الاصطناعي وليست صوراً لصناديق مجهّزة أو متوفّرة في المخزون. الأسعار المعروضة استرشادية. تواصل معنا لتأكيد المحتويات والتغليف والمقاسات والتوفر.",
         )}
       </p>
       <nav
@@ -161,6 +166,12 @@ export function RamadanConceptGallery({
                           {name}
                         </Link>
                       </h4>
+                      {item.enquiryListing && item.price > 0 && (
+                        <p>
+                          {text(locale, "Indicative price", "سعر استرشادي")} ·{" "}
+                          {formatPrice(item.price, locale)}
+                        </p>
+                      )}
                       {contents && <p>{localize(contents.value, locale)}</p>}
                       <span className="ramadan-concept-unavailable">
                         {text(

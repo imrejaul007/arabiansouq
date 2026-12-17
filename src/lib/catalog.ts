@@ -44,6 +44,7 @@ export type Product = {
     components?: GiftComponent[];
   }[];
   sample: boolean;
+  enquiryListing?: boolean;
   featured?: boolean;
   gifting?: GiftingAttributes;
   components?: { productId: string; quantity: number }[];

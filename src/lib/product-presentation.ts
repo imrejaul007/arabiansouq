@@ -20,7 +20,7 @@ export function selectedProductVariant(product: Product, value?: string) {
   // Match the card's lowest available price, including when every pack is sold out.
   const available = product.variants.filter((v) => v.available);
   const choices = available.length ? available : product.variants;
-  if (product.sample) return choices[0];
+  if (product.sample && !product.enquiryListing) return choices[0];
   return choices.reduce(
     (best, v) => (v.price < best.price ? v : best),
     choices[0],
@@ -62,13 +62,14 @@ export function productCardPrice(product: Product) {
   };
 }
 
-type PreviewIdentity = Pick<Product, "sample"> & {
+type PreviewIdentity = Pick<Product, "sample" | "enquiryListing"> & {
   variants?: { sku?: string }[];
 };
 
 export function hasGiftBoxPlanningPrices(product: PreviewIdentity) {
   return (
     product.sample &&
+    !product.enquiryListing &&
     product.variants?.some((variant) =>
       variant.sku?.startsWith("CONCEPT-RAM27-"),
     ) === true

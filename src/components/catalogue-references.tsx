@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { localize, type Locale, type Product } from "@/lib/catalog";
+import {
+  formatPrice,
+  localize,
+  type Locale,
+  type Product,
+} from "@/lib/catalog";
 import {
   productImageSources,
   productVariantPath,
@@ -59,6 +64,10 @@ export function CatalogueReferences({
                   </span>
                 )}
                 <h3>{name}</h3>
+                <p>
+                  {localize(variant.label, locale)} ·{" "}
+                  {formatPrice(variant.price, locale)}
+                </p>
                 <p>
                   {p.variants.some((v) => v.available)
                     ? text(

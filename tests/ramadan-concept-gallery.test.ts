@@ -162,6 +162,28 @@ test("Ramadan preview gallery excludes genuine offers and non-campaign samples",
     ),
     [],
   );
+  await db.query("UPDATE products SET enquiry_listing=true WHERE id=$1", [
+    design.id,
+  ]);
+  const released = await catalog.getStoreProduct(design.slug, "ar");
+  assert.equal(released?.enquiryListing, true);
+  assert.deepEqual(released?.priceRange, { min: 100, max: 150 });
+  assert.ok(released?.variants.every((v) => !v.available));
+  const browse = await catalog.getCatalogPage({
+    locale: "en",
+    includeEnquiries: true,
+    query: "price:<125",
+  });
+  assert.deepEqual(
+    browse.products.map((p) => p.slug),
+    [design.slug],
+  );
+  assert.equal(browse.products[0].price, 100);
+  assert.equal((await catalog.getRamadanConceptPreviews("ar"))[0].price, 100);
+  for (const options of [{}, { includeEnquiries: true, availableOnly: true }]) {
+    const page = await catalog.getCatalogPage({ locale: "en", ...options });
+    assert.ok(page.products.every((p) => !p.sample));
+  }
   await assert.rejects(
     catalog.getRamadanConceptPreviews("xx" as "en"),
     (e: unknown) => e instanceof CommerceError && e.code === "INVALID_INPUT",

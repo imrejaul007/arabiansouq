@@ -48,7 +48,8 @@ export function ProductDetail({
   const variants = packs.length
     ? packs.map((p) => p.variant)
     : product.variants;
-  const unavailable = !product.sample && !variant?.available;
+  const unavailable =
+    product.enquiryListing || (!product.sample && !variant?.available);
   const enquiry = `/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variantId)}#gift-enquiry`;
   const pendingPrice = previewPricePending(
     product,
@@ -104,7 +105,7 @@ export function ProductDetail({
         </Link>
         <h1>{localize(product.name, locale)}</h1>
         <div className="pdp-price">
-          {giftBoxPreview
+          {giftBoxPreview && pendingPrice
             ? text(
                 locale,
                 "Gift-box design preview",
@@ -116,17 +117,17 @@ export function ProductDetail({
           {!product.sample && variant && (
             <bdi>{localize(variant.label, locale)}</bdi>
           )}
-          {unavailable && (
+          {unavailable && !product.sample && (
             <span>
               {text(locale, "Currently unavailable", "غير متوفر حالياً")}
             </span>
           )}
-          {product.sample && !giftBoxPreview && !pendingPrice && (
+          {product.sample && !pendingPrice && (
             <span>
               {text(
                 locale,
-                "Indicative preview price",
-                "سعر استرشادي للمعاينة",
+                "Indicative price · Enquiries only",
+                "سعر استرشادي · للاستفسار فقط",
               )}
             </span>
           )}
@@ -185,7 +186,7 @@ export function ProductDetail({
         {variant?.components?.length ? (
           <section className={styles.contents}>
             <h2>
-              {giftBoxPreview
+              {giftBoxPreview || product.sample
                 ? text(locale, "Proposed pieces", "القطع المقترحة")
                 : text(locale, "Included in this set", "محتويات هذا الطقم")}
             </h2>
@@ -215,15 +216,17 @@ export function ProductDetail({
             )}
           </p>
         )}
-        {!giftBoxPreview && product.gifting?.sizeRequired && (
-          <p className="bag-status">
-            {text(
-              locale,
-              "Check the recipient’s size and the exact option before adding this gift.",
-              "تحقّق من مقاس المُهدى إليه والخيار المحدّد قبل إضافة الهدية.",
-            )}
-          </p>
-        )}
+        {!giftBoxPreview &&
+          !product.sample &&
+          product.gifting?.sizeRequired && (
+            <p className="bag-status">
+              {text(
+                locale,
+                "Check the recipient’s size and the exact option before adding this gift.",
+                "تحقّق من مقاس المُهدى إليه والخيار المحدّد قبل إضافة الهدية.",
+              )}
+            </p>
+          )}
         <div className="pdp-purchase">
           {giftBoxPreview?.canEnquire && (
             <a className="button dark add-bag" href="#gift-enquiry">
@@ -331,17 +334,23 @@ export function ProductDetail({
         )}
         {product.sample && (
           <p className="preview-note">
-            {giftBoxPreview
+            {product.enquiryListing
               ? text(
                   locale,
-                  "This illustration shows a proposed gift box. The final contents and price are awaiting approval.",
-                  "يوضّح الرسم فكرة مقترحة لصندوق هدايا. المحتويات النهائية والسعر بانتظار الاعتماد.",
+                  "Images are illustrative. Please enquire to confirm the exact specification, availability and final quote before ordering.",
+                  "الصور توضيحية. يرجى الاستفسار لتأكيد المواصفات والتوفر والسعر النهائي قبل الطلب.",
                 )
-              : text(
-                  locale,
-                  "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
-                  "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
-                )}
+              : giftBoxPreview
+                ? text(
+                    locale,
+                    "This illustration shows a proposed gift box. The final contents and price are awaiting approval.",
+                    "يوضّح الرسم فكرة مقترحة لصندوق هدايا. المحتويات النهائية والسعر بانتظار الاعتماد.",
+                  )
+                : text(
+                    locale,
+                    "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
+                    "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
+                  )}
           </p>
         )}
         <Link className="gift-nudge" href={`/${locale}/gift-builder`}>

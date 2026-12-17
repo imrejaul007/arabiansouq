@@ -39,18 +39,20 @@ export function ProductCard({
   const selected = selectedProductVariant(product, selectedVariantId);
   const explicit = selectedVariantId && selected?.id === selectedVariantId;
   const price =
-    explicit && !product.sample
+    explicit && (!product.sample || product.enquiryListing)
       ? { price: selected.price, from: false }
       : productCardPrice(product);
   const priceVaries =
-    explicit && !product.sample
+    explicit && (!product.sample || product.enquiryListing)
       ? false
       : product.priceRange
         ? price.from
         : (product.priceVaries ?? price.from);
   const pendingPrice = previewPricePending(product, price.price);
   const pack =
-    explicit || (!product.sample && selected?.price === price.price)
+    explicit ||
+    ((!product.sample || product.enquiryListing) &&
+      selected?.price === price.price)
       ? selected
       : undefined;
   const href = pack
@@ -103,7 +105,7 @@ export function ProductCard({
           {pendingPrice
             ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
             : `${priceVaries ? `${text(locale, "From", "ابتداءً من")} ` : ""}${formatPrice(price.price, locale)}`}
-          {!product.sample && pack && (
+          {(!product.sample || product.enquiryListing) && pack && (
             <span>{localize(pack.label, locale)}</span>
           )}
           {!product.sample &&
@@ -113,14 +115,15 @@ export function ProductCard({
               </span>
             )}
           {product.sample && !pendingPrice && (
-            <span>{text(locale, "Preview price", "سعر استرشادي")}</span>
+            <span>{text(locale, "Indicative price", "سعر استرشادي")}</span>
           )}
         </div>
-        {!product.sample && !product.variants.some((v) => v.available) && (
-          <Link className="card-action" prefetch={false} href={href}>
-            {text(locale, "View details & enquire", "التفاصيل والاستفسار")}
-          </Link>
-        )}
+        {(!product.sample || product.enquiryListing) &&
+          !product.variants.some((v) => v.available) && (
+            <Link className="card-action" prefetch={false} href={href}>
+              {text(locale, "View details & enquire", "التفاصيل والاستفسار")}
+            </Link>
+          )}
         {!product.sample && product.variants.some((v) => v.available) && (
           <button
             className="card-action"

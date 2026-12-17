@@ -34,6 +34,7 @@ export interface CatalogPageOptions {
   reverse?: boolean;
   availableOnly?: boolean;
   includeSamples?: boolean;
+  includeEnquiries?: boolean;
   includeVariants?: boolean;
   excludeGiftSets?: boolean;
   gifting?: {
@@ -114,6 +115,7 @@ function options(value: CatalogPageOptions) {
     reverse = false,
     availableOnly = false,
     includeSamples = false,
+    includeEnquiries = false,
     includeVariants = false,
     excludeGiftSets = false,
     gifting = {},
@@ -129,6 +131,7 @@ function options(value: CatalogPageOptions) {
     typeof reverse !== "boolean" ||
     typeof availableOnly !== "boolean" ||
     typeof includeSamples !== "boolean" ||
+    typeof includeEnquiries !== "boolean" ||
     typeof includeVariants !== "boolean" ||
     typeof excludeGiftSets !== "boolean" ||
     !gifting ||
@@ -167,6 +170,7 @@ function options(value: CatalogPageOptions) {
     reverse,
     availableOnly,
     includeSamples: showSamples,
+    includeEnquiries: includeEnquiries && !availableOnly,
     includeVariants,
     excludeGiftSets,
     gifting,
@@ -179,6 +183,7 @@ function options(value: CatalogPageOptions) {
           reverse,
           availableOnly,
           includeSamples: showSamples,
+          includeEnquiries: includeEnquiries && !availableOnly,
           excludeGiftSets,
           gifting: {
             occasion: gifting.occasion,
@@ -241,6 +246,7 @@ function normalized(row: Record<string, any>): Product {
     ...(row.badge ? { badge: row.badge } : {}),
     variants,
     sample: row.is_sample,
+    ...(row.is_sample && row.enquiry_listing ? { enquiryListing: true } : {}),
     featured: row.featured,
     gifting: row.gifting
       ? {
@@ -384,7 +390,7 @@ const pricingSql = (
   CASE WHEN totals.planning_prices THEN 0 ELSE totals.max_price END AS max_price,
   totals.planning_prices
   FROM (
-    SELECT p.is_sample AND bool_or(v.sku LIKE 'CONCEPT-RAM27-%') AS planning_prices,
+    SELECT p.is_sample AND NOT p.enquiry_listing AND bool_or(v.sku LIKE 'CONCEPT-RAM27-%') AS planning_prices,
       COALESCE(min(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),min(v.price_minor)) AS min_price,
       COALESCE(max(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),max(v.price_minor)) AS max_price
     FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}${variantPriceClause("v", priceBounds)}
@@ -415,7 +421,12 @@ export function createStoreCatalog(
       "b.active=true",
       "p.category=ANY(" + param(categories.map((c) => c.id)) + "::text[])",
     ];
-    if (!o.includeSamples) conditions.push("p.is_sample=false");
+    if (!o.includeSamples)
+      conditions.push(
+        o.includeEnquiries
+          ? "(p.is_sample=false OR p.enquiry_listing)"
+          : "p.is_sample=false",
+      );
     const f = o.filters;
     if (o.includeSamples && (f.min !== undefined || f.max !== undefined))
       conditions.push("NOT pricing.planning_prices");
@@ -466,7 +477,10 @@ export function createStoreCatalog(
         ")",
     );
     // The price, sort key and compact SKU on an available result must agree with its filter.
-    const shownBounds = o.availableOnly && !o.includeVariants ? bounds : [];
+    const shownBounds =
+      (o.availableOnly || o.includeEnquiries) && !o.includeVariants
+        ? bounds
+        : [];
     const sortValue =
       o.sort === "PRICE" ? "min_price" : "name->>" + param(o.locale);
     let cursorWhere = "";

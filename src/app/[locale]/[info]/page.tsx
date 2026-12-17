@@ -80,13 +80,13 @@ export default async function InformationPage({ params, searchParams }: Props) {
       : null;
   const option = piece?.variants.find((v) => v.id === search.option);
   const productQuestion =
-    piece && !piece.sample
+    piece && (!piece.sample || piece.enquiryListing)
       ? [
           text(locale, "Please check availability", "يرجى تأكيد التوفر"),
           piece.name[locale],
           option?.label[locale],
-          option?.sku,
-          piece.slug,
+          piece.sample ? undefined : option?.sku,
+          piece.sample ? undefined : piece.slug,
         ]
           .filter(Boolean)
           .join(" · ")

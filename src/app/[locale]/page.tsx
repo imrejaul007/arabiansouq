@@ -106,13 +106,12 @@ export default async function Home({
               )}
             </p>
             <div className="hero-buttons">
-              <Link
-                href={`/${locale}/${products.length ? "shop" : "gifts"}`}
-                className="button dark"
-              >
-                {products.length
-                  ? text(locale, "Explore the collection", "اكتشف المجموعة")
-                  : text(locale, "Find a gift", "اختر هدية")}
+              <Link href={`/${locale}/shop`} className="button dark">
+                {text(
+                  locale,
+                  "Browse products & prices",
+                  "تصفّح المنتجات والأسعار",
+                )}
               </Link>
               <Link href={`/${locale}/ramadan-gifts`} className="text-link">
                 {text(locale, "Ramadan gift ideas", "أفكار هدايا رمضان")}
