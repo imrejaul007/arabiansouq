@@ -12,6 +12,7 @@ const enquiry = z
   .strictObject({
     requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
     locale: z.enum(["ar", "en"]),
+    intent: z.enum(["order", "question"]).optional(),
     pack: z.string().max(115).optional(),
     question: z.string().max(120).optional(),
     guide: z.string().max(120).optional(),
@@ -56,18 +57,32 @@ const enquiry = z
         input.city === undefined &&
         input.requestedDate === undefined),
   )
-  .transform(({ quantity, unitBudget, city, requestedDate, ...input }) => {
-    if (input.service !== "corporate-gifting" && !input.pack) return input;
-    const brief = { quantity, unitBudget, city, requestedDate };
-    const lines = (Object.keys(briefLabels) as (keyof typeof briefLabels)[])
-      .filter((key) => brief[key])
-      .map(
-        (key) =>
-          `${input.pack && key === "quantity" ? (input.locale === "ar" ? "الكمية" : "Quantity") : briefLabels[key][input.locale]} — ${brief[key]}`,
-      );
-    if (input.message) lines.push(input.message);
-    return { ...input, message: lines.join("\n") };
-  })
+  .refine(
+    (input) =>
+      !input.intent ||
+      (Boolean(input.pack) &&
+        (input.intent !== "order" || Boolean(input.quantity && input.city))),
+  )
+  .transform(
+    ({ quantity, unitBudget, city, requestedDate, intent, ...input }) => {
+      if (input.service !== "corporate-gifting" && !input.pack) return input;
+      const brief = { quantity, unitBudget, city, requestedDate };
+      const lines = (Object.keys(briefLabels) as (keyof typeof briefLabels)[])
+        .filter((key) => brief[key])
+        .map(
+          (key) =>
+            `${input.pack && key === "quantity" ? (input.locale === "ar" ? "الكمية" : "Quantity") : briefLabels[key][input.locale]} — ${brief[key]}`,
+        );
+      if (intent === "order")
+        lines.unshift(
+          input.locale === "ar"
+            ? "طلب شراء بانتظار التأكيد"
+            : "Order request pending confirmation",
+        );
+      if (input.message) lines.push(input.message);
+      return { ...input, message: lines.join("\n") };
+    },
+  )
   .refine((input) => Array.from(input.message).length <= 1000);
 
 export type GiftEnquiry = z.output<typeof enquiry>;

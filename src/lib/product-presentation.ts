@@ -1,12 +1,22 @@
 import type { Locale, Product } from "./catalog";
 import { isProductImageUrl } from "./media";
 
-export function productPath(product: Pick<Product, "slug">): string {
-  return `/products/${encodeURIComponent(product.slug)}`;
+type ProductLink = Pick<Product, "slug" | "enquiryListing">;
+export function publicProductSlug(product: ProductLink) {
+  if (!product.enquiryListing) return product.slug;
+  return product.slug
+    .replace(/^demo-/, "design-")
+    .replace(/^demo2-/, "selection-");
+}
+export function enquirySourceSlug(slug: string) {
+  return slug.replace(/^design-/, "demo-").replace(/^selection-/, "demo2-");
+}
+export function productPath(product: ProductLink): string {
+  return `/products/${encodeURIComponent(publicProductSlug(product))}`;
 }
 
 export function productVariantPath(
-  product: Pick<Product, "slug">,
+  product: ProductLink,
   variantId: string,
   locale?: Locale,
 ): string {

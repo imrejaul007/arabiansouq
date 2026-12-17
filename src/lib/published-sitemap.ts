@@ -1,3 +1,5 @@
+import { publicProductSlug } from "./product-presentation";
+import { hasPublicProductDetails } from "./product-discovery";
 import { categories } from "./catalog";
 import { getStoreBrands } from "./brands";
 import { editorialHousePaths } from "./house-profiles";
@@ -94,11 +96,15 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     staticLastModified,
     includeEditorialWithoutProducts: true,
     includeCatalogueNavigation: commercialReady,
-    readPage: commercialReady
-      ? getCatalogPage
-      : async () => ({
-          products: [],
-          pageInfo: { hasNextPage: false, endCursor: null },
-        }),
+    // Catalogue information can be published without enabling checkout or a merchant feed.
+    readPage: async (options) => {
+      const page = await getCatalogPage({ ...options, includeEnquiries: true });
+      return {
+        ...page,
+        products: page.products
+          .filter(hasPublicProductDetails)
+          .map((p) => ({ ...p, slug: publicProductSlug(p) })),
+      };
+    },
   });
 }

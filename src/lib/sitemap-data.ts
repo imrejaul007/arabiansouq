@@ -95,7 +95,7 @@ async function readAllProducts(
       includeVariants: true,
     });
     for (const product of result.products) {
-      if (product.sample) continue;
+      if (product.sample && !product.enquiryListing) continue;
       if (
         !product.id ||
         !product.slug ||
@@ -110,7 +110,7 @@ async function readAllProducts(
       products.push({
         id: product.id,
         slug: product.slug,
-        images: productImages(product, base),
+        images: product.sample ? [] : productImages(product, base),
         category: product.category,
         brand: product.brand,
       });

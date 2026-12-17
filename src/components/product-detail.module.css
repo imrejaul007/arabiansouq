@@ -119,3 +119,22 @@
   width: max(150%, 1100px);
   height: max(150%, 1100px);
 }
+
+a.whatsapp {
+  width: 100%;
+  gap: 0.65rem;
+  margin-block: 0.8rem 0.4rem;
+  background: #116741;
+  color: white;
+  min-height: 48px;
+}
+a.whatsapp:hover,
+a.whatsapp:focus-visible {
+  background: #084b30;
+  color: white;
+}
+.chatNote {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}

@@ -19,10 +19,18 @@ import {
 } from "@/lib/catalog";
 import { checkoutDetails } from "@/lib/commerce/settings";
 import { getStoreBrand } from "@/lib/brands";
-import { getCatalog, getStoreProduct } from "@/lib/store-catalog";
+import {
+  hasPublicProductDetails,
+  itemPage,
+  productAnswers,
+  productSummary,
+} from "@/lib/product-discovery";
+import { getCatalogPage, getStoreProduct } from "@/lib/store-catalog";
 import { ProductDetail } from "@/components/product-detail";
 import { ProductCard } from "@/components/product-card";
 import {
+  enquirySourceSlug,
+  publicProductSlug,
   productPath,
   productVariantPath,
   selectedProductVariant,
@@ -48,6 +56,13 @@ const loadProduct = cache(async (slug: string, locale: Locale) => {
   // Retired preview links point to the merchant records. Never substitute a new
   // product if the old slug has since become an actual merchant listing.
   const current = await getStoreProduct(slug, locale);
+  const source = enquirySourceSlug(slug);
+  if (!current && source !== slug) {
+    const design = await getStoreProduct(source, locale);
+    return design?.enquiryListing && publicProductSlug(design) === slug
+      ? design
+      : null;
+  }
   if (
     current?.sample &&
     !current.enquiryListing &&
@@ -88,10 +103,7 @@ export async function generateMetadata({
   }
   languages["x-default"] = languages.ar || canonical;
 
-  const title = localize(product.name, locale);
-  const description = localize(product.description, locale)
-    .replace(/\s+/g, " ")
-    .trim();
+  const { title, description } = productSummary(product, locale);
   const variant = selectedProductVariant(
     product,
     typeof search.variant === "string" ? search.variant : undefined,
@@ -109,7 +121,10 @@ export async function generateMetadata({
     ...metadata,
     alternates: { canonical, languages },
     robots: {
-      index: !product.sample && (await isStoreIndexable()),
+      index:
+        launchReady() && hasPublicProductDetails(product) && !search.enquiry,
+      "max-image-preview": "large",
+      "max-snippet": -1,
       follow: launchReady(),
     },
     openGraph: {
@@ -132,7 +147,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!isLocale(locale)) notFound();
   const product = await loadProduct(slug, locale);
   if (!product) notFound();
-  if (slug !== product.slug)
+  if (slug !== product.slug && slug !== publicProductSlug(product))
     permanentRedirect(`/${locale}${productPath(product)}`);
 
   const design = getGiftBoxReading(product);
@@ -145,10 +160,36 @@ export default async function ProductPage({ params, searchParams }: Props) {
     !product.variants.some((variant) => variant.id === requestedVariant)
   )
     redirect(`/${locale}${productPath(product)}`);
+  if (slug !== publicProductSlug(product)) {
+    const target = new URL(productUrl(product, locale));
+    if (requestedVariant) target.searchParams.set("variant", requestedVariant);
+    if (query.enquiry === "received")
+      target.searchParams.set("enquiry", "received");
+    redirect(target.pathname + target.search);
+  }
   const variant = selectedProductVariant(product, requestedVariant);
+  const canRequest = Boolean(
+    variant &&
+    variant.price > 0 &&
+    product.slug.length <= 78 &&
+    isDatabaseConfigured() &&
+    (!product.sample || product.enquiryListing),
+  );
+  const whatsapp = /^\+[1-9]\d{7,14}$/.test(
+    process.env.PUBLIC_WHATSAPP_NUMBER ?? "",
+  )
+    ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
+    : undefined;
   const [brand, candidates, checkout] = await Promise.all([
     getStoreBrand(product.brand),
-    getCatalog(locale, 5, `product_type:${product.category}`).catch(() => []),
+    getCatalogPage({
+      locale,
+      first: 5,
+      includeEnquiries: true,
+      query: `product_type:${product.category}`,
+    })
+      .then((page) => page.products)
+      .catch(() => []),
     product.sample ? null : checkoutDetails(),
   ]);
   const category = categories.find((item) => item.id === product.category)!;
@@ -205,6 +246,23 @@ export default async function ProductPage({ params, searchParams }: Props) {
       : shippingZones,
   );
 
+  const showOffer =
+    launchReady() &&
+    productSchema &&
+    !product.sample &&
+    checkout?.configuration.checkoutEnabled &&
+    checkout.settings &&
+    (checkout.settings.taxRateBps === 0 ||
+      checkout.settings.pricesIncludeTax === true) &&
+    (await isStoreIndexable());
+  const answers = hasPublicProductDetails(product)
+    ? productAnswers(
+        product,
+        locale,
+        Boolean(variant?.available && checkout?.configuration.checkoutEnabled),
+        Boolean(whatsapp),
+      )
+    : [];
   return (
     <>
       <section className="container pdp-section">
@@ -221,50 +279,37 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <span aria-current="page">{localize(product.name, locale)}</span>
         </nav>
         <ProductDetail
-          whatsapp={
-            /^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
-              ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
-              : undefined
-          }
+          whatsapp={whatsapp}
+          siteUrl={getSiteUrl()}
           key={`${product.id}:${variant?.id}`}
           product={product}
           locale={locale}
           selectedVariantId={variant?.id}
-          inlineEnquiry={
-            !design &&
-            product.slug.length <= 78 &&
-            isDatabaseConfigured() &&
-            (!product.sample || product.enquiryListing)
-          }
+          inlineEnquiry={canRequest}
           giftBoxPreview={design ? { canEnquire } : undefined}
         />
         <PackComparison product={product} locale={locale} />
-        {!design &&
-          variant &&
-          (!product.sample || product.enquiryListing) &&
-          product.slug.length <= 78 &&
-          isDatabaseConfigured() && (
-            <GiftEnquiry
-              locale={locale}
-              pack={{
-                slug: product.slug + "-" + variant.id,
-                title: [
-                  product.name[locale],
-                  variant.label[locale],
-                  formatPrice(variant.price, locale),
-                ].join(" · "),
-              }}
-              initialMessage={[
-                text(locale, "Please check availability", "يرجى تأكيد التوفر"),
+        {canRequest && variant && (
+          <GiftEnquiry
+            locale={locale}
+            pack={{
+              slug: product.slug + "-" + variant.id,
+              title: [
                 product.name[locale],
                 variant.label[locale],
-                product.sample ? undefined : variant.sku,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              received={query.enquiry === "received"}
-            />
-          )}
+                formatPrice(variant.price, locale),
+              ].join(" · "),
+            }}
+            initialMessage={[
+              product.name[locale],
+              variant.label[locale],
+              product.sample ? undefined : variant.sku,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            received={query.enquiry === "received"}
+          />
+        )}
         {buyingGuide && (
           <p>
             <Link
@@ -278,7 +323,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         {design && (
           <>
             <GiftBoxReadingNotes notes={design} locale={locale} />
-            {canEnquire && (
+            {canEnquire && !canRequest && (
               <GiftEnquiry
                 locale={locale}
                 design={{
@@ -335,19 +380,44 @@ export default async function ProductPage({ params, searchParams }: Props) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbs) }}
         />
-        {launchReady() &&
-          productSchema &&
-          !product.sample &&
-          checkout?.configuration.checkoutEnabled &&
-          (await isStoreIndexable()) &&
-          checkout.settings &&
-          (checkout.settings.taxRateBps === 0 ||
-            checkout.settings.pricesIncludeTax === true) && (
+        {answers.length > 0 && (
+          <section className="prose-card" aria-labelledby="product-questions">
+            <h2 id="product-questions">
+              {text(
+                locale,
+                "Price, orders and delivery",
+                "السعر والطلب والتوصيل",
+              )}
+            </h2>
+            {answers.map(({ question, answer }) => (
+              <div key={question}>
+                <h3>{question}</h3>
+                <p>{answer}</p>
+              </div>
+            ))}
             <script
               type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}
+              dangerouslySetInnerHTML={{
+                __html: safeJsonLd(
+                  itemPage(
+                    product,
+                    locale,
+                    getSiteUrl(),
+                    canonical,
+                    answers,
+                    showOffer ? productSchema?.["@id"] : undefined,
+                  ),
+                ),
+              }}
             />
-          )}
+          </section>
+        )}
+        {showOffer && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: safeJsonLd(productSchema) }}
+          />
+        )}
       </section>
       {related.length > 0 && (
         <section

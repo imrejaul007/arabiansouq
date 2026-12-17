@@ -40,7 +40,8 @@ export function GiftEnquiryForm({
   const service = topic?.kind === "service" ? topic.slug : undefined;
   const pack = topic?.kind === "pack";
   const corporate = service === "corporate-gifting";
-  const [quantity, setQuantity] = useState("");
+  const [order, setOrder] = useState(pack);
+  const [quantity, setQuantity] = useState(pack ? "1" : "");
   const [unit, setUnit] = useState("");
   const estimate = plannedTotal(quantity, unit);
   const [message, setMessage] = useState(initialMessage ?? "");
@@ -62,6 +63,7 @@ export function GiftEnquiryForm({
       [topicField]: String(form.get(topicField) || ""),
       email: String(form.get("email") || "").trim(),
       message: String(form.get("message") || "").trim(),
+      ...(pack ? { intent: String(form.get("intent")) } : {}),
       ...(corporate || pack
         ? Object.fromEntries(
             Object.keys(briefLabels).map((key) => [
@@ -135,7 +137,7 @@ export function GiftEnquiryForm({
     >
       <h2 id="gift-enquiry-title">
         {pack
-          ? t("Ask about this product", "استفسر عن هذا المنتج")
+          ? t("Request an order or ask a question", "اطلب المنتج أو أرسل سؤالاً")
           : service
             ? giftServices[service].title[locale]
             : topic?.kind === "question"
@@ -152,18 +154,23 @@ export function GiftEnquiryForm({
       )}
       {status === "received" ? (
         <p role="status">
-          {t(
-            "Your enquiry has reached Arabian Souq. The team can reply to the email address you provided.",
-            "وصل استفسارك إلى السوق العربي. يمكن للفريق الردّ على عنوان البريد الإلكتروني الذي أدخلته.",
-          )}
+          {pack
+            ? t(
+                "We received your request. Our team can reply by email. Your order is only confirmed after we agree on stock, delivery and the final total. No payment has been taken.",
+                "استلمنا طلبك ويمكن لفريقنا الرد عبر البريد الإلكتروني. نؤكد الطلب بعد الاتفاق على التوفر والتوصيل والمبلغ الإجمالي. لم يتم تحصيل أي مبلغ.",
+              )
+            : t(
+                "Your enquiry has reached Arabian Souq. The team can reply to the email address you provided.",
+                "وصل استفسارك إلى السوق العربي. يمكن للفريق الردّ على عنوان البريد الإلكتروني الذي أدخلته.",
+              )}
         </p>
       ) : (
         <>
           <p>
             {pack
               ? t(
-                  "The selected option will be sent with your enquiry. Add your quantity and city for an availability and delivery check.",
-                  "سيُرفق الخيار المحدد باستفسارك. أضف الكمية والمدينة للتحقق من التوفر والتوصيل.",
+                  "We’ll check the selected option, quantity and delivery city before confirming availability and the final total by email.",
+                  "سنتحقق من الخيار المحدد والكمية ومدينة التوصيل قبل تأكيد التوفر والمبلغ الإجمالي عبر البريد الإلكتروني.",
                 )
               : service
                 ? giftServices[service].description[locale]
@@ -212,6 +219,23 @@ export function GiftEnquiryForm({
                 </select>
               </label>
             )}
+            {pack && (
+              <label>
+                {t("How can we help?", "كيف يمكننا مساعدتك؟")}
+                <select
+                  name="intent"
+                  defaultValue="order"
+                  onChange={(event) => setOrder(event.target.value === "order")}
+                >
+                  <option value="order">
+                    {t("Request an order", "طلب شراء")}
+                  </option>
+                  <option value="question">
+                    {t("Ask a question", "استفسار")}
+                  </option>
+                </select>
+              </label>
+            )}
             <label>
               {t("Email for our reply", "البريد الإلكتروني للردّ")}
               <input
@@ -228,7 +252,7 @@ export function GiftEnquiryForm({
               <fieldset className={styles.brief}>
                 <legend>
                   {pack
-                    ? t("Request details (optional)", "تفاصيل الطلب (اختياري)")
+                    ? t("Quantity and delivery", "الكمية والتوصيل")
                     : t("Gift brief (optional)", "تفاصيل الهدية (اختياري)")}
                 </legend>
                 <label>
@@ -238,29 +262,40 @@ export function GiftEnquiryForm({
                   <input
                     type="number"
                     name="quantity"
+                    required={order}
+                    defaultValue={pack ? "1" : undefined}
                     onChange={(e) => setQuantity(e.target.value)}
                     min="1"
                     max="9999999"
                     step="1"
                   />
                 </label>
+                {!pack && (
+                  <label>
+                    {briefLabels.unitBudget[locale]}
+                    <input
+                      type="number"
+                      name="unitBudget"
+                      onChange={(e) => setUnit(e.target.value)}
+                      min="0.01"
+                      max="9999999.99"
+                      step="0.01"
+                    />
+                  </label>
+                )}
                 <label>
-                  {briefLabels.unitBudget[locale]}
+                  {briefLabels.city[locale]}
                   <input
-                    type="number"
-                    name="unitBudget"
-                    onChange={(e) => setUnit(e.target.value)}
-                    min="0.01"
-                    max="9999999.99"
-                    step="0.01"
+                    name="city"
+                    required={order}
+                    autoComplete="address-level2"
+                    maxLength={90}
+                    dir="auto"
                   />
                 </label>
                 <label>
-                  {briefLabels.city[locale]}
-                  <input name="city" maxLength={90} dir="auto" />
-                </label>
-                <label>
-                  {briefLabels.requestedDate[locale]}
+                  {briefLabels.requestedDate[locale]}{" "}
+                  {t("(optional)", "(اختياري)")}
                   <input name="requestedDate" type="date" />
                 </label>
                 <output aria-live="polite">
@@ -304,7 +339,7 @@ export function GiftEnquiryForm({
                   "Please check the earliest arrival date.",
                   "يرجى تأكيد أقرب موعد للوصول.",
                 ],
-                ...(corporate || pack
+                ...(corporate
                   ? [
                       [
                         "Logo proof",
@@ -338,7 +373,9 @@ export function GiftEnquiryForm({
               })}
             </div>
             <label>
-              {t("Your question (optional)", "سؤالك (اختياري)")}
+              {order
+                ? t("Order notes (optional)", "ملاحظات الطلب (اختياري)")
+                : t("Your question (optional)", "سؤالك (اختياري)")}
               <textarea
                 name="message"
                 dir="auto"
@@ -371,9 +408,11 @@ export function GiftEnquiryForm({
             <button className="button dark" disabled={status === "sending"}>
               {status === "sending"
                 ? t("Sending…", "جارٍ الإرسال…")
-                : pack
-                  ? t("Send product enquiry", "أرسل استفسار المنتج")
-                  : t("Send gift enquiry", "أرسل الاستفسار")}
+                : order
+                  ? t("Send order request", "أرسل طلب الشراء")
+                  : pack
+                    ? t("Send product enquiry", "أرسل استفسار المنتج")
+                    : t("Send gift enquiry", "أرسل الاستفسار")}
             </button>
           </form>
         </>

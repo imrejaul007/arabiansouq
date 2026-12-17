@@ -567,8 +567,12 @@ test("a design enquiry requires a current public illustrated box, retains its re
     quantity: "3",
     city: "Dubai",
     message: "Check delivery",
+    intent: "order",
   };
   for (const extra of [
+    { city: " " },
+    { quantity: "" },
+    { intent: "paid" },
     { pack: "../bad-" + variantId },
     { guide },
     { quantity: "0" },
@@ -603,6 +607,14 @@ test("a design enquiry requires a current public illustrated box, retains its re
     (r) => r.requestId === item.requestId,
   )!;
   assert.equal(readGiftEnquiryTopic(received.topicKey)?.pack?.id, variantId);
+  assert.match(received.message, /^Order request pending confirmation/);
+  assert.match(
+    parseGiftEnquiry({ ...item, locale: "ar" })!.message,
+    /^طلب شراء بانتظار التأكيد/,
+  );
+  assert.ok(
+    parseGiftEnquiry({ ...item, intent: "question", quantity: "", city: "" }),
+  );
   assert.match(received.message, /Quantity — 3/);
   assert.match(received.message, /Dubai/);
   await pg.exec("update variants set active=false");

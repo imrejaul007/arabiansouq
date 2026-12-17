@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { productChat } from "@/lib/product-contact";
 import { ProductGallery } from "./product-gallery";
 import Link from "next/link";
 import {
+  MessageCircle,
   Heart,
   Minus,
   Plus,
@@ -31,6 +33,7 @@ import { comparablePacks } from "@/lib/pack-comparison";
 import { VariantAttributes } from "./variant-attributes";
 export function ProductDetail({
   whatsapp,
+  siteUrl,
   product,
   locale,
   selectedVariantId,
@@ -38,6 +41,7 @@ export function ProductDetail({
   inlineEnquiry,
 }: {
   whatsapp?: string;
+  siteUrl: string;
   product: Product;
   locale: Locale;
   selectedVariantId?: string;
@@ -61,6 +65,14 @@ export function ProductDetail({
   );
   const images = productImageSources(product, variantId);
   const [quantity, setQuantity] = useState(1);
+  const chat = productChat(
+    whatsapp,
+    siteUrl,
+    locale,
+    product,
+    variantId,
+    quantity,
+  );
   const [added, setAdded] = useState(false);
   const cart = useCart();
   const favorite = cart.saved.includes(product.id);
@@ -236,12 +248,12 @@ export function ProductDetail({
         <div className="pdp-purchase">
           {giftBoxPreview?.canEnquire && (
             <a className="button dark add-bag" href="#gift-enquiry">
-              {text(locale, "Ask about this design", "استفسر عن هذا التصميم")}
+              {text(locale, "Request this design", "اطلب هذا التصميم")}
             </a>
           )}
           {unavailable && !giftBoxPreview && (
             <Link className="button dark add-bag" href={enquiry}>
-              {text(locale, "Ask about availability", "استفسر عن التوفّر")}
+              {text(locale, "Request an order", "أرسل طلب شراء")}
             </Link>
           )}
           {!giftBoxPreview && !unavailable && (
@@ -303,19 +315,26 @@ export function ProductDetail({
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
-        {whatsapp && (
-          <a
-            className="button outline"
-            data-track="product WhatsApp"
-            rel="noreferrer"
-            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text(locale, "I would like to ask about ", "أود الاستفسار عن ") + localize(product.name, locale) + " — " + (variant ? localize(variant.label, locale) + " · " + (!product.sample && variant.sku ? variant.sku + " · " : "") : "") + (product.sample ? "" : product.slug))}`}
-          >
-            {text(
-              locale,
-              "Ask about this product on WhatsApp",
-              "استفسر عن المنتج عبر واتساب",
-            )}
-          </a>
+        {chat && (
+          <>
+            <a
+              className={`button ${styles.whatsapp}`}
+              data-track="product WhatsApp"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={chat}
+            >
+              <MessageCircle aria-hidden="true" size={20} />
+              {text(locale, "Chat on WhatsApp", "تواصل عبر واتساب")}
+            </a>
+            <p className={styles.chatNote}>
+              {text(
+                locale,
+                "Edit the quantity and add your city in WhatsApp, then tap Send. We’ll confirm availability, delivery and the total.",
+                "عدّل الكمية وأضف مدينتك في واتساب ثم اضغط على إرسال. سنؤكد التوفر والتوصيل والمبلغ الإجمالي.",
+              )}
+            </p>
+          </>
         )}
         {!product.sample && (
           <div className="choices">
