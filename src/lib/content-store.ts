@@ -1,3 +1,4 @@
+import { requestPolicies } from "./request-policies";
 import "server-only";
 import { cache } from "react";
 import type { Localized } from "./catalog";
@@ -212,7 +213,8 @@ export async function getPublishedInfoPage(
   options: { strict?: boolean } = {},
 ): Promise<StoredPage | null> {
   const page = (await readPublishedPages(options.strict === true))[slug];
-  if (!page?.published) return null;
+  if (!page) return requestPolicies[slug] ?? null;
+  if (!page.published) return null;
   return slug === "corporate-gifting"
     ? { ...page, body: corporatePageWithEnquiries(page.body) }
     : page;
@@ -221,7 +223,9 @@ export async function getPublishedInfoSlugs(
   options: { strict?: boolean } = {},
 ): Promise<InfoSlug[]> {
   const pages = await readPublishedPages(options.strict === true);
-  return infoSlugs.filter((slug) => pages[slug]?.published);
+  return infoSlugs.filter(
+    (slug) => (pages[slug] ?? requestPolicies[slug])?.published,
+  );
 }
 export async function hasPublishedSalesPolicies(
   options: { strict?: boolean } = {},
