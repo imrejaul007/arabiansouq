@@ -217,6 +217,9 @@ export default async function GiftEnquiriesPage({
                         overflowWrap: "anywhere",
                       }}
                     >
+                      <div>
+                        <bdi>{row.requestId}</bdi>
+                      </div>
                       {row.message || t("No message", "دون رسالة")}
                       <QuoteDraft
                         locale={row.locale}

@@ -1,4 +1,5 @@
 "use client";
+import { BagRequest } from "./bag-request";
 import { useEffect, useMemo, useState } from "react";
 import { ProductPhoto } from "./product-photo";
 import Link from "next/link";
@@ -19,9 +20,11 @@ import { ProductCard } from "./product-card";
 export function Bag({
   locale,
   checkoutEnabled,
+  phone,
 }: {
   locale: Locale;
   checkoutEnabled: boolean;
+  phone?: string;
 }) {
   const {
     items,
@@ -39,9 +42,7 @@ export function Bag({
   );
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const sample = items.some((item) => item.sample || !item.commerceVariantId);
-  const unavailable = items.some(
-    (item) => !item.sample && item.available === false,
-  );
+  const unavailable = items.some((item) => item.available === false);
   const unverified = items.some(
     (item) => !item.sample && item.available !== true,
   );
@@ -138,7 +139,7 @@ export function Bag({
                 </Link>
               </h3>
               <p>{localize(item.variantLabel, locale)}</p>
-              {!item.sample && item.available === false && (
+              {item.available === false && (
                 <p className="error-message">
                   {text(
                     locale,
@@ -195,7 +196,11 @@ export function Bag({
         </div>
         <div className="bag-summary-line">
           <span>{text(locale, "Delivery & taxes", "التوصيل والضرائب")}</span>
-          <span>{text(locale, "Confirmed at checkout", "تُوضّح عند الدفع")}</span>
+          <span>
+            {disabled
+              ? text(locale, "To be confirmed", "بانتظار التأكيد")
+              : text(locale, "Confirmed at checkout", "تُوضّح عند الدفع")}
+          </span>
         </div>
         <p className="bag-status">
           {text(
@@ -219,32 +224,36 @@ export function Bag({
             {bagErrorMessage(limitError, locale)}
           </p>
         )}
-        <button className="button dark" onClick={checkout} disabled={disabled}>
-          <LockKeyhole size={16} />
-          {sample || !checkoutEnabled
-            ? text(
-                locale,
-                "Checkout opens at launch",
-                "يتاح الشراء عند الإطلاق",
-              )
-            : refreshing
-              ? text(locale, "Updating your bag…", "جارٍ تحديث حقيبتك…")
-              : unavailable || limitError
-                ? text(locale, "Review your selection", "راجع اختياراتك")
-                : text(
-                    locale,
-                    "Continue to secure checkout",
-                    "المتابعة إلى الدفع الآمن",
-                  )}
-        </button>
-        {(sample || !checkoutEnabled) && (
-          <p className="bag-status">
+        {checkoutEnabled && !sample && (
+          <button
+            className="button dark"
+            onClick={checkout}
+            disabled={disabled}
+          >
+            <LockKeyhole size={16} />
             {text(
               locale,
-              "This preview lets you explore and save a selection. No order or payment is created. Final prices and delivery options will be confirmed when the store launches.",
-              "تتيح لك هذه المعاينة استكشاف المجموعة وحفظ اختياراتك. لا يُنشأ طلب ولا تُحصّل دفعة. تُعتمد الأسعار وخيارات التوصيل عند إطلاق المتجر.",
+              "Continue to secure checkout",
+              "المتابعة إلى الدفع الآمن",
             )}
-          </p>
+          </button>
+        )}
+        {items.every((i) => i.commerceVariantId) && (
+          <BagRequest
+            key={JSON.stringify(
+              items.map((i) => [i.variantId, i.quantity, i.price]),
+            )}
+            items={items}
+            locale={locale}
+            phone={phone}
+            disabled={
+              refreshing ||
+              !!refreshError ||
+              !!limitError ||
+              unavailable ||
+              unverified
+            }
+          />
         )}
         <Link className="continue-shopping" href={"/" + locale + "/shop"}>
           {text(locale, "Continue exploring", "تابع الاستكشاف")}

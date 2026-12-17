@@ -126,7 +126,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [message]);
 
   const liveSignature = items
-    .filter((item) => !item.sample)
+    .filter((item) => !item.sample || !!item.commerceVariantId)
     .map((item) => item.slug + ":" + item.variantId)
     .sort()
     .join("|");
@@ -143,7 +143,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const handles = [
       ...new Set(
         itemsRef.current
-          .filter((item) => !item.sample)
+          .filter((item) => !item.sample || !!item.commerceVariantId)
           .map((item) => item.slug),
       ),
     ];

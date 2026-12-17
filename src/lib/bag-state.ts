@@ -296,14 +296,20 @@ export function refreshBagDisplay(
 ): BagItem[] {
   const bySlug = new Map(products.map((product) => [product.slug, product]));
   return items.map((item) => {
-    if (item.sample) return item;
+    if (item.sample && !item.commerceVariantId) return item;
     const product = bySlug.get(item.slug);
     const variant = product?.variants.find(
       (variant) =>
         variant.id === item.variantId &&
         variant.commerceVariantId === item.commerceVariantId,
     );
-    if (!product || product.sample || product.id !== item.productId || !variant)
+    if (
+      !product ||
+      product.sample !== item.sample ||
+      (product.sample && !product.enquiryListing) ||
+      product.id !== item.productId ||
+      !variant
+    )
       return { ...item, available: false };
     return {
       ...item,
@@ -313,7 +319,9 @@ export function refreshBagDisplay(
       brand: product.brand,
       brandName: product.brandName,
       price: variant.price,
-      available: variant.available,
+      available: product.sample
+        ? (variant.recordedUnits ?? 0) > 0
+        : variant.available,
     };
   });
 }

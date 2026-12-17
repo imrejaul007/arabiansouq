@@ -1,3 +1,5 @@
+import { submitSelection } from "../src/lib/commerce/requests";
+import { saveGiftEnquiry } from "../src/lib/gift-enquiries";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
@@ -79,6 +81,56 @@ test("native order lifecycle uses the actual PostgreSQL migrations and SQL", asy
         policiesApproved: true,
       }),
     ],
+  );
+  await t.test(
+    "bilingual bag requests validate current prices, stock and retries without charging or reserving",
+    async () => {
+      const send = (data: unknown) =>
+        submitSelection(data, "test-bag", database, (input, ip) =>
+          saveGiftEnquiry(input, ip, runTransaction),
+        );
+      for (const locale of ["en", "ar"]) {
+        const line = { variantId, quantity: 2, priceMinor: 10000 };
+        const data = {
+          locale,
+          requestId: randomUUID(),
+          email: "buyer@example.com",
+          name: "Example",
+          phone: "+971500000000",
+          city: "Dubai",
+          lines: [line],
+        };
+        const result = await send(data);
+        assert.equal(result.subtotalMinor, 20000);
+        assert.deepEqual(await send(data), result);
+        await assert.rejects(
+          send({ ...data, city: "Abu Dhabi" }),
+          isCode("IDEMPOTENCY_CONFLICT"),
+        );
+        for (const patch of [
+          { quantity: 3 },
+          { priceMinor: 1 },
+          { variantId: randomUUID() },
+        ]) {
+          await assert.rejects(
+            send({ ...data, lines: [{ ...line, ...patch }] }),
+            isCode("CART_CHANGED"),
+          );
+        }
+        const saved = await pg.query<{ message: string }>(
+          "SELECT message FROM gift_enquiries WHERE request_id=$1",
+          [data.requestId],
+        );
+        assert.equal(saved.rows.length, 1);
+        assert.match(saved.rows[0].message, /2 × TEST-ONLY/);
+      }
+      assert.equal((await pg.query("SELECT id FROM orders")).rows.length, 0);
+      assert.equal(
+        (await pg.query("SELECT id FROM variants WHERE stock_reserved>0")).rows
+          .length,
+        0,
+      );
+    },
   );
   const sessions = new Map<string, PaymentSession>();
   let refundState: PaymentRefundState | null = null;

@@ -339,15 +339,15 @@ export function ProductDetail({
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
-        {chat && (
+        {(chat ||
+          (unavailable &&
+            variant?.commerceVariantId &&
+            (product.enquiryListing || variant.available) &&
+            !pendingPrice)) && (
           <>
             {unavailable && (
               <label className={styles.chatQuantity}>
-                {text(
-                  locale,
-                  "WhatsApp request quantity",
-                  "الكمية المطلوبة عبر واتساب",
-                )}
+                {text(locale, "Order quantity", "كمية الطلب")}
                 <input
                   type="number"
                   min="1"
@@ -369,24 +369,71 @@ export function ProductDetail({
                 )}
               </p>
             )}
-            <a
-              aria-disabled={!chatQuantity}
-              className={`button ${styles.whatsapp}`}
-              data-track="product WhatsApp"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={chatQuantity ? chat : undefined}
-            >
-              <MessageCircle aria-hidden="true" size={20} />
-              {text(locale, "Chat on WhatsApp", "تواصل عبر واتساب")}
-            </a>
-            <p className={styles.chatNote}>
-              {text(
-                locale,
-                "Edit the quantity and add your city in WhatsApp, then tap Send. We’ll confirm availability, delivery and the total.",
-                "عدّل الكمية وأضف مدينتك في واتساب ثم اضغط على إرسال. سنؤكد التوفر والتوصيل والمبلغ الإجمالي.",
+            {unavailable &&
+              variant?.commerceVariantId &&
+              (product.enquiryListing || variant.available) &&
+              !pendingPrice && (
+                <>
+                  <button
+                    type="button"
+                    className="button dark"
+                    disabled={
+                      !chatQuantity || chatQuantity > BAG_LIMITS.perVariant
+                    }
+                    onClick={() => {
+                      if (cart.add(product, variantId, chatQuantity)) {
+                        setAdded(true);
+                        cart.notify(
+                          text(locale, "Added to your bag", "أضيف إلى حقيبتك"),
+                        );
+                      }
+                    }}
+                  >
+                    {added ? <Check size={18} /> : <ShoppingBag size={18} />}
+                    {text(locale, "Add to bag", "أضف إلى الحقيبة")}
+                  </button>
+                  {chatQuantity > BAG_LIMITS.perVariant && (
+                    <p>
+                      {text(
+                        locale,
+                        "For more than 10, use WhatsApp or the order form.",
+                        "لأكثر من 10 قطع استخدم واتساب أو نموذج الطلب.",
+                      )}
+                    </p>
+                  )}
+                  {cart.items.length > 0 && (
+                    <Link className="button" href={`/${locale}/cart`}>
+                      {text(
+                        locale,
+                        "Review bag and order",
+                        "راجع الحقيبة واطلب",
+                      )}
+                    </Link>
+                  )}
+                </>
               )}
-            </p>
+            {chat && (
+              <>
+                <a
+                  aria-disabled={!chatQuantity}
+                  className={`button ${styles.whatsapp}`}
+                  data-track="product WhatsApp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={chatQuantity ? chat : undefined}
+                >
+                  <MessageCircle aria-hidden="true" size={20} />
+                  {text(locale, "Order via WhatsApp", "اطلب عبر واتساب")}
+                </a>
+                <p className={styles.chatNote}>
+                  {text(
+                    locale,
+                    "Edit the quantity and add your city in WhatsApp, then tap Send. We’ll confirm availability, delivery and the total.",
+                    "عدّل الكمية وأضف مدينتك في واتساب ثم اضغط على إرسال. سنؤكد التوفر والتوصيل والمبلغ الإجمالي.",
+                  )}
+                </p>
+              </>
+            )}
           </>
         )}
         {!product.sample && (

@@ -37,6 +37,7 @@ export default async function CartPage({
         <h1>{text(locale, "Your shopping bag.", "حقيبة تسوّقك.")}</h1>
       </div>
       <Bag
+        phone={process.env.PUBLIC_WHATSAPP_NUMBER}
         locale={locale}
         checkoutEnabled={(await checkoutConfiguration()).checkoutEnabled}
       />

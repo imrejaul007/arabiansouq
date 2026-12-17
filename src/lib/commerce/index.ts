@@ -9,6 +9,8 @@ export function checkoutEnvironmentReady(
     const origin = new URL(env.APP_URL || "");
     return (
       env.COMMERCE_CHECKOUT_ENABLED === "true" &&
+      (env.VERCEL_ENV !== "production" ||
+        env.STRIPE_SECRET_KEY?.startsWith("sk_live_") === true) &&
       origin.protocol === "https:" &&
       !origin.username &&
       !origin.password &&
