@@ -39,6 +39,7 @@ export type ProductInput = {
   badge: Localized | null;
   featured: boolean;
   isSample: boolean;
+  enquiryListing?: boolean;
   variants: VariantInput[];
   gifting?: GiftingAttributes;
 };
@@ -199,6 +200,7 @@ export function parseProductInput(value: unknown): ProductInput {
     "badge",
     "featured",
     "isSample",
+    "enquiryListing",
     "variants",
     "gifting",
   ]);
@@ -274,6 +276,17 @@ export function parseProductInput(value: unknown): ProductInput {
   const ids = variants.flatMap((variant) => (variant.id ? [variant.id] : []));
   if (new Set(ids).size !== ids.length) throw invalid();
   const isSample = bool(data.isSample);
+  const enquiryListing =
+    data.enquiryListing === undefined ? undefined : bool(data.enquiryListing);
+  if (
+    enquiryListing &&
+    (!isSample ||
+      (status === "ACTIVE" &&
+        !variants.some(
+          (v) => v.active && v.soldIndividually && v.priceMinor > 0,
+        )))
+  )
+    throw invalid();
   if (
     status === "ACTIVE" &&
     !isSample &&
@@ -305,6 +318,7 @@ export function parseProductInput(value: unknown): ProductInput {
     badge: data.badge == null ? null : localized(data.badge),
     featured: bool(data.featured),
     isSample,
+    ...(enquiryListing !== undefined ? { enquiryListing } : {}),
     variants,
     gifting: parseGiftingAttributes(data.gifting),
   };

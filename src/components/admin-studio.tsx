@@ -681,6 +681,8 @@ export function AdminStudio({
         badge: badge.en || badge.ar ? badge : null,
         featured: form.get("featured") === "on",
         isSample: form.get("isSample") === "on",
+        enquiryListing:
+          form.get("isSample") === "on" && form.get("enquiryListing") === "on",
         variants,
         gifting: giftingFromForm(form),
       };
@@ -1161,6 +1163,12 @@ export function AdminStudio({
                       >
                         {text(locale, "Manage products", "إدارة المنتجات")}
                       </button>
+                      <Link
+                        className="button outline"
+                        href={`/${locale}/admin/inventory`}
+                      >
+                        {text(locale, "Count inventory", "جرد المخزون")}
+                      </Link>
                       <button
                         className="button outline"
                         onClick={() => navigate("orders")}
@@ -1187,7 +1195,11 @@ export function AdminStudio({
                         className="button outline"
                         href={`/${locale}/admin/gift-enquiries`}
                       >
-                        {text(locale, "Gift enquiries", "استفسارات الهدايا")}
+                        {text(
+                          locale,
+                          "Product & gift enquiries",
+                          "استفسارات المنتجات والهدايا",
+                        )}
                       </Link>
                       <Link
                         className="button outline"
@@ -1609,6 +1621,18 @@ export function AdminStudio({
                         locale,
                         "Featured in the storefront",
                         "مميّز في المتجر",
+                      )}
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="enquiryListing"
+                        defaultChecked={product.enquiryListing}
+                      />{" "}
+                      {text(
+                        locale,
+                        "List this active sample with indicative prices for enquiries",
+                        "عرض النموذج النشط بسعر استرشادي للاستفسارات",
                       )}
                     </label>
                     <label>

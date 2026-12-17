@@ -44,6 +44,8 @@ import {
 } from "../src/lib/admin/validation";
 import type { ProductInput } from "../src/lib/admin/validation";
 import { GET as overviewRoute } from "../src/app/api/admin/overview/route";
+import { applyCount, inventoryRows } from "../src/lib/admin/inventory";
+import { POST as countRoute } from "../src/app/api/admin/inventory/route";
 import { POST as productRoute } from "../src/app/api/admin/products/route";
 import { POST as brandRoute } from "../src/app/api/admin/brands/route";
 import { POST as settingsRoute } from "../src/app/api/admin/settings/route";
@@ -161,7 +163,13 @@ test("all privileged mutation routes fail closed before accessing the database w
   process.env.ADMIN_AUTH_ENABLED = "false";
   try {
     assert.equal((await overviewRoute(request())).status, 503);
-    for (const route of [productRoute, brandRoute, settingsRoute, loginRoute])
+    for (const route of [
+      countRoute,
+      productRoute,
+      brandRoute,
+      settingsRoute,
+      loginRoute,
+    ])
       assert.equal((await route(request({}, "{}"))).status, 503);
     assert.equal(
       (
@@ -588,6 +596,86 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
     ).rows[0];
   }
   const created = await saveAdminProduct(product(), database);
+  await t.test(
+    "stock counts are atomic, auditable and respect reservations, sample state and stale revisions",
+    async () => {
+      const add = await saveAdminProduct(
+        {
+          ...product(),
+          slug: "test-other",
+          variants: [{ ...product().variants[0], sku: "TEST-OTHER" }],
+        },
+        database,
+      );
+      const demo = await saveAdminProduct(
+        {
+          ...product(),
+          slug: "test-demo",
+          isSample: true,
+          enquiryListing: true,
+          status: "ACTIVE",
+          variants: [{ ...product().variants[0], sku: "TEST-DEMO" }],
+        },
+        database,
+      );
+      await database.query(
+        "UPDATE variants SET stock_reserved=2 WHERE sku='TEST-OTHER'",
+      );
+      const list = await inventoryRows(database);
+      const count = (sku: string, n: number) => {
+        const { id, revision, productRevision } = list.find(
+          (r) => r.sku === sku,
+        )!;
+        return { id, revision, productRevision, count: n, sku };
+      };
+      const a = count("ATTAR-12", 6),
+        b = count("TEST-OTHER", 2);
+      const save = (...changes: unknown[]) =>
+        applyCount({ reference: "warehouse A", changes }, database);
+      assert.ok(
+        list.some(
+          (r) => r.sku === "TEST-DEMO" && r.listed && r.sample && r.free === 0,
+        ),
+      );
+      await assert.rejects(save(a, a), isCode("INVALID_INPUT"));
+      await assert.rejects(
+        save(a, { ...b, count: 1 }),
+        isCode("RESERVED_STOCK"),
+      );
+      await assert.rejects(
+        save(a, count("TEST-DEMO", 2)),
+        isCode("STALE_RECORD"),
+      );
+      assert.equal(
+        (await inventoryRows(database)).find((r) => r.id === a.id)?.counted,
+        5,
+      );
+      const receipt = await save(a, b);
+      assert.equal(receipt.count, 2);
+      assert.equal(
+        (
+          await database.query(
+            "SELECT details FROM audit_log WHERE entity_id=$1",
+            [receipt.batchId],
+          )
+        ).rows[0].details.changes.length,
+        2,
+      );
+      await assert.rejects(save(a, b), isCode("STALE_RECORD"));
+      assert.equal(
+        (await inventoryRows(database)).find((r) => r.id === b.id)?.free,
+        0,
+      );
+      await database.query("DELETE FROM variants WHERE product_id IN ($1,$2)", [
+        demo.id,
+        add.id,
+      ]);
+      await database.query("DELETE FROM products WHERE id IN ($1,$2)", [
+        demo.id,
+        add.id,
+      ]);
+    },
+  );
   async function editable(): Promise<ProductInput> {
     const current = (
       await database.query(

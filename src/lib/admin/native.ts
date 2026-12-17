@@ -36,7 +36,7 @@ export async function adminDatabase<T>(
     throw new AdminError("DATABASE_ERROR", 503);
   }
 }
-const productProjection = `p.id,p.xmin::text AS revision,p.slug,p.name,p.description,p.story,p.brand_id AS "brandId",p.category,p.status,p.image,p.gallery,p.specs,p.notes,p.badge,p.featured,p.gifting,p.is_sample AS "isSample",p.updated_at AS "updatedAt",
+const productProjection = `p.id,p.xmin::text AS revision,p.slug,p.name,p.description,p.story,p.brand_id AS "brandId",p.category,p.status,p.image,p.gallery,p.specs,p.notes,p.badge,p.featured,p.gifting,p.is_sample AS "isSample",p.enquiry_listing AS "enquiryListing",p.updated_at AS "updatedAt",
   COALESCE((SELECT jsonb_agg(jsonb_build_object('id',v.id,'revision',v.xmin::text,'sku',v.sku,'label',v.label,'priceMinor',v.price_minor,'stockOnHand',v.stock_on_hand,'stockReserved',v.stock_reserved,'active',v.active,
     'attributes',v.attributes,'inventoryMode',v.inventory_mode,'soldIndividually',v.sold_individually,'availableStock',${variantAvailableStockSql("v")},
     'components',COALESCE((SELECT jsonb_agg(jsonb_build_object('sku',cv.sku,'quantity',vc.quantity) ORDER BY cv.id) FROM variant_components vc JOIN variants cv ON cv.id=vc.component_variant_id WHERE vc.parent_variant_id=v.id),'[]'::jsonb)) ORDER BY v.created_at,v.id) FROM variants v WHERE v.product_id=p.id),'[]'::jsonb) AS variants`;
@@ -118,7 +118,7 @@ export async function listAdminProducts({
 }) {
   return adminDatabase(async () => {
     const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-    const where = `($1='' OR p.name->>'en' ILIKE $2 ESCAPE '\\' OR p.name->>'ar' ILIKE $2 ESCAPE '\\' OR p.slug ILIKE $2 ESCAPE '\\')`;
+    const where = `($1='' OR p.name->>'en' ILIKE $2 ESCAPE '\\' OR p.name->>'ar' ILIKE $2 ESCAPE '\\' OR p.slug ILIKE $2 ESCAPE '\\' OR EXISTS(SELECT 1 FROM variants s WHERE s.product_id=p.id AND s.sku ILIKE $2 ESCAPE '\\'))`;
     const [count, items] = await Promise.all([
       query(`SELECT count(*)::int AS total FROM products p WHERE ${where}`, [
         q,
@@ -200,15 +200,16 @@ export async function saveAdminProduct(
           product.featured,
           product.isSample,
           JSON.stringify(product.gifting),
+          product.isSample ? (product.enquiryListing ?? null) : false,
         ];
         if (product.id) {
           await client.query(
-            `UPDATE products SET name=$3::jsonb,description=$4::jsonb,story=$5::jsonb,brand_id=$6,category=$7,status=$8,image=$9,gallery=$10::jsonb,specs=$11::jsonb,notes=$12::jsonb,badge=$13::jsonb,featured=$14,is_sample=$15,gifting=$16::jsonb,updated_at=now() WHERE id=$1 AND slug=$2`,
+            `UPDATE products SET name=$3::jsonb,description=$4::jsonb,story=$5::jsonb,brand_id=$6,category=$7,status=$8,image=$9,gallery=$10::jsonb,specs=$11::jsonb,notes=$12::jsonb,badge=$13::jsonb,featured=$14,is_sample=$15,gifting=$16::jsonb,enquiry_listing=coalesce($17::boolean,enquiry_listing),updated_at=now() WHERE id=$1 AND slug=$2`,
             values,
           );
         } else {
           await client.query(
-            `INSERT INTO products(id,slug,name,description,story,brand_id,category,status,image,gallery,specs,notes,badge,featured,is_sample,gifting) VALUES($1,$2,$3::jsonb,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15,$16::jsonb)`,
+            `INSERT INTO products(id,slug,name,description,story,brand_id,category,status,image,gallery,specs,notes,badge,featured,is_sample,gifting,enquiry_listing) VALUES($1,$2,$3::jsonb,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15,$16::jsonb,coalesce($17::boolean,false))`,
             values,
           );
         }
@@ -371,6 +372,7 @@ export async function saveAdminProduct(
             status: product.status,
             brandId: product.brandId,
             isSample: product.isSample,
+            enquiryListing: product.enquiryListing,
             gifting: product.gifting,
             variants: adjustments,
           },
