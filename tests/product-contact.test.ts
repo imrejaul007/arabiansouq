@@ -137,3 +137,32 @@ test("released designs are bilingual catalogue pages with answer text matching s
   );
   assert.ok(entries.every((e) => !e.images));
 });
+
+import { customerProductNotes } from "../src/lib/product-presentation";
+test("order requests retain product cautions without displaying imported setup instructions", () => {
+  const caution = {
+    en: "Purity and ingredients are unverified.",
+    ar: "النقاء والمكونات غير مؤكدين.",
+  };
+  const notes = [
+    { en: "Catalogue sample. Not available to order.", ar: "مثال" },
+    caution,
+    {
+      en: "The source listing may include other vendors. Brand grouping is for shop layout only.",
+      ar: "مثال",
+    },
+  ];
+  const shown = customerProductNotes({ ...product, notes });
+  assert.equal(shown.length, 2);
+  assert.deepEqual(shown[0], caution);
+  assert.match(shown[1].en, /Supplier and brand/);
+  assert.match(shown[1].ar, /العلامة التجارية/);
+  assert.deepEqual(
+    customerProductNotes({ ...product, notes, sample: false }),
+    notes,
+  );
+  assert.deepEqual(
+    customerProductNotes({ ...product, notes, enquiryListing: false }),
+    notes,
+  );
+});

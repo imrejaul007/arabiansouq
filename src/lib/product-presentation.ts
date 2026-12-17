@@ -93,3 +93,65 @@ export function previewPricePending(product: PreviewIdentity, price: number) {
     hasGiftBoxPlanningPrices(product)
   );
 }
+
+// The original catalogue import contains internal setup instructions alongside
+// real product cautions. Translate only known legacy notes for public designs.
+// Keep merchant-authored notes and the stored source records unchanged.
+const designNotes = new Map<string, { en: string; ar: string } | null>([
+  ["Draft sample — not an offer to buy.", null],
+  ["Catalogue sample. Not available to order.", null],
+  [
+    "Sample product. Images, prices and options are illustrative. Not available to order.",
+    null,
+  ],
+  ["Demo catalogue item, zero inventory and unavailable for purchase.", null],
+  [
+    "Any imagery or cost illustration is not a photograph or firm quotation.",
+    null,
+  ],
+  [
+    "Original concept, not a stocked item; no physical product has been verified.",
+    {
+      en: "Proposed design. No ready stock has been verified.",
+      ar: "تصميم مقترح. لم يتأكد توفر مخزون جاهز.",
+    },
+  ],
+  ["Illustrative category photograph, not an image of an actual SKU.", null],
+  [
+    "Do not activate for sale until product, contents, materials, pricing, and inventory are approved.",
+    {
+      en: "Ask us to confirm materials and contents before you decide.",
+      ar: "اطلب تأكيد الخامات والمحتويات قبل الاختيار.",
+    },
+  ],
+  [
+    "Generic oud-category illustration; not a photograph of this exact SKU.",
+    {
+      en: "Ask for a photograph of the current batch.",
+      ar: "اطلب صورة للدفعة الحالية.",
+    },
+  ],
+  [
+    "The source listing may include other vendors. Brand grouping is for shop layout only.",
+    {
+      en: "Supplier and brand attribution need confirmation.",
+      ar: "يلزم تأكيد المورّد والعلامة التجارية.",
+    },
+  ],
+  [
+    "Component names and sizes are planning references, not confirmed goods.",
+    {
+      en: "Confirm the contents and sizes of each piece before ordering.",
+      ar: "تأكّد من محتويات الطقم ومقاس كل قطعة قبل الطلب.",
+    },
+  ],
+]);
+export function customerProductNotes(
+  product: Pick<Product, "notes" | "enquiryListing" | "sample">,
+) {
+  const notes = product.notes ?? [];
+  if (!product.sample || !product.enquiryListing) return notes;
+  return notes.flatMap((note) =>
+    designNotes.has(note.en) ? (designNotes.get(note.en) ?? []) : note,
+  );
+}

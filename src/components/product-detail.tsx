@@ -142,8 +142,8 @@ export function ProductDetail({
             <span>
               {text(
                 locale,
-                "Indicative price · Enquiries only",
-                "سعر استرشادي · للاستفسار فقط",
+                "Indicative price · Subject to confirmation",
+                "سعر استرشادي · بانتظار التأكيد",
               )}
             </span>
           )}
@@ -151,9 +151,9 @@ export function ProductDetail({
         <p className="pdp-description">
           {localize(product.description, locale)}
         </p>
-        {product.notes && (
+        {Boolean(product.notes?.length) && (
           <div className="notes-chips">
-            {product.notes.map((n, i) => (
+            {product.notes?.map((n, i) => (
               <span key={i}>{localize(n, locale)}</span>
             ))}
           </div>

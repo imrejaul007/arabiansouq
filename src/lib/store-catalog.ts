@@ -10,7 +10,10 @@ import {
   type Locale,
 } from "./catalog";
 import { CommerceError } from "./commerce/errors";
-import { hasGiftBoxPlanningPrices } from "./product-presentation";
+import {
+  customerProductNotes,
+  hasGiftBoxPlanningPrices,
+} from "./product-presentation";
 import { minorAmount } from "./commerce/quote";
 import { safeProductSlug } from "./bag-state";
 import { UUID } from "./commerce/validation";
@@ -257,6 +260,7 @@ function normalized(row: Record<string, any>): Product {
         }
       : undefined,
   };
+  dto.notes = customerProductNotes(dto);
   return dto;
 }
 function previewPage(
