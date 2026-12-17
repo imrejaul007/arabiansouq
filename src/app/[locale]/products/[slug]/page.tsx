@@ -104,11 +104,10 @@ export async function generateMetadata({
   }
   languages["x-default"] = languages.ar || canonical;
 
-  const { title, description } = productSummary(product, locale);
-  const variant = selectedProductVariant(
-    product,
-    typeof search.variant === "string" ? search.variant : undefined,
-  );
+  const explicit =
+    typeof search.variant === "string" ? search.variant : undefined;
+  const { title, description } = productSummary(product, locale, explicit);
+  const variant = selectedProductVariant(product, explicit);
   const images = productImages(product, getSiteUrl(), variant?.id);
   const imageAlt =
     (product.sample
@@ -118,7 +117,7 @@ export async function generateMetadata({
           locale,
         ) + " · "
       : "") +
-    `${title}${variant ? ` — ${localize(variant.label, locale)}` : ""}`;
+    `${title}${variant && explicit !== variant.id ? ` — ${localize(variant.label, locale)}` : ""}`;
   const metadata = pageMetadata(
     locale,
     title,
@@ -303,6 +302,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <GiftEnquiry
             locale={locale}
             pack={{
+              unitPrice: variant.price,
               slug: product.slug + "-" + variant.id,
               title: [
                 product.name[locale],
@@ -416,6 +416,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                     canonical,
                     answers,
                     showOffer ? productSchema?.["@id"] : undefined,
+                    requestedVariant,
                   ),
                 ),
               }}

@@ -27,12 +27,20 @@ export function hasPublicProductDetails(p: Product) {
   );
 }
 
-export function productSummary(p: Product, l: Locale) {
+export function productSummary(p: Product, l: Locale, variantId?: string) {
+  const selected = p.variants.find((v) => v.id === variantId);
+  const available = p.variants.filter((v) => v.available);
+  const choices = selected
+    ? [selected]
+    : available.length
+      ? available
+      : p.variants;
   const ar = l === "ar";
   const name = p.name[l];
   const brand = p.brandName?.[l];
   const title = [
     name,
+    selected?.label[l],
     p.sample
       ? ar
         ? "تصميم مقترح"
@@ -43,7 +51,7 @@ export function productSummary(p: Product, l: Locale) {
   ]
     .filter(Boolean)
     .join(" · ");
-  const prices = p.variants
+  const prices = choices
     .filter((v) => v.price > 0 && !previewPricePending(p, v.price))
     .map((v) => v.price);
   const price = prices.length ? formatPrice(Math.min(...prices), l) : "";
@@ -57,7 +65,7 @@ export function productSummary(p: Product, l: Locale) {
         .filter(Boolean)
         .join(" ")
     : "";
-  const options = Array.from(new Set(p.variants.map((v) => v.label[l]))).join(
+  const options = Array.from(new Set(choices.map((v) => v.label[l]))).join(
     ar ? "، " : ", ",
   );
   const description = [
@@ -172,15 +180,16 @@ export function itemPage(
   url: string,
   answers: ReturnType<typeof productAnswers>,
   entityId?: string,
+  variantId?: string,
 ) {
-  const images = productImages(p, base);
+  const images = productImages(p, base, variantId);
   return {
     "@context": "https://schema.org",
     "@type": "ItemPage",
     "@id": url + "#page",
     url,
     inLanguage: l,
-    name: productSummary(p, l).title,
+    name: productSummary(p, l, variantId).title,
     description: p.description[l],
     breadcrumb: { "@id": url + "#breadcrumb" },
     publisher: { "@id": base + "#organization" },

@@ -166,3 +166,51 @@ test("order requests retain product cautions without displaying imported setup i
     notes,
   );
 });
+
+test("selected price, colour and image agree in summaries and structured data", () => {
+  const item: Product = {
+    ...product,
+    variants: product.variants.map((v, i) => ({
+      ...v,
+      available: i === 1,
+      referencePhotos: ["/images/supplier/" + (i ? "blue" : "red") + ".webp"],
+    })),
+  };
+  for (const l of ["en", "ar"] as const) {
+    const small = productSummary(item, l, "first"),
+      large = productSummary(item, l, "second");
+    assert.ok(large.title.includes(item.variants[1].label[l]));
+    assert.ok(!large.description.includes(item.variants[0].label[l]));
+    assert.notEqual(small.description, large.description);
+    assert.equal(productSummary(item, l).description, large.description);
+    const page = itemPage(
+      item,
+      l,
+      base,
+      base + "/" + l + "/products/design-oud",
+      [],
+      undefined,
+      "second",
+    );
+    assert.equal(
+      page.primaryImageOfPage?.contentUrl,
+      base + "/images/supplier/blue.webp",
+    );
+    assert.equal(page.name, large.title);
+    assert.equal(
+      productSummary(item, l, "invalid").title,
+      productSummary(item, l).title,
+    );
+  }
+});
+test("WhatsApp request totals use the selected option and reject invalid quantities", () => {
+  for (const l of ["en", "ar"] as const) {
+    const url = new URL(productChat(phone, base, l, product, "second", 3)!);
+    assert.match(url.searchParams.get("text")!, /AED 370\.50/);
+    for (const n of [0, -1, 1.5, Infinity, NaN, 10000000])
+      assert.equal(
+        productChat(phone, base, l, product, "second", n),
+        undefined,
+      );
+  }
+});

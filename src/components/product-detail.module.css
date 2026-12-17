@@ -138,3 +138,23 @@ a.whatsapp:focus-visible {
   line-height: 1.55;
   margin: 0 0 1rem;
 }
+
+.chatQuantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+.chatQuantity input {
+  font: inherit;
+  width: 7.5rem;
+  max-width: 45%;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--muted);
+}
+a.whatsapp[aria-disabled="true"] {
+  background: var(--muted);
+  cursor: default;
+}

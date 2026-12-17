@@ -69,13 +69,19 @@ export function ProductDetail({
   );
   const images = productImageSources(product, variantId);
   const [quantity, setQuantity] = useState(1);
+  const [requestQuantity, setRequestQuantity] = useState("1");
+  const chatQuantity = unavailable
+    ? /^[1-9]\d{0,6}$/.test(requestQuantity)
+      ? Number(requestQuantity)
+      : 0
+    : quantity;
   const chat = productChat(
     whatsapp,
     siteUrl,
     locale,
     product,
     variantId,
-    quantity,
+    chatQuantity || 1,
   );
   const [added, setAdded] = useState(false);
   const cart = useCart();
@@ -338,12 +344,41 @@ export function ProductDetail({
         </div>
         {chat && (
           <>
+            {unavailable && (
+              <label className={styles.chatQuantity}>
+                {text(
+                  locale,
+                  "WhatsApp request quantity",
+                  "الكمية المطلوبة عبر واتساب",
+                )}
+                <input
+                  type="number"
+                  min="1"
+                  max="9999999"
+                  step="1"
+                  inputMode="numeric"
+                  value={requestQuantity}
+                  onChange={(e) => setRequestQuantity(e.target.value)}
+                  aria-invalid={!chatQuantity}
+                />
+              </label>
+            )}
+            {!chatQuantity && (
+              <p role="alert">
+                {text(
+                  locale,
+                  "Enter a whole quantity from 1 to 9,999,999.",
+                  "أدخل عدداً صحيحاً من 1 إلى 9,999,999.",
+                )}
+              </p>
+            )}
             <a
+              aria-disabled={!chatQuantity}
               className={`button ${styles.whatsapp}`}
               data-track="product WhatsApp"
               target="_blank"
               rel="noopener noreferrer"
-              href={chat}
+              href={chatQuantity ? chat : undefined}
             >
               <MessageCircle aria-hidden="true" size={20} />
               {text(locale, "Chat on WhatsApp", "تواصل عبر واتساب")}

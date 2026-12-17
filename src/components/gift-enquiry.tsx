@@ -19,7 +19,7 @@ export function GiftEnquiry({
   locale: Locale;
   received?: boolean;
   initialMessage?: string;
-  pack?: { slug: string; title: string };
+  pack?: { slug: string; title: string; unitPrice?: number };
 } & (
   | { guide?: GiftGuide; design?: never; service?: never; question?: never }
   | { guide?: never; design?: never; service: GiftService; question?: never }

@@ -18,7 +18,8 @@ type Props = {
   initialRequestId: string;
   topic?: Topic &
     (
-      | { kind: "guide" | "question" | "pack" }
+      | { kind: "guide" | "question" }
+      | { kind: "pack"; unitPrice?: number }
       | { kind: "design"; exampleQuestion: string }
       | { kind: "service"; slug: GiftService }
     );
@@ -43,7 +44,10 @@ export function GiftEnquiryForm({
   const [order, setOrder] = useState(pack);
   const [quantity, setQuantity] = useState(pack ? "1" : "");
   const [unit, setUnit] = useState("");
-  const estimate = plannedTotal(quantity, unit);
+  const estimate = plannedTotal(
+    quantity,
+    topic?.kind === "pack" ? (topic.unitPrice?.toFixed(2) ?? "") : unit,
+  );
   const [message, setMessage] = useState(initialMessage ?? "");
   const limit = corporate || pack ? 700 : 1000;
   const topicField = topic?.kind ?? "guide";
@@ -301,10 +305,15 @@ export function GiftEnquiryForm({
                 <output aria-live="polite">
                   {estimate !== null && (
                     <>
-                      {t(
-                        "Your planned budget, before extras. This is an estimate only.",
-                        "ميزانيتك التقديرية قبل الإضافات وليست عرض سعر.",
-                      )}{" "}
+                      {pack
+                        ? t(
+                            "Estimated item subtotal before delivery and any applicable taxes. We’ll confirm the final quote.",
+                            "المجموع التقديري للقطع قبل التوصيل وأي ضرائب مستحقة. سنؤكد السعر النهائي.",
+                          )
+                        : t(
+                            "Your planned budget, before extras. This is an estimate only.",
+                            "ميزانيتك التقديرية قبل الإضافات وليست عرض سعر.",
+                          )}{" "}
                       <bdi>
                         {new Intl.NumberFormat(locale, {
                           style: "currency",

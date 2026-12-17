@@ -19,7 +19,13 @@ export function productChat(
   )
     return;
   const variant = product.variants.find((item) => item.id === variantId);
-  if (!variant) return;
+  if (
+    !variant ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > 9999999
+  )
+    return;
   const ar = locale === "ar";
   const priceLabel = product.sample
     ? ar
@@ -38,6 +44,15 @@ export function productChat(
       ? priceLabel + " · AED " + variant.price.toFixed(2)
       : "",
     (ar ? "الكمية" : "Quantity") + " · " + quantity,
+    quantity > 1 &&
+    variant.price > 0 &&
+    !previewPricePending(product, variant.price)
+      ? (ar
+          ? "المجموع التقديري قبل التوصيل"
+          : "Estimated subtotal before delivery") +
+        " · AED " +
+        ((Math.round(variant.price * 100) * quantity) / 100).toFixed(2)
+      : "",
     (ar ? "مدينة التوصيل" : "Delivery city") + " …",
     base + productVariantPath(product, variant.id, locale),
   ]
