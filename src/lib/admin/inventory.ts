@@ -37,7 +37,7 @@ export function inventoryRows(db: AdminDatabase = adminDatabaseConnection) {
  p.enquiry_listing listed,p.status,v.active,b.active AS "brandActive",
  v.inventory_mode='components' derived,v.sold_individually individual,
  coalesce(nullif(v.attributes->>'image',''),p.image) LIKE 'https://%' photo,
- v.price_minor::int AS price,v.stock_on_hand counted,v.stock_reserved reserved,
+ v.price_minor::int AS price,CASE WHEN v.inventory_mode='components' THEN v.boxed_on_hand ELSE v.stock_on_hand END counted,v.stock_reserved reserved,
  CASE WHEN p.is_sample THEN 0 ELSE ${variantAvailableStockSql("v")} END AS free
  FROM variants v JOIN products p ON p.id=v.product_id JOIN brands b ON b.id=p.brand_id
  WHERE p.status<>'ARCHIVED'
@@ -51,6 +51,7 @@ const change = z.strictObject({
   sku: z.string().min(1).max(100),
   revision: z.string().regex(/^\d{1,20}$/),
   productRevision: z.string().regex(/^\d{1,20}$/),
+  enquiry: z.boolean().optional(),
   count: z.number().int().min(0).max(1000000),
 });
 const batch = z.strictObject({
@@ -79,10 +80,12 @@ export async function applyCount(
         );
         // Match checkout lock ordering and reject edits from stale browser tabs.
         const selected = await tx.query(
-          `SELECT v.id,v.sku,v.xmin::text AS revision,p.xmin::text AS product_revision,v.stock_reserved,v.stock_on_hand
+          `SELECT v.id,v.sku,v.xmin::text AS revision,p.xmin::text AS product_revision,v.stock_reserved,p.is_sample,v.inventory_mode,
+    CASE WHEN v.inventory_mode='components' THEN v.boxed_on_hand ELSE v.stock_on_hand END AS stock_on_hand
    FROM variants v JOIN products p ON p.id=v.product_id
-   WHERE v.id=ANY($1::uuid[]) AND NOT p.is_sample AND p.status<>'ARCHIVED'
-   AND v.inventory_mode='standalone' AND v.active
+   WHERE v.id=ANY($1::uuid[]) AND p.status<>'ARCHIVED' AND v.active
+   AND ((NOT p.is_sample AND v.inventory_mode='standalone') OR
+        (p.is_sample AND p.enquiry_listing AND p.status='ACTIVE' AND v.sold_individually AND v.price_minor>0))
    ORDER BY v.id FOR UPDATE OF v FOR SHARE OF p`,
           [[...byId.keys()]],
         );
@@ -93,6 +96,7 @@ export async function applyCount(
           if (
             !next ||
             next.sku !== row.sku ||
+            Boolean(next.enquiry) !== row.is_sample ||
             next.revision !== row.revision ||
             next.productRevision !== row.product_revision
           )
@@ -103,12 +107,15 @@ export async function applyCount(
             id: row.id,
             sku: row.sku,
             before: row.stock_on_hand,
+            boxed: row.inventory_mode === "components",
+            enquiry: row.is_sample,
             after: next.count,
             reserved: row.stock_reserved,
           };
         });
         const updated = await tx.query(
-          `UPDATE variants AS v SET stock_on_hand=c.units,updated_at=now()
+          `UPDATE variants AS v SET stock_on_hand=CASE WHEN v.inventory_mode='standalone' THEN c.units ELSE v.stock_on_hand END,
+    boxed_on_hand=CASE WHEN v.inventory_mode='components' THEN c.units ELSE v.boxed_on_hand END,updated_at=now()
     FROM unnest($1::uuid[],$2::int[]) AS c(id,units)
     WHERE v.id=c.id RETURNING v.id`,
           [verified.map((c) => c.id), verified.map((c) => c.after)],

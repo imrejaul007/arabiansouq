@@ -38,6 +38,7 @@ export type Product = {
     label: Localized;
     price: number;
     available: boolean;
+    recordedUnits?: number;
     commerceVariantId?: string;
     attributes?: VariantAttributes;
     inventoryMode?: InventoryMode;

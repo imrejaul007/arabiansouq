@@ -218,6 +218,18 @@ function normalized(row: Record<string, any>): Product {
     available: Boolean(
       !row.is_sample && v.active && Number(v.available_stock) > 0,
     ),
+    ...(!row.is_sample || row.enquiry_listing
+      ? {
+          recordedUnits: Math.max(
+            0,
+            Number(
+              row.is_sample && v.inventory_mode === "components"
+                ? v.boxed_on_hand
+                : v.available_stock,
+            ) || 0,
+          ),
+        }
+      : {}),
     commerceVariantId: v.id,
     attributes: v.attributes ?? {},
     inventoryMode: v.inventory_mode ?? "standalone",
@@ -371,6 +383,7 @@ function variantProjection(
   priceBounds: readonly string[] = [],
 ) {
   return `coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.sku,v.label,v.price_minor,v.active,v.attributes,v.inventory_mode,
+    v.boxed_on_hand,
     ${variantAvailableStockSql("v")} AS available_stock${
       full
         ? `,

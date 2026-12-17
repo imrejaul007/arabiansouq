@@ -29,8 +29,8 @@ export default async function Inventory({
       </h1>
       <p>
         {ar
-          ? "أدخل العدد الفعلي شاملاً الوحدات المحجوزة. تُحسب مجموعات الهدايا من مكوناتها. لتعديل نموذج استفسار، افتح صفحة المنتج."
-          : "Count physical units including reserved stock. Boxes draw from their components. Open a product to review its photos, specifications and publication status."}
+          ? "أدخل العدد شاملاً الوحدات المحجوزة. لأطقم الاستفسار، احسب الصناديق الجاهزة فقط وافصلها عن القطع المفردة. لا يفعّل الجرد الدفع. تُحتسب الأطقم المباعة بالمكونات حسب مخزون القطع."
+          : "Include reserved units in each count. For enquiry sets, count only finished boxes. Record loose pieces separately. Enquiry counts do not enable checkout. Published component sets draw from their individual pieces."}
       </p>
       <InventoryCount locale={locale} rows={await inventoryRows()} />
     </main>

@@ -650,6 +650,35 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
         (await inventoryRows(database)).find((r) => r.id === a.id)?.counted,
         5,
       );
+      const demoCount = { ...count("TEST-DEMO", 100), enquiry: true };
+      await save(demoCount);
+      const counted = (await inventoryRows(database)).find(
+        (r) => r.id === demoCount.id,
+      )!;
+      assert.equal(counted.counted, 100);
+      assert.equal(counted.free, 0);
+      await database.query(
+        "UPDATE variants SET stock_on_hand=0,inventory_mode='components' WHERE id=$1",
+        [demoCount.id],
+      );
+      const boxed = (await inventoryRows(database)).find(
+        (r) => r.id === demoCount.id,
+      )!;
+      await save({ ...demoCount, revision: boxed.revision });
+      const after = (await inventoryRows(database)).find(
+        (r) => r.id === demoCount.id,
+      )!;
+      assert.equal(after.counted, 100);
+      assert.equal(after.free, 0);
+      assert.equal(
+        (
+          await database.query(
+            "SELECT stock_on_hand FROM variants WHERE id=$1",
+            [demoCount.id],
+          )
+        ).rows[0].stock_on_hand,
+        0,
+      );
       const receipt = await save(a, b);
       assert.equal(receipt.count, 2);
       assert.equal(

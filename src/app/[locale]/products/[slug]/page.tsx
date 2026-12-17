@@ -279,6 +279,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <span aria-current="page">{localize(product.name, locale)}</span>
         </nav>
         <ProductDetail
+          checkoutEnabled={checkout?.configuration.checkoutEnabled === true}
           whatsapp={whatsapp}
           siteUrl={getSiteUrl()}
           key={`${product.id}:${variant?.id}`}

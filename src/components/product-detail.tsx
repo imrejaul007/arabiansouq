@@ -32,6 +32,7 @@ import styles from "./product-detail.module.css";
 import { comparablePacks } from "@/lib/pack-comparison";
 import { VariantAttributes } from "./variant-attributes";
 export function ProductDetail({
+  checkoutEnabled,
   whatsapp,
   siteUrl,
   product,
@@ -40,6 +41,7 @@ export function ProductDetail({
   giftBoxPreview,
   inlineEnquiry,
 }: {
+  checkoutEnabled?: boolean;
   whatsapp?: string;
   siteUrl: string;
   product: Product;
@@ -55,7 +57,8 @@ export function ProductDetail({
     ? packs.map((p) => p.variant)
     : product.variants;
   const unavailable =
-    product.enquiryListing || (!product.sample && !variant?.available);
+    product.enquiryListing ||
+    (!product.sample && (!variant?.available || !checkoutEnabled));
   const enquiry = inlineEnquiry
     ? "#gift-enquiry"
     : `/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variantId)}#gift-enquiry`;
@@ -66,6 +69,7 @@ export function ProductDetail({
   const images = productImageSources(product, variantId);
   const [quantity, setQuantity] = useState(1);
   const chat = productChat(
+    checkoutEnabled,
     whatsapp,
     siteUrl,
     locale,
@@ -133,7 +137,7 @@ export function ProductDetail({
           {!product.sample && variant && (
             <bdi>{localize(variant.label, locale)}</bdi>
           )}
-          {unavailable && !product.sample && (
+          {!variant?.available && !product.sample && (
             <span>
               {text(locale, "Currently unavailable", "غير متوفر حالياً")}
             </span>
@@ -148,6 +152,20 @@ export function ProductDetail({
             </span>
           )}
         </div>
+        {variant?.recordedUnits !== undefined && variant.recordedUnits > 0 && (
+          <p data-stock-count={variant.recordedUnits} className="bag-status">
+            <strong>
+              {variant.recordedUnits}{" "}
+              {text(locale, "units recorded", "وحدة مسجلة")}
+            </strong>{" "}
+            ·{" "}
+            {text(
+              locale,
+              "Confirm availability before ordering",
+              "تأكد من التوفر قبل الطلب",
+            )}
+          </p>
+        )}
         <p className="pdp-description">
           {localize(product.description, locale)}
         </p>

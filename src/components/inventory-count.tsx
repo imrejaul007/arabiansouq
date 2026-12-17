@@ -20,7 +20,8 @@ export function InventoryCount({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const edit = (r: StockRow) => !r.sample && !r.derived && r.active;
+  const edit = (r: StockRow) =>
+    r.sample ? isListed(r) : !r.derived && r.active;
   const isListed = (r: StockRow) =>
     r.status === "ACTIVE" &&
     r.brandActive &&
@@ -89,7 +90,13 @@ export function InventoryCount({
         r.counted,
         r.reserved,
         r.free,
-        r.sample ? "Sample" : r.derived ? "Components" : "Physical",
+        r.sample
+          ? r.derived
+            ? "Enquiry / finished boxes"
+            : "Enquiry / single"
+          : r.derived
+            ? "Components"
+            : "Physical",
         isListed(r),
         draft[r.id] || "",
         reference,
@@ -128,13 +135,16 @@ export function InventoryCount({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           reference,
-          changes: changes.map(({ id, revision, productRevision, sku }) => ({
-            id,
-            revision,
-            productRevision,
-            sku,
-            count: Number(draft[id]),
-          })),
+          changes: changes.map(
+            ({ id, revision, productRevision, sku, sample }) => ({
+              enquiry: sample,
+              id,
+              revision,
+              productRevision,
+              sku,
+              count: Number(draft[id]),
+            }),
+          ),
         }),
       });
       const result = await response.json();
@@ -203,7 +213,7 @@ export function InventoryCount({
                 t("Price", "السعر"),
                 t("On hand", "المخزون"),
                 t("Reserved", "المحجوز"),
-                t("Free", "المتاح"),
+                t("Checkout units", "المتاح للدفع"),
                 t("Physical count", "العدد الفعلي"),
               ].map((label) => (
                 <th key={label}>{label}</th>
@@ -231,7 +241,7 @@ export function InventoryCount({
                 </td>
                 <td>{r.option[locale]}</td>
                 <td>{formatPrice(r.price / 100, locale)}</td>
-                <td>{r.derived ? "—" : r.counted}</td>
+                <td>{r.derived && !r.sample ? "—" : r.counted}</td>
                 <td>{r.reserved}</td>
                 <td>{r.free}</td>
                 <td>
