@@ -1,3 +1,4 @@
+import { photoLabel } from "@/lib/supplier-photos";
 import { PackComparison } from "@/components/pack-comparison";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { GiftEnquiry } from "@/components/gift-enquiry";
@@ -109,7 +110,15 @@ export async function generateMetadata({
     typeof search.variant === "string" ? search.variant : undefined,
   );
   const images = productImages(product, getSiteUrl(), variant?.id);
-  const imageAlt = `${title}${variant ? ` — ${localize(variant.label, locale)}` : ""}`;
+  const imageAlt =
+    (product.sample
+      ? photoLabel(
+          images[0]?.replace(getSiteUrl(), "") ?? "",
+          product,
+          locale,
+        ) + " · "
+      : "") +
+    `${title}${variant ? ` — ${localize(variant.label, locale)}` : ""}`;
   const metadata = pageMetadata(
     locale,
     title,

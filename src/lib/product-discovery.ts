@@ -126,7 +126,10 @@ export function productAnswers(
           )
         : [
             p.sample
-              ? t("This is an illustrated design.", "هذا تصميم توضيحي.")
+              ? t(
+                  "Confirm the final selection before ordering.",
+                  "أكّد الاختيار النهائي قبل الطلب.",
+                )
               : t(
                   "This option is unavailable for immediate checkout.",
                   "هذا الخيار غير متاح للشراء الفوري.",

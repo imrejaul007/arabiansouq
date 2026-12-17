@@ -48,6 +48,12 @@ export function productImageSources(
     // A concept assigned to a specific pack cannot silently acquire an unrelated shared image.
     return product.sample || !override.startsWith("/images/") ? [override] : [];
   }
+  const references = selectedProductVariant(
+    product,
+    variantId,
+  )?.referencePhotos?.filter(isProductImageUrl);
+  if (product.sample && product.enquiryListing && references?.length)
+    return references;
   const sources = [
     ...new Set([product.image, ...product.gallery].filter(isProductImageUrl)),
   ];
@@ -98,6 +104,10 @@ export function previewPricePending(product: PreviewIdentity, price: number) {
 // real product cautions. Translate only known legacy notes for public designs.
 // Keep merchant-authored notes and the stored source records unchanged.
 const designNotes = new Map<string, { en: string; ar: string } | null>([
+  [
+    "Illustrative fragrance image; the exact product and packaging are not shown.",
+    null,
+  ],
   ["Draft sample — not an offer to buy.", null],
   ["Catalogue sample. Not available to order.", null],
   [
@@ -112,8 +122,8 @@ const designNotes = new Map<string, { en: string; ar: string } | null>([
   [
     "Original concept, not a stocked item; no physical product has been verified.",
     {
-      en: "Proposed design. No ready stock has been verified.",
-      ar: "تصميم مقترح. لم يتأكد توفر مخزون جاهز.",
+      en: "Confirm the exact design before ordering.",
+      ar: "تأكد من التصميم المحدد قبل الطلب.",
     },
   ],
   ["Illustrative category photograph, not an image of an actual SKU.", null],

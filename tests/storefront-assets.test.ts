@@ -96,3 +96,50 @@ test("preview art only replaces the old demo placeholders, never merchant upload
   assert.equal(unique.size, illustratedPreviews.size);
   assert.equal(catalogueImage("another", true, placeholder), placeholder);
 });
+
+import manifest from "../src/lib/supplier-photos.json";
+import { supplierPhotos, photoLabel } from "../src/lib/supplier-photos";
+test("public style references stay tied to their exact SKU, existing artwork, and local assets", async () => {
+  const checked = new Set<string>();
+  const skus = new Set<string>();
+  for (const [slug, { prior, options }] of Object.entries(manifest)) {
+    for (const [sku, files] of Object.entries(options)) {
+      assert.ok(!skus.has(sku));
+      skus.add(sku);
+      const sources = supplierPhotos(slug, sku, prior);
+      assert.equal(sources.length, files.length);
+      assert.deepEqual(
+        supplierPhotos(slug, sku, "/images/products/replaced.webp"),
+        [],
+      );
+      assert.deepEqual(supplierPhotos(slug, "unlisted", prior), []);
+      for (const src of sources) {
+        if (!checked.has(src)) await image(src);
+        checked.add(src);
+      }
+    }
+  }
+  assert.equal(skus.size, 58);
+  assert.equal(checked.size, 20);
+  const dress = manifest["demo-al-rida-everyday-open-abaya"];
+  assert.notDeepEqual(
+    supplierPhotos(
+      "demo-al-rida-everyday-open-abaya",
+      "DEMO-AR-ABAYA-BLK-L",
+      dress.prior,
+    ),
+    supplierPhotos(
+      "demo-al-rida-everyday-open-abaya",
+      "DEMO-AR-ABAYA-SAND-L",
+      dress.prior,
+    ),
+  );
+  assert.equal(
+    photoLabel(
+      "/images/supplier/abaya-black.webp",
+      { sample: true, slug: "example", category: "gifts" },
+      "en",
+    ),
+    "Component example",
+  );
+});

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Locale, Localized } from "./catalog";
 import type { GiftGuide } from "./content/gift-guide-types";
+import { referenceFile } from "./supplier-photos";
 import { productPath } from "./product-presentation";
 import { getRamadanConceptPreviews } from "./store-catalog";
 
@@ -390,7 +391,8 @@ export async function getGiftGuideConcepts(
     const preview = published.find((item) => item.slug === slug && item.sample);
     if (
       !preview ||
-      !/^\/images\/ramadan-gifts\/[a-z0-9-]+\.webp$/.test(preview.image)
+      (!/^\/images\/ramadan-gifts\/[a-z0-9-]+\.webp$/.test(preview.image) &&
+        !(preview.enquiryListing && referenceFile(preview.image)))
     )
       return [];
     return [

@@ -1,0 +1,240 @@
+{
+  "concept-ramadan-abaya-and-attar": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-and-attar.webp",
+    "options": {
+      "CONCEPT-R27-004": ["abaya-black"]
+    }
+  },
+  "concept-ramadan-abaya-and-perfume": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-and-perfume.webp",
+    "options": {
+      "CONCEPT-R27-006": ["abaya-black-layer"]
+    }
+  },
+  "concept-ramadan-abaya-and-wearable-fragrance-oil": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-and-wearable-fragrance-oil.webp",
+    "options": {
+      "CONCEPT-R27-005": ["abaya-sand"]
+    }
+  },
+  "concept-ramadan-abaya-jewellery-and-perfume": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-jewellery-and-perfume.webp",
+    "options": {
+      "CONCEPT-R27-007": ["abaya-black-occasion"]
+    }
+  },
+  "concept-ramadan-four-dehn-al-oud-discovery": {
+    "prior": "/images/gift-concepts/concept-ramadan-four-dehn-al-oud-discovery.webp",
+    "options": {
+      "CONCEPT-R27-001": ["pursat"]
+    }
+  },
+  "concept-ramadan-four-oud-wood-selection": {
+    "prior": "/images/gift-concepts/concept-ramadan-four-oud-wood-selection.webp",
+    "options": {
+      "CONCEPT-R27-002": [
+        "seyufi-salla-naqwah",
+        "zura-yaumi",
+        "bol-muri",
+        "muri-double"
+      ]
+    }
+  },
+  "concept-ramadan-jalabiya-and-attar": {
+    "prior": "/images/gift-concepts/concept-ramadan-jalabiya-and-attar.webp",
+    "options": {
+      "CONCEPT-R27-008": ["jalabiya-cream"]
+    }
+  },
+  "concept-ramadan-jalabiya-and-necklace": {
+    "prior": "/images/gift-concepts/concept-ramadan-jalabiya-and-necklace.webp",
+    "options": {
+      "CONCEPT-R27-009": ["jalabiya-cream"]
+    }
+  },
+  "concept-ramadan-mother-daughter-coordinated-garments": {
+    "prior": "/images/gift-concepts/concept-ramadan-mother-daughter-coordinated-garments.webp",
+    "options": {
+      "CONCEPT-R27-018": ["abaya-pair"]
+    }
+  },
+  "concept-ramadan-oud-and-bakhoor-hospitality": {
+    "prior": "/images/gift-concepts/concept-ramadan-oud-and-bakhoor-hospitality.webp",
+    "options": {
+      "CONCEPT-R27-011": ["zura-yaumi"]
+    }
+  },
+  "concept-ramadan-oud-wood-and-burner": {
+    "prior": "/images/gift-concepts/concept-ramadan-oud-wood-and-burner.webp",
+    "options": {
+      "CONCEPT-R27-012": ["seyufi-salla-naqwah", "burner"]
+    }
+  },
+  "concept-ramadan-oud-wood-and-dehn-al-oud": {
+    "prior": "/images/gift-concepts/concept-ramadan-oud-wood-and-dehn-al-oud.webp",
+    "options": {
+      "CONCEPT-R27-003": ["seyufi-salla-naqwah"]
+    }
+  },
+  "demo-al-mutalib-dehen-oud-combodi-pursat": {
+    "prior": "/images/fragrance.webp",
+    "options": {
+      "DEMO-AM-DEHEN-OUD-COMBODI-PURSAT-12ML": ["pursat"],
+      "DEMO-AM-DEHEN-OUD-COMBODI-PURSAT-3ML": ["pursat"],
+      "DEMO-AM-DEHEN-OUD-COMBODI-PURSAT-6ML": ["pursat"]
+    }
+  },
+  "demo-al-rida-everyday-open-abaya": {
+    "prior": "/images/fashion.webp",
+    "options": {
+      "DEMO-AR-ABAYA-BLK-L": ["abaya-black"],
+      "DEMO-AR-ABAYA-BLK-M": ["abaya-black"],
+      "DEMO-AR-ABAYA-BLK-S": ["abaya-black"],
+      "DEMO-AR-ABAYA-BLK-XL": ["abaya-black"],
+      "DEMO-AR-ABAYA-SAND-L": ["abaya-sand"],
+      "DEMO-AR-ABAYA-SAND-M": ["abaya-sand"],
+      "DEMO-AR-ABAYA-SAND-S": ["abaya-sand"],
+      "DEMO-AR-ABAYA-SAND-XL": ["abaya-sand"]
+    }
+  },
+  "demo-al-rida-gathering-jalabiya": {
+    "prior": "/images/fashion.webp",
+    "options": {
+      "DEMO-AR-JALABIYA-CRM-L": ["jalabiya-cream"],
+      "DEMO-AR-JALABIYA-CRM-M": ["jalabiya-cream"],
+      "DEMO-AR-JALABIYA-CRM-S": ["jalabiya-cream"],
+      "DEMO-AR-JALABIYA-CRM-XL": ["jalabiya-cream"],
+      "DEMO-AR-JALABIYA-GRN-L": ["jalabiya-green"],
+      "DEMO-AR-JALABIYA-GRN-M": ["jalabiya-green"],
+      "DEMO-AR-JALABIYA-GRN-S": ["jalabiya-green"],
+      "DEMO-AR-JALABIYA-GRN-XL": ["jalabiya-green"]
+    }
+  },
+  "demo2-al-rida-festive-embroidered-kaftan": {
+    "prior": "/images/fashion.webp",
+    "options": {
+      "DEMO2-AR-KAFTAN-01": ["kaftan-sage"],
+      "DEMO2-AR-KAFTAN-02": ["kaftan-ivory"],
+      "DEMO2-AR-KAFTAN-03": ["kaftan-sage"],
+      "DEMO2-AR-KAFTAN-04": ["kaftan-ivory"],
+      "DEMO2-AR-KAFTAN-05": ["kaftan-sage"],
+      "DEMO2-AR-KAFTAN-06": ["kaftan-ivory"],
+      "DEMO2-AR-KAFTAN-07": ["kaftan-sage"],
+      "DEMO2-AR-KAFTAN-08": ["kaftan-ivory"]
+    }
+  },
+  "demo2-arabian-souq-oud-burner-hospitality-set": {
+    "prior": "/images/gifting.webp",
+    "options": {
+      "DEMO2-AS-HOST-01": ["burner"]
+    }
+  },
+  "demo2-arabian-souq-prayer-mat-tasbih-set": {
+    "prior": "/images/gifting.webp",
+    "options": {
+      "DEMO2-AS-PRAYER-01": ["mat-sand"],
+      "DEMO2-AS-PRAYER-02": ["mat-green"]
+    }
+  },
+  "ramadan-abaya-and-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/06-abaya-and-attar.webp",
+    "options": {
+      "CONCEPT-RAM27-06": ["abaya-black"]
+    }
+  },
+  "ramadan-abaya-and-dehnal-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/10-abaya-and-dehnal-oud.webp",
+    "options": {
+      "CONCEPT-RAM27-10": ["abaya-black-texture"]
+    }
+  },
+  "ramadan-abaya-and-fragrance-oil-gift-set": {
+    "prior": "/images/ramadan-gifts/07-abaya-and-fragrance-oil.webp",
+    "options": {
+      "CONCEPT-RAM27-07": ["abaya-black-layer"]
+    }
+  },
+  "ramadan-abaya-and-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/08-abaya-and-perfume.webp",
+    "options": {
+      "CONCEPT-RAM27-08": ["abaya-black-drape"]
+    }
+  },
+  "ramadan-abaya-jewellery-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/09-abaya-jewellery-perfume.webp",
+    "options": {
+      "CONCEPT-RAM27-09": ["abaya-black-occasion"]
+    }
+  },
+  "ramadan-abaya-tasbih-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/11-abaya-tasbih-attar.webp",
+    "options": {
+      "CONCEPT-RAM27-11": ["abaya-black-drape"]
+    }
+  },
+  "ramadan-four-dehnal-oud-oils-gift-set": {
+    "prior": "/images/ramadan-gifts/01-four-dehnal-oud-oils.webp",
+    "options": {
+      "CONCEPT-RAM27-01": ["pursat"]
+    }
+  },
+  "ramadan-four-oud-woods-gift-set": {
+    "prior": "/images/ramadan-gifts/03-four-oud-woods.webp",
+    "options": {
+      "CONCEPT-RAM27-03": [
+        "bol-muri",
+        "muri-double",
+        "zura-yaumi",
+        "seyufi-salla-naqwah"
+      ]
+    }
+  },
+  "ramadan-jalabiya-and-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/12-jalabiya-and-attar.webp",
+    "options": {
+      "CONCEPT-RAM27-12": ["jalabiya-green"]
+    }
+  },
+  "ramadan-jalabiya-and-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/13-jalabiya-and-perfume.webp",
+    "options": {
+      "CONCEPT-RAM27-13": ["jalabiya-green"]
+    }
+  },
+  "ramadan-jalabiya-jewellery-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/14-jalabiya-jewellery-perfume.webp",
+    "options": {
+      "CONCEPT-RAM27-14": ["jalabiya-green-trim"]
+    }
+  },
+  "ramadan-majlis-luxury-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/19-majlis-luxury-oud.webp",
+    "options": {
+      "CONCEPT-RAM27-19": ["seyufi-salla-naqwah"]
+    }
+  },
+  "ramadan-oud-and-bakhoor-gift-set": {
+    "prior": "/images/ramadan-gifts/18-oud-and-bakhoor.webp",
+    "options": {
+      "CONCEPT-RAM27-18": ["seyufi-salla-naqwah"]
+    }
+  },
+  "ramadan-oud-and-dehnal-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/05-oud-and-dehnal-oud.webp",
+    "options": {
+      "CONCEPT-RAM27-05": ["seyufi-salla-naqwah"]
+    }
+  },
+  "ramadan-oud-four-origins-gift-set": {
+    "prior": "/images/ramadan-gifts/04-oud-four-origins.webp",
+    "options": {
+      "CONCEPT-RAM27-04": ["muri-double"]
+    }
+  },
+  "ramadan-ramadan-family-deluxe-gift-set": {
+    "prior": "/images/ramadan-gifts/20-ramadan-family-deluxe.webp",
+    "options": {
+      "CONCEPT-RAM27-20": ["abaya-black", "seyufi-salla-naqwah"]
+    }
+  }
+}

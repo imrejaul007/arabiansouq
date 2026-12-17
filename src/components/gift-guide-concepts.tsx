@@ -28,8 +28,8 @@ export async function GiftGuideConcepts({
       <p className={styles.intro}>
         {text(
           locale,
-          "These AI illustrations show how the pieces could go together. The boxes are design previews and cannot be ordered.",
-          "توضّح هذه الرسومات المولّدة بالذكاء الاصطناعي كيف يمكن تنسيق القطع معاً. الصناديق تصاميم للمعاينة وغير متاحة للطلب.",
+          "Photos show individual pieces or example styles. Illustrations show proposed combinations. Ask for a photo of the assembled box before ordering.",
+          "تُظهر الصور قطعاً أو تصاميم مشابهة والرسومات تنسيقات مقترحة. اطلب صورة الصندوق بعد التجهيز قبل الطلب.",
         )}
       </p>
       <div className={styles.grid}>

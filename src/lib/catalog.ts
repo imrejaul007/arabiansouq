@@ -39,6 +39,7 @@ export type Product = {
     price: number;
     available: boolean;
     recordedUnits?: number;
+    referencePhotos?: string[];
     commerceVariantId?: string;
     attributes?: VariantAttributes;
     inventoryMode?: InventoryMode;

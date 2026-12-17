@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { resolveSavedProducts } from "@/lib/client-product-resolution";
+import { photoLabel } from "@/lib/supplier-photos";
 import { ProductPhoto } from "./product-photo";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
@@ -116,11 +117,12 @@ export function ProductCard({
             )}
           {product.sample && !pendingPrice && (
             <span>
-              {text(
+              {photoLabel(
+                productImageSources(product, pack?.id)[0] ?? "",
+                product,
                 locale,
-                "Illustration · Indicative price",
-                "صورة توضيحية · سعر استرشادي",
-              )}
+              )}{" "}
+              · {text(locale, "Indicative price", "سعر استرشادي")}
             </span>
           )}
         </div>

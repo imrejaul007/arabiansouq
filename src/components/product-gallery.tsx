@@ -11,21 +11,19 @@ export function ProductGallery({
   images,
   alt,
   locale,
-  sample,
+  caption,
 }: {
   images: string[];
   alt: string;
   locale: Locale;
-  sample: boolean;
+  caption?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const src = images[index] || images[0] || "";
   const t = (en: string, ar: string) => text(locale, en, ar);
-  const caption = sample
-    ? t("Editorial concept image", "صورة تصوّرية للمجموعة")
-    : null;
+
   const label = t("Enlarge image", "تكبير الصورة");
   return (
     <div className="pdp-gallery">

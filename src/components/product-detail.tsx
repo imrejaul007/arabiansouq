@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { productChat } from "@/lib/product-contact";
+import { photoLabel, photoNotice } from "@/lib/supplier-photos";
 import { ProductGallery } from "./product-gallery";
 import Link from "next/link";
 import {
@@ -108,8 +109,11 @@ export function ProductDetail({
         key={JSON.stringify([variantId, ...images])}
         images={images}
         locale={locale}
-        sample={product.sample}
+        caption={photoLabel(images[0] ?? "", product, locale)}
         alt={
+          (product.sample
+            ? photoLabel(images[0] ?? "", product, locale) + " · "
+            : "") +
           localize(product.name, locale) +
           (variant?.attributes?.image
             ? " — " + localize(variant.label, locale)
@@ -377,11 +381,7 @@ export function ProductDetail({
         {product.sample && (
           <p className="preview-note">
             {product.enquiryListing
-              ? text(
-                  locale,
-                  "Images are illustrative. Please enquire to confirm the exact specification, availability and final quote before ordering.",
-                  "الصور توضيحية. يرجى الاستفسار لتأكيد المواصفات والتوفر والسعر النهائي قبل الطلب.",
-                )
+              ? photoNotice(images[0] ?? "", product, locale)
               : giftBoxPreview
                 ? text(
                     locale,
