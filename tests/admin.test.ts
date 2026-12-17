@@ -666,6 +666,10 @@ test("owner access and catalogue writes use the migrated PostgreSQL schema", asy
         (await inventoryRows(database)).find((r) => r.id === b.id)?.free,
         0,
       );
+      // Leave the shared catalogue fixture at its original count for later tests.
+      await database.query("UPDATE variants SET stock_on_hand=5 WHERE id=$1", [
+        a.id,
+      ]);
       await database.query("DELETE FROM variants WHERE product_id IN ($1,$2)", [
         demo.id,
         add.id,

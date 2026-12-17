@@ -218,7 +218,8 @@ function normalized(row: Record<string, any>): Product {
     commerceVariantId: v.id,
     attributes: v.attributes ?? {},
     inventoryMode: v.inventory_mode ?? "standalone",
-    ...(Array.isArray(v.components) && v.components.length
+    // Sample recipes may include private draft records and unset merchant SKUs.
+    ...(!row.is_sample && Array.isArray(v.components) && v.components.length
       ? { components: v.components }
       : {}),
   }));

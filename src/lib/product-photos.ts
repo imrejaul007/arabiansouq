@@ -18,6 +18,16 @@ export function photoSources(src: string) {
 }
 
 export const illustratedPreviews = new Set([
+  "demo-al-mutalib-dehen-oud-combodi-pursat",
+  "demo-al-mutalib-dehnal-oud-hindi-seyufi",
+  "demo2-dehen-oud-trat-elite",
+  "demo2-dehn-oud-tarat-gaddim",
+  "demo2-hindi-gadim",
+  "demo2-hindi-khaas-al-khaas",
+  "demo2-oud-vietnam-malaki",
+  "demo2-trat-dugga-malaki",
+  "demo2-visa-muri",
+  "demo2-zura-malaki-imphal",
   "demo-al-mutalib-majlis-bakhoor",
   "demo-al-mutalib-soft-musk-attar",
   "demo-al-rida-everyday-open-abaya",

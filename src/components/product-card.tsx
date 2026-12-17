@@ -115,7 +115,13 @@ export function ProductCard({
               </span>
             )}
           {product.sample && !pendingPrice && (
-            <span>{text(locale, "Indicative price", "سعر استرشادي")}</span>
+            <span>
+              {text(
+                locale,
+                "Illustration · Indicative price",
+                "صورة توضيحية · سعر استرشادي",
+              )}
+            </span>
           )}
         </div>
         {(!product.sample || product.enquiryListing) &&

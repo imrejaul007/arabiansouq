@@ -77,15 +77,22 @@ test("editorial images remain separate from merchandise and all campaign concept
 test("preview art only replaces the old demo placeholders, never merchant uploads or real stock", async () => {
   const placeholder = "/images/fashion.webp";
   const real = "https://catalogue.public.blob.vercel-storage.com/pack.webp";
-  assert.equal(illustratedPreviews.size, 16);
+  assert.equal(illustratedPreviews.size, 26);
+  const unique = new Set<string>();
   for (const slug of illustratedPreviews) {
     const path = catalogueImage(slug, true, placeholder);
     assert.equal(path, "/images/previews/" + slug + ".webp");
     const meta = await sharp("public" + path).metadata();
-    assert.equal(meta.width, 307);
-    assert.equal(meta.height, 307);
+    assert.ok(meta.width && meta.width >= 307);
+    assert.equal(meta.height, meta.width);
+    unique.add(
+      createHash("sha256")
+        .update(await readFile("public" + path))
+        .digest("hex"),
+    );
     assert.equal(catalogueImage(slug, false, placeholder), placeholder);
     assert.equal(catalogueImage(slug, true, real), real);
   }
+  assert.equal(unique.size, illustratedPreviews.size);
   assert.equal(catalogueImage("another", true, placeholder), placeholder);
 });

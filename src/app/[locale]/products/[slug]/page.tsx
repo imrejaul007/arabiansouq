@@ -44,9 +44,24 @@ type Props = {
 
 // Deduplicate metadata and page lookups for this render without caching stock
 // or prices across requests.
-const loadProduct = cache((slug: string, locale: Locale) =>
-  getStoreProduct(slug, locale),
-);
+const loadProduct = cache(async (slug: string, locale: Locale) => {
+  // Retired preview links point to the merchant records. Never substitute a new
+  // product if the old slug has since become an actual merchant listing.
+  const current = await getStoreProduct(slug, locale);
+  if (
+    current?.sample &&
+    !current.enquiryListing &&
+    (slug === "demo-al-mutalib-seyufi-salla-naqwah" ||
+      slug === "demo-al-mutalib-zura-yaumi")
+  ) {
+    const merchant = await getStoreProduct(
+      slug.slice("demo-al-mutalib-".length),
+      locale,
+    );
+    if (merchant && !merchant.sample) return merchant;
+  }
+  return current;
+});
 const productUrl = (product: Product, locale: Locale) =>
   `${getSiteUrl()}/${locale}${productPath(product)}`;
 
