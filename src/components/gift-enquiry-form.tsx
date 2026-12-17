@@ -58,6 +58,7 @@ export function GiftEnquiryForm({
     received ? "received" : "idle",
   );
   const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
   const busy = useRef(false);
   const lastAttempt = useRef<{ id: string; payload: string } | null>(null);
 
@@ -99,6 +100,7 @@ export function GiftEnquiryForm({
         body: JSON.stringify({ requestId: id, ...payload }),
       });
       if (res.ok && (await res.json()).received === true) {
+        if (payload.intent === "order") setReference("ASQ-" + id.toUpperCase());
         lastAttempt.current = null;
         measure("generate_lead");
         setStatus("received");
@@ -161,6 +163,20 @@ export function GiftEnquiryForm({
       )}
       {status === "received" ? (
         <p role="status">
+          {reference && (
+            <>
+              <strong>
+                {t("Online order reference", "مرجع الطلب الإلكتروني")}{" "}
+                <bdi>{reference}</bdi>
+              </strong>
+              <br />
+              {t(
+                "Save this reference for changes or cancellation.",
+                "احتفظ بهذا المرجع للتعديل أو الإلغاء.",
+              )}
+              <br />
+            </>
+          )}
           {pack
             ? t(
                 "We received your request. Our team can reply by email. Your order is only confirmed after we agree on stock, delivery and the final total. No payment has been taken.",
@@ -235,7 +251,10 @@ export function GiftEnquiryForm({
                   onChange={(event) => setOrder(event.target.value === "order")}
                 >
                   <option value="order">
-                    {t("Request an order", "طلب شراء")}
+                    {t(
+                      "Online order for confirmation",
+                      "طلب إلكتروني بانتظار التأكيد",
+                    )}
                   </option>
                   <option value="question">
                     {t("Ask a question", "استفسار")}
@@ -408,9 +427,30 @@ export function GiftEnquiryForm({
               </p>
             )}
             <p className={styles.notice}>
-              {t(
-                "Arabian Souq saves this enquiry to answer your question. No payment or reservation is involved.",
-                "يحفظ السوق العربي استفسارك للردّ على سؤالك. لا يترتّب على الاستفسار دفع أو حجز.",
+              {order ? (
+                <>
+                  {t(
+                    "We save your order for review. Submitting it does not take payment or reserve stock. Please review our ",
+                    "نحفظ طلبك للمراجعة دون خصم أي مبلغ أو حجز مخزون. راجع ",
+                  )}
+                  <Link href={`/${locale}/terms`}>
+                    {t("order terms", "شروط الطلب")}
+                  </Link>
+                  {" · "}
+                  <Link href={`/${locale}/delivery`}>
+                    {t("delivery", "التوصيل")}
+                  </Link>
+                  {" · "}
+                  <Link href={`/${locale}/returns`}>
+                    {t("returns", "الإرجاع")}
+                  </Link>
+                  {" · "}
+                </>
+              ) : (
+                t(
+                  "Arabian Souq saves this enquiry to answer your question. No payment or reservation is involved.",
+                  "يحفظ السوق العربي استفسارك للردّ على سؤالك. لا يترتّب على الاستفسار دفع أو حجز.",
+                )
               )}{" "}
               <Link href={`/${locale}/privacy#gift-enquiry-privacy`}>
                 {t("Privacy information", "معلومات الخصوصية")}
@@ -421,7 +461,10 @@ export function GiftEnquiryForm({
               {status === "sending"
                 ? t("Sending…", "جارٍ الإرسال…")
                 : order
-                  ? t("Send order request", "أرسل طلب الشراء")
+                  ? t(
+                      "Submit online order for confirmation",
+                      "أرسل الطلب الإلكتروني للتأكيد",
+                    )
                   : pack
                     ? t("Send product enquiry", "أرسل استفسار المنتج")
                     : t("Send gift enquiry", "أرسل الاستفسار")}

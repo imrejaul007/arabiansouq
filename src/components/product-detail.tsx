@@ -272,12 +272,14 @@ export function ProductDetail({
         <div className="pdp-purchase">
           {giftBoxPreview?.canEnquire && (
             <a className="button dark add-bag" href="#gift-enquiry">
-              {text(locale, "Request this design", "اطلب هذا التصميم")}
+              {inlineEnquiry
+                ? text(locale, "Order online", "اطلب عبر الموقع")
+                : text(locale, "Request this design", "اطلب هذا التصميم")}
             </a>
           )}
           {unavailable && !giftBoxPreview && (
             <Link className="button dark add-bag" href={enquiry}>
-              {text(locale, "Request an order", "أرسل طلب شراء")}
+              {text(locale, "Order online", "اطلب عبر الموقع")}
             </Link>
           )}
           {!giftBoxPreview && !unavailable && (

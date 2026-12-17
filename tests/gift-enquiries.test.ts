@@ -617,6 +617,16 @@ test("a design enquiry requires a current public illustrated box, retains its re
   );
   assert.match(received.message, /Quantity — 3/);
   assert.match(received.message, /Dubai/);
+  assert.equal((await handleGiftEnquiry(post(item), save)).status, 200);
+  assert.deepEqual(
+    (
+      await pg.query(
+        "SELECT city,quantity,design,variant_id FROM online_orders WHERE request_id=$1",
+        [item.requestId],
+      )
+    ).rows,
+    [{ city: "Dubai", quantity: 3, design: true, variant_id: variantId }],
+  );
   await pg.exec("update variants set active=false");
   assert.equal((await handleGiftEnquiry(post(item), save)).status, 200);
   assert.equal(

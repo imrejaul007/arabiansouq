@@ -7,6 +7,7 @@ import { isLocale } from "@/lib/catalog";
 import {
   giftEnquiryUuid,
   listGiftEnquiries,
+  inboxOrders,
   giftEnquiryPeriods,
   type InboxCursor,
 } from "@/lib/gift-enquiries";
@@ -50,6 +51,7 @@ export default async function GiftEnquiriesPage({
     showReport ? giftEnquiryPeriods().catch(() => null) : null,
   ]);
 
+  const orders = await inboxOrders(page.rows.map((row) => row.requestId));
   const quotes = await currentQuotes(page.rows.map((r) => r.requestId)).catch(
     () => null,
   );
@@ -183,6 +185,41 @@ export default async function GiftEnquiriesPage({
                       </time>
                     </td>
                     <td>
+                      {orders
+                        .filter((o) => o.id === row.requestId)
+                        .map((o) => (
+                          <div key={o.id}>
+                            <strong>
+                              {t(
+                                "Online order · awaiting confirmation",
+                                "طلب إلكتروني بانتظار التأكيد",
+                              )}
+                            </strong>
+                            <p>
+                              <bdi>ASQ-{o.id.toUpperCase()}</bdi>
+                            </p>
+                            <p>
+                              {o.product} · {o.option} × {o.quantity} · {o.city}
+                            </p>
+                            <p>
+                              {t("Estimated items", "قيمة القطع التقديرية")}{" "}
+                              <bdi>
+                                AED{" "}
+                                {((Number(o.unit) * o.quantity) / 100).toFixed(
+                                  2,
+                                )}
+                              </bdi>
+                            </p>
+                            {o.design && (
+                              <p>
+                                {t(
+                                  "Confirm design and contents before quoting.",
+                                  "أكّد التصميم والمحتويات قبل التسعير.",
+                                )}
+                              </p>
+                            )}
+                          </div>
+                        ))}
                       {topic ? (
                         <>
                           <Link
