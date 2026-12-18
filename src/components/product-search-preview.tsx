@@ -75,7 +75,11 @@ export function ProductSearchPreview({
               )
             : current.products.length
               ? text(locale, "Matching products", "المنتجات المطابقة")
-              : text(locale, "No product suggestions", "لا توجد اقتراحات منتجات")}
+              : text(
+                  locale,
+                  "No product suggestions",
+                  "لا توجد اقتراحات منتجات",
+                )}
       </p>
       {current && (
         <ul>
@@ -88,7 +92,9 @@ export function ProductSearchPreview({
               >
                 {localize(product.name, locale)}
                 {product.enquiryListing && (
-                  <small>{text(locale, "Enquiry only", "للاستفسار فقط")}</small>
+                  <small>
+                    {text(locale, "Enquiry only", "للاستفسار فقط")}
+                  </small>
                 )}
               </Link>
             </li>

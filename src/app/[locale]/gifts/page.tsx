@@ -74,7 +74,8 @@ export default async function Gifts({
     checkout.checkoutEnabled &&
     products.some(
       (product) =>
-        !product.sample && product.variants.some((variant) => variant.available),
+        !product.sample &&
+        product.variants.some((variant) => variant.available),
     );
   const base = getSiteUrl() + "/" + locale;
   const groups = giftGuideGroups.map((group) => ({

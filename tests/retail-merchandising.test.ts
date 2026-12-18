@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { products } from "../src/lib/catalog";
+import { products, type Product } from "../src/lib/catalog";
 import {
   retailSearchQuery,
   retailShelfProducts,
@@ -11,10 +11,10 @@ test("retail shelves exclude private samples, duplicates and other departments",
   const real = { ...original, id: "real", sample: false };
   const enquiry = { ...original, id: "enquiry", enquiryListing: true };
   const privateSample = { ...original, id: "private", sample: true };
-  const other = {
+  const other: Product = {
     ...real,
     id: "other",
-    category: original.category === "oud" ? ("gifts" as const) : ("oud" as const),
+    category: original.category === "oud" ? "gifts" : "oud",
   };
   assert.deepEqual(
     retailShelfProducts(

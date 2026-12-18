@@ -133,7 +133,9 @@ export default async function Answers({ params, searchParams }: Props) {
       </form>
       {query && (
         <section className="prose-card" aria-labelledby="answer-matches">
-          <h2 id="answer-matches">{t("Matching answers", "الإجابات المطابقة")}</h2>
+          <h2 id="answer-matches">
+            {t("Matching answers", "الإجابات المطابقة")}
+          </h2>
           {matches.length ? (
             matches.map((item) => (
               <div key={item.path}>
@@ -153,9 +155,7 @@ export default async function Answers({ params, searchParams }: Props) {
             </p>
           )}
           <p>
-            <Link href={home + "/answers"}>
-              {t("Clear search", "مسح البحث")}
-            </Link>
+            <Link href={home + "/answers"}>{t("Clear search", "مسح البحث")}</Link>
           </p>
         </section>
       )}
