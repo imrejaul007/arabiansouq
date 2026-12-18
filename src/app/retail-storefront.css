@@ -180,3 +180,9 @@
     height: clamp(150px, 36vw, 220px);
   }
 }
+
+.retail-brand-hero .brand-hero-copy h1 {
+  font-family: var(--sans);
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  font-weight: 600;
+}

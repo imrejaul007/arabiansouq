@@ -341,14 +341,19 @@ export function ProductDetail({
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
-        {added && !unavailable && !product.sample && (
-          <Link
-            className="button retail-checkout-link"
-            href={`/${locale}/checkout`}
-          >
-            {text(locale, "Continue to checkout", "متابعة إتمام الشراء")}
-          </Link>
-        )}
+        {!unavailable &&
+          !product.sample &&
+          cart.items.some(
+            (item) =>
+              item.productId === product.id && item.variantId === variantId,
+          ) && (
+            <Link
+              className="button retail-checkout-link"
+              href={`/${locale}/checkout`}
+            >
+              {text(locale, "Continue to checkout", "متابعة إتمام الشراء")}
+            </Link>
+          )}
         {(chat ||
           (unavailable &&
             variant?.commerceVariantId &&

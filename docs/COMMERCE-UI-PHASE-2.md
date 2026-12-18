@@ -17,6 +17,6 @@
 
 This branch must pass formatting, types, tests and build before promotion.
 Inspect Arabic and English layouts and ensure native menus, filters, quantity,
-  enquiries, cart and checkout remain operable. Verify published policies,
-  actual SKU stock and real payment eligibility separately. Do not infer
-  product photographs, merchant facts, delivery coverage or sales history.
+enquiries, cart and checkout remain operable. Verify published policies,
+actual SKU stock and real payment eligibility separately. Do not infer
+product photographs, merchant facts, delivery coverage or sales history.

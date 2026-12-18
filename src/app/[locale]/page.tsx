@@ -158,9 +158,7 @@ export default async function Home({
             <p className="eyebrow">
               {text(locale, "SHOP DEPARTMENTS", "أقسام التسوّق")}
             </p>
-            <h2>
-              {text(locale, "Shop by category", "تسوّق حسب الفئة")}
-            </h2>
+            <h2>{text(locale, "Shop by category", "تسوّق حسب الفئة")}</h2>
           </div>
           <Link className="text-link" href={`/${locale}/shop`}>
             {text(locale, "Shop all", "تسوّق الكل")}
@@ -205,9 +203,7 @@ export default async function Home({
                 <p className="eyebrow">
                   {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
                 </p>
-                <h2>
-                  {text(locale, "Featured products", "منتجات مختارة")}
-                </h2>
+                <h2>{text(locale, "Featured products", "منتجات مختارة")}</h2>
               </div>
               <Link className="text-link" href={`/${locale}/shop`}>
                 {text(locale, "Shop the edit", "تصفّح المختارات")}

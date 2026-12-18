@@ -68,7 +68,7 @@ export default async function Brand({ params, searchParams }: Props) {
   const guide = getGiftGuide(brandGuideSlugs.get(b.id) ?? "");
   return (
     <>
-      <section className="brand-hero">
+      <section className="brand-hero retail-brand-hero">
         <div className="brand-hero-copy">
           <p className="eyebrow">
             {text(
@@ -121,33 +121,6 @@ export default async function Brand({ params, searchParams }: Props) {
         {!displayCatalogue && (
           <CatalogueReferences products={result.products} locale={locale} />
         )}
-        {profile && landing && (
-          <section className="prose-card">
-            {profile.sections.map((x) => (
-              <div key={x.heading.en}>
-                <h2>{x.heading[locale]}</h2>
-                <p>{x.body[locale]}</p>
-              </div>
-            ))}
-            <ul>
-              {collectionGuides
-                .filter((g) => profile.types.includes(g.type))
-                .map((g) => (
-                  <li key={g.type}>
-                    <Link
-                      className="text-link"
-                      href={"/" + locale + guidePath(g)}
-                    >
-                      {g.title[locale]}
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-            <Link className="text-link" href={"/" + locale + "/brands"}>
-              {text(locale, "Compare our houses", "قارن بين علاماتنا")}
-            </Link>
-          </section>
-        )}
         {displayCatalogue ? (
           <>
             <div className="section-heading">
@@ -155,7 +128,7 @@ export default async function Brand({ params, searchParams }: Props) {
                 <p className="eyebrow">
                   {text(locale, "THE COLLECTION", "المجموعة")}
                 </p>
-                <h2>{localize(b.tagline, locale)}</h2>
+                <h2>{text(locale, "Shop products", "تسوّق المنتجات")}</h2>
               </div>
             </div>
             <Catalogue
@@ -192,6 +165,33 @@ export default async function Brand({ params, searchParams }: Props) {
               {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
             </Link>
           </p>
+        )}
+        {profile && landing && (
+          <section className="prose-card">
+            {profile.sections.map((x) => (
+              <div key={x.heading.en}>
+                <h2>{x.heading[locale]}</h2>
+                <p>{x.body[locale]}</p>
+              </div>
+            ))}
+            <ul>
+              {collectionGuides
+                .filter((g) => profile.types.includes(g.type))
+                .map((g) => (
+                  <li key={g.type}>
+                    <Link
+                      className="text-link"
+                      href={"/" + locale + guidePath(g)}
+                    >
+                      {g.title[locale]}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+            <Link className="text-link" href={"/" + locale + "/brands"}>
+              {text(locale, "Compare our houses", "قارن بين علاماتنا")}
+            </Link>
+          </section>
         )}
       </section>
     </>

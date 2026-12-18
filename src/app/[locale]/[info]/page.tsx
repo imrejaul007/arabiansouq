@@ -132,6 +132,25 @@ export default async function InformationPage({ params, searchParams }: Props) {
       {["faq", "delivery", "returns", "contact", "corporate-gifting"].includes(
         info,
       ) && <OrderingHelp page={info} locale={locale} />}
+      {info === "faq" && (
+        <nav
+          className="retail-shopping-links"
+          aria-label={text(locale, "Customer help topics", "موضوعات المساعدة")}
+        >
+          <Link href={`/${locale}/delivery`}>
+            {text(locale, "Delivery", "التوصيل")}
+          </Link>
+          <Link href={`/${locale}/returns`}>
+            {text(locale, "Returns & exchanges", "الإرجاع والاستبدال")}
+          </Link>
+          <Link href={`/${locale}/orders/track`}>
+            {text(locale, "Track an order", "تتبّع الطلب")}
+          </Link>
+          <Link href={`/${locale}/answers`}>
+            {text(locale, "Buying questions", "أسئلة الشراء")}
+          </Link>
+        </nav>
+      )}
       {info === "corporate-gifting" && <GiftAllowance locale={locale} />}
       {info === "corporate-gifting" && <Ideas locale={locale} business />}
       {published && (
