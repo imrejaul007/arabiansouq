@@ -157,6 +157,44 @@ export default async function Gifts({
           />
         </div>
       </section>
+      <section className="section container">
+        <div className="section-heading">
+          <div>
+            <h2>{text(locale, "Gift sets", "مجموعات الهدايا")}</h2>
+          </div>
+          <Link className="text-link" href={`/${locale}/collections/gifts`}>
+            {text(locale, "All gift sets", "كلّ مجموعات الهدايا")}
+          </Link>
+        </div>
+        {products.length ? (
+          <div className="product-grid">
+            {products.map((p) => (
+              <ProductCard
+                locale={locale}
+                product={p}
+                key={p.id}
+                selectedVariantId={p.variants.find((v) => v.available)?.id}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="bag-status">
+            {text(
+              locale,
+              "There are no gift-set offers to show here at the moment.",
+              "لا توجد عروض مجموعات هدايا لعرضها هنا حالياً.",
+            )}{" "}
+            {isDatabaseConfigured() && (
+              <Link
+                className="text-link"
+                href={`/${locale}/contact?topic=gift-advice&interest=gift-set#gift-enquiry`}
+              >
+                {text(locale, "Ask about a gift", "استفسر عن هدية")}
+              </Link>
+            )}
+          </p>
+        )}
+      </section>
       <ShoppingLinks locale={locale} ready={products.length > 0} />
       <nav
         id="gift-ideas"
@@ -244,44 +282,6 @@ export default async function Gifts({
           ))}
         </div>
       </nav>
-      <section className="section container">
-        <div className="section-heading">
-          <div>
-            <h2>{text(locale, "Gift sets", "مجموعات الهدايا")}</h2>
-          </div>
-          <Link className="text-link" href={`/${locale}/collections/gifts`}>
-            {text(locale, "All gift sets", "كلّ مجموعات الهدايا")}
-          </Link>
-        </div>
-        {products.length ? (
-          <div className="product-grid">
-            {products.map((p) => (
-              <ProductCard
-                locale={locale}
-                product={p}
-                key={p.id}
-                selectedVariantId={p.variants.find((v) => v.available)?.id}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="bag-status">
-            {text(
-              locale,
-              "There are no gift-set offers to show here at the moment.",
-              "لا توجد عروض مجموعات هدايا لعرضها هنا حالياً.",
-            )}{" "}
-            {isDatabaseConfigured() && (
-              <Link
-                className="text-link"
-                href={`/${locale}/contact?topic=gift-advice&interest=gift-set#gift-enquiry`}
-              >
-                {text(locale, "Ask about a gift", "استفسر عن هدية")}
-              </Link>
-            )}
-          </p>
-        )}
-      </section>
       <section
         id="gift-by-situation"
         className="section container"

@@ -86,7 +86,7 @@ export default async function Collection({ params, searchParams }: Props) {
         )}
         <div>
           <p className="eyebrow">
-            {text(locale, "EXPLORE THE COLLECTION", "اكتشف المجموعة")}
+            {text(locale, "SHOP THE COLLECTION", "تسوّق المجموعة")}
           </p>
           <h1>{copy.title[locale]}</h1>
           <p>{copy.description[locale]}</p>

@@ -350,7 +350,7 @@ export function Catalogue({
           aria-live="polite"
         >
           {pending
-            ? text(locale, "Finding your collection…", "نبحث عن اختياراتك…")
+            ? text(locale, "Finding products…", "جارٍ البحث عن المنتجات…")
             : resultCount(
                 products.length,
                 locale,

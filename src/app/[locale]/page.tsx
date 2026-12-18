@@ -10,7 +10,9 @@ import { getStoreBrands } from "@/lib/brands";
 import { getCatalogPage } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
 import { text, pageMetadata } from "@/lib/site";
-import { isStoreIndexable } from "@/lib/site-indexing";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
+import { hasPublishedSalesPolicies } from "@/lib/content-store";
+import { isDatabaseConfigured } from "@/lib/db";
 export async function generateMetadata({
   params,
 }: {
@@ -42,9 +44,14 @@ export default async function Home({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [selection, brands] = await Promise.all([
-    isStoreIndexable().then(async (indexable) => {
-      const available = indexable
-        ? (await getCatalogPage({ locale, first: 4, availableOnly: true }))
+    (async () => {
+      // Shopping readiness is independent of the search indexing flag.
+      const canShop =
+        isDatabaseConfigured() &&
+        (await checkoutConfiguration()).checkoutEnabled &&
+        (await hasPublishedSalesPolicies({ strict: true }));
+      const available = canShop
+        ? (await getCatalogPage({ locale, first: 8, availableOnly: true }))
             .products
         : [];
       const references = available.length
@@ -52,7 +59,7 @@ export default async function Home({
         : (await getCatalogPage({ locale, first: 4, includeSamples: false }))
             .products;
       return { available, references };
-    }),
+    })(),
     getStoreBrands(),
   ]);
   const products = selection.available;
@@ -82,7 +89,7 @@ export default async function Home({
         />
         <button type="submit">{text(locale, "Search", "بحث")}</button>
       </form>
-      <section className="hero">
+      <section className="hero retail-hero container">
         <div className="hero-copy">
           <div className="hero-content">
             <p className="eyebrow">
@@ -94,24 +101,18 @@ export default async function Home({
               )}
             </p>
             <h1>
-              {text(locale, "Arabian gifts", "هدايا عربية")}
-              <br />
-              <em>{text(locale, "for your people.", "لأغلى الناس.")}</em>
+              {text(locale, "Shop Arabian luxury", "تسوّق الفخامة العربية")}
             </h1>
             <p className="hero-description">
               {text(
                 locale,
-                "Choose oud from Al Mutalib, an Al Rida abaya or jewellery from 10 Stone. Plan a gift around the person, occasion and budget.",
-                "اختَر من عود المطالب وعبايات الرضا ومجوهرات 10 ستون. نسّق هديتك حسب ذوق الشخص والمناسبة وميزانيتك.",
+                "Explore perfumes, natural oud, abayas, jewellery and gifts from Al Mutalib, Al Rida and 10 Stone.",
+                "تسوّق العطور والعود الطبيعي والعبايات والمجوهرات والهدايا من المطالب والرضا و10 ستون.",
               )}
             </p>
             <div className="hero-buttons">
               <Link href={`/${locale}/shop`} className="button dark">
-                {text(
-                  locale,
-                  "Browse products & prices",
-                  "تصفّح المنتجات والأسعار",
-                )}
+                {text(locale, "Shop all products", "تسوّق جميع المنتجات")}
               </Link>
               <Link href={`/${locale}/ramadan-gifts`} className="text-link">
                 {text(locale, "Ramadan gift ideas", "أفكار هدايا رمضان")}
@@ -151,48 +152,16 @@ export default async function Home({
           </div>
         </div>
       </section>
-      <div className="house-ribbon">
-        <span>
-          {text(
-            locale,
-            "A family of distinctive houses",
-            "عائلة من العلامات المميّزة",
-          )}
-        </span>
-        {houses.map((brand, index) => (
-          <Fragment key={brand.id}>
-            {index > 0 && <span className="ribbon-dot">✧</span>}
-            <Link
-              className={
-                brand.id === "10-stone"
-                  ? "stone-wordmark"
-                  : brand.id === "al-rida"
-                    ? "rida-wordmark"
-                    : undefined
-              }
-              href={`/${locale}/brands/${encodeURIComponent(brand.id)}`}
-            >
-              {brand.wordmark}
-            </Link>
-          </Fragment>
-        ))}
-      </div>
-      <section className="section container">
+      <section className="section container retail-categories">
         <div className="section-heading">
           <div>
             <p className="eyebrow">
-              {text(locale, "FIND YOUR WORLD", "اكتشف عالمك")}
+              {text(locale, "SHOP DEPARTMENTS", "أقسام التسوّق")}
             </p>
-            <h2>
-              {text(
-                locale,
-                "A little of everything you love.",
-                "تفاصيل من كلّ ما تحبّ.",
-              )}
-            </h2>
+            <h2>{text(locale, "Shop by category", "تسوّق حسب الفئة")}</h2>
           </div>
           <Link className="text-link" href={`/${locale}/shop`}>
-            {text(locale, "Discover all", "اكتشف الكل")}
+            {text(locale, "Shop all", "تسوّق الكل")}
           </Link>
         </div>
         <div className="category-grid">
@@ -226,7 +195,6 @@ export default async function Home({
           />
         </div>
       )}
-      <ShoppingLinks locale={locale} ready={products.length > 0} />
       {products.length > 0 ? (
         <section className="section section-soft">
           <div className="container">
@@ -235,26 +203,64 @@ export default async function Home({
                 <p className="eyebrow">
                   {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
                 </p>
-                <h2>
-                  {text(
-                    locale,
-                    "Pieces to make your own.",
-                    "قطعٌ تصبح جزءًا منك.",
-                  )}
-                </h2>
+                <h2>{text(locale, "Featured products", "منتجات مختارة")}</h2>
               </div>
               <Link className="text-link" href={`/${locale}/shop`}>
                 {text(locale, "Shop the edit", "تصفّح المختارات")}
               </Link>
             </div>
             <div className="product-grid">
-              {products.slice(0, 4).map((p) => (
+              {products.slice(0, 8).map((p) => (
                 <ProductCard key={p.id} product={p} locale={locale} />
               ))}
             </div>
           </div>
         </section>
       ) : null}
+      <nav
+        className="container retail-shopping-links"
+        aria-label={text(locale, "More ways to shop", "طرق أخرى للتسوّق")}
+      >
+        <Link href={`/${locale}/collections/fragrance`}>
+          {text(locale, "Shop fragrances", "تسوّق العطور")}
+        </Link>
+        <Link href={`/${locale}/collections/oud`}>
+          {text(locale, "Shop oud & bakhoor", "تسوّق العود والبخور")}
+        </Link>
+        <Link href={`/${locale}/collections/gifts`}>
+          {text(locale, "Shop gift sets", "تسوّق مجموعات الهدايا")}
+        </Link>
+        <Link href={`/${locale}/gift-builder`}>
+          {text(locale, "Build a gift", "كوّن هديتك")}
+        </Link>
+      </nav>
+      <div className="house-ribbon">
+        <span>
+          {text(
+            locale,
+            "A family of distinctive houses",
+            "عائلة من العلامات المميّزة",
+          )}
+        </span>
+        {houses.map((brand, index) => (
+          <Fragment key={brand.id}>
+            {index > 0 && <span className="ribbon-dot">✧</span>}
+            <Link
+              className={
+                brand.id === "10-stone"
+                  ? "stone-wordmark"
+                  : brand.id === "al-rida"
+                    ? "rida-wordmark"
+                    : undefined
+              }
+              href={`/${locale}/brands/${encodeURIComponent(brand.id)}`}
+            >
+              {brand.wordmark}
+            </Link>
+          </Fragment>
+        ))}
+      </div>
+      <ShoppingLinks locale={locale} ready={products.length > 0} />
       <section className="gift-feature">
         <div className="gift-feature-image">
           <Image

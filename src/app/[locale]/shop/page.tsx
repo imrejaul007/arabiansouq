@@ -162,6 +162,25 @@ export default async function Shop({
           </p>
         )}
       </div>
+      {(hasGiftGuidance || answers.length > 0) && (
+        <h2 className={styles.productsTitle}>
+          {t("Product results", "نتائج المنتجات")}
+        </h2>
+      )}
+      <Catalogue
+        hasGiftGuidance={hasGiftGuidance || answers.length > 0}
+        hasEnquiryLink={
+          hasGiftGuidance &&
+          isDatabaseConfigured() &&
+          Boolean(briefPath || (!guides.length && destination === "/gifts"))
+        }
+        key={JSON.stringify(options)}
+        locale={locale}
+        brands={await getStoreBrands()}
+        products={result.products}
+        options={options}
+        pageInfo={result.pageInfo}
+      />
       <OrderingHelp locale={locale} />
       {showGuides && (city || showBudgetShortcut || showInclusiveShortcut) && (
         <div className="choices">
@@ -290,25 +309,6 @@ export default async function Shop({
           </Link>
         </section>
       )}
-      {(hasGiftGuidance || answers.length > 0) && (
-        <h2 className={styles.productsTitle}>
-          {t("Product results", "نتائج المنتجات")}
-        </h2>
-      )}
-      <Catalogue
-        hasGiftGuidance={hasGiftGuidance || answers.length > 0}
-        hasEnquiryLink={
-          hasGiftGuidance &&
-          isDatabaseConfigured() &&
-          Boolean(briefPath || (!guides.length && destination === "/gifts"))
-        }
-        key={JSON.stringify(options)}
-        locale={locale}
-        brands={await getStoreBrands()}
-        products={result.products}
-        options={options}
-        pageInfo={result.pageInfo}
-      />
       <GuideLinks locale={locale} />
     </section>
   );
