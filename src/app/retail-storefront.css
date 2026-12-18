@@ -186,3 +186,87 @@
   font-size: clamp(1.8rem, 3vw, 3rem);
   font-weight: 600;
 }
+
+/* Merchandising shelves, subtype navigation and bounded search suggestions. */
+.retail-shelf {
+  padding-block: 28px;
+}
+.retail-shelf .section-heading {
+  margin-block-end: 14px;
+}
+.retail-shelf-note,
+.retail-product-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.retail-product-status {
+  margin-block: 8px 0;
+}
+.retail-product-status strong {
+  color: var(--forest);
+}
+.retail-department {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.retail-department a:not(.retail-department-title) {
+  border: 0;
+  justify-content: flex-start;
+  text-align: start;
+  font-weight: 400;
+  padding: 6px 12px;
+}
+.retail-quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 20px;
+}
+.retail-quick-filters a {
+  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 10px 16px;
+}
+.header-search {
+  position: relative;
+}
+.retail-search-preview {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px;
+  max-height: min(420px, 50vh);
+  overflow-y: auto;
+}
+.header-search .retail-search-preview {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 35;
+  min-width: min(320px, 90vw);
+  box-shadow: 0 8px 24px #0002;
+}
+.retail-search-preview ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.retail-search-preview li a,
+.retail-search-preview > a {
+  display: grid;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px;
+  border-block-end: 1px solid var(--line);
+}
+.retail-search-preview li a:focus-visible,
+.retail-search-preview > a:focus-visible,
+.retail-quick-filters a:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: -2px;
+}
+.retail-search-preview small {
+  color: var(--muted);
+}

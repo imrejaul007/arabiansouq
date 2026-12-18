@@ -228,7 +228,7 @@ export function Catalogue({
           </label>
         )}
         <label>
-          {text(locale, "Gift product type", "نوع منتج الهدية")}
+          {text(locale, "Product type", "نوع المنتج")}
           <select
             name="type"
             value={draft.type || ""}
@@ -261,14 +261,14 @@ export function Catalogue({
         </label>
         {!fixedBrand && (
           <label>
-            {text(locale, "Our houses", "علاماتنا")}
+            {text(locale, "Brand", "العلامة التجارية")}
             <select
               name="brand"
               value={draft.brand}
               onChange={(e) => setDraft({ ...draft, brand: e.target.value })}
             >
               <option value="all">
-                {text(locale, "All houses", "كلّ العلامات")}
+                {text(locale, "All brands", "كلّ العلامات")}
               </option>
               {brands.map((b) => (
                 <option key={b.id} value={b.id}>
