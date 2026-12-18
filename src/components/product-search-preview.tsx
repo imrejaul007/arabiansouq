@@ -62,25 +62,22 @@ export function ProductSearchPreview({
   if (!search) return null;
   const current =
     result?.search === search && result.locale === locale ? result : null;
+  const enquiryLabel = text(locale, "Enquiry only", "للاستفسار فقط");
+  const emptyLabel = text(locale, "No suggestions", "لا توجد اقتراحات");
+  const status = !current
+    ? text(locale, "Searching products…", "جارٍ البحث عن المنتجات…")
+    : current.failed
+      ? text(
+          locale,
+          "Suggestions unavailable. Submit the full search.",
+          "الاقتراحات غير متاحة. أرسل البحث الكامل.",
+        )
+      : current.products.length
+        ? text(locale, "Matching products", "المنتجات المطابقة")
+        : emptyLabel;
   return (
     <div className="retail-search-preview">
-      <p role="status">
-        {!current
-          ? text(locale, "Searching products…", "جارٍ البحث عن المنتجات…")
-          : current.failed
-            ? text(
-                locale,
-                "Suggestions unavailable. Submit the full search.",
-                "الاقتراحات غير متاحة. أرسل البحث الكامل.",
-              )
-            : current.products.length
-              ? text(locale, "Matching products", "المنتجات المطابقة")
-              : text(
-                  locale,
-                  "No product suggestions",
-                  "لا توجد اقتراحات منتجات",
-                )}
-      </p>
+      <p role="status">{status}</p>
       {current && (
         <ul>
           {current.products.map((product) => (
@@ -91,11 +88,7 @@ export function ProductSearchPreview({
                 onClick={onNavigate}
               >
                 {localize(product.name, locale)}
-                {product.enquiryListing && (
-                  <small>
-                    {text(locale, "Enquiry only", "للاستفسار فقط")}
-                  </small>
-                )}
+                {product.enquiryListing && <small>{enquiryLabel}</small>}
               </Link>
             </li>
           ))}

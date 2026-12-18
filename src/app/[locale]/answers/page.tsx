@@ -155,7 +155,9 @@ export default async function Answers({ params, searchParams }: Props) {
             </p>
           )}
           <p>
-            <Link href={home + "/answers"}>{t("Clear search", "مسح البحث")}</Link>
+            <Link href={home + "/answers"}>
+              {t("Clear search", "مسح البحث")}
+            </Link>
           </p>
         </section>
       )}
