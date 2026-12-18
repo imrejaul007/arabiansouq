@@ -13,6 +13,7 @@ import { text, pageMetadata } from "@/lib/site";
 import { checkoutConfiguration } from "@/lib/commerce/settings";
 import { hasPublishedSalesPolicies } from "@/lib/content-store";
 import { isDatabaseConfigured } from "@/lib/db";
+import { retailShelfProducts } from "@/lib/retail-merchandising";
 export async function generateMetadata({
   params,
 }: {
@@ -43,7 +44,7 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [selection, brands] = await Promise.all([
+  const [selection, brands, departments] = await Promise.all([
     (async () => {
       // Shopping readiness is independent of the search indexing flag.
       const canShop =
@@ -61,8 +62,29 @@ export default async function Home({
       return { available, references };
     })(),
     getStoreBrands(),
+    Promise.all(
+      categories.map(async (category) => {
+        const { products } = await getCatalogPage({
+          locale,
+          first: 12,
+          query: "category:" + category.id,
+          includeSamples: false,
+          includeEnquiries: true,
+        });
+        return { category, products };
+      }),
+    ),
   ]);
   const products = selection.available;
+  const featuredIds = new Set(
+    [...products, ...selection.references].map((product) => product.id),
+  );
+  const shelves = departments
+    .map(({ category, products }) => ({
+      category,
+      products: retailShelfProducts(products, category.id, featuredIds),
+    }))
+    .filter((shelf) => shelf.products.length > 0);
   const houses = brands.filter((brand) => brand.id !== "arabian-souq");
   return (
     <>
@@ -217,6 +239,33 @@ export default async function Home({
           </div>
         </section>
       ) : null}
+      {shelves.map(({ category, products }) => (
+        <section className="container retail-shelf" key={category.id}>
+          <div className="section-heading">
+            <h2>{localize(category.name, locale)}</h2>
+            <Link
+              className="text-link"
+              href={`/${locale}/collections/${category.id}`}
+            >
+              {text(locale, "View all", "عرض الكل")}
+            </Link>
+          </div>
+          {products.some((product) => product.enquiryListing) && (
+            <p className="retail-shelf-note">
+              {text(
+                locale,
+                "Enquiry listings require confirmation of price, stock and the exact item.",
+                "تتطلب منتجات الاستفسار تأكيد السعر والمخزون والمنتج المحدد.",
+              )}
+            </p>
+          )}
+          <div className="product-grid">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ))}
       <nav
         className="container retail-shopping-links"
         aria-label={text(locale, "More ways to shop", "طرق أخرى للتسوّق")}

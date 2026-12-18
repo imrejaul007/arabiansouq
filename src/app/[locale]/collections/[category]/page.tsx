@@ -20,6 +20,11 @@ import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
 import { Catalogue } from "@/components/catalogue";
 import { text } from "@/lib/site";
+import {
+  giftProductTypeLabels,
+  giftProductTypes,
+  giftTypeCategory,
+} from "@/lib/gifting";
 type Props = {
   params: Promise<{ locale: string; category: string }>;
   searchParams: Promise<BrowseParams>;
@@ -108,6 +113,24 @@ export default async function Collection({ params, searchParams }: Props) {
           description={copy.description[locale]}
           products={displayCatalogue ? result.products : []}
         />
+      )}
+      {landing && (
+        <nav
+          className="retail-quick-filters"
+          aria-label={text(
+            locale,
+            "Shop by product type",
+            "تسوّق حسب نوع المنتج",
+          )}
+        >
+          {giftProductTypes
+            .filter((type) => giftTypeCategory[type] === c.id)
+            .map((type) => (
+              <Link key={type} href={path + "?type=" + type}>
+                {giftProductTypeLabels[type][locale]}
+              </Link>
+            ))}
+        </nav>
       )}
       {displayCatalogue ? (
         <Catalogue

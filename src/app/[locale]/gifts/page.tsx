@@ -22,17 +22,16 @@ import {
   getSiteUrl,
   safeJsonLd,
 } from "@/lib/site";
-import { isStoreIndexable } from "@/lib/site-indexing";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
 async function loadGifts(locale: Locale) {
   try {
-    if (!(await isStoreIndexable())) return [];
     const result = await getCatalogPage({
       locale,
       first: 8,
       query: "category:gifts",
       gifting: { productType: "gift-set" },
       includeSamples: false,
-      availableOnly: true,
+      includeEnquiries: true,
     });
     return result.products;
   } catch (error) {
@@ -67,7 +66,16 @@ export default async function Gifts({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const products = await loadGifts(locale);
+  const [products, checkout] = await Promise.all([
+    loadGifts(locale),
+    checkoutConfiguration(),
+  ]);
+  const ready =
+    checkout.checkoutEnabled &&
+    products.some(
+      (product) =>
+        !product.sample && product.variants.some((variant) => variant.available),
+    );
   const base = getSiteUrl() + "/" + locale;
   const groups = giftGuideGroups.map((group) => ({
     ...group,
@@ -160,12 +168,23 @@ export default async function Gifts({
       <section className="section container">
         <div className="section-heading">
           <div>
-            <h2>{text(locale, "Gift sets", "مجموعات الهدايا")}</h2>
+            <h2>
+              {text(locale, "Gift sets & designs", "مجموعات وتصاميم الهدايا")}
+            </h2>
           </div>
           <Link className="text-link" href={`/${locale}/collections/gifts`}>
             {text(locale, "All gift sets", "كلّ مجموعات الهدايا")}
           </Link>
         </div>
+        {products.some((product) => product.enquiryListing) && (
+          <p className="retail-shelf-note">
+            {text(
+              locale,
+              "Request confirmation of the contents, price and availability of enquiry designs before ordering.",
+              "اطلب تأكيد المحتويات والسعر وتوفّر التصاميم المعروضة للاستفسار قبل الطلب.",
+            )}
+          </p>
+        )}
         {products.length ? (
           <div className="product-grid">
             {products.map((p) => (
@@ -195,7 +214,7 @@ export default async function Gifts({
           </p>
         )}
       </section>
-      <ShoppingLinks locale={locale} ready={products.length > 0} />
+      <ShoppingLinks locale={locale} ready={ready} />
       <nav
         id="gift-ideas"
         className={`container ${styles.directory}`}

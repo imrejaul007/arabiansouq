@@ -11,10 +11,18 @@ import {
   safeJsonLd,
   text,
 } from "@/lib/site";
-import { searchQueryMaxLength } from "@/lib/browse";
+import {
+  browseOptions,
+  searchQueryMaxLength,
+  type BrowseParams,
+} from "@/lib/browse";
+import { searchAnswers } from "@/lib/answer-search";
 import styles from "../shop/search.module.css";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<BrowseParams>;
+};
 const title = {
   en: "Oud, fashion and gift buying questions",
   ar: "أسئلة عن شراء العود والأزياء والهدايا",
@@ -23,9 +31,10 @@ const description = {
   en: "Compare oud oils, check abaya measurements and ring sizes, or plan a Ramadan gift order in the UAE. Find a short answer and a guide for your next decision.",
   ar: "قارن أنواع دهن العود وتحقّق من قياسات العباية والخاتم أو رتّب هدايا رمضان في الإمارات. اختر سؤالك واقرأ الإجابة ودليل الشراء المناسب.",
 };
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const filtered = (await searchParams).q !== undefined;
   const meta = pageMetadata(
     locale,
     title[locale],
@@ -34,6 +43,7 @@ export async function generateMetadata({ params }: Props) {
   );
   return {
     ...meta,
+    ...(filtered ? { robots: { index: false, follow: launchReady() } } : {}),
     alternates: {
       ...meta.alternates,
       ...(launchReady()
@@ -46,12 +56,14 @@ export async function generateMetadata({ params }: Props) {
     },
   };
 }
-export default async function Answers({ params }: Props) {
+export default async function Answers({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const home = "/" + locale,
     url = getSiteUrl() + home + "/answers",
     t = (en: string, ar: string) => text(locale, en, ar);
+  const query = browseOptions(await searchParams).q;
+  const matches = query ? searchAnswers(query) : [];
   const groups = collectionGuides
     .map((g) => ({
       ...g,
@@ -100,10 +112,10 @@ export default async function Answers({ params }: Props) {
       <form
         role="search"
         className={styles.questionSearch}
-        action={home + "/shop"}
+        action={home + "/answers"}
       >
         <label htmlFor="answers-query">
-          {t("Search all buying guides", "ابحث في جميع أدلة الشراء")}
+          {t("Search buying questions", "ابحث في أسئلة الشراء")}
         </label>
         <div>
           <input
@@ -112,12 +124,41 @@ export default async function Answers({ params }: Props) {
             type="search"
             dir="auto"
             required
+            defaultValue={query}
             maxLength={searchQueryMaxLength}
             placeholder={t("Try oud grades", "جرّب درجات العود")}
           />
           <button className="button dark">{t("Search", "بحث")}</button>
         </div>
       </form>
+      {query && (
+        <section className="prose-card" aria-labelledby="answer-matches">
+          <h2 id="answer-matches">{t("Matching answers", "الإجابات المطابقة")}</h2>
+          {matches.length ? (
+            matches.map((item) => (
+              <div key={item.path}>
+                <h3>{item.question[locale]}</h3>
+                <p>{item.answer[locale]}</p>
+                <Link href={home + item.path}>
+                  {t("Read the source guide", "اقرأ الدليل الأصلي")}
+                </Link>
+              </div>
+            ))
+          ) : (
+            <p>
+              {t(
+                "No exact answer found. Try a shorter question or browse the topics below.",
+                "لم نجد إجابة مطابقة. جرّب سؤالاً أقصر أو تصفّح الموضوعات أدناه.",
+              )}
+            </p>
+          )}
+          <p>
+            <Link href={home + "/answers"}>
+              {t("Clear search", "مسح البحث")}
+            </Link>
+          </p>
+        </section>
+      )}
       <nav
         className="prose-card"
         id="topics"

@@ -124,16 +124,33 @@ export function ProductCard({
               </span>
             )}
           {product.sample && !pendingPrice && (
-            <span>
-              {photoLabel(
-                productImageSources(product, pack?.id)[0] ?? "",
-                product,
-                locale,
-              )}{" "}
-              · {text(locale, "Indicative price", "سعر استرشادي")}
-            </span>
+            <span>{text(locale, "Indicative price", "سعر استرشادي")}</span>
           )}
         </div>
+        {product.sample && (
+          <p className="retail-product-status">
+            <strong>
+              {product.enquiryListing
+                ? text(locale, "Enquiry only", "للاستفسار فقط")
+                : text(locale, "Design preview", "معاينة التصميم")}
+            </strong>
+            {" · "}
+            {photoLabel(
+              productImageSources(product, pack?.id)[0] ?? "",
+              product,
+              locale,
+            )}
+          </p>
+        )}
+        {!product.sample && available && (
+          <p className="retail-product-status">
+            {text(
+              locale,
+              "Check options & delivery",
+              "تحقّق من الخيارات والتوصيل",
+            )}
+          </p>
+        )}
         {(!product.sample || product.enquiryListing) &&
           (!available || product.enquiryListing) && (
             <Link className="card-action" prefetch={false} href={href}>
@@ -163,6 +180,7 @@ export function ProductCard({
                 if (
                   !fresh ||
                   fresh.sample ||
+                  fresh.enquiryListing ||
                   fresh.id !== product.id ||
                   fresh.variants.length !== 1 ||
                   !variant?.available ||
