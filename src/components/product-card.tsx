@@ -59,6 +59,14 @@ export function ProductCard({
   const href = pack
     ? productVariantPath(product, pack.id, locale)
     : `/${locale}${productPath(product)}`;
+  const available = product.variants.some((variant) => variant.available);
+  const needsOptions =
+    product.variants.length !== 1 ||
+    product.category === "fashion" ||
+    product.gifting?.sizeRequired ||
+    selected?.attributes?.size;
+  const canQuickAdd =
+    !product.sample && !product.enquiryListing && available && !needsOptions;
   return (
     <article data-product={product.slug} className="product-card">
       <div className="product-visual">
@@ -127,12 +135,20 @@ export function ProductCard({
           )}
         </div>
         {(!product.sample || product.enquiryListing) &&
-          !product.variants.some((v) => v.available) && (
+          (!available || product.enquiryListing) && (
             <Link className="card-action" prefetch={false} href={href}>
               {text(locale, "View details & enquire", "التفاصيل والاستفسار")}
             </Link>
           )}
-        {!product.sample && product.variants.some((v) => v.available) && (
+        {!product.sample &&
+          !product.enquiryListing &&
+          available &&
+          needsOptions && (
+            <Link className="card-action" href={href}>
+              {text(locale, "Choose options", "اختر المواصفات")}
+            </Link>
+          )}
+        {canQuickAdd && (
           <button
             className="card-action"
             disabled={busy}
@@ -171,7 +187,7 @@ export function ProductCard({
           >
             {busy
               ? text(locale, "Checking…", "جارٍ التحقّق…")
-              : text(locale, "Add or choose options", "أضف أو اختر المواصفات")}
+              : text(locale, "Add to cart", "أضف إلى السلة")}
           </button>
         )}
       </div>

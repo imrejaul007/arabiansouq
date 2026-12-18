@@ -18,7 +18,7 @@ import {
   Check,
 } from "lucide-react";
 import { useCart } from "./cart-provider";
-import type { Locale } from "@/lib/catalog";
+import { categories, localize, type Locale } from "@/lib/catalog";
 import { text } from "@/lib/site";
 import { searchQueryMaxLength } from "@/lib/browse";
 import { localeNavigationHref } from "@/lib/locale-navigation";
@@ -236,6 +236,34 @@ export function SiteShell({
             </span>
           </nav>
         </div>
+        <details className="container retail-departments">
+          <summary>
+            {text(locale, "Shop by department", "تسوّق حسب القسم")}
+          </summary>
+          <div className="retail-department-grid">
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/${locale}/collections/${category.id}`}
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+                }}
+              >
+                {localize(category.name, locale)}
+              </Link>
+            ))}
+            <Link
+              href={`/${locale}/brands`}
+              onClick={(event) => {
+                event.currentTarget.closest("details")?.removeAttribute("open");
+              }}
+            >
+              {text(locale, "Shop by brand", "تسوّق حسب العلامة")}
+            </Link>
+          </div>
+        </details>
       </header>
       <dialog
         ref={menuRef}

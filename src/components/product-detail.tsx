@@ -273,13 +273,13 @@ export function ProductDetail({
           {giftBoxPreview?.canEnquire && (
             <a className="button dark add-bag" href="#gift-enquiry">
               {inlineEnquiry
-                ? text(locale, "Order online", "اطلب عبر الموقع")
+                ? text(locale, "Submit an order request", "أرسل طلب شراء")
                 : text(locale, "Request this design", "اطلب هذا التصميم")}
             </a>
           )}
           {unavailable && !giftBoxPreview && (
             <Link className="button dark add-bag" href={enquiry}>
-              {text(locale, "Order online", "اطلب عبر الموقع")}
+              {text(locale, "Submit an order request", "أرسل طلب شراء")}
             </Link>
           )}
           {!giftBoxPreview && !unavailable && (
@@ -341,6 +341,14 @@ export function ProductDetail({
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
+        {added && !unavailable && !product.sample && (
+          <Link
+            className="button retail-checkout-link"
+            href={`/${locale}/checkout`}
+          >
+            {text(locale, "Continue to checkout", "متابعة إتمام الشراء")}
+          </Link>
+        )}
         {(chat ||
           (unavailable &&
             variant?.commerceVariantId &&

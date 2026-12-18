@@ -112,11 +112,7 @@ export default async function Home({
             </p>
             <div className="hero-buttons">
               <Link href={`/${locale}/shop`} className="button dark">
-                {text(
-                  locale,
-                  "Shop all products",
-                  "تسوّق جميع المنتجات",
-                )}
+                {text(locale, "Shop all products", "تسوّق جميع المنتجات")}
               </Link>
               <Link href={`/${locale}/ramadan-gifts`} className="text-link">
                 {text(locale, "Ramadan gift ideas", "أفكار هدايا رمضان")}
@@ -156,18 +152,14 @@ export default async function Home({
           </div>
         </div>
       </section>
-      <section className="section container">
+      <section className="section container retail-categories">
         <div className="section-heading">
           <div>
             <p className="eyebrow">
-              {text(locale, "FIND YOUR WORLD", "اكتشف عالمك")}
+              {text(locale, "SHOP DEPARTMENTS", "أقسام التسوّق")}
             </p>
             <h2>
-              {text(
-                locale,
-                "Shop by category",
-                "تسوّق حسب الفئة",
-              )}
+              {text(locale, "Shop by category", "تسوّق حسب الفئة")}
             </h2>
           </div>
           <Link className="text-link" href={`/${locale}/shop`}>
@@ -214,11 +206,7 @@ export default async function Home({
                   {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
                 </p>
                 <h2>
-                  {text(
-                    locale,
-                    "Featured products",
-                    "منتجات مختارة",
-                  )}
+                  {text(locale, "Featured products", "منتجات مختارة")}
                 </h2>
               </div>
               <Link className="text-link" href={`/${locale}/shop`}>
@@ -233,6 +221,23 @@ export default async function Home({
           </div>
         </section>
       ) : null}
+      <nav
+        className="container retail-shopping-links"
+        aria-label={text(locale, "More ways to shop", "طرق أخرى للتسوّق")}
+      >
+        <Link href={`/${locale}/collections/fragrance`}>
+          {text(locale, "Shop fragrances", "تسوّق العطور")}
+        </Link>
+        <Link href={`/${locale}/collections/oud`}>
+          {text(locale, "Shop oud & bakhoor", "تسوّق العود والبخور")}
+        </Link>
+        <Link href={`/${locale}/collections/gifts`}>
+          {text(locale, "Shop gift sets", "تسوّق مجموعات الهدايا")}
+        </Link>
+        <Link href={`/${locale}/gift-builder`}>
+          {text(locale, "Build a gift", "كوّن هديتك")}
+        </Link>
+      </nav>
       <div className="house-ribbon">
         <span>
           {text(

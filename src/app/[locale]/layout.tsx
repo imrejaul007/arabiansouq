@@ -64,8 +64,8 @@ export default async function LocaleLayout({
         alternateName: "السوق العربي",
         description: text(
           locale,
-          "Bilingual shopping and gift guides for oud, fragrance, clothing and jewellery from Al Mutalib, Al Rida and 10 Stone.",
-          "دليل تسوّق وهدايا باللغتين العربية والإنجليزية للعود والعطور والأزياء والمجوهرات من المطالب والرضا و10 ستون.",
+          "Bilingual Arabian retail catalogue for oud, fragrance, clothing, jewellery and gifts from Al Mutalib, Al Rida and 10 Stone.",
+          "كتالوج تسوّق عربي وإنجليزي للعود والعطور والأزياء والمجوهرات والهدايا من المطالب والرضا و10 ستون.",
         ),
         ...(/^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
           ? {

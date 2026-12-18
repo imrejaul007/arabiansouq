@@ -96,3 +96,87 @@
     font-size: 0.95rem;
   }
 }
+
+/* Shared retail browsing and purchase controls. */
+.retail-categories {
+  padding-block: clamp(24px, 4vw, 48px);
+}
+.retail-shopping-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+.retail-shopping-links a,
+.retail-department-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.retail-shopping-links a:hover,
+.retail-department-grid a:hover {
+  border-color: var(--forest);
+}
+.retail-departments {
+  padding-block: 4px;
+}
+.retail-departments summary {
+  min-height: 44px;
+  padding-block: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.retail-department-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-block-end: 12px;
+}
+.retail-checkout-link {
+  width: 100%;
+  min-height: 44px;
+  margin-block-start: 12px;
+}
+.collection-intro {
+  gap: clamp(16px, 3vw, 40px);
+}
+.collection-art {
+  height: clamp(180px, 21vw, 290px);
+}
+.collection-intro h1 {
+  font-family: var(--sans);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 600;
+}
+.pdp-info h1 {
+  font-family: var(--sans);
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-weight: 600;
+}
+.pdp-price {
+  font-weight: 600;
+}
+.retail-departments summary:focus-visible,
+.retail-shopping-links a:focus-visible,
+.retail-department-grid a:focus-visible,
+.card-action:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .retail-shopping-links,
+  .retail-department-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collection-intro {
+    gap: 0;
+  }
+  .collection-art {
+    height: clamp(150px, 36vw, 220px);
+  }
+}
