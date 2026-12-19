@@ -9,6 +9,7 @@ import type { DatabaseClient } from "../src/lib/db";
 import {
   defaultEditablePage,
   hasPublishedSalesPolicies,
+  missingSalesPolicySlugs,
   parsePageInput,
   parseStoredPages,
   salesPoliciesPublished,
@@ -106,7 +107,18 @@ test("only complete valid published merchant contact and sales policies satisfy 
     salesPolicySlugs.map((slug) => [slug, stored(slug)]),
   );
   assert.equal(salesPoliciesPublished(parseStoredPages(records)), true);
+  assert.deepEqual(missingSalesPolicySlugs(parseStoredPages(records)), []);
+  assert.deepEqual(missingSalesPolicySlugs({}), [...salesPolicySlugs]);
   for (const slug of salesPolicySlugs) {
+    assert.deepEqual(
+      missingSalesPolicySlugs(
+        parseStoredPages({
+          ...records,
+          [slug]: { ...stored(slug), published: false },
+        }),
+      ),
+      [slug],
+    );
     assert.equal(
       salesPoliciesPublished(
         parseStoredPages({

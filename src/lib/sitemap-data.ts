@@ -133,6 +133,7 @@ export async function buildStoreSitemap({
   readPage,
   includeEditorialWithoutProducts = false,
   includeCatalogueNavigation = false,
+  includePublicShop = false,
   staticLastModified = {},
 }: {
   base: string;
@@ -141,6 +142,7 @@ export async function buildStoreSitemap({
   readPage: ReadPage;
   includeEditorialWithoutProducts?: boolean;
   includeCatalogueNavigation?: boolean;
+  includePublicShop?: boolean;
   staticLastModified?: Readonly<Record<string, string | Date>>;
 }): Promise<MetadataRoute.Sitemap> {
   if (!enabled || !isPublicSiteOrigin(base)) return [];
@@ -153,6 +155,7 @@ export async function buildStoreSitemap({
   const entries: MetadataRoute.Sitemap = [];
   const paths = new Set(staticPaths);
   if (includeEditorialWithoutProducts) paths.add("");
+  if (includePublicShop && ar.length && en.length) paths.add("/shop");
   if (includeCatalogueNavigation && (ar.length || en.length)) {
     paths.add("");
     paths.add("/shop");

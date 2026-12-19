@@ -9,7 +9,8 @@ import { browseOptions, browseHref, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getBrowsePage } from "@/lib/catalogue-page";
-import { catalogueMetadata } from "@/lib/catalogue-seo";
+import { catalogueMetadata, publicShopLanding } from "@/lib/catalogue-seo";
+import { DiscoverySchema } from "@/components/discovery-schema";
 import { getStoreBrands } from "@/lib/brands";
 import { isDatabaseConfigured } from "@/lib/db";
 import { text, launchReady } from "@/lib/site";
@@ -93,6 +94,7 @@ export default async function Shop({
     options.category === "all" &&
     options.brand === "all" &&
     options.budget === "all" &&
+    !options.stocked &&
     !options.type;
   const { city, limit, requestedLimit, statedBudget, budgetOnly } =
     shoppingMatches(q);
@@ -134,6 +136,22 @@ export default async function Shop({
 
   return (
     <section className="container page-section">
+      {publicShopLanding({ options, result, resetCursor }) && (
+        <DiscoverySchema
+          locale={locale}
+          path="/shop"
+          title={t(
+            "Shop Arabian fragrances, oud, fashion and gifts",
+            "تسوّق العطور العربية والعود والأزياء والهدايا",
+          )}
+          description={t(
+            "Browse products and enquiry designs, and confirm item options and delivery before ordering.",
+            "تصفّح المنتجات والتصاميم المتاحة للاستفسار وأكّد الخيارات والتوصيل قبل الطلب.",
+          )}
+          products={result.products}
+          includeEnquiries
+        />
+      )}
       <div className="page-intro">
         {!q && (
           <p className="eyebrow">

@@ -62,6 +62,7 @@ export interface BrowseOptions {
   brand: string;
   budget: string;
   sort: string;
+  stocked?: "1";
   type?: GiftProductType;
   gift?: BrowseGiftContext;
   after?: string;
@@ -106,6 +107,7 @@ export function browseOptions(
         ? brand
         : "all",
     ...(isGiftProductType(type) ? { type } : {}),
+    ...(params.stocked === "1" ? { stocked: "1" as const } : {}),
     budget:
       browsePriceCeiling(budget) ||
       budget === "250to500" ||
@@ -219,6 +221,7 @@ export function browseHref(
     "budget",
     "sort",
     "type",
+    "stocked",
   ] as const) {
     const value = options[key];
     if (value && value !== "all" && value !== "curated") params.set(key, value);
@@ -275,6 +278,7 @@ export function isIndexableBrowse(
     !options.q &&
     !options.gift &&
     !options.type &&
+    !options.stocked &&
     options.budget === "all" &&
     options.sort === "curated" &&
     (options.category === "all" || options.category === fixed.category) &&
@@ -353,6 +357,7 @@ export function languageSearch(
   if (context === "browse") {
     const type = unique(source, "type");
     if (isGiftProductType(type)) result.set("type", type);
+    if (unique(source, "stocked") === "1") result.set("stocked", "1");
     for (const [key, value] of Object.entries(browseGiftContext(source) ?? {}))
       result.set(key, value);
   }

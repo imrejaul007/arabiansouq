@@ -4,6 +4,7 @@ import { products, type Product } from "../src/lib/catalog";
 import {
   retailSearchQuery,
   retailShelfProducts,
+  retailSuggestions,
 } from "../src/lib/retail-merchandising";
 
 test("retail shelves exclude private samples, duplicates and other departments", () => {
@@ -32,4 +33,15 @@ test("search suggestions use bounded native catalogue queries", () => {
   assert.equal(retailSearchQuery(" oud "), '"oud"');
   assert.ok(!retailSearchQuery("brand:fake")?.includes("brand:"));
   assert.ok((retailSearchQuery("x".repeat(500)) ?? "").length <= 202);
+});
+
+test("suggestions never expose private samples or full inventory records", () => {
+  const product = products[0];
+  const enquiry = { ...product, enquiryListing: true };
+  const result = retailSuggestions([product, enquiry], "ar");
+  assert.equal(result.length, 1);
+  assert.equal(result[0].name, enquiry.name.ar);
+  assert.equal(result[0].enquiryOnly, true);
+  assert.match(result[0].path, /^\/ar\/products\//);
+  assert.deepEqual(Object.keys(result[0]), ["path", "name", "enquiryOnly"]);
 });
