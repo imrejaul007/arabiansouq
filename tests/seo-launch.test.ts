@@ -421,5 +421,6 @@ test("public shop landing is distinct from merchant offers and filtered URLs", a
     includePublicShop: true,
     readPage: async () => page.result,
   });
-  assert.equal(entries.filter((entry) => entry.url.endsWith("/shop")).length, 2);
+  const shops = entries.filter((entry) => entry.url.endsWith("/shop"));
+  assert.equal(shops.length, 2);
 });
