@@ -8,7 +8,10 @@ import {
   languageSearch,
 } from "../src/lib/browse";
 import { readBrowsePage } from "../src/lib/catalogue-page";
-import { catalogueMetadata } from "../src/lib/catalogue-seo";
+import {
+  catalogueMetadata,
+  publicShopLanding,
+} from "../src/lib/catalogue-seo";
 import { CommerceError } from "../src/lib/commerce/errors";
 import {
   buildStoreSitemap,
@@ -396,4 +399,33 @@ test("sorting consolidates first-page canonicals and preserves cursor context", 
     assert.equal(cursor.searchParams.get("sort"), sort);
     assert.equal(cursor.searchParams.get("after"), "next");
   }
+});
+
+test("public shop landing is distinct from merchant offers and filtered URLs", async () => {
+  const enquiry = { ...product, sample: true, enquiryListing: true };
+  const page = {
+    options: browseOptions({}),
+    resetCursor: false,
+    result: { ...emptyPage, products: [enquiry] },
+  };
+  assert.equal(publicShopLanding(page), true);
+  assert.equal(publicShopLanding({ ...page, result: emptyPage }), false);
+  assert.equal(
+    publicShopLanding({
+      ...page,
+      options: browseOptions({ stocked: "1" }),
+    }),
+    false,
+  );
+  const entries = await buildStoreSitemap({
+    base,
+    enabled: true,
+    staticPaths: [],
+    includePublicShop: true,
+    readPage: async () => page.result,
+  });
+  assert.equal(
+    entries.filter((entry) => entry.url.endsWith("/shop")).length,
+    2,
+  );
 });

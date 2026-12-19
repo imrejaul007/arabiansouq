@@ -10,6 +10,7 @@ export function DiscoverySchema({
   brand,
   products = [],
   houses = [],
+  includeEnquiries = false,
 }: {
   locale: Locale;
   path: string;
@@ -18,6 +19,7 @@ export function DiscoverySchema({
   brand?: Brand;
   products?: Product[];
   houses?: Brand[];
+  includeEnquiries?: boolean;
 }) {
   const base = getSiteUrl(),
     root = base + "/" + locale,
@@ -32,11 +34,20 @@ export function DiscoverySchema({
   const items = [
     ...houses.map(entity),
     ...products
-      .filter((p) => !p.sample)
+      .filter((p) => !p.sample || (includeEnquiries && p.enquiryListing))
       .map((p) => ({
         "@type": "Thing",
         name: p.name[locale],
         url: root + productPath(p),
+        ...(p.sample
+          ? {
+              description: text(
+                locale,
+                "Enquiry listing; confirm the exact item and price.",
+                "منتج للاستفسار؛ تأكد من القطعة المحددة والسعر.",
+              ),
+            }
+          : {}),
       })),
   ];
   const crumbs = [

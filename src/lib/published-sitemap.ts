@@ -98,6 +98,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     staticLastModified,
     includeEditorialWithoutProducts: true,
     includeCatalogueNavigation: commercialReady,
+    includePublicShop: true,
     // Catalogue information can be published without enabling checkout or a merchant feed.
     readPage: async (options) => {
       const page = await getCatalogPage({ ...options, includeEnquiries: true });
