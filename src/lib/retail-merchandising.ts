@@ -1,4 +1,9 @@
-import { localize, type CategoryId, type Locale, type Product } from "./catalog";
+import {
+  localize,
+  type CategoryId,
+  type Locale,
+  type Product,
+} from "./catalog";
 import { productPath } from "./product-presentation";
 import { browseOptions, browseQuery } from "./browse";
 
