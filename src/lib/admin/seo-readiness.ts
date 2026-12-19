@@ -4,7 +4,7 @@ import {
   variantSellableSql,
 } from "../commerce/inventory";
 import { query, type DatabaseClient } from "../db";
-import { getPublishedInfoSlugs, salesPolicySlugs } from "../content-store";
+import { getMissingSalesPolicySlugs } from "../content-store";
 import { getReviewedResearchGuides, researchGuides } from "../research-library";
 import { getSiteUrl, launchReady } from "../site";
 import { isProductImageUrl } from "../media";
@@ -102,7 +102,7 @@ export async function getOwnerSeoReadiness(
   page = 1,
   locale: "ar" | "en" = "en",
 ) {
-  const [counts, products, infoSlugs, eligibleProduct, cmsDrafts] =
+  const [counts, products, missingPolicies, eligibleProduct, cmsDrafts] =
     await Promise.all([
       query<{
         samples: number;
@@ -124,17 +124,13 @@ export async function getOwnerSeoReadiness(
         (SELECT count(*)::int FROM editorial_entries WHERE kind='guide' AND status='draft') AS "draftGuides",
         (SELECT count(*)::int FROM editorial_entries WHERE kind='landing' AND status='draft') AS "draftLandings"`),
       auditProducts({ query }, page),
-      getPublishedInfoSlugs({ strict: true }),
+      getMissingSalesPolicySlugs({ strict: true }),
       hasIndexableProducts(),
       query<{ slug: string }>(
         "SELECT slug FROM editorial_entries WHERE kind='guide' AND status='draft'",
       ),
     ]);
-  const existingPages = new Set(infoSlugs);
   const researchSlugs = new Set(researchGuides.map((guide) => guide.slug));
-  const missingPolicies = salesPolicySlugs.filter(
-    (slug) => !existingPages.has(slug),
-  );
   const overlaps = cmsDrafts.rows
     .map((r) => r.slug)
     .filter((slug) => researchSlugs.has(slug))

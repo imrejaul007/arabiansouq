@@ -23,6 +23,7 @@ export async function readBrowsePage(
     locale,
     first: 24,
     query: browseQuery(options),
+    ...(options.stocked ? { availableOnly: true } : {}),
     ...(options.type ? { gifting: { productType: options.type } } : {}),
     ...browseSort(options),
   };
@@ -56,7 +57,7 @@ export async function readPublicBrowsePage(
     dependencies.readPage({
       ...request,
       includeSamples: false,
-      includeEnquiries: true,
+      includeEnquiries: !options.stocked,
       ...(indexable && (options.budget !== "all" || options.type)
         ? { availableOnly: true }
         : {}),

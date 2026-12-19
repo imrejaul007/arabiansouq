@@ -93,6 +93,7 @@ export default async function Shop({
     options.category === "all" &&
     options.brand === "all" &&
     options.budget === "all" &&
+    !options.stocked &&
     !options.type;
   const { city, limit, requestedLimit, statedBudget, budgetOnly } =
     shoppingMatches(q);

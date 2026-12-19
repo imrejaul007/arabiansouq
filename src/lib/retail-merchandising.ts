@@ -1,4 +1,5 @@
-import type { CategoryId, Product } from "./catalog";
+import { localize, type CategoryId, type Locale, type Product } from "./catalog";
+import { productPath } from "./product-presentation";
 import { browseOptions, browseQuery } from "./browse";
 
 /** A shelf may show real products and explicitly released enquiry designs. */
@@ -23,7 +24,32 @@ export function retailShelfProducts(
 }
 
 /** Use the same bounded, operator-safe search as the main catalogue. */
-export function retailSearchQuery(input: string) {
+export function retailSearchTerm(input: string) {
   const options = browseOptions({ q: input });
-  return options.q.length >= 2 ? browseQuery(options) : undefined;
+  return options.q.length >= 2 ? options.q : undefined;
+}
+
+export function retailSearchQuery(input: string) {
+  const term = retailSearchTerm(input);
+  return term ? browseQuery(browseOptions({ q: term })) : undefined;
+}
+
+export type RetailSuggestion = {
+  path: string;
+  name: string;
+  enquiryOnly: boolean;
+};
+
+export function retailSuggestions(
+  products: readonly Product[],
+  locale: Locale,
+): RetailSuggestion[] {
+  return products
+    .filter((product) => !product.sample || product.enquiryListing)
+    .slice(0, 5)
+    .map((product) => ({
+      path: `/${locale}${productPath(product)}`,
+      name: localize(product.name, locale),
+      enquiryOnly: Boolean(product.enquiryListing),
+    }));
 }

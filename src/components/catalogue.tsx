@@ -85,6 +85,7 @@ export function Catalogue({
     options.q ||
     options.gift ||
     options.type ||
+    options.stocked ||
     options.budget !== "all" ||
     (!fixedCategory && options.category !== "all") ||
     (!fixedBrand && options.brand !== "all"),
@@ -306,6 +307,26 @@ export function Catalogue({
             </option>
           </select>
         </label>
+        <label>
+          {text(locale, "Availability", "التوفّر")}
+          <select
+            name="stocked"
+            value={draft.stocked || ""}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                stocked: e.target.value === "1" ? "1" : undefined,
+              })
+            }
+          >
+            <option value="">
+              {text(locale, "All listings", "جميع المنتجات والتصاميم")}
+            </option>
+            <option value="1">
+              {text(locale, "Stocked products only", "المنتجات المتوفرة فقط")}
+            </option>
+          </select>
+        </label>
         <button className="button dark" type="submit" disabled={pending}>
           {text(locale, "Apply filters", "طبّق التصفية")}
         </button>
@@ -369,6 +390,32 @@ export function Catalogue({
           </aside>
         )}
         <div className="catalogue-results">
+          <nav
+            className="retail-quick-filters"
+            aria-label={text(locale, "Availability filter", "تصفية التوفّر")}
+          >
+            <Link
+              aria-current={options.stocked ? undefined : "true"}
+              href={href({ ...options, stocked: undefined })}
+            >
+              {text(locale, "All listings", "جميع المنتجات والتصاميم")}
+            </Link>
+            <Link
+              aria-current={options.stocked ? "true" : undefined}
+              href={href({ ...options, stocked: "1" })}
+            >
+              {text(locale, "Stocked products", "المنتجات المتوفرة")}
+            </Link>
+          </nav>
+          {options.stocked && (
+            <p className="retail-shelf-note">
+              {text(
+                locale,
+                "Stock is recorded for these products. Confirm the selected quantity and delivery before ordering.",
+                "يوجد مخزون مسجل لهذه المنتجات. تأكد من الكمية المختارة والتوصيل قبل الطلب.",
+              )}
+            </p>
+          )}
           {options.type && (
             <p className="search-result-label">
               {giftProductTypeLabels[options.type][locale]}

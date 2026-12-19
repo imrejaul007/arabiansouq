@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { localize, type Locale, type Product } from "@/lib/catalog";
-import { productPath } from "@/lib/product-presentation";
-import { retailSearchQuery } from "@/lib/retail-merchandising";
+import type { Locale } from "@/lib/catalog";
+import {
+  retailSearchTerm,
+  type RetailSuggestion,
+} from "@/lib/retail-merchandising";
 import { text } from "@/lib/site";
 
 export function ProductSearchPreview({
@@ -15,11 +17,11 @@ export function ProductSearchPreview({
   locale: Locale;
   onNavigate: () => void;
 }) {
-  const search = retailSearchQuery(query);
+  const search = retailSearchTerm(query);
   const [result, setResult] = useState<{
     search: string;
     locale: Locale;
-    products: Product[];
+    products: RetailSuggestion[];
     failed: boolean;
   } | null>(null);
   useEffect(() => {
@@ -27,16 +29,11 @@ export function ProductSearchPreview({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({
-          locale,
-          first: "5",
-          query: search,
-          sortKey: "RELEVANCE",
-        });
-        const response = await fetch("/api/commerce/products?" + params, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
+        const params = new URLSearchParams({ q: search });
+        const response = await fetch(
+          `/api/catalogue/suggestions/${locale}?${params}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
         if (!response.ok) throw new Error("Search unavailable");
         const page = await response.json();
         if (!Array.isArray(page.products)) throw new Error("Invalid results");
@@ -45,9 +42,7 @@ export function ProductSearchPreview({
             search,
             locale,
             failed: false,
-            products: (page.products as Product[])
-              .filter((product) => !product.sample || product.enquiryListing)
-              .slice(0, 5),
+            products: (page.products as RetailSuggestion[]).slice(0, 5),
           });
       } catch {
         if (!controller.signal.aborted)
@@ -81,14 +76,10 @@ export function ProductSearchPreview({
       {current && (
         <ul>
           {current.products.map((product) => (
-            <li key={product.id}>
-              <Link
-                href={`/${locale}${productPath(product)}`}
-                prefetch={false}
-                onClick={onNavigate}
-              >
-                {localize(product.name, locale)}
-                {product.enquiryListing && <small>{enquiryLabel}</small>}
+            <li key={product.path}>
+              <Link href={product.path} prefetch={false} onClick={onNavigate}>
+                {product.name}
+                {product.enquiryOnly && <small>{enquiryLabel}</small>}
               </Link>
             </li>
           ))}
