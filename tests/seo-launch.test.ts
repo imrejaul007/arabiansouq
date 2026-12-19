@@ -8,10 +8,7 @@ import {
   languageSearch,
 } from "../src/lib/browse";
 import { readBrowsePage } from "../src/lib/catalogue-page";
-import {
-  catalogueMetadata,
-  publicShopLanding,
-} from "../src/lib/catalogue-seo";
+import { catalogueMetadata, publicShopLanding } from "../src/lib/catalogue-seo";
 import { CommerceError } from "../src/lib/commerce/errors";
 import {
   buildStoreSitemap,
@@ -424,8 +421,5 @@ test("public shop landing is distinct from merchant offers and filtered URLs", a
     includePublicShop: true,
     readPage: async () => page.result,
   });
-  assert.equal(
-    entries.filter((entry) => entry.url.endsWith("/shop")).length,
-    2,
-  );
+  assert.equal(entries.filter((entry) => entry.url.endsWith("/shop")).length, 2);
 });
