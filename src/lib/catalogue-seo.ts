@@ -47,6 +47,7 @@ export async function catalogueMetadata(
   );
   const indexable =
     launchReady() &&
+    !page.resetCursor &&
     isIndexableBrowse(page.options, fixed) &&
     ((editorial && !page.options.after) ||
       (path === "/shop" && publicShopLanding(page)) ||
