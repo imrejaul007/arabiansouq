@@ -292,6 +292,8 @@ export async function buildGoogleFeed({
     throw new MerchantFeedUnavailable();
   const seenProducts = new Set<string>();
   const seenVariants = new Set<string>();
+  const seenSlugs = new Set<string>();
+  const seenSkus = new Set<string>();
   const seenCursors = new Set<string>();
   const items: string[] = [];
   let after: string | undefined;
@@ -309,9 +311,20 @@ export async function buildGoogleFeed({
         throw new MerchantFeedUnavailable();
       seenProducts.add(product.id);
       if (product.sample) continue;
+      // A feed must resolve to exactly one native product and SKU identity.
+      // The database has unique constraints; reject inconsistent read projections
+      // too, including across pages, rather than exporting ambiguous records.
+      if (!product.slug || seenSlugs.has(product.slug))
+        throw new MerchantFeedUnavailable();
+      seenSlugs.add(product.slug);
       for (const variant of product.variants) {
         if (seenVariants.has(variant.id)) throw new MerchantFeedUnavailable();
         seenVariants.add(variant.id);
+        const sku = variant.sku?.trim();
+        if (sku) {
+          if (seenSkus.has(sku)) throw new MerchantFeedUnavailable();
+          seenSkus.add(sku);
+        }
       }
       const next = feedItems(product, locale, base, shippingFeeMinor);
       for (const item of next) {
