@@ -44,7 +44,7 @@ const page = (items: Product[], after?: string): StoreCatalogPage => ({
   pageInfo: { hasNextPage: Boolean(after), endCursor: after || null },
 });
 
-test("feed rejects conflicting product slugs and merchant SKUs across pages", async () => {
+test("feed rejects conflicting slugs and SKUs across pages", async () => {
   const other: Product = {
     ...realProduct,
     id: "another-product",
@@ -70,15 +70,10 @@ test("feed rejects conflicting product slugs and merchant SKUs across pages", as
   await assert.rejects(
     acrossPages({
       ...other,
-      variants: [
-        { ...other.variants[0], sku: " OUD-S " },
-        other.variants[1],
-      ],
+      variants: [{ ...other.variants[0], sku: " OUD-S " }, other.variants[1]],
     }),
     MerchantFeedUnavailable,
   );
-  assert.equal(
-    ((await acrossPages(other)).match(/<item>/g) || []).length,
-    4,
-  );
+  const feed = await acrossPages(other);
+  assert.equal((feed.match(/<item>/g) || []).length, 4);
 });
