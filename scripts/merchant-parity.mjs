@@ -133,7 +133,27 @@ export function compareLanding(item, html) {
   const button = html.match(
     /<button\b[^>]*class="button dark add-bag"[^>]*>/,
   )?.[0];
-  if (!button || /\sdisabled\b/.test(button) === available)
+  const enquiry = [
+    ...html.matchAll(/<a\b[^>]*class="button dark add-bag"[^>]*>/g),
+  ].some(([tag]) => {
+    const href = tag.match(/href="([^"]+)"/)?.[1];
+    if (!href) return false;
+    const target = new URL(decode(href), item.canonical);
+    return (
+      target.origin === new URL(item.canonical).origin &&
+      target.pathname === "/" + item.locale + "/contact" &&
+      target.hash === "#gift-enquiry" &&
+      target.searchParams.get("topic") === "gift-advice" &&
+      target.searchParams.get("option") === item.id &&
+      target.searchParams.get("piece") ===
+        decodeURIComponent(new URL(item.canonical).pathname.split("/").pop())
+    );
+  });
+  if (
+    available
+      ? !button || /\sdisabled\b/.test(button) || enquiry
+      : Boolean(button) || !enquiry
+  )
     issues.push("purchase button");
   const sku = decode(
     html.match(

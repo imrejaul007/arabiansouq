@@ -1,3 +1,4 @@
+import { chatNumber } from "@/lib/enquiry-chat";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getCatalog } from "@/lib/store-catalog";
@@ -36,7 +37,11 @@ export default async function WishlistPage({
         </p>
         <h1>{text(locale, "The pieces you love.", "القطع التي تحبّها.")}</h1>
       </div>
-      <Wishlist locale={locale} products={await getCatalog(locale, 50)} />
+      <Wishlist
+        whatsapp={chatNumber(process.env.PUBLIC_WHATSAPP_NUMBER)}
+        locale={locale}
+        products={await getCatalog(locale, 50)}
+      />
     </section>
   );
 }

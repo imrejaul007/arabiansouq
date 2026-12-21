@@ -4,7 +4,7 @@ import {
   variantSellableSql,
 } from "../commerce/inventory";
 import { query, type DatabaseClient } from "../db";
-import { getPublishedInfoSlugs, salesPolicySlugs } from "../content-store";
+import { getMissingSalesPolicySlugs } from "../content-store";
 import { getReviewedResearchGuides, researchGuides } from "../research-library";
 import { getSiteUrl, launchReady } from "../site";
 import { isProductImageUrl } from "../media";
@@ -88,7 +88,8 @@ export function auditProducts(database: DatabaseClient, page: number) {
         p.name->>'ar' AS "nameAr",
         p.description->>'en' AS "descriptionEn",
         p.description->>'ar' AS "descriptionAr",
-        p.image, jsonb_array_length(p.gallery)::int AS "galleryCount",
+        p.image, (SELECT COUNT(DISTINCT photo)::int FROM jsonb_array_elements_text(p.gallery) AS photos(photo)
+          WHERE photo <> p.image AND photo LIKE 'https://%.public.blob.vercel-storage.com/%') AS "galleryCount",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND v.active AND v.sold_individually) AS "activeVariants",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND ${variantSellableSql("v")}) AS "pricedVariants",
         (SELECT count(*)::int FROM variants v WHERE v.product_id=p.id AND ${variantSellableSql("v")} AND ${variantAvailableStockSql("v")}>0) AS "stockedVariants"
@@ -101,7 +102,7 @@ export async function getOwnerSeoReadiness(
   page = 1,
   locale: "ar" | "en" = "en",
 ) {
-  const [counts, products, infoSlugs, eligibleProduct, cmsDrafts] =
+  const [counts, products, missingPolicies, eligibleProduct, cmsDrafts] =
     await Promise.all([
       query<{
         samples: number;
@@ -123,17 +124,13 @@ export async function getOwnerSeoReadiness(
         (SELECT count(*)::int FROM editorial_entries WHERE kind='guide' AND status='draft') AS "draftGuides",
         (SELECT count(*)::int FROM editorial_entries WHERE kind='landing' AND status='draft') AS "draftLandings"`),
       auditProducts({ query }, page),
-      getPublishedInfoSlugs({ strict: true }),
+      getMissingSalesPolicySlugs({ strict: true }),
       hasIndexableProducts(),
       query<{ slug: string }>(
         "SELECT slug FROM editorial_entries WHERE kind='guide' AND status='draft'",
       ),
     ]);
-  const existingPages = new Set(infoSlugs);
   const researchSlugs = new Set(researchGuides.map((guide) => guide.slug));
-  const missingPolicies = salesPolicySlugs.filter(
-    (slug) => !existingPages.has(slug),
-  );
   const overlaps = cmsDrafts.rows
     .map((r) => r.slug)
     .filter((slug) => researchSlugs.has(slug))

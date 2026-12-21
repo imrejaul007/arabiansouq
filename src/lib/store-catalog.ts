@@ -1,4 +1,6 @@
 import "server-only";
+import { cataloguePhotos } from "./supplier-photos";
+import { catalogueImage } from "./product-photos";
 import { createHash } from "node:crypto";
 import { query, isDatabaseConfigured, type DatabaseClient } from "@/lib/db";
 import {
@@ -9,7 +11,10 @@ import {
   type Locale,
 } from "./catalog";
 import { CommerceError } from "./commerce/errors";
-import { hasGiftBoxPlanningPrices } from "./product-presentation";
+import {
+  customerProductNotes,
+  hasGiftBoxPlanningPrices,
+} from "./product-presentation";
 import { minorAmount } from "./commerce/quote";
 import { safeProductSlug } from "./bag-state";
 import { UUID } from "./commerce/validation";
@@ -33,6 +38,7 @@ export interface CatalogPageOptions {
   reverse?: boolean;
   availableOnly?: boolean;
   includeSamples?: boolean;
+  includeEnquiries?: boolean;
   includeVariants?: boolean;
   excludeGiftSets?: boolean;
   gifting?: {
@@ -113,6 +119,7 @@ function options(value: CatalogPageOptions) {
     reverse = false,
     availableOnly = false,
     includeSamples = false,
+    includeEnquiries = false,
     includeVariants = false,
     excludeGiftSets = false,
     gifting = {},
@@ -128,6 +135,7 @@ function options(value: CatalogPageOptions) {
     typeof reverse !== "boolean" ||
     typeof availableOnly !== "boolean" ||
     typeof includeSamples !== "boolean" ||
+    typeof includeEnquiries !== "boolean" ||
     typeof includeVariants !== "boolean" ||
     typeof excludeGiftSets !== "boolean" ||
     !gifting ||
@@ -166,6 +174,7 @@ function options(value: CatalogPageOptions) {
     reverse,
     availableOnly,
     includeSamples: showSamples,
+    includeEnquiries: includeEnquiries && !availableOnly,
     includeVariants,
     excludeGiftSets,
     gifting,
@@ -178,6 +187,7 @@ function options(value: CatalogPageOptions) {
           reverse,
           availableOnly,
           includeSamples: showSamples,
+          includeEnquiries: includeEnquiries && !availableOnly,
           excludeGiftSets,
           gifting: {
             occasion: gifting.occasion,
@@ -209,10 +219,23 @@ function normalized(row: Record<string, any>): Product {
     available: Boolean(
       !row.is_sample && v.active && Number(v.available_stock) > 0,
     ),
+    ...(!row.is_sample || row.enquiry_listing
+      ? {
+          recordedUnits: Math.max(
+            0,
+            Number(
+              row.is_sample && v.inventory_mode === "components"
+                ? v.boxed_on_hand
+                : v.available_stock,
+            ) || 0,
+          ),
+        }
+      : {}),
     commerceVariantId: v.id,
     attributes: v.attributes ?? {},
     inventoryMode: v.inventory_mode ?? "standalone",
-    ...(Array.isArray(v.components) && v.components.length
+    // Sample recipes may include private draft records and unset merchant SKUs.
+    ...(!row.is_sample && Array.isArray(v.components) && v.components.length
       ? { components: v.components }
       : {}),
   }));
@@ -233,13 +256,14 @@ function normalized(row: Record<string, any>): Product {
     priceVaries:
       minorAmount(row.max_price ?? row.min_price) !==
       minorAmount(row.min_price),
-    image: row.image,
+    image: catalogueImage(row.slug, row.is_sample, row.image),
     gallery: row.gallery || [],
     specs: row.specs || [],
     notes: row.notes || [],
     ...(row.badge ? { badge: row.badge } : {}),
     variants,
     sample: row.is_sample,
+    ...(row.is_sample && row.enquiry_listing ? { enquiryListing: true } : {}),
     featured: row.featured,
     gifting: row.gifting
       ? {
@@ -249,6 +273,19 @@ function normalized(row: Record<string, any>): Product {
         }
       : undefined,
   };
+  if (dto.sample && dto.enquiryListing && !dto.gallery.length) {
+    for (const v of dto.variants) {
+      if (v.attributes?.image) continue;
+      const photos = cataloguePhotos(dto.slug, v.sku, row.image);
+      if (photos.length) v.referencePhotos = photos;
+    }
+    if (dto.variants.every((v) => v.referencePhotos?.length)) {
+      const first = dto.variants.reduce((a, b) => (b.price < a.price ? b : a));
+      dto.image = first.referencePhotos![0];
+      dto.gallery = first.referencePhotos!.slice(1);
+    }
+  }
+  dto.notes = customerProductNotes(dto);
   return dto;
 }
 function previewPage(
@@ -359,6 +396,7 @@ function variantProjection(
   priceBounds: readonly string[] = [],
 ) {
   return `coalesce((SELECT jsonb_agg(x) FROM (SELECT v.id,v.sku,v.label,v.price_minor,v.active,v.attributes,v.inventory_mode,
+    v.boxed_on_hand,
     ${variantAvailableStockSql("v")} AS available_stock${
       full
         ? `,
@@ -383,7 +421,7 @@ const pricingSql = (
   CASE WHEN totals.planning_prices THEN 0 ELSE totals.max_price END AS max_price,
   totals.planning_prices
   FROM (
-    SELECT p.is_sample AND bool_or(v.sku LIKE 'CONCEPT-RAM27-%') AS planning_prices,
+    SELECT p.is_sample AND NOT p.enquiry_listing AND bool_or(v.sku LIKE 'CONCEPT-RAM27-%') AS planning_prices,
       COALESCE(min(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),min(v.price_minor)) AS min_price,
       COALESCE(max(v.price_minor) FILTER(WHERE ${variantAvailableStockSql("v")}>0),max(v.price_minor)) AS max_price
     FROM variants v WHERE v.product_id=p.id AND ${catalogVariantSql("v", excludeGiftSets)}${variantPriceClause("v", priceBounds)}
@@ -414,7 +452,12 @@ export function createStoreCatalog(
       "b.active=true",
       "p.category=ANY(" + param(categories.map((c) => c.id)) + "::text[])",
     ];
-    if (!o.includeSamples) conditions.push("p.is_sample=false");
+    if (!o.includeSamples)
+      conditions.push(
+        o.includeEnquiries
+          ? "(p.is_sample=false OR p.enquiry_listing)"
+          : "p.is_sample=false",
+      );
     const f = o.filters;
     if (o.includeSamples && (f.min !== undefined || f.max !== undefined))
       conditions.push("NOT pricing.planning_prices");
@@ -465,7 +508,10 @@ export function createStoreCatalog(
         ")",
     );
     // The price, sort key and compact SKU on an available result must agree with its filter.
-    const shownBounds = o.availableOnly && !o.includeVariants ? bounds : [];
+    const shownBounds =
+      (o.availableOnly || o.includeEnquiries) && !o.includeVariants
+        ? bounds
+        : [];
     const sortValue =
       o.sort === "PRICE" ? "min_price" : "name->>" + param(o.locale);
     let cursorWhere = "";

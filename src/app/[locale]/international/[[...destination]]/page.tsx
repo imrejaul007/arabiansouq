@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountryShopping } from "@/components/country-shopping";
 import { notFound } from "next/navigation";
 import { formatPrice, isLocale } from "@/lib/catalog";
 import {
@@ -24,8 +25,8 @@ async function resolve(params: Props["params"]) {
   const title = market
     ? t("Arabian gift delivery to " + name, "توصيل الهدايا العربية إلى " + name)
     : t(
-        "Sending Arabian gifts across borders",
-        "إرسال الهدايا العربية بين الدول",
+        "Arabian fragrance, oud and gift shopping by country",
+        "دليل التسوق حسب البلد للعطور والعود والهدايا العربية",
       );
   const description = market
     ? t(
@@ -37,8 +38,8 @@ async function resolve(params: Props["params"]) {
           ".",
       )
     : t(
-        "Ordering from abroad for a UAE recipient and shipping a gift overseas involve different costs. Start with the recipient’s delivery address.",
-        "تختلف تكلفة طلب هدية من الخارج لشخص داخل الإمارات عن شحن هدية إلى دولة أخرى. ابدأ بعنوان المستلم.",
+        "Compare Arabian perfumes, oud, bakhoor, clothing and gifts by destination. Check availability, costs and shipping eligibility before ordering.",
+        "قارن العطور العربية والعود والبخور والملابس والهدايا حسب الوجهة. تحقق من التوفر والتكلفة وإمكانية الشحن قبل الطلب.",
       );
   return { locale, markets, market, t, path, title, description };
 }
@@ -164,6 +165,7 @@ export default async function International({ params }: Props) {
           </section>
         </>
       )}
+      <CountryShopping locale={locale} country={market?.country} />
       <div className="prose-card">
         <h2>{t("Check a gift destination", "استفسر عن وجهة الهدية")}</h2>
         <p>

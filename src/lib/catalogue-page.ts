@@ -23,6 +23,7 @@ export async function readBrowsePage(
     locale,
     first: 24,
     query: browseQuery(options),
+    ...(options.stocked ? { availableOnly: true } : {}),
     ...(options.type ? { gifting: { productType: options.type } } : {}),
     ...browseSort(options),
   };
@@ -42,7 +43,7 @@ export async function readBrowsePage(
   }
 }
 
-/** Keep illustrative designs in the editorial gallery, outside shopping results. */
+/** Only explicitly released designs may appear alongside real catalogue items. */
 export async function readPublicBrowsePage(
   locale: Locale,
   options: BrowseOptions,
@@ -51,12 +52,13 @@ export async function readPublicBrowsePage(
     readPage: typeof getCatalogPage;
   } = { indexable: isStoreIndexable, readPage: getCatalogPage },
 ) {
-  await dependencies.indexable();
+  const indexable = await dependencies.indexable();
   return readBrowsePage(locale, options, (request) =>
     dependencies.readPage({
       ...request,
       includeSamples: false,
-      ...(options.budget !== "all" || options.type
+      includeEnquiries: !options.stocked,
+      ...(indexable && (options.budget !== "all" || options.type)
         ? { availableOnly: true }
         : {}),
     }),

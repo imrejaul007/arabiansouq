@@ -1,3 +1,6 @@
+import { articles as ramadanArticles } from "./content/ramadan-articles";
+import { publicProductSlug } from "./product-presentation";
+import { hasPublicProductDetails } from "./product-discovery";
 import { categories } from "./catalog";
 import { getStoreBrands } from "./brands";
 import { editorialHousePaths } from "./house-profiles";
@@ -65,6 +68,7 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     ...giftBuyingPaths,
     ...giftEditorialPaths,
     ...ramadanGuidebookPaths,
+    ...ramadanArticles.map((a) => a.path),
   );
   if (commercialReady) {
     for (const id of (await activeCoverage()).keys())
@@ -94,11 +98,16 @@ export async function getPublishedSitemap(): Promise<MetadataRoute.Sitemap> {
     staticLastModified,
     includeEditorialWithoutProducts: true,
     includeCatalogueNavigation: commercialReady,
-    readPage: commercialReady
-      ? getCatalogPage
-      : async () => ({
-          products: [],
-          pageInfo: { hasNextPage: false, endCursor: null },
-        }),
+    includePublicShop: true,
+    // Catalogue information can be published without enabling checkout or a merchant feed.
+    readPage: async (options) => {
+      const page = await getCatalogPage({ ...options, includeEnquiries: true });
+      return {
+        ...page,
+        products: page.products
+          .filter(hasPublicProductDetails)
+          .map((p) => ({ ...p, slug: publicProductSlug(p) })),
+      };
+    },
   });
 }

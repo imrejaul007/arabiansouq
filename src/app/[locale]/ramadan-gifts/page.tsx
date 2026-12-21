@@ -217,11 +217,11 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
                 )}
           </p>
           <div className="hero-buttons">
-            <a className="button dark" href="#gift-ideas">
-              {t("Explore gift ideas", "اكتشف أفكار الهدايا")}
-            </a>
-            <a className="text-link" href="#gift-finder">
+            <a className="button dark" href="#gift-finder">
               {t("Find a gift", "ابحث عن هدية")}
+            </a>
+            <a className="text-link" href="#gift-ideas">
+              {t("Explore gift ideas", "اكتشف أفكار الهدايا")}
             </a>
             <Link
               className="text-link"
@@ -247,55 +247,11 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
               "تصوّر لتقديم هدية عربية",
             )}
             fill
-            priority
+            preload
             sizes="(max-width: 720px) 100vw, 45vw"
           />
         </div>
       </section>
-      <section className="container section" id="gift-ideas">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">
-              {t("CHOOSE WITH CONFIDENCE", "اختر بثقة")}
-            </p>
-            <h2>
-              {t(
-                "Ramadan gift ideas for Abu Dhabi",
-                "أفكار هدايا رمضان في أبوظبي",
-              )}
-            </h2>
-          </div>
-        </div>
-        <p className="section-intro">
-          {t(
-            "Start with what you know about the person and the occasion. Then check the exact contents, size, care instructions and presentation. These guides help you choose a Ramadan gift that reflects their preferences before you order.",
-            "ابدأ بما تعرفه عن الشخص والمناسبة، ثم راجع المحتويات الدقيقة والمقاس وتعليمات العناية والتغليف. تساعدك هذه الأدلة على اختيار هدية رمضانية تناسب ذوق من تهدي قبل إتمام الطلب.",
-          )}
-        </p>
-        <div className="ramadan-ideas">
-          {choiceCards.map((card) => (
-            <article className="info-card" key={card.slug}>
-              <h3>{card.title}</h3>
-              <p>{card.detail}</p>
-              {availableGuides.has(card.slug) && (
-                <Link
-                  className="text-link"
-                  href={`/${locale}/journal/${card.slug}`}
-                >
-                  {t("Read the guide", "اقرأ الدليل")}
-                </Link>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-      {hub && (
-        <section className="container prose-page">
-          <GuideContent sections={hub.sections} locale={locale} />
-          <EditorialRelated entry={hub} locale={locale} />
-        </section>
-      )}
-      <RamadanConceptGallery concepts={concepts} locale={locale} />
       <section className="container section" id="gift-finder">
         <div className="section-heading">
           <div>
@@ -455,6 +411,50 @@ export default async function RamadanGifts({ params, searchParams }: Props) {
           </nav>
         )}
       </section>
+      <section className="container section" id="gift-ideas">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {t("CHOOSE WITH CONFIDENCE", "اختر بثقة")}
+            </p>
+            <h2>
+              {t(
+                "Ramadan gift ideas for Abu Dhabi",
+                "أفكار هدايا رمضان في أبوظبي",
+              )}
+            </h2>
+          </div>
+        </div>
+        <p className="section-intro">
+          {t(
+            "Start with what you know about the person and the occasion. Then check the exact contents, size, care instructions and presentation. These guides help you choose a Ramadan gift that reflects their preferences before you order.",
+            "ابدأ بما تعرفه عن الشخص والمناسبة، ثم راجع المحتويات الدقيقة والمقاس وتعليمات العناية والتغليف. تساعدك هذه الأدلة على اختيار هدية رمضانية تناسب ذوق من تهدي قبل إتمام الطلب.",
+          )}
+        </p>
+        <div className="ramadan-ideas">
+          {choiceCards.map((card) => (
+            <article className="info-card" key={card.slug}>
+              <h3>{card.title}</h3>
+              <p>{card.detail}</p>
+              {availableGuides.has(card.slug) && (
+                <Link
+                  className="text-link"
+                  href={`/${locale}/journal/${card.slug}`}
+                >
+                  {t("Read the guide", "اقرأ الدليل")}
+                </Link>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+      {hub && (
+        <section className="container prose-page">
+          <GuideContent sections={hub.sections} locale={locale} />
+          <EditorialRelated entry={hub} locale={locale} />
+        </section>
+      )}
+      <RamadanConceptGallery concepts={concepts} locale={locale} />
       <section className="container section ramadan-planning">
         <div>
           <p className="eyebrow">{t("BEFORE YOU CHOOSE", "قبل الاختيار")}</p>

@@ -1,6 +1,12 @@
+import { photoLabel } from "@/lib/supplier-photos";
 import Image from "next/image";
 import Link from "next/link";
-import { localize, type Locale, type Product } from "@/lib/catalog";
+import {
+  formatPrice,
+  localize,
+  type Locale,
+  type Product,
+} from "@/lib/catalog";
 import { text } from "@/lib/site";
 import {
   giftConceptGroup,
@@ -55,7 +61,7 @@ const groups: {
   },
 ];
 
-/** Marketing inspiration only. No price, Add to Cart, Offer schema or stock promise. */
+/** Marketing inspiration only. Only display released enquiry prices. */
 export function RamadanConceptGallery({
   concepts,
   locale,
@@ -87,8 +93,8 @@ export function RamadanConceptGallery({
       <p className="section-intro">
         {text(
           locale,
-          "Browse our design previews before choosing a final combination. These pictures are AI-generated concepts, not photographs of assembled or stocked boxes. Contents, packaging, sizes and prices have not been approved; no preview can be ordered.",
-          "تصفّح تصوّراتنا قبل اختيار التنسيق النهائي. هذه الصور تصوّرات مولّدة بالذكاء الاصطناعي وليست صوراً لصناديق مجهّزة أو متوفّرة في المخزون. لم تُعتمد المحتويات أو التغليف أو المقاسات أو الأسعار، ولا يمكن طلب أي تصوّر حالياً.",
+          "Photos show individual pieces or similar styles. Illustrations show possible combinations. Prices are indicative. Ask for a photo of the assembled box and confirm the contents and total before ordering.",
+          "تُظهر الصور قطعاً منفردة أو تصاميم مشابهة والرسومات تنسيقات مقترحة. الأسعار استرشادية. اطلب صورة للصندوق بعد التجهيز وأكّد المحتويات والمبلغ الإجمالي قبل الطلب.",
         )}
       </p>
       <nav
@@ -143,16 +149,14 @@ export function RamadanConceptGallery({
                     >
                       <Image
                         src={item.image}
-                        alt={text(
-                          locale,
-                          `AI-generated illustration of ${name}`,
-                          `صورة توضيحية مولّدة بالذكاء الاصطناعي لتصوّر ${name}`,
-                        )}
+                        alt={
+                          photoLabel(item.image, item, locale) + " · " + name
+                        }
                         fill
                         sizes="(max-width: 540px) 48vw, (max-width: 900px) 32vw, 25vw"
                       />
                       <span className="ramadan-concept-badge">
-                        {text(locale, "Design preview", "تصوّر تصميم")}
+                        {photoLabel(item.image, item, locale)}
                       </span>
                     </Link>
                     <div className="ramadan-concept-info">
@@ -161,13 +165,17 @@ export function RamadanConceptGallery({
                           {name}
                         </Link>
                       </h4>
+                      {item.enquiryListing && item.price > 0 && (
+                        <p>
+                          {text(locale, "Indicative price", "سعر استرشادي")} ·{" "}
+                          {formatPrice(item.price, locale)}
+                        </p>
+                      )}
                       {contents && <p>{localize(contents.value, locale)}</p>}
                       <span className="ramadan-concept-unavailable">
-                        {text(
-                          locale,
-                          "Not available to order",
-                          "غير متاح للطلب",
-                        )}
+                        {item.enquiryListing
+                          ? text(locale, "Order by request", "حسب الطلب")
+                          : text(locale, "Design preview", "تصوّر تصميم")}
                       </span>
                       <Link
                         className="text-link"

@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/cart-provider";
 import { SiteShell } from "@/components/site-shell";
 import { isLocale } from "@/lib/catalog";
-import { getSiteUrl, launchReady, safeJsonLd } from "@/lib/site";
+import { getSiteUrl, launchReady, safeJsonLd, text } from "@/lib/site";
 import { getCommerceStatus } from "@/lib/commerce";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
@@ -14,6 +15,7 @@ import "@fontsource/noto-sans-arabic/arabic-400.css";
 import "@fontsource/noto-sans-arabic/arabic-600.css";
 import "../globals.css";
 import "../native-commerce.css";
+import "../retail-storefront.css";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: "Arabian SouQ | The art of Arabian living",
+      default: "Arabian SouQ | Fragrance, Oud, Fashion & Gifts",
       template: "%s | Arabian SouQ",
     },
     description:
@@ -47,6 +49,11 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const preview =
+    !getCommerceStatus().checkoutEnabled ||
+    !(await checkoutConfiguration()
+      .then((c) => c.checkoutEnabled)
+      .catch(() => false));
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -54,6 +61,23 @@ export default async function LocaleLayout({
         "@type": "Organization",
         "@id": `${getSiteUrl()}#organization`,
         name: "Arabian SouQ",
+        alternateName: "السوق العربي",
+        description: text(
+          locale,
+          "Bilingual Arabian retail catalogue for oud, fragrance, clothing, jewellery and gifts from Al Mutalib, Al Rida and 10 Stone.",
+          "كتالوج تسوّق عربي وإنجليزي للعود والعطور والأزياء والمجوهرات والهدايا من المطالب والرضا و10 ستون.",
+        ),
+        ...(/^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
+          ? {
+              contactPoint: {
+                "@type": "ContactPoint",
+                contactType: "customer support",
+                url:
+                  "https://wa.me/" +
+                  process.env.PUBLIC_WHATSAPP_NUMBER!.slice(1),
+              },
+            }
+          : {}),
         url: getSiteUrl(),
       },
       {
@@ -81,7 +105,7 @@ export default async function LocaleLayout({
         <CartProvider>
           <SiteShell
             locale={locale}
-            preview={!getCommerceStatus().checkoutEnabled}
+            preview={preview}
             whatsapp={
               /^\+[1-9]\d{7,14}$/.test(process.env.PUBLIC_WHATSAPP_NUMBER ?? "")
                 ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)

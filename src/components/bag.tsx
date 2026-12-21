@@ -1,6 +1,7 @@
 "use client";
+import { BagRequest } from "./bag-request";
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { ProductPhoto } from "./product-photo";
 import Link from "next/link";
 import { ShoppingBag, Minus, Plus, Trash2, LockKeyhole } from "lucide-react";
 import { useCart } from "./cart-provider";
@@ -13,14 +14,67 @@ import {
 import { BAG_LIMITS, bagErrorMessage } from "@/lib/bag-state";
 import { resolveSavedProducts } from "@/lib/client-product-resolution";
 import { text } from "@/lib/site";
+import { selectionChats } from "@/lib/enquiry-chat";
+import { productPath, productVariantPath } from "@/lib/product-presentation";
 import { ProductCard } from "./product-card";
 
+function AskAboutSelection({
+  phone,
+  locale,
+  lines,
+}: {
+  phone?: string;
+  locale: Locale;
+  lines: string[];
+}) {
+  const groups = selectionChats(phone, locale, lines);
+  if (!groups.length) return null;
+  return (
+    <details className="preview-note ordering-guide">
+      <summary style={{ cursor: "pointer" }}>
+        {text(
+          locale,
+          "Ask about these pieces on WhatsApp",
+          "استفسر عن هذه القطع عبر واتساب",
+        )}
+      </summary>
+      <p>
+        {text(
+          locale,
+          "Review the items before sending. Prices and delivery need confirmation.",
+          "راجع القطع قبل الإرسال. الأسعار والتوصيل بحاجة إلى تأكيد.",
+        )}
+      </p>
+      {groups.map(({ href, lines }, i) => (
+        <div key={i}>
+          <ul style={{ overflowWrap: "anywhere" }}>
+            {lines.map((line, j) => (
+              <li key={j}>{line}</li>
+            ))}
+          </ul>
+          <a
+            className="button outline"
+            href={href}
+            data-track="selection-whatsapp"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {text(locale, "Open WhatsApp", "افتح واتساب")}{" "}
+            {groups.length > 1 && i + 1 + " / " + groups.length}
+          </a>
+        </div>
+      ))}
+    </details>
+  );
+}
 export function Bag({
   locale,
   checkoutEnabled,
+  phone,
 }: {
   locale: Locale;
   checkoutEnabled: boolean;
+  phone?: string;
 }) {
   const {
     items,
@@ -38,9 +92,7 @@ export function Bag({
   );
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const sample = items.some((item) => item.sample || !item.commerceVariantId);
-  const unavailable = items.some(
-    (item) => !item.sample && item.available === false,
-  );
+  const unavailable = items.some((item) => item.available === false);
   const unverified = items.some(
     (item) => !item.sample && item.available !== true,
   );
@@ -104,15 +156,24 @@ export function Bag({
           </div>
         )}
         {items.map((item) => (
-          <article className="bag-item" key={item.key}>
+          <article
+            data-product={item.slug}
+            data-variant={item.variantId}
+            className="bag-item"
+            key={item.key}
+          >
             <Link
               className="bag-item-image"
-              href={"/" + locale + "/products/" + item.slug}
+              href={productVariantPath(item, item.variantId, locale)}
             >
-              <Image
-                src={item.image}
+              <ProductPhoto
+                locale={locale}
+                src={
+                  !item.sample && item.image.startsWith("/images/")
+                    ? ""
+                    : item.image
+                }
                 alt={localize(item.name, locale)}
-                fill
                 sizes="115px"
               />
             </Link>
@@ -123,12 +184,12 @@ export function Bag({
                   : item.brand.replaceAll("-", " ").toUpperCase()}
               </span>
               <h3>
-                <Link href={"/" + locale + "/products/" + item.slug}>
+                <Link href={productVariantPath(item, item.variantId, locale)}>
                   {localize(item.name, locale)}
                 </Link>
               </h3>
               <p>{localize(item.variantLabel, locale)}</p>
-              {!item.sample && item.available === false && (
+              {item.available === false && (
                 <p className="error-message">
                   {text(
                     locale,
@@ -185,7 +246,11 @@ export function Bag({
         </div>
         <div className="bag-summary-line">
           <span>{text(locale, "Delivery & taxes", "التوصيل والضرائب")}</span>
-          <span>{text(locale, "Confirmed at checkout", "تُوضّح عند الدفع")}</span>
+          <span>
+            {disabled
+              ? text(locale, "To be confirmed", "بانتظار التأكيد")
+              : text(locale, "Confirmed at checkout", "تُوضّح عند الدفع")}
+          </span>
         </div>
         <p className="bag-status">
           {text(
@@ -209,32 +274,36 @@ export function Bag({
             {bagErrorMessage(limitError, locale)}
           </p>
         )}
-        <button className="button dark" onClick={checkout} disabled={disabled}>
-          <LockKeyhole size={16} />
-          {sample || !checkoutEnabled
-            ? text(
-                locale,
-                "Checkout opens at launch",
-                "يتاح الشراء عند الإطلاق",
-              )
-            : refreshing
-              ? text(locale, "Updating your bag…", "جارٍ تحديث حقيبتك…")
-              : unavailable || limitError
-                ? text(locale, "Review your selection", "راجع اختياراتك")
-                : text(
-                    locale,
-                    "Continue to secure checkout",
-                    "المتابعة إلى الدفع الآمن",
-                  )}
-        </button>
-        {(sample || !checkoutEnabled) && (
-          <p className="bag-status">
+        {checkoutEnabled && !sample && (
+          <button
+            className="button dark"
+            onClick={checkout}
+            disabled={disabled}
+          >
+            <LockKeyhole size={16} />
             {text(
               locale,
-              "This preview lets you explore and save a selection. No order or payment is created. Final prices and delivery options will be confirmed when the store launches.",
-              "تتيح لك هذه المعاينة استكشاف المجموعة وحفظ اختياراتك. لا يُنشأ طلب ولا تُحصّل دفعة. تُعتمد الأسعار وخيارات التوصيل عند إطلاق المتجر.",
+              "Continue to secure checkout",
+              "المتابعة إلى الدفع الآمن",
             )}
-          </p>
+          </button>
+        )}
+        {items.every((i) => i.commerceVariantId) && (
+          <BagRequest
+            key={JSON.stringify(
+              items.map((i) => [i.variantId, i.quantity, i.price]),
+            )}
+            items={items}
+            locale={locale}
+            phone={phone}
+            disabled={
+              refreshing ||
+              !!refreshError ||
+              !!limitError ||
+              unavailable ||
+              unverified
+            }
+          />
         )}
         <Link className="continue-shopping" href={"/" + locale + "/shop"}>
           {text(locale, "Continue exploring", "تابع الاستكشاف")}
@@ -246,11 +315,13 @@ export function Bag({
 
 const WISHLIST_PAGE_SIZE = 24;
 export function Wishlist({
+  whatsapp,
   locale,
   products,
 }: {
   locale: Locale;
   products: Product[];
+  whatsapp?: string;
 }) {
   const { savedEntries, hydrated, rememberSavedProducts, toggleSaved } =
     useCart();
@@ -383,6 +454,20 @@ export function Wishlist({
             {text(locale, "Try again", "حاول مجدّدًا")}
           </button>
         </div>
+      )}
+      {!fetchError && !requestSignature && (
+        <AskAboutSelection
+          phone={whatsapp}
+          locale={locale}
+          lines={selected.map(
+            (product) =>
+              localize(product.name, locale) +
+              " · " +
+              "/" +
+              locale +
+              productPath(product),
+          )}
+        />
       )}
       {selected.length > 0 && (
         <div className="product-grid">

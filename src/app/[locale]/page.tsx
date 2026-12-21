@@ -1,3 +1,4 @@
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { ShoppingLinks } from "@/components/shopping";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,7 +10,10 @@ import { getStoreBrands } from "@/lib/brands";
 import { getCatalogPage } from "@/lib/store-catalog";
 import { ProductCard } from "@/components/product-card";
 import { text, pageMetadata } from "@/lib/site";
-import { isStoreIndexable } from "@/lib/site-indexing";
+import { checkoutConfiguration } from "@/lib/commerce/settings";
+import { hasPublishedSalesPolicies } from "@/lib/content-store";
+import { isDatabaseConfigured } from "@/lib/db";
+import { retailShelfProducts } from "@/lib/retail-merchandising";
 export async function generateMetadata({
   params,
 }: {
@@ -40,15 +44,47 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [catalogue, brands] = await Promise.all([
-    isStoreIndexable().then(async (indexable) =>
-      indexable
-        ? await getCatalogPage({ locale, first: 4, availableOnly: true })
-        : { products: [] },
-    ),
+  const [selection, brands, departments] = await Promise.all([
+    (async () => {
+      // Shopping readiness is independent of the search indexing flag.
+      const canShop =
+        isDatabaseConfigured() &&
+        (await checkoutConfiguration()).checkoutEnabled &&
+        (await hasPublishedSalesPolicies({ strict: true }));
+      const available = canShop
+        ? (await getCatalogPage({ locale, first: 8, availableOnly: true }))
+            .products
+        : [];
+      const references = available.length
+        ? []
+        : (await getCatalogPage({ locale, first: 4, includeSamples: false }))
+            .products;
+      return { available, references };
+    })(),
     getStoreBrands(),
+    Promise.all(
+      categories.map(async (category) => {
+        const { products } = await getCatalogPage({
+          locale,
+          first: 12,
+          query: "category:" + category.id,
+          includeSamples: false,
+          includeEnquiries: true,
+        });
+        return { category, products };
+      }),
+    ),
   ]);
-  const products = catalogue.products;
+  const products = selection.available;
+  const featuredIds = new Set(
+    [...products, ...selection.references].map((product) => product.id),
+  );
+  const shelves = departments
+    .map(({ category, products }) => ({
+      category,
+      products: retailShelfProducts(products, category.id, featuredIds),
+    }))
+    .filter((shelf) => shelf.products.length > 0);
   const houses = brands.filter((brand) => brand.id !== "arabian-souq");
   return (
     <>
@@ -75,7 +111,7 @@ export default async function Home({
         />
         <button type="submit">{text(locale, "Search", "بحث")}</button>
       </form>
-      <section className="hero">
+      <section className="hero retail-hero container">
         <div className="hero-copy">
           <div className="hero-content">
             <p className="eyebrow">
@@ -87,25 +123,18 @@ export default async function Home({
               )}
             </p>
             <h1>
-              {text(locale, "Arabian gifts", "هدايا عربية")}
-              <br />
-              <em>{text(locale, "for your people.", "لأغلى الناس.")}</em>
+              {text(locale, "Shop Arabian luxury", "تسوّق الفخامة العربية")}
             </h1>
             <p className="hero-description">
               {text(
                 locale,
-                "Choose oud from Al Mutalib, an Al Rida abaya or jewellery from 10 Stone. Plan a gift around the person, occasion and budget.",
-                "اختَر من عود المطالب وعبايات الرضا ومجوهرات 10 ستون. نسّق هديتك حسب ذوق الشخص والمناسبة وميزانيتك.",
+                "Explore perfumes, natural oud, abayas, jewellery and gifts from Al Mutalib, Al Rida and 10 Stone.",
+                "تسوّق العطور والعود الطبيعي والعبايات والمجوهرات والهدايا من المطالب والرضا و10 ستون.",
               )}
             </p>
             <div className="hero-buttons">
-              <Link
-                href={`/${locale}/${products.length ? "shop" : "gifts"}`}
-                className="button dark"
-              >
-                {products.length
-                  ? text(locale, "Explore the collection", "اكتشف المجموعة")
-                  : text(locale, "Find a gift", "اختر هدية")}
+              <Link href={`/${locale}/shop`} className="button dark">
+                {text(locale, "Shop all products", "تسوّق جميع المنتجات")}
               </Link>
               <Link href={`/${locale}/ramadan-gifts`} className="text-link">
                 {text(locale, "Ramadan gift ideas", "أفكار هدايا رمضان")}
@@ -126,11 +155,11 @@ export default async function Home({
             src="/images/hero.webp"
             alt={text(
               locale,
-              "Sunlight and palm shadows in an Arabian courtyard",
-              "ضوء الشمس وظلال النخيل في فناء عربي",
+              "Gift idea with perfume, drop earrings and a brass bowl of oud",
+              "فكرة هدية تجمع عطراً وأقراطاً وقطع عود في وعاء نحاسي",
             )}
             fill
-            priority
+            preload
             sizes="(max-width: 720px) 100vw, 60vw"
           />
           <div className="hero-image-caption">
@@ -145,6 +174,115 @@ export default async function Home({
           </div>
         </div>
       </section>
+      <section className="section container retail-categories">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">
+              {text(locale, "SHOP DEPARTMENTS", "أقسام التسوّق")}
+            </p>
+            <h2>{text(locale, "Shop by category", "تسوّق حسب الفئة")}</h2>
+          </div>
+          <Link className="text-link" href={`/${locale}/shop`}>
+            {text(locale, "Shop all", "تسوّق الكل")}
+          </Link>
+        </div>
+        <div className="category-grid">
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              className="category-card"
+              href={`/${locale}/collections/${c.id}`}
+            >
+              <Image
+                src={`/images/departments/${c.id}.webp`}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 46vw, 20vw"
+              />
+              <div>
+                <h3>{localize(c.name, locale)}</h3>
+                <span>
+                  {text(locale, "Explore the collection", "اكتشف المجموعة")}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+      {selection.references.length > 0 && (
+        <div className="container">
+          <CatalogueReferences
+            products={selection.references}
+            locale={locale}
+          />
+        </div>
+      )}
+      {products.length > 0 ? (
+        <section className="section section-soft">
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">
+                  {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
+                </p>
+                <h2>{text(locale, "Featured products", "منتجات مختارة")}</h2>
+              </div>
+              <Link className="text-link" href={`/${locale}/shop`}>
+                {text(locale, "Shop the edit", "تصفّح المختارات")}
+              </Link>
+            </div>
+            <div className="product-grid">
+              {products.slice(0, 8).map((p) => (
+                <ProductCard key={p.id} product={p} locale={locale} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+      {shelves.map(({ category, products }) => (
+        <section className="container retail-shelf" key={category.id}>
+          <div className="section-heading">
+            <h2>{localize(category.name, locale)}</h2>
+            <Link
+              className="text-link"
+              href={`/${locale}/collections/${category.id}`}
+            >
+              {text(locale, "View all", "عرض الكل")}
+            </Link>
+          </div>
+          {products.some((product) => product.enquiryListing) && (
+            <p className="retail-shelf-note">
+              {text(
+                locale,
+                "Enquiry listings require confirmation of price, stock and the exact item.",
+                "تتطلب منتجات الاستفسار تأكيد السعر والمخزون والمنتج المحدد.",
+              )}
+            </p>
+          )}
+          <div className="product-grid">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ))}
+      <nav
+        className="container retail-shopping-links"
+        aria-label={text(locale, "More ways to shop", "طرق أخرى للتسوّق")}
+      >
+        <Link href={`/${locale}/collections/fragrance`}>
+          {text(locale, "Shop fragrances", "تسوّق العطور")}
+        </Link>
+        <Link href={`/${locale}/collections/oud`}>
+          {text(locale, "Shop oud & bakhoor", "تسوّق العود والبخور")}
+        </Link>
+        <Link href={`/${locale}/collections/gifts`}>
+          {text(locale, "Shop gift sets", "تسوّق مجموعات الهدايا")}
+        </Link>
+        <Link href={`/${locale}/gift-builder`}>
+          {text(locale, "Build a gift", "كوّن هديتك")}
+        </Link>
+      </nav>
       <div className="house-ribbon">
         <span>
           {text(
@@ -171,76 +309,7 @@ export default async function Home({
           </Fragment>
         ))}
       </div>
-      <section className="section container">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">
-              {text(locale, "FIND YOUR WORLD", "اكتشف عالمك")}
-            </p>
-            <h2>
-              {text(
-                locale,
-                "A little of everything you love.",
-                "تفاصيل من كلّ ما تحبّ.",
-              )}
-            </h2>
-          </div>
-          <Link className="text-link" href={`/${locale}/shop`}>
-            {text(locale, "Discover all", "اكتشف الكل")}
-          </Link>
-        </div>
-        <div className="category-grid">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              className="category-card"
-              href={`/${locale}/collections/${c.id}`}
-            >
-              <Image
-                src={c.image}
-                alt={localize(c.name, locale)}
-                fill
-                sizes="(max-width: 600px) 46vw, 20vw"
-              />
-              <div>
-                <h3>{localize(c.name, locale)}</h3>
-                <span>
-                  {text(locale, "Explore the collection", "اكتشف المجموعة")}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
       <ShoppingLinks locale={locale} ready={products.length > 0} />
-      {products.length > 0 ? (
-        <section className="section section-soft">
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">
-                  {text(locale, "THE CONSIDERED EDIT", "مختارات بعناية")}
-                </p>
-                <h2>
-                  {text(
-                    locale,
-                    "Pieces to make your own.",
-                    "قطعٌ تصبح جزءًا منك.",
-                  )}
-                </h2>
-              </div>
-              <Link className="text-link" href={`/${locale}/shop`}>
-                {text(locale, "Shop the edit", "تصفّح المختارات")}
-              </Link>
-            </div>
-            <div className="product-grid">
-              {products.slice(0, 4).map((p) => (
-                <ProductCard key={p.id} product={p} locale={locale} />
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
       <section className="gift-feature">
         <div className="gift-feature-image">
           <Image
@@ -408,11 +477,11 @@ export default async function Home({
         </div>
         <div className="journal-teaser-image">
           <Image
-            src="/images/oud.webp"
+            src="/images/architecture.webp"
             alt={text(
               locale,
-              "Oud and the ritual of fragrance",
-              "العود وطقوس العطر",
+              "Incense in a sunlit courtyard",
+              "بخور في فناء مضاء بالشمس",
             )}
             fill
             sizes="(max-width:720px) 90vw,45vw"

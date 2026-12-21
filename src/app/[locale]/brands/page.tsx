@@ -48,22 +48,33 @@ export default async function Brands({
   const brands = await getStoreBrands();
   return (
     <section className="container page-section">
-      <div className="page-intro">
-        <p className="eyebrow">
-          {text(
-            locale,
-            "INDIVIDUAL STORIES. A SHARED SPIRIT.",
-            "حكايات مختلفة. روحٌ واحدة.",
-          )}
-        </p>
-        <h1>{text(locale, "Our family of houses.", "عائلة علاماتنا.")}</h1>
-        <p>
-          {text(
-            locale,
-            "Fragrance, jewellery and style. Distinct perspectives, brought together through an appreciation for beautiful everyday living.",
-            "عطور ومجوهرات وأناقة. رؤى مميّزة يجمعها تقدير جمال التفاصيل اليومية.",
-          )}
-        </p>
+      <div className="collection-intro">
+        <div className="collection-art">
+          <Image
+            src="/images/departments/courtyard.webp"
+            fill
+            preload
+            sizes="(max-width:700px) 92vw,35vw"
+            alt=""
+          />
+        </div>
+        <div>
+          <p className="eyebrow">
+            {text(
+              locale,
+              "INDIVIDUAL STORIES. A SHARED SPIRIT.",
+              "حكايات مختلفة. روحٌ واحدة.",
+            )}
+          </p>
+          <h1>{text(locale, "Our family of houses.", "عائلة علاماتنا.")}</h1>
+          <p>
+            {text(
+              locale,
+              "Fragrance, jewellery and style. Distinct perspectives, brought together through an appreciation for beautiful everyday living.",
+              "عطور ومجوهرات وأناقة. رؤى مميّزة يجمعها تقدير جمال التفاصيل اليومية.",
+            )}
+          </p>
+        </div>
       </div>
       <DiscoverySchema
         locale={locale}

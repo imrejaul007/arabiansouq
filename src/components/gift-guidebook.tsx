@@ -156,6 +156,14 @@ export function GuidebookChapter({
         <section key={topic.slug} id={topic.slug}>
           <h2>{topic.question[locale]}</h2>
           <p dir="auto">{topic.answer[locale]}</p>
+          {book.scope === "ramadan-guidebook" && (
+            <Link
+              className="text-link"
+              href={"/" + locale + path + "/" + topic.slug}
+            >
+              {t("Read the article and example", "اقرأ المقال والمثال العملي")}
+            </Link>
+          )}
           {book.scope === "gift-buying" &&
             isDatabaseConfigured() &&
             isGiftEvidenceQuestion(topic.slug) && (
@@ -243,6 +251,8 @@ export function GuidebookChapter({
                 "@type": "Article",
                 "@id": url + "#article",
                 mainEntityOfPage: url,
+                image: base + "/images/gifting.webp",
+                publisher: { "@id": base + "#organization" },
                 headline: chapter.title[locale],
                 description: chapter.summary[locale],
                 inLanguage: locale,

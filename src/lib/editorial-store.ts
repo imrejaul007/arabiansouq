@@ -1,4 +1,5 @@
 import "server-only";
+import { readWithReconnect } from "./publication-read";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createHash, randomUUID } from "node:crypto";
@@ -63,9 +64,11 @@ function entry(row: Record<string, unknown>): EditorialEntry {
 async function readPublishedRows(
   kind: "guide" | "landing",
 ): Promise<EditorialEntry[]> {
-  const result = await query(
-    "SELECT * FROM editorial_entries WHERE kind=$1 AND status='published' ORDER BY published_at DESC,slug",
-    [kind],
+  const result = await readWithReconnect(() =>
+    query(
+      "SELECT * FROM editorial_entries WHERE kind=$1 AND status='published' ORDER BY published_at DESC,slug",
+      [kind],
+    ),
   );
   return result.rows.map(entry);
 }

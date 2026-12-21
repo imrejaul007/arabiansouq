@@ -392,6 +392,18 @@ test("public failures redact private driver details and environment readiness fa
     STRIPE_WEBHOOK_SECRET: "whsec_fixture",
   };
   assert.equal(checkoutEnvironmentReady(env), true);
+  assert.equal(
+    checkoutEnvironmentReady({ ...env, VERCEL_ENV: "production" }),
+    false,
+  );
+  assert.equal(
+    checkoutEnvironmentReady({
+      ...env,
+      VERCEL_ENV: "production",
+      STRIPE_SECRET_KEY: "sk_live_fixture",
+    }),
+    true,
+  );
   for (const patch of [
     { APP_URL: "http://store.example" },
     { COMMERCE_CHECKOUT_ENABLED: "false" },

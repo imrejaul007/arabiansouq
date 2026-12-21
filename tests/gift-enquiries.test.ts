@@ -556,6 +556,84 @@ test("a design enquiry requires a current public illustrated box, retains its re
       .hits,
     1,
   );
+  const variantId = (await pg.query<{ id: string }>("select id from variants"))
+    .rows[0].id;
+  const pack = first.slug + "-" + variantId;
+  const item = {
+    ...fields,
+    requestId: randomUUID(),
+    locale: "en",
+    pack,
+    quantity: "3",
+    city: "Dubai",
+    message: "Check delivery",
+    intent: "order",
+  };
+  for (const extra of [
+    { city: " " },
+    { quantity: "" },
+    { intent: "paid" },
+    { pack: "../bad-" + variantId },
+    { guide },
+    { quantity: "0" },
+    { pack: "x" + "a".repeat(80) + "-" + variantId },
+  ])
+    assert.equal(parseGiftEnquiry({ ...item, ...extra }), null);
+  assert.equal((await handleGiftEnquiry(post(item), save)).status, 400);
+  await pg.exec("update products set enquiry_listing=true");
+  assert.equal(
+    (
+      await handleGiftEnquiry(
+        post({ ...item, pack: first.slug + "-" + randomUUID() }),
+        save,
+      )
+    ).status,
+    400,
+  );
+  const res = await handleGiftEnquiry(post(item, true), save);
+  assert.equal(res.status, 303);
+  assert.ok(
+    res.headers
+      .get("location")
+      ?.includes(
+        "/products/" +
+          first.slug +
+          "?variant=" +
+          variantId +
+          "&enquiry=received#gift-enquiry",
+      ),
+  );
+  const received = (await listGiftEnquiries(undefined, adapt(pg))).rows.find(
+    (r) => r.requestId === item.requestId,
+  )!;
+  assert.equal(readGiftEnquiryTopic(received.topicKey)?.pack?.id, variantId);
+  assert.match(received.message, /^Order request pending confirmation/);
+  assert.match(
+    parseGiftEnquiry({ ...item, locale: "ar" })!.message,
+    /^طلب شراء بانتظار التأكيد/,
+  );
+  assert.ok(
+    parseGiftEnquiry({ ...item, intent: "question", quantity: "", city: "" }),
+  );
+  assert.match(received.message, /Quantity — 3/);
+  assert.match(received.message, /Dubai/);
+  assert.equal((await handleGiftEnquiry(post(item), save)).status, 200);
+  assert.deepEqual(
+    (
+      await pg.query(
+        "SELECT city,quantity,design,variant_id FROM online_orders WHERE request_id=$1",
+        [item.requestId],
+      )
+    ).rows,
+    [{ city: "Dubai", quantity: 3, design: true, variant_id: variantId }],
+  );
+  await pg.exec("update variants set active=false");
+  assert.equal((await handleGiftEnquiry(post(item), save)).status, 200);
+  assert.equal(
+    (await handleGiftEnquiry(post({ ...item, requestId: randomUUID() }), save))
+      .status,
+    400,
+  );
 });
 
 import {

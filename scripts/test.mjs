@@ -49,6 +49,11 @@ if (!tests.length) throw new Error("No test files were found.");
 const child = spawn(
   process.execPath,
   [
+    // The disposable PostgreSQL engine uses WebAssembly. Parallel re-compilation
+    // intermittently aborts Node 24 in UnregisterWasmAllocation on small hosts.
+    // Limit only the isolated test workers, leaving the production runtime alone.
+    "--wasm-num-compilation-tasks=1",
+    "--no-wasm-tier-up",
     "--conditions=react-server",
     "--import",
     "tsx",

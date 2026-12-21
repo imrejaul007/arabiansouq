@@ -12,6 +12,8 @@ const enquiry = z
   .strictObject({
     requestId: giftEnquiryUuid.transform((id) => id.toLowerCase()),
     locale: z.enum(["ar", "en"]),
+    intent: z.enum(["order", "question"]).optional(),
+    pack: z.string().max(115).optional(),
     question: z.string().max(120).optional(),
     guide: z.string().max(120).optional(),
     design: z.string().max(120).optional(),
@@ -49,20 +51,49 @@ const enquiry = z
   .refine(
     (input) =>
       input.service === "corporate-gifting" ||
+      Boolean(input.pack) ||
       (input.quantity === undefined &&
         input.unitBudget === undefined &&
         input.city === undefined &&
         input.requestedDate === undefined),
   )
-  .transform(({ quantity, unitBudget, city, requestedDate, ...input }) => {
-    if (input.service !== "corporate-gifting") return input;
-    const brief = { quantity, unitBudget, city, requestedDate };
-    const lines = (Object.keys(briefLabels) as (keyof typeof briefLabels)[])
-      .filter((key) => brief[key])
-      .map((key) => `${briefLabels[key][input.locale]} — ${brief[key]}`);
-    if (input.message) lines.push(input.message);
-    return { ...input, message: lines.join("\n") };
-  })
+  .refine(
+    (input) =>
+      !input.intent ||
+      (Boolean(input.pack) &&
+        (input.intent !== "order" || Boolean(input.quantity && input.city))),
+  )
+  .transform(
+    ({ quantity, unitBudget, city, requestedDate, intent, ...input }) => {
+      if (input.service !== "corporate-gifting" && !input.pack) return input;
+      const brief = { quantity, unitBudget, city, requestedDate };
+      const lines = (Object.keys(briefLabels) as (keyof typeof briefLabels)[])
+        .filter((key) => brief[key])
+        .map(
+          (key) =>
+            `${input.pack && key === "quantity" ? (input.locale === "ar" ? "الكمية" : "Quantity") : briefLabels[key][input.locale]} — ${brief[key]}`,
+        );
+      if (intent === "order")
+        lines.unshift(
+          input.locale === "ar"
+            ? "طلب شراء بانتظار التأكيد"
+            : "Order request pending confirmation",
+        );
+      if (input.message) lines.push(input.message);
+      return {
+        ...input,
+        order:
+          intent === "order"
+            ? {
+                quantity: Number(quantity),
+                city: city!,
+                requestedDate: requestedDate || null,
+              }
+            : undefined,
+        message: lines.join("\n"),
+      };
+    },
+  )
   .refine((input) => Array.from(input.message).length <= 1000);
 
 export type GiftEnquiry = z.output<typeof enquiry>;
@@ -100,8 +131,58 @@ export async function saveGiftEnquiry(
        FROM gift_enquiries WHERE request_id = $1`,
       values,
     );
-    if (existing.rows.length)
-      return { status: existing.rows[0].matches ? "received" : "conflict" };
+    if (existing.rows.length) {
+      if (!existing.rows[0].matches) return { status: "conflict" };
+      if (topic.pack) {
+        const row = await db.query<{
+          quantity: number;
+          city: string;
+          day: string | null;
+        }>(
+          "SELECT quantity,city,requested_date::text AS day FROM online_orders WHERE request_id=$1",
+          [input.requestId],
+        );
+        const recorded = row.rows[0],
+          order = "order" in input ? input.order : undefined;
+        if (
+          Boolean(recorded) !== Boolean(order) ||
+          (recorded &&
+            order &&
+            (recorded.quantity !== order.quantity ||
+              recorded.city !== order.city ||
+              recorded.day !== order.requestedDate))
+        )
+          return { status: "conflict" };
+      }
+      return { status: "received" };
+    }
+    let snapshot: unknown[] | undefined;
+    if (topic.pack) {
+      const piece = await createStoreCatalog(db, () => true).getStoreProduct(
+        topic.pack.slug,
+        input.locale,
+      );
+      if (
+        !piece ||
+        (piece.sample && !piece.enquiryListing) ||
+        !piece.variants.some((v) => v.id === topic.pack?.id && v.price > 0)
+      )
+        return { status: "invalid" };
+      if ("order" in input && input.order) {
+        const selected = piece.variants.find((v) => v.id === topic.pack?.id)!;
+        snapshot = [
+          input.requestId,
+          selected.id,
+          piece.name[input.locale],
+          selected.label[input.locale],
+          Math.round(selected.price * 100),
+          input.order.quantity,
+          input.order.city,
+          input.order.requestedDate,
+          Boolean(piece.sample),
+        ];
+      }
+    }
     if (topic.design) {
       // Recheck the actual storefront at submission. A bookmarked illustration
       // may have been withdrawn or replaced since the shopper opened the form.
@@ -123,6 +204,11 @@ export async function saveGiftEnquiry(
       "INSERT INTO gift_enquiries (request_id, locale, guide, email, message) VALUES ($1,$2,$3,$4,$5)",
       values,
     );
+    if (snapshot)
+      await db.query(
+        "INSERT INTO online_orders (request_id,variant_id,product_name,option_name,unit_minor,quantity,city,requested_date,design) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        snapshot,
+      );
     return { status: "received" };
   });
 }
@@ -186,4 +272,22 @@ export async function giftEnquiryPeriods(
     [previous, start, end],
   );
   return { end, start, previous, rows: result.rows };
+}
+
+export async function inboxOrders(ids: string[]) {
+  if (!ids.length) return [];
+  return (
+    await query<{
+      id: string;
+      product: string;
+      option: string;
+      quantity: number;
+      unit: string;
+      city: string;
+      design: boolean;
+    }>(
+      `SELECT request_id AS id,product_name AS product,option_name AS option,quantity,unit_minor AS unit,city,design FROM online_orders WHERE request_id=ANY($1::uuid[])`,
+      [ids],
+    )
+  ).rows;
 }

@@ -1,0 +1,360 @@
+{
+  "concept-ramadan-abaya-and-attar": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-and-attar.webp",
+    "options": { "CONCEPT-R27-004": ["ramadan-abaya-and-attar"] }
+  },
+  "concept-ramadan-abaya-and-perfume": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-and-perfume.webp",
+    "options": { "CONCEPT-R27-006": ["ramadan-abaya-and-perfume"] }
+  },
+  "concept-ramadan-abaya-and-wearable-fragrance-oil": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-and-wearable-fragrance-oil.webp",
+    "options": {
+      "CONCEPT-R27-005": ["ramadan-abaya-and-wearable-fragrance-oil"]
+    }
+  },
+  "concept-ramadan-abaya-jewellery-and-perfume": {
+    "prior": "/images/gift-concepts/concept-ramadan-abaya-jewellery-and-perfume.webp",
+    "options": { "CONCEPT-R27-007": ["ramadan-abaya-jewellery-and-perfume"] }
+  },
+  "concept-ramadan-four-dehn-al-oud-discovery": {
+    "prior": "/images/gift-concepts/concept-ramadan-four-dehn-al-oud-discovery.webp",
+    "options": { "CONCEPT-R27-001": ["ramadan-four-dehn-al-oud-discovery"] }
+  },
+  "concept-ramadan-four-oud-wood-selection": {
+    "prior": "/images/gift-concepts/concept-ramadan-four-oud-wood-selection.webp",
+    "options": { "CONCEPT-R27-002": ["ramadan-four-oud-wood-selection"] }
+  },
+  "concept-ramadan-jalabiya-and-attar": {
+    "prior": "/images/gift-concepts/concept-ramadan-jalabiya-and-attar.webp",
+    "options": { "CONCEPT-R27-008": ["ramadan-jalabiya-and-attar"] }
+  },
+  "concept-ramadan-jalabiya-and-necklace": {
+    "prior": "/images/gift-concepts/concept-ramadan-jalabiya-and-necklace.webp",
+    "options": { "CONCEPT-R27-009": ["ramadan-jalabiya-and-necklace"] }
+  },
+  "concept-ramadan-mother-daughter-coordinated-garments": {
+    "prior": "/images/gift-concepts/concept-ramadan-mother-daughter-coordinated-garments.webp",
+    "options": {
+      "CONCEPT-R27-018": ["ramadan-mother-daughter-coordinated-garments"]
+    }
+  },
+  "concept-ramadan-oud-and-bakhoor-hospitality": {
+    "prior": "/images/gift-concepts/concept-ramadan-oud-and-bakhoor-hospitality.webp",
+    "options": { "CONCEPT-R27-011": ["ramadan-oud-and-bakhoor-hospitality"] }
+  },
+  "concept-ramadan-oud-wood-and-burner": {
+    "prior": "/images/gift-concepts/concept-ramadan-oud-wood-and-burner.webp",
+    "options": { "CONCEPT-R27-012": ["ramadan-oud-wood-and-burner"] }
+  },
+  "concept-ramadan-oud-wood-and-dehn-al-oud": {
+    "prior": "/images/gift-concepts/concept-ramadan-oud-wood-and-dehn-al-oud.webp",
+    "options": { "CONCEPT-R27-003": ["ramadan-oud-wood-and-dehn-al-oud"] }
+  },
+  "demo2-arabian-souq-oud-burner-hospitality-set": {
+    "prior": "/images/gifting.webp",
+    "options": {
+      "DEMO2-AS-HOST-01": ["arabian-souq-oud-burner-hospitality-set"]
+    }
+  },
+  "demo2-arabian-souq-prayer-mat-tasbih-set": {
+    "prior": "/images/gifting.webp",
+    "options": {
+      "DEMO2-AS-PRAYER-01": ["arabian-souq-prayer-mat-tasbih-set"],
+      "DEMO2-AS-PRAYER-02": ["arabian-souq-prayer-mat-tasbih-set"]
+    }
+  },
+  "ramadan-abaya-and-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/06-abaya-and-attar.webp",
+    "options": { "CONCEPT-RAM27-06": ["ramadan-abaya-and-attar-gift-set"] }
+  },
+  "ramadan-abaya-and-dehnal-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/10-abaya-and-dehnal-oud.webp",
+    "options": { "CONCEPT-RAM27-10": ["ramadan-abaya-and-dehnal-oud-gift-set"] }
+  },
+  "ramadan-abaya-and-fragrance-oil-gift-set": {
+    "prior": "/images/ramadan-gifts/07-abaya-and-fragrance-oil.webp",
+    "options": {
+      "CONCEPT-RAM27-07": ["ramadan-abaya-and-fragrance-oil-gift-set"]
+    }
+  },
+  "ramadan-abaya-and-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/08-abaya-and-perfume.webp",
+    "options": { "CONCEPT-RAM27-08": ["ramadan-abaya-and-perfume-gift-set"] }
+  },
+  "ramadan-abaya-jewellery-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/09-abaya-jewellery-perfume.webp",
+    "options": {
+      "CONCEPT-RAM27-09": ["ramadan-abaya-jewellery-perfume-gift-set"]
+    }
+  },
+  "ramadan-abaya-tasbih-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/11-abaya-tasbih-attar.webp",
+    "options": { "CONCEPT-RAM27-11": ["ramadan-abaya-tasbih-attar-gift-set"] }
+  },
+  "ramadan-four-dehnal-oud-oils-gift-set": {
+    "prior": "/images/ramadan-gifts/01-four-dehnal-oud-oils.webp",
+    "options": { "CONCEPT-RAM27-01": ["ramadan-four-dehnal-oud-oils-gift-set"] }
+  },
+  "ramadan-four-oud-woods-gift-set": {
+    "prior": "/images/ramadan-gifts/03-four-oud-woods.webp",
+    "options": { "CONCEPT-RAM27-03": ["ramadan-four-oud-woods-gift-set"] }
+  },
+  "ramadan-jalabiya-and-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/12-jalabiya-and-attar.webp",
+    "options": { "CONCEPT-RAM27-12": ["ramadan-jalabiya-and-attar-gift-set"] }
+  },
+  "ramadan-jalabiya-and-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/13-jalabiya-and-perfume.webp",
+    "options": { "CONCEPT-RAM27-13": ["ramadan-jalabiya-and-perfume-gift-set"] }
+  },
+  "ramadan-jalabiya-jewellery-perfume-gift-set": {
+    "prior": "/images/ramadan-gifts/14-jalabiya-jewellery-perfume.webp",
+    "options": {
+      "CONCEPT-RAM27-14": ["ramadan-jalabiya-jewellery-perfume-gift-set"]
+    }
+  },
+  "ramadan-majlis-luxury-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/19-majlis-luxury-oud.webp",
+    "options": { "CONCEPT-RAM27-19": ["ramadan-majlis-luxury-oud-gift-set"] }
+  },
+  "ramadan-oud-and-bakhoor-gift-set": {
+    "prior": "/images/ramadan-gifts/18-oud-and-bakhoor.webp",
+    "options": { "CONCEPT-RAM27-18": ["ramadan-oud-and-bakhoor-gift-set"] }
+  },
+  "ramadan-oud-and-dehnal-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/05-oud-and-dehnal-oud.webp",
+    "options": { "CONCEPT-RAM27-05": ["ramadan-oud-and-dehnal-oud-gift-set"] }
+  },
+  "ramadan-oud-four-origins-gift-set": {
+    "prior": "/images/ramadan-gifts/04-oud-four-origins.webp",
+    "options": { "CONCEPT-RAM27-04": ["ramadan-oud-four-origins-gift-set"] }
+  },
+  "ramadan-ramadan-family-deluxe-gift-set": {
+    "prior": "/images/ramadan-gifts/20-ramadan-family-deluxe.webp",
+    "options": {
+      "CONCEPT-RAM27-20": ["ramadan-ramadan-family-deluxe-gift-set"]
+    }
+  },
+  "concept-ramadan-attar-and-tasbih": {
+    "prior": "/images/gift-concepts/concept-ramadan-attar-and-tasbih.webp",
+    "options": { "CONCEPT-R27-015": ["ramadan-attar-and-tasbih"] }
+  },
+  "concept-ramadan-bracelet-and-perfume": {
+    "prior": "/images/gift-concepts/concept-ramadan-bracelet-and-perfume.webp",
+    "options": { "CONCEPT-R27-017": ["ramadan-bracelet-and-perfume"] }
+  },
+  "concept-ramadan-corporate-attar-favours": {
+    "prior": "/images/gift-concepts/concept-ramadan-corporate-attar-favours.webp",
+    "options": { "CONCEPT-R27-019": ["ramadan-corporate-attar-favours"] }
+  },
+  "concept-ramadan-corporate-mixed-appreciation": {
+    "prior": "/images/gift-concepts/concept-ramadan-corporate-mixed-appreciation.webp",
+    "options": { "CONCEPT-R27-020": ["ramadan-corporate-mixed-appreciation"] }
+  },
+  "concept-ramadan-dehn-al-oud-and-tasbih": {
+    "prior": "/images/gift-concepts/concept-ramadan-dehn-al-oud-and-tasbih.webp",
+    "options": { "CONCEPT-R27-013": ["ramadan-dehn-al-oud-and-tasbih"] }
+  },
+  "concept-ramadan-jewellery-and-attar": {
+    "prior": "/images/gift-concepts/concept-ramadan-jewellery-and-attar.webp",
+    "options": { "CONCEPT-R27-010": ["ramadan-jewellery-and-attar"] }
+  },
+  "concept-ramadan-three-attar-discovery": {
+    "prior": "/images/gift-concepts/concept-ramadan-three-attar-discovery.webp",
+    "options": { "CONCEPT-R27-014": ["ramadan-three-attar-discovery"] }
+  },
+  "concept-ramadan-two-perfume-pair": {
+    "prior": "/images/gift-concepts/concept-ramadan-two-perfume-pair.webp",
+    "options": { "CONCEPT-R27-016": ["ramadan-two-perfume-pair"] }
+  },
+  "demo-10-stone-geometric-pendant-necklace": {
+    "prior": "/images/jewellery.webp",
+    "options": {
+      "DEMO-TS-NECKLACE-GOLDTONE-45": ["10-stone-geometric-pendant-necklace"],
+      "DEMO-TS-NECKLACE-SILVERTONE-45": [
+        "10-stone-geometric-pendant-necklace-silver"
+      ]
+    }
+  },
+  "demo-10-stone-minimal-bracelet": {
+    "prior": "/images/jewellery.webp",
+    "options": {
+      "DEMO-TS-BRACELET-GOLDTONE-17": ["10-stone-minimal-bracelet"],
+      "DEMO-TS-BRACELET-GOLDTONE-19": ["10-stone-minimal-bracelet"],
+      "DEMO-TS-BRACELET-SILVERTONE-17": ["10-stone-minimal-bracelet-silver"],
+      "DEMO-TS-BRACELET-SILVERTONE-19": ["10-stone-minimal-bracelet-silver"]
+    }
+  },
+  "demo-al-mutalib-dehnal-oud-hindi-seyufi": {
+    "prior": "/images/fragrance.webp",
+    "options": {
+      "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-12ML": [
+        "al-mutalib-dehnal-oud-hindi-seyufi"
+      ],
+      "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-3ML": [
+        "al-mutalib-dehnal-oud-hindi-seyufi"
+      ],
+      "DEMO-AM-DEHNAL-OUD-HINDI-SEYUFI-6ML": [
+        "al-mutalib-dehnal-oud-hindi-seyufi"
+      ]
+    }
+  },
+  "demo-al-mutalib-dehnal-oud-royal-trat": {
+    "prior": "https://knzhju6nfivzifwj.public.blob.vercel-storage.com/products/23c557ed-fd04-4c3a-8128-1196753cb73f-2AiTtmplXnDJ3ilmuFWF3VSH9CNPJU.webp",
+    "options": {
+      "DEMO-AM-DEHNAL-OUD-ROYAL-TRAT-12ML": [
+        "al-mutalib-dehnal-oud-royal-trat"
+      ],
+      "DEMO-AM-DEHNAL-OUD-ROYAL-TRAT-3ML": ["al-mutalib-dehnal-oud-royal-trat"],
+      "DEMO-AM-DEHNAL-OUD-ROYAL-TRAT-6ML": ["al-mutalib-dehnal-oud-royal-trat"]
+    }
+  },
+  "demo-al-mutalib-dehnal-oud-seylani-qadim": {
+    "prior": "https://knzhju6nfivzifwj.public.blob.vercel-storage.com/products/23c557ed-fd04-4c3a-8128-1196753cb73f-2AiTtmplXnDJ3ilmuFWF3VSH9CNPJU.webp",
+    "options": {
+      "DEMO-AM-DEHNAL-OUD-SEYLANI-QADIM-12ML": [
+        "al-mutalib-dehnal-oud-seylani-qadim"
+      ],
+      "DEMO-AM-DEHNAL-OUD-SEYLANI-QADIM-3ML": [
+        "al-mutalib-dehnal-oud-seylani-qadim"
+      ],
+      "DEMO-AM-DEHNAL-OUD-SEYLANI-QADIM-6ML": [
+        "al-mutalib-dehnal-oud-seylani-qadim"
+      ]
+    }
+  },
+  "demo-al-mutalib-majlis-bakhoor": {
+    "prior": "/images/oud.webp",
+    "options": {
+      "DEMO-AM-MAJLIS-40": ["al-mutalib-majlis-bakhoor"],
+      "DEMO-AM-MAJLIS-80": ["al-mutalib-majlis-bakhoor"]
+    }
+  },
+  "demo-al-mutalib-soft-musk-attar": {
+    "prior": "/images/fragrance.webp",
+    "options": {
+      "DEMO-AM-MUSK-12": ["al-mutalib-soft-musk-attar"],
+      "DEMO-AM-MUSK-6": ["al-mutalib-soft-musk-attar"]
+    }
+  },
+  "demo-arabian-souq-everyday-tasbih": {
+    "prior": "/images/gifting.webp",
+    "options": {
+      "DEMO-AS-TASBIH-BLK-33": ["arabian-souq-everyday-tasbih"],
+      "DEMO-AS-TASBIH-OLV-33": ["arabian-souq-everyday-tasbih-olive"]
+    }
+  },
+  "demo-arabian-souq-ramadan-hospitality-gift-box": {
+    "prior": "/images/gifting.webp",
+    "options": {
+      "DEMO-AS-RAMADAN-BOX": ["arabian-souq-ramadan-hospitality-gift-box"]
+    }
+  },
+  "demo2-10-stone-adjustable-statement-ring": {
+    "prior": "/images/jewellery.webp",
+    "options": {
+      "DEMO2-TS-RING-01": ["10-stone-adjustable-statement-ring"],
+      "DEMO2-TS-RING-02": ["10-stone-adjustable-statement-ring"],
+      "DEMO2-TS-RING-03": ["10-stone-adjustable-statement-ring"]
+    }
+  },
+  "demo2-10-stone-crescent-earrings": {
+    "prior": "/images/jewellery.webp",
+    "options": {
+      "DEMO2-TS-EARRING-01": ["10-stone-crescent-earrings"],
+      "DEMO2-TS-EARRING-02": ["10-stone-crescent-earrings-silver"]
+    }
+  },
+  "demo2-al-rida-emirati-kandura": {
+    "prior": "/images/fashion.webp",
+    "options": {
+      "DEMO2-AR-KANDURA-01": ["al-rida-emirati-kandura"],
+      "DEMO2-AR-KANDURA-02": ["al-rida-emirati-kandura"],
+      "DEMO2-AR-KANDURA-03": ["al-rida-emirati-kandura"],
+      "DEMO2-AR-KANDURA-04": ["al-rida-emirati-kandura"],
+      "DEMO2-AR-KANDURA-05": ["al-rida-emirati-kandura"],
+      "DEMO2-AR-KANDURA-06": ["al-rida-emirati-kandura"]
+    }
+  },
+  "demo2-arabian-souq-corporate-ramadan-box": {
+    "prior": "/images/gifting.webp",
+    "options": { "DEMO2-AS-CORP-01": ["arabian-souq-corporate-ramadan-box"] }
+  },
+  "demo2-arabian-souq-eid-jewellery-attar-set": {
+    "prior": "/images/gifting.webp",
+    "options": { "DEMO2-AS-EID-01": ["arabian-souq-eid-jewellery-attar-set"] }
+  },
+  "demo2-dehen-oud-trat-elite": {
+    "prior": "/images/fragrance.webp",
+    "options": { "DEMO2-AM-TRATELITE-01": ["dehen-oud-trat-elite"] }
+  },
+  "demo2-dehn-oud-tarat-gaddim": {
+    "prior": "/images/fragrance.webp",
+    "options": { "DEMO2-AM-TARATGADDIM-01": ["dehn-oud-tarat-gaddim"] }
+  },
+  "demo2-hindi-gadim": {
+    "prior": "/images/fragrance.webp",
+    "options": { "DEMO2-AM-HINDIGADIM-01": ["hindi-gadim"] }
+  },
+  "demo2-hindi-khaas-al-khaas": {
+    "prior": "/images/fragrance.webp",
+    "options": {
+      "DEMO2-AM-HINDIKHAAS-01": ["hindi-khaas-al-khaas"],
+      "DEMO2-AM-HINDIKHAAS-02": ["hindi-khaas-al-khaas"],
+      "DEMO2-AM-HINDIKHAAS-03": ["hindi-khaas-al-khaas"]
+    }
+  },
+  "demo2-oud-vietnam-malaki": {
+    "prior": "/images/oud.webp",
+    "options": { "DEMO2-AM-VIETMALAKI-01": ["oud-vietnam-malaki"] }
+  },
+  "demo2-trat-dugga-malaki": {
+    "prior": "/images/oud.webp",
+    "options": {
+      "DEMO2-AM-TRATDUGGA-01": ["trat-dugga-malaki"],
+      "DEMO2-AM-TRATDUGGA-02": ["trat-dugga-malaki"],
+      "DEMO2-AM-TRATDUGGA-03": ["trat-dugga-malaki"]
+    }
+  },
+  "demo2-visa-muri": {
+    "prior": "/images/oud.webp",
+    "options": {
+      "DEMO2-AM-VISA-01": ["visa-muri"],
+      "DEMO2-AM-VISA-02": ["visa-muri"],
+      "DEMO2-AM-VISA-03": ["visa-muri"],
+      "DEMO2-AM-VISA-04": ["visa-muri"]
+    }
+  },
+  "demo2-zura-malaki-imphal": {
+    "prior": "/images/oud.webp",
+    "options": {
+      "DEMO2-AM-ZURAIMPHAL-01": ["zura-malaki-imphal"],
+      "DEMO2-AM-ZURAIMPHAL-02": ["zura-malaki-imphal"],
+      "DEMO2-AM-ZURAIMPHAL-03": ["zura-malaki-imphal"],
+      "DEMO2-AM-ZURAIMPHAL-04": ["zura-malaki-imphal"]
+    }
+  },
+  "ramadan-four-premium-dehnal-oud-oils-gift-set": {
+    "prior": "/images/ramadan-gifts/02-four-premium-dehnal-oud-oils.webp",
+    "options": {
+      "CONCEPT-RAM27-02": ["ramadan-four-premium-dehnal-oud-oils-gift-set"]
+    }
+  },
+  "ramadan-jewellery-and-attar-gift-set": {
+    "prior": "/images/ramadan-gifts/15-jewellery-and-attar.webp",
+    "options": { "CONCEPT-RAM27-15": ["ramadan-jewellery-and-attar-gift-set"] }
+  },
+  "ramadan-jewellery-and-fragrance-oil-gift-set": {
+    "prior": "/images/ramadan-gifts/16-jewellery-and-fragrance-oil.webp",
+    "options": {
+      "CONCEPT-RAM27-16": ["ramadan-jewellery-and-fragrance-oil-gift-set"]
+    }
+  },
+  "ramadan-tasbih-and-dehnal-oud-gift-set": {
+    "prior": "/images/ramadan-gifts/17-tasbih-and-dehnal-oud.webp",
+    "options": {
+      "CONCEPT-RAM27-17": ["ramadan-tasbih-and-dehnal-oud-gift-set"]
+    }
+  }
+}

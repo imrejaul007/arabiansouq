@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { productChat } from "@/lib/product-contact";
+import { photoLabel, photoNotice } from "@/lib/supplier-photos";
+import { ProductGallery } from "./product-gallery";
 import Link from "next/link";
 import {
+  MessageCircle,
   Heart,
   Minus,
   Plus,
@@ -27,28 +30,59 @@ import {
   previewPricePending,
 } from "@/lib/product-presentation";
 import styles from "./product-detail.module.css";
+import { comparablePacks } from "@/lib/pack-comparison";
 import { VariantAttributes } from "./variant-attributes";
 export function ProductDetail({
+  checkoutEnabled,
+  whatsapp,
+  siteUrl,
   product,
   locale,
   selectedVariantId,
   giftBoxPreview,
+  inlineEnquiry,
 }: {
+  checkoutEnabled: boolean;
+  whatsapp?: string;
+  siteUrl: string;
   product: Product;
   locale: Locale;
   selectedVariantId?: string;
+  inlineEnquiry?: boolean;
   giftBoxPreview?: { canEnquire: boolean };
 }) {
   const variant = selectedProductVariant(product, selectedVariantId);
   const variantId = variant?.id || "";
+  const packs = comparablePacks(product);
+  const variants = packs.length
+    ? packs.map((p) => p.variant)
+    : product.variants;
+  const unavailable =
+    product.enquiryListing ||
+    (!product.sample && (!variant?.available || !checkoutEnabled));
+  const enquiry = inlineEnquiry
+    ? "#gift-enquiry"
+    : `/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variantId)}#gift-enquiry`;
   const pendingPrice = previewPricePending(
     product,
     variant?.price ?? product.price,
   );
   const images = productImageSources(product, variantId);
-  const primaryImage = images[0] || product.image;
   const [quantity, setQuantity] = useState(1);
-  const [active, setActive] = useState(primaryImage);
+  const [requestQuantity, setRequestQuantity] = useState("1");
+  const chatQuantity = unavailable
+    ? /^[1-9]\d{0,6}$/.test(requestQuantity)
+      ? Number(requestQuantity)
+      : 0
+    : quantity;
+  const chat = productChat(
+    whatsapp,
+    siteUrl,
+    locale,
+    product,
+    variantId,
+    chatQuantity || 1,
+  );
   const [added, setAdded] = useState(false);
   const cart = useCart();
   const favorite = cart.saved.includes(product.id);
@@ -72,41 +106,23 @@ export function ProductDetail({
     );
   }
   return (
-    <div className="pdp-grid">
-      <div className="pdp-gallery">
-        <div className="pdp-main-image">
-          <Image
-            src={images.includes(active) ? active : primaryImage}
-            alt={`${localize(product.name, locale)}${variant ? ` — ${localize(variant.label, locale)}` : ""}`}
-            fill
-            priority
-            sizes="(max-width:800px) 100vw,52vw"
-          />
-          {product.sample && (
-            <span className="image-caption">
-              {text(locale, "Editorial concept image", "صورة تصوّرية للمجموعة")}
-            </span>
-          )}
-        </div>
-        {images.length > 1 && (
-          <div className="pdp-thumbnails">
-            {images.map((image, i) => (
-              <button
-                key={image}
-                className={active === image ? "selected" : ""}
-                onClick={() => setActive(image)}
-                aria-label={text(
-                  locale,
-                  `View image ${i + 1}`,
-                  `عرض الصورة ${i + 1}`,
-                )}
-              >
-                <Image src={image} alt="" fill sizes="80px" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+    <div
+      className="pdp-grid"
+      data-product={product.slug}
+      data-variant={variantId}
+    >
+      <ProductGallery
+        key={JSON.stringify([variantId, ...images])}
+        images={images}
+        locale={locale}
+        captions={images.map((src) => photoLabel(src, product, locale))}
+        alt={
+          localize(product.name, locale) +
+          (variant?.attributes?.image || variant?.referencePhotos?.length
+            ? " — " + localize(variant.label, locale)
+            : "")
+        }
+      />
       <div className="pdp-info">
         <Link className="eyebrow" href={`/${locale}/brands/${product.brand}`}>
           {product.brandName
@@ -115,7 +131,7 @@ export function ProductDetail({
         </Link>
         <h1>{localize(product.name, locale)}</h1>
         <div className="pdp-price">
-          {giftBoxPreview
+          {giftBoxPreview && pendingPrice
             ? text(
                 locale,
                 "Gift-box design preview",
@@ -124,22 +140,44 @@ export function ProductDetail({
             : pendingPrice
               ? text(locale, "Price awaiting approval", "السعر قيد الاعتماد")
               : formatPrice(variant?.price ?? product.price, locale)}
-          {product.sample && !giftBoxPreview && !pendingPrice && (
+          {!product.sample && variant && (
+            <bdi>{localize(variant.label, locale)}</bdi>
+          )}
+          {!variant?.available && !product.sample && (
+            <span>
+              {text(locale, "Currently unavailable", "غير متوفر حالياً")}
+            </span>
+          )}
+          {product.sample && !pendingPrice && (
             <span>
               {text(
                 locale,
-                "Indicative preview price",
-                "سعر استرشادي للمعاينة",
+                "Indicative price · Subject to confirmation",
+                "سعر استرشادي · بانتظار التأكيد",
               )}
             </span>
           )}
         </div>
+        {variant?.recordedUnits !== undefined && variant.recordedUnits > 0 && (
+          <p data-stock-count={variant.recordedUnits} className="bag-status">
+            <strong>
+              {variant.recordedUnits}{" "}
+              {text(locale, "units recorded", "وحدة مسجلة")}
+            </strong>{" "}
+            ·{" "}
+            {text(
+              locale,
+              "Confirm availability before ordering",
+              "تأكد من التوفر قبل الطلب",
+            )}
+          </p>
+        )}
         <p className="pdp-description">
           {localize(product.description, locale)}
         </p>
-        {product.notes && (
+        {Boolean(product.notes?.length) && (
           <div className="notes-chips">
-            {product.notes.map((n, i) => (
+            {product.notes?.map((n, i) => (
               <span key={i}>{localize(n, locale)}</span>
             ))}
           </div>
@@ -162,7 +200,7 @@ export function ProductDetail({
           </p>
         )}
         <div className="variant-options">
-          {product.variants.map((v) => (
+          {variants.map((v) => (
             <Link
               className={`${styles.variant} ${v.id === variantId ? styles.selected : ""}`}
               href={productVariantPath(product, v.id, locale)}
@@ -188,7 +226,7 @@ export function ProductDetail({
         {variant?.components?.length ? (
           <section className={styles.contents}>
             <h2>
-              {giftBoxPreview
+              {giftBoxPreview || product.sample
                 ? text(locale, "Proposed pieces", "القطع المقترحة")
                 : text(locale, "Included in this set", "محتويات هذا الطقم")}
             </h2>
@@ -209,31 +247,42 @@ export function ProductDetail({
             </ul>
           </section>
         ) : null}
-        {!giftBoxPreview && product.gifting?.giftPackagingIncluded && (
-          <p className="bag-status">
-            {text(
-              locale,
-              "Gift packaging is included in the price.",
-              "تغليف الهدية مشمول في السعر.",
-            )}
-          </p>
-        )}
-        {!giftBoxPreview && product.gifting?.sizeRequired && (
-          <p className="bag-status">
-            {text(
-              locale,
-              "Check the recipient’s size and the exact option before adding this gift.",
-              "تحقّق من مقاس المُهدى إليه والخيار المحدّد قبل إضافة الهدية.",
-            )}
-          </p>
-        )}
+        {!product.sample &&
+          !giftBoxPreview &&
+          product.gifting?.giftPackagingIncluded && (
+            <p className="bag-status">
+              {text(
+                locale,
+                "Gift packaging is included in the price.",
+                "تغليف الهدية مشمول في السعر.",
+              )}
+            </p>
+          )}
+        {!giftBoxPreview &&
+          !product.sample &&
+          product.gifting?.sizeRequired && (
+            <p className="bag-status">
+              {text(
+                locale,
+                "Check the recipient’s size and the exact option before adding this gift.",
+                "تحقّق من مقاس المُهدى إليه والخيار المحدّد قبل إضافة الهدية.",
+              )}
+            </p>
+          )}
         <div className="pdp-purchase">
           {giftBoxPreview?.canEnquire && (
             <a className="button dark add-bag" href="#gift-enquiry">
-              {text(locale, "Ask about this design", "استفسر عن هذا التصميم")}
+              {inlineEnquiry
+                ? text(locale, "Submit an order request", "أرسل طلب شراء")
+                : text(locale, "Request this design", "اطلب هذا التصميم")}
             </a>
           )}
-          {!giftBoxPreview && (
+          {unavailable && !giftBoxPreview && (
+            <Link className="button dark add-bag" href={enquiry}>
+              {text(locale, "Submit an order request", "أرسل طلب شراء")}
+            </Link>
+          )}
+          {!giftBoxPreview && !unavailable && (
             <>
               <div className="quantity-control">
                 <button
@@ -255,6 +304,7 @@ export function ProductDetail({
                 </button>
               </div>
               <button
+                data-track="add to bag"
                 className="button dark add-bag"
                 onClick={add}
                 disabled={!variant || (!variant.available && !product.sample)}
@@ -282,24 +332,132 @@ export function ProductDetail({
             className={`save-large ${favorite ? "active" : ""}`}
             aria-pressed={favorite}
             onClick={() => cart.toggleSaved(product.id, product.slug)}
-            aria-label={text(locale, "Save this piece", "احفظ هذه القطعة")}
+            aria-label={
+              favorite
+                ? text(locale, "Remove from wishlist", "إزالة من المفضلة")
+                : text(locale, "Save this piece", "احفظ هذه القطعة")
+            }
           >
             <Heart size={20} fill={favorite ? "currentColor" : "none"} />
           </button>
         </div>
+        {!unavailable &&
+          !product.sample &&
+          cart.items.some(
+            (item) =>
+              item.productId === product.id && item.variantId === variantId,
+          ) && (
+            <Link
+              className="button retail-checkout-link"
+              href={`/${locale}/checkout`}
+            >
+              {text(locale, "Continue to checkout", "متابعة إتمام الشراء")}
+            </Link>
+          )}
+        {(chat ||
+          (unavailable &&
+            variant?.commerceVariantId &&
+            (product.enquiryListing || variant.available) &&
+            !pendingPrice)) && (
+          <>
+            {unavailable && (
+              <label className={styles.chatQuantity}>
+                {text(locale, "Order quantity", "كمية الطلب")}
+                <input
+                  type="number"
+                  min="1"
+                  max="9999999"
+                  step="1"
+                  inputMode="numeric"
+                  value={requestQuantity}
+                  onChange={(e) => setRequestQuantity(e.target.value)}
+                  aria-invalid={!chatQuantity}
+                />
+              </label>
+            )}
+            {!chatQuantity && (
+              <p role="alert">
+                {text(
+                  locale,
+                  "Enter a whole quantity from 1 to 9,999,999.",
+                  "أدخل عدداً صحيحاً من 1 إلى 9,999,999.",
+                )}
+              </p>
+            )}
+            {unavailable &&
+              variant?.commerceVariantId &&
+              (product.enquiryListing || variant.available) &&
+              !pendingPrice && (
+                <>
+                  <button
+                    type="button"
+                    className="button dark"
+                    disabled={
+                      !chatQuantity || chatQuantity > BAG_LIMITS.perVariant
+                    }
+                    onClick={() => {
+                      if (cart.add(product, variantId, chatQuantity)) {
+                        setAdded(true);
+                        cart.notify(
+                          text(locale, "Added to your bag", "أضيف إلى حقيبتك"),
+                        );
+                      }
+                    }}
+                  >
+                    {added ? <Check size={18} /> : <ShoppingBag size={18} />}
+                    {text(locale, "Add to bag", "أضف إلى الحقيبة")}
+                  </button>
+                  {chatQuantity > BAG_LIMITS.perVariant && (
+                    <p>
+                      {text(
+                        locale,
+                        "For more than 10, use WhatsApp or the order form.",
+                        "لأكثر من 10 قطع استخدم واتساب أو نموذج الطلب.",
+                      )}
+                    </p>
+                  )}
+                  {cart.items.length > 0 && (
+                    <Link className="button" href={`/${locale}/cart`}>
+                      {text(
+                        locale,
+                        "Review bag and order",
+                        "راجع الحقيبة واطلب",
+                      )}
+                    </Link>
+                  )}
+                </>
+              )}
+            {chat && (
+              <>
+                <a
+                  aria-disabled={!chatQuantity}
+                  className={`button ${styles.whatsapp}`}
+                  data-track="product WhatsApp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={chatQuantity ? chat : undefined}
+                >
+                  <MessageCircle aria-hidden="true" size={20} />
+                  {text(locale, "Order via WhatsApp", "اطلب عبر واتساب")}
+                </a>
+                <p className={styles.chatNote}>
+                  {text(
+                    locale,
+                    "Edit the quantity and add your city in WhatsApp, then tap Send. We’ll confirm availability, delivery and the total.",
+                    "عدّل الكمية وأضف مدينتك في واتساب ثم اضغط على إرسال. سنؤكد التوفر والتوصيل والمبلغ الإجمالي.",
+                  )}
+                </p>
+              </>
+            )}
+          </>
+        )}
         {!product.sample && (
           <div className="choices">
-            <Link
-              href={`/${locale}/contact?topic=gift-advice&piece=${encodeURIComponent(product.slug)}&option=${encodeURIComponent(variant?.id ?? "")}#gift-enquiry`}
-            >
-              {text(
-                locale,
-                variant?.available
-                  ? "Ask about this piece"
-                  : "Ask about availability",
-                variant?.available ? "استفسر عن القطعة" : "استفسر عن التوفّر",
-              )}
-            </Link>
+            {!unavailable && (
+              <Link href={enquiry}>
+                {text(locale, "Ask about this piece", "استفسر عن القطعة")}
+              </Link>
+            )}
             {(product.category === "fashion" ||
               product.category === "jewellery") && (
               <Link href={`/${locale}/size-guide`}>
@@ -316,17 +474,19 @@ export function ProductDetail({
         )}
         {product.sample && (
           <p className="preview-note">
-            {giftBoxPreview
-              ? text(
-                  locale,
-                  "This illustration shows a proposed gift box. The final contents and price are awaiting approval.",
-                  "يوضّح الرسم فكرة مقترحة لصندوق هدايا. المحتويات النهائية والسعر بانتظار الاعتماد.",
-                )
-              : text(
-                  locale,
-                  "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
-                  "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
-                )}
+            {product.enquiryListing
+              ? photoNotice(images[0] ?? "", product, locale)
+              : giftBoxPreview
+                ? text(
+                    locale,
+                    "This illustration shows a proposed gift box. The final contents and price are awaiting approval.",
+                    "يوضّح الرسم فكرة مقترحة لصندوق هدايا. المحتويات النهائية والسعر بانتظار الاعتماد.",
+                  )
+                : text(
+                    locale,
+                    "This is a collection preview. Designs, prices and specifications are examples for review. Purchases are not enabled.",
+                    "هذه معاينة للمجموعة. التصاميم والأسعار والمواصفات أمثلة للمراجعة، والشراء غير مفعّل.",
+                  )}
           </p>
         )}
         <Link className="gift-nudge" href={`/${locale}/gift-builder`}>

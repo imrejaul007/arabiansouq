@@ -1,5 +1,6 @@
-import { searchAnswers } from "@/lib/answer-search";
+import { categoryEnquiryInterest, searchAnswers } from "@/lib/answer-search";
 import { GuideLinks } from "@/components/collection-guide-links";
+import { OrderingHelp } from "@/components/ordering-help";
 import Link from "next/link";
 import { giftSearchAdvice } from "@/lib/gift-search-enquiry";
 import { bookForScope } from "@/lib/content/gift-guidebooks";
@@ -8,7 +9,8 @@ import { browseOptions, browseHref, type BrowseParams } from "@/lib/browse";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/lib/catalog";
 import { getBrowsePage } from "@/lib/catalogue-page";
-import { catalogueMetadata } from "@/lib/catalogue-seo";
+import { catalogueMetadata, publicShopLanding } from "@/lib/catalogue-seo";
+import { DiscoverySchema } from "@/components/discovery-schema";
 import { getStoreBrands } from "@/lib/brands";
 import { isDatabaseConfigured } from "@/lib/db";
 import { text, launchReady } from "@/lib/site";
@@ -92,6 +94,7 @@ export default async function Shop({
     options.category === "all" &&
     options.brand === "all" &&
     options.budget === "all" &&
+    !options.stocked &&
     !options.type;
   const { city, limit, requestedLimit, statedBudget, budgetOnly } =
     shoppingMatches(q);
@@ -102,6 +105,9 @@ export default async function Shop({
     : [];
   const guides = matches.slice(0, 3);
   const interests = showGuides ? searchGiftProductInterests(q) : [];
+  const directInterest =
+    showGuides && !interests.length ? categoryEnquiryInterest(q) : undefined;
+  if (directInterest) interests.push(directInterest);
   const shopInterests = interests.filter(isGiftProductType);
   const advice = showGuides
     ? giftSearchAdvice(matches, {
@@ -123,11 +129,29 @@ export default async function Shop({
     ? giftSearchDestination(q, guides.length > 0)
     : undefined;
   const hasGiftGuidance =
-    guides.length > 0 || !!destination || Boolean(budgetOnly && briefPath);
+    guides.length > 0 ||
+    !!destination ||
+    Boolean((budgetOnly || directInterest) && briefPath);
   const t = (en: string, ar: string) => text(locale, en, ar);
 
   return (
     <section className="container page-section">
+      {publicShopLanding({ options, result, resetCursor }) && (
+        <DiscoverySchema
+          locale={locale}
+          path="/shop"
+          title={t(
+            "Shop Arabian fragrances, oud, fashion and gifts",
+            "تسوّق العطور العربية والعود والأزياء والهدايا",
+          )}
+          description={t(
+            "Browse products and enquiry designs, and confirm item options and delivery before ordering.",
+            "تصفّح المنتجات والتصاميم المتاحة للاستفسار وأكّد الخيارات والتوصيل قبل الطلب.",
+          )}
+          products={result.products}
+          includeEnquiries
+        />
+      )}
       <div className="page-intro">
         {!q && (
           <p className="eyebrow">
@@ -156,6 +180,26 @@ export default async function Shop({
           </p>
         )}
       </div>
+      {(hasGiftGuidance || answers.length > 0) && (
+        <h2 className={styles.productsTitle}>
+          {t("Product results", "نتائج المنتجات")}
+        </h2>
+      )}
+      <Catalogue
+        hasGiftGuidance={hasGiftGuidance || answers.length > 0}
+        hasEnquiryLink={
+          hasGiftGuidance &&
+          isDatabaseConfigured() &&
+          Boolean(briefPath || (!guides.length && destination === "/gifts"))
+        }
+        key={JSON.stringify(options)}
+        locale={locale}
+        brands={await getStoreBrands()}
+        products={result.products}
+        options={options}
+        pageInfo={result.pageInfo}
+      />
+      <OrderingHelp locale={locale} />
       {showGuides && (city || showBudgetShortcut || showInclusiveShortcut) && (
         <div className="choices">
           {city && (
@@ -237,10 +281,16 @@ export default async function Shop({
           </Link>
           {briefPath && isDatabaseConfigured() && (
             <Link className="text-link" href={`/${locale}${briefPath}`}>
-              {t(
-                "Ask for ideas with these preferences",
-                "اطلب أفكاراً تناسب هذه الاختيارات",
-              )}
+              {directInterest
+                ? t(
+                    "Ask about availability of " +
+                      giftProductInterests[directInterest].en.toLowerCase(),
+                    "استفسر عن توفر " + giftProductInterests[directInterest].ar,
+                  )
+                : t(
+                    "Ask for ideas with these preferences",
+                    "اطلب أفكاراً تناسب هذه الاختيارات",
+                  )}
             </Link>
           )}
           {!briefPath &&
@@ -277,25 +327,6 @@ export default async function Shop({
           </Link>
         </section>
       )}
-      {(hasGiftGuidance || answers.length > 0) && (
-        <h2 className={styles.productsTitle}>
-          {t("Product results", "نتائج المنتجات")}
-        </h2>
-      )}
-      <Catalogue
-        hasGiftGuidance={hasGiftGuidance || answers.length > 0}
-        hasEnquiryLink={
-          hasGiftGuidance &&
-          isDatabaseConfigured() &&
-          Boolean(briefPath || (!guides.length && destination === "/gifts"))
-        }
-        key={JSON.stringify(options)}
-        locale={locale}
-        brands={await getStoreBrands()}
-        products={result.products}
-        options={options}
-        pageInfo={result.pageInfo}
-      />
       <GuideLinks locale={locale} />
     </section>
   );

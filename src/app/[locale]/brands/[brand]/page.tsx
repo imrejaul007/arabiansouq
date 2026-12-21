@@ -1,7 +1,7 @@
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { houseProfile } from "@/lib/house-profiles";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
 import { DiscoverySchema } from "@/components/discovery-schema";
-import { isStoreIndexable } from "@/lib/site-indexing";
 import { isIndexableBrowse } from "@/lib/browse";
 import {
   browseOptions,
@@ -64,14 +64,11 @@ export default async function Brand({ params, searchParams }: Props) {
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const profile = houseProfile(brand);
   const landing = !options.after && isIndexableBrowse(options, fixed);
-  const displayCatalogue =
-    !profile ||
-    !landing ||
-    ((await isStoreIndexable()) && result.products.length > 0);
+  const displayCatalogue = !profile || !landing || result.products.length > 0;
   const guide = getGiftGuide(brandGuideSlugs.get(b.id) ?? "");
   return (
     <>
-      <section className="brand-hero">
+      <section className="brand-hero retail-brand-hero">
         <div className="brand-hero-copy">
           <p className="eyebrow">
             {text(
@@ -105,7 +102,7 @@ export default async function Brand({ params, searchParams }: Props) {
             src={b.image}
             alt={localize(b.name, locale)}
             fill
-            priority
+            preload
             sizes="(max-width:600px) 100vw,50vw"
           />
         </div>
@@ -121,32 +118,8 @@ export default async function Brand({ params, searchParams }: Props) {
             products={displayCatalogue ? result.products : []}
           />
         )}
-        {profile && landing && (
-          <section className="prose-card">
-            {profile.sections.map((x) => (
-              <div key={x.heading.en}>
-                <h2>{x.heading[locale]}</h2>
-                <p>{x.body[locale]}</p>
-              </div>
-            ))}
-            <ul>
-              {collectionGuides
-                .filter((g) => profile.types.includes(g.type))
-                .map((g) => (
-                  <li key={g.type}>
-                    <Link
-                      className="text-link"
-                      href={"/" + locale + guidePath(g)}
-                    >
-                      {g.title[locale]}
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-            <Link className="text-link" href={"/" + locale + "/brands"}>
-              {text(locale, "Compare our houses", "قارن بين علاماتنا")}
-            </Link>
-          </section>
+        {!displayCatalogue && (
+          <CatalogueReferences products={result.products} locale={locale} />
         )}
         {displayCatalogue ? (
           <>
@@ -155,7 +128,7 @@ export default async function Brand({ params, searchParams }: Props) {
                 <p className="eyebrow">
                   {text(locale, "THE COLLECTION", "المجموعة")}
                 </p>
-                <h2>{localize(b.tagline, locale)}</h2>
+                <h2>{text(locale, "Shop products", "تسوّق المنتجات")}</h2>
               </div>
             </div>
             <Catalogue
@@ -183,11 +156,42 @@ export default async function Brand({ params, searchParams }: Props) {
             {" · "}
             <Link
               className="text-link"
-              href={"/" + locale + "/shop?brand=" + encodeURIComponent(brand)}
+              href={
+                result.products.length
+                  ? "/" + locale + "/shop?brand=" + encodeURIComponent(brand)
+                  : "/" + locale + "/shop"
+              }
             >
               {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
             </Link>
           </p>
+        )}
+        {profile && landing && (
+          <section className="prose-card">
+            {profile.sections.map((x) => (
+              <div key={x.heading.en}>
+                <h2>{x.heading[locale]}</h2>
+                <p>{x.body[locale]}</p>
+              </div>
+            ))}
+            <ul>
+              {collectionGuides
+                .filter((g) => profile.types.includes(g.type))
+                .map((g) => (
+                  <li key={g.type}>
+                    <Link
+                      className="text-link"
+                      href={"/" + locale + guidePath(g)}
+                    >
+                      {g.title[locale]}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+            <Link className="text-link" href={"/" + locale + "/brands"}>
+              {text(locale, "Compare our houses", "قارن بين علاماتنا")}
+            </Link>
+          </section>
         )}
       </section>
     </>

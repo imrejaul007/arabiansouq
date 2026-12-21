@@ -30,6 +30,7 @@ export async function GET(request: Request) {
       throw new CommerceError("INVALID_INPUT");
     const result = await getCatalogPage({
       locale,
+      includeEnquiries: true,
       first,
       after: params.get("after") || undefined,
       query: params.get("query") || undefined,

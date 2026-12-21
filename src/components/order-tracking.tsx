@@ -1,4 +1,5 @@
 "use client";
+import { measure } from "./measurement";
 import { VariantAttributes } from "./variant-attributes";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -125,8 +126,18 @@ export function OrderTracking({
         /* Private order tracking also works without browser storage. */
       }
     }
-    if (order?.status === "paid" && cart.hydrated)
+    if (order?.status === "paid" && cart.hydrated) {
+      measure("purchase", {
+        transaction_id: order.id,
+        value: order.totalMinor / 100,
+        items: order.lines.map((l) => ({
+          item_id: l.variantId,
+          quantity: l.quantity,
+          price: l.unitPriceMinor / 100,
+        })),
+      });
       cart.completeOrder(order.id, order.lines);
+    }
   }, [order, cart.hydrated, cart.completeOrder]);
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

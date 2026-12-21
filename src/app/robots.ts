@@ -10,7 +10,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/ar/admin", "/en/admin"],
+      disallow: [
+        "/api/",
+        ...["admin", "cart", "checkout", "account", "orders", "login"].flatMap(
+          (path) => ["/" + path, "/ar/" + path, "/en/" + path],
+        ),
+      ],
     },
     // Public preview pages remain crawlable so crawlers can read their noindex metadata.
     ...(indexable ? { sitemap: `${base}/sitemap.xml` } : {}),

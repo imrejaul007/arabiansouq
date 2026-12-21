@@ -1,3 +1,4 @@
+import { ramadanGuides } from "@/lib/content/ramadan-guides";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -54,13 +55,21 @@ export default async function JournalArticlePage({ params }: Props) {
   const relatedGuides = allGuides.filter((item) =>
     guide.relatedGuides?.includes(item.slug),
   );
+  // Only the store's original manuscripts carry a house byline.
+  const byline = ramadanGuides.some(
+    (g) =>
+      g.slug === guide.slug &&
+      JSON.stringify(g.sections) === JSON.stringify(guide.sections),
+  )
+    ? "Arabian SouQ"
+    : undefined;
   return (
     <article className="container prose-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: safeJsonLd(
-            getGuideStructuredData(guide, locale, getSiteUrl()),
+            getGuideStructuredData(guide, locale, getSiteUrl(), byline),
           ),
         }}
       />
@@ -80,6 +89,13 @@ export default async function JournalArticlePage({ params }: Props) {
           {text(locale, "MIN READ", "دقائق للقراءة")}
         </p>
         <h1>{localize(guide.title, locale)}</h1>
+        {byline && (
+          <p>
+            <Link href={`/${locale}/about`}>
+              {text(locale, "By Arabian SouQ", "إعداد السوق العربي")}
+            </Link>
+          </p>
+        )}
         <p>{localize(guide.excerpt, locale)}</p>
         {guide.updatedAt && (
           <p className="article-date">
@@ -101,7 +117,7 @@ export default async function JournalArticlePage({ params }: Props) {
           alt=""
           fill
           sizes="(max-width: 850px) 100vw, 800px"
-          priority
+          preload
         />
       </div>
       {(guide.sections.length > 1 || Boolean(guide.sources?.length)) && (

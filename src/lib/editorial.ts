@@ -409,6 +409,7 @@ export function getGuideStructuredData(
   guide: Guide,
   locale: Locale,
   base: string,
+  byline?: "Arabian SouQ",
 ) {
   const url = `${base}/${locale}/journal/${encodeURIComponent(guide.slug)}`;
   return {
@@ -416,6 +417,16 @@ export function getGuideStructuredData(
     "@graph": [
       {
         "@type": "Article",
+        ...(byline
+          ? {
+              author: {
+                "@type": "Organization",
+                "@id": base + "#organization",
+                name: byline,
+                url: base,
+              },
+            }
+          : {}),
         "@id": `${url}#article`,
         headline: guide.title[locale],
         ...(guide.sources?.length

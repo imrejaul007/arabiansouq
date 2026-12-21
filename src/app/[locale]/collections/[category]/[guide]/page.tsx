@@ -1,4 +1,5 @@
 import { quickAnswers } from "@/lib/quick-answers";
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { readingFor } from "@/lib/research-links";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,6 +42,16 @@ export default async function GuidePage({ params }: Props) {
       })
     : null;
   const products = result?.products.filter((p) => !p.sample) ?? [];
+  const references = products.length
+    ? []
+    : (
+        await getCatalogPage({
+          locale,
+          first: 4,
+          includeSamples: false,
+          gifting: { productType: g.type },
+        })
+      ).products;
   const reading = readingFor(g.type);
   const crumbs = [
     { name: "Arabian SouQ", path: home },
@@ -105,6 +116,7 @@ export default async function GuidePage({ params }: Props) {
           )}
         </section>
       )}
+      <CatalogueReferences products={references} locale={locale} />
       <section className="prose-card">
         <h2>{g.question[locale]}</h2>
         <p>{g.answer[locale]}</p>
@@ -117,7 +129,12 @@ export default async function GuidePage({ params }: Props) {
         </p>
         <Link
           className="button dark"
-          href={home + "/contact?topic=gift-advice#gift-enquiry"}
+          href={
+            home +
+            "/contact?topic=gift-advice&interest=" +
+            g.type +
+            "#gift-enquiry"
+          }
         >
           {t(
             "Ask about options and availability",

@@ -29,6 +29,19 @@ import {
 } from "@/lib/browse";
 import { text } from "@/lib/site";
 
+export function resultCount(n: number, locale: "ar" | "en", paged: boolean) {
+  if (locale === "en")
+    return `${n} ${n === 1 ? "piece" : "pieces"}${paged ? " on this page" : ""}`;
+  const label =
+    n === 0
+      ? "لا توجد قطع"
+      : n === 1
+        ? "قطعة واحدة"
+        : n === 2
+          ? "قطعتان"
+          : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? "قطع" : "قطعة"}`;
+  return label + (paged ? " في هذه الصفحة" : "");
+}
 export function Catalogue({
   products,
   locale,
@@ -72,6 +85,7 @@ export function Catalogue({
     options.q ||
     options.gift ||
     options.type ||
+    options.stocked ||
     options.budget !== "all" ||
     (!fixedCategory && options.category !== "all") ||
     (!fixedBrand && options.brand !== "all"),
@@ -215,7 +229,7 @@ export function Catalogue({
           </label>
         )}
         <label>
-          {text(locale, "Gift product type", "نوع منتج الهدية")}
+          {text(locale, "Product type", "نوع المنتج")}
           <select
             name="type"
             value={draft.type || ""}
@@ -248,14 +262,14 @@ export function Catalogue({
         </label>
         {!fixedBrand && (
           <label>
-            {text(locale, "Our houses", "علاماتنا")}
+            {text(locale, "Brand", "العلامة التجارية")}
             <select
               name="brand"
               value={draft.brand}
               onChange={(e) => setDraft({ ...draft, brand: e.target.value })}
             >
               <option value="all">
-                {text(locale, "All houses", "كلّ العلامات")}
+                {text(locale, "All brands", "كلّ العلامات")}
               </option>
               {brands.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -290,6 +304,26 @@ export function Catalogue({
             </option>
             <option value="over500">
               {text(locale, "Over AED 500", "أكثر من ٥٠٠ درهم")}
+            </option>
+          </select>
+        </label>
+        <label>
+          {text(locale, "Availability", "التوفّر")}
+          <select
+            name="stocked"
+            value={draft.stocked || ""}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                stocked: e.target.value === "1" ? "1" : undefined,
+              })
+            }
+          >
+            <option value="">
+              {text(locale, "All listings", "جميع المنتجات والتصاميم")}
+            </option>
+            <option value="1">
+              {text(locale, "Stocked products only", "المنتجات المتوفرة فقط")}
             </option>
           </select>
         </label>
@@ -331,10 +365,18 @@ export function Catalogue({
             </span>
           )}
         </button>
-        <span className="results-count" aria-live="polite">
+        <span
+          data-result-count={products.length}
+          className="results-count"
+          aria-live="polite"
+        >
           {pending
-            ? text(locale, "Finding your collection…", "نبحث عن اختياراتك…")
-            : `${products.length} ${text(locale, pageInfo.hasNextPage || options.after ? "pieces on this page" : "pieces", pageInfo.hasNextPage || options.after ? "قطعة في هذه الصفحة" : "قطعة")}`}
+            ? text(locale, "Finding products…", "جارٍ البحث عن المنتجات…")
+            : resultCount(
+                products.length,
+                locale,
+                !!(pageInfo.hasNextPage || options.after),
+              )}
         </span>
         <label data-enhanced-filters className="sort-select">
           <span>{text(locale, "Sort by", "الترتيب")}</span>
@@ -348,6 +390,32 @@ export function Catalogue({
           </aside>
         )}
         <div className="catalogue-results">
+          <nav
+            className="retail-quick-filters"
+            aria-label={text(locale, "Availability filter", "تصفية التوفّر")}
+          >
+            <Link
+              aria-current={options.stocked ? undefined : "true"}
+              href={href({ ...options, stocked: undefined })}
+            >
+              {text(locale, "All listings", "جميع المنتجات والتصاميم")}
+            </Link>
+            <Link
+              aria-current={options.stocked ? "true" : undefined}
+              href={href({ ...options, stocked: "1" })}
+            >
+              {text(locale, "Stocked products", "المنتجات المتوفرة")}
+            </Link>
+          </nav>
+          {options.stocked && (
+            <p className="retail-shelf-note">
+              {text(
+                locale,
+                "Stock is recorded for these products. Confirm the selected quantity and delivery before ordering.",
+                "يوجد مخزون مسجل لهذه المنتجات. تأكد من الكمية المختارة والتوصيل قبل الطلب.",
+              )}
+            </p>
+          )}
           {options.type && (
             <p className="search-result-label">
               {giftProductTypeLabels[options.type][locale]}
@@ -380,8 +448,9 @@ export function Catalogue({
           )}
           {products.length ? (
             <div className="product-grid">
-              {products.map((p) => (
+              {products.map((p, i) => (
                 <ProductCard
+                  priority={i === 0}
                   product={p}
                   locale={locale}
                   key={p.id}

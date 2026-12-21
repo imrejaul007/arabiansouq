@@ -38,12 +38,15 @@ export type Product = {
     label: Localized;
     price: number;
     available: boolean;
+    recordedUnits?: number;
+    referencePhotos?: string[];
     commerceVariantId?: string;
     attributes?: VariantAttributes;
     inventoryMode?: InventoryMode;
     components?: GiftComponent[];
   }[];
   sample: boolean;
+  enquiryListing?: boolean;
   featured?: boolean;
   gifting?: GiftingAttributes;
   components?: { productId: string; quantity: number }[];

@@ -1,5 +1,6 @@
+import Image from "next/image";
+import { CatalogueReferences } from "@/components/catalogue-references";
 import { DiscoverySchema } from "@/components/discovery-schema";
-import { isStoreIndexable } from "@/lib/site-indexing";
 import { GuideLinks } from "@/components/collection-guide-links";
 import Link from "next/link";
 import { giftBuyingChapters, giftBuyingBase } from "@/lib/content/gift-buying";
@@ -19,6 +20,11 @@ import { catalogueMetadata } from "@/lib/catalogue-seo";
 import { getStoreBrands } from "@/lib/brands";
 import { Catalogue } from "@/components/catalogue";
 import { text } from "@/lib/site";
+import {
+  giftProductTypeLabels,
+  giftProductTypes,
+  giftTypeCategory,
+} from "@/lib/gifting";
 type Props = {
   params: Promise<{ locale: string; category: string }>;
   searchParams: Promise<BrowseParams>;
@@ -54,8 +60,7 @@ export default async function Collection({ params, searchParams }: Props) {
   );
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const landing = !options.after && isIndexableBrowse(options, fixed);
-  const displayCatalogue =
-    !landing || ((await isStoreIndexable()) && result.products.length > 0);
+  const displayCatalogue = !landing || result.products.length > 0;
   const copy = collectionGiftCopy[c.id];
   const guidebookChapter = giftBuyingChapters.find(
     (chapter) =>
@@ -72,12 +77,33 @@ export default async function Collection({ params, searchParams }: Props) {
   );
   return (
     <section className="container page-section">
-      <div className="page-intro">
-        <p className="eyebrow">
-          {text(locale, "EXPLORE THE COLLECTION", "اكتشف المجموعة")}
-        </p>
-        <h1>{copy.title[locale]}</h1>
-        <p>{copy.description[locale]}</p>
+      <div className={landing ? "collection-intro" : "page-intro"}>
+        {landing && (
+          <div className="collection-art">
+            <Image
+              src={c.image}
+              alt=""
+              fill
+              preload
+              sizes="(max-width:700px) 92vw,35vw"
+            />
+          </div>
+        )}
+        <div>
+          <p className="eyebrow">
+            {text(locale, "SHOP THE COLLECTION", "تسوّق المجموعة")}
+          </p>
+          <h1>{copy.title[locale]}</h1>
+          <p>{copy.description[locale]}</p>
+          {landing && !displayCatalogue && (
+            <Link
+              className="text-link"
+              href={`/${locale}/contact?topic=gift-advice#gift-enquiry`}
+            >
+              {text(locale, "Ask about availability", "استفسر عن التوفّر")}
+            </Link>
+          )}
+        </div>
       </div>
       {landing && (
         <DiscoverySchema
@@ -87,6 +113,24 @@ export default async function Collection({ params, searchParams }: Props) {
           description={copy.description[locale]}
           products={displayCatalogue ? result.products : []}
         />
+      )}
+      {landing && (
+        <nav
+          className="retail-quick-filters"
+          aria-label={text(
+            locale,
+            "Shop by product type",
+            "تسوّق حسب نوع المنتج",
+          )}
+        >
+          {giftProductTypes
+            .filter((type) => giftTypeCategory[type] === c.id)
+            .map((type) => (
+              <Link key={type} href={path + "?type=" + type}>
+                {giftProductTypeLabels[type][locale]}
+              </Link>
+            ))}
+        </nav>
       )}
       {displayCatalogue ? (
         <Catalogue
@@ -99,23 +143,29 @@ export default async function Collection({ params, searchParams }: Props) {
           fixedCategory={category}
         />
       ) : (
-        <nav className="prose-card">
+        <CatalogueReferences locale={locale} products={result.products} />
+      )}
+      {landing && !result.products.length && (
+        <nav className="collection-options">
+          <p>
+            {text(
+              locale,
+              "No items in this collection are currently listed for sale.",
+              "لا توجد قطع معروضة للبيع في هذه المجموعة حالياً.",
+            )}
+          </p>
           <Link
             className="text-link"
-            href={"/" + locale + "/contact?topic=gift-advice#gift-enquiry"}
+            href={`/${locale}/ramadan-gifts#gift-concepts`}
           >
             {text(
               locale,
-              "Ask which pieces are available",
-              "اسأل عن القطع المتوفرة",
+              "Explore gift box ideas",
+              "تصفّح أفكار صناديق الهدايا",
             )}
           </Link>
-          {" · "}
-          <Link
-            className="text-link"
-            href={"/" + locale + "/shop?category=" + category}
-          >
-            {text(locale, "Browse catalogue details", "تصفّح تفاصيل الكتالوج")}
+          <Link className="text-link" href={`/${locale}/shop`}>
+            {text(locale, "Browse the catalogue", "تصفّح الكتالوج")}
           </Link>
         </nav>
       )}
@@ -154,6 +204,17 @@ export default async function Collection({ params, searchParams }: Props) {
               ))}
           </ul>
         </section>
+      )}
+      {landing && (
+        <p className="prose-card">
+          <Link className="text-link" href={"/" + locale + "/international"}>
+            {text(
+              locale,
+              "International shopping and country-specific buying advice",
+              "دليل التسوق الدولي ونصائح الشراء حسب البلد",
+            )}
+          </Link>
+        </p>
       )}
       <GuideLinks locale={locale} category={c.id} />
       <BuyingGuides category={c.id} locale={locale} />

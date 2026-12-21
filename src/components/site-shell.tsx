@@ -1,4 +1,6 @@
 "use client";
+import { Measurement } from "./measurement";
+import { ProductSearchPreview } from "./product-search-preview";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -17,20 +19,25 @@ import {
   Check,
 } from "lucide-react";
 import { useCart } from "./cart-provider";
-import type { Locale } from "@/lib/catalog";
+import { categories, localize, type Locale } from "@/lib/catalog";
 import { text } from "@/lib/site";
 import { searchQueryMaxLength } from "@/lib/browse";
+import {
+  giftProductTypeLabels,
+  giftProductTypes,
+  giftTypeCategory,
+} from "@/lib/gifting";
 import { localeNavigationHref } from "@/lib/locale-navigation";
 
 const nav = [
-  { slug: "shop", en: "Discover", ar: "اكتشف" },
-  { slug: "gifts", en: "Gift ideas", ar: "أفكار الهدايا" },
-  { slug: "ramadan-gifts", en: "Ramadan gifts", ar: "هدايا رمضان" },
+  { slug: "shop", en: "Shop all", ar: "تسوّق الكل" },
   { slug: "collections/fragrance", en: "Fragrance", ar: "العطور" },
   { slug: "collections/oud", en: "Oud & bakhoor", ar: "العود والبخور" },
   { slug: "collections/fashion", en: "Fashion", ar: "الأزياء" },
   { slug: "collections/jewellery", en: "Jewellery", ar: "المجوهرات" },
-  { slug: "brands", en: "Our houses", ar: "علاماتنا" },
+  { slug: "gifts", en: "Gifts", ar: "الهدايا" },
+  { slug: "ramadan-gifts", en: "Ramadan gifts", ar: "هدايا رمضان" },
+  { slug: "brands", en: "Brands", ar: "العلامات التجارية" },
 ];
 export function Wordmark() {
   return (
@@ -57,11 +64,14 @@ export function SiteShell({
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
+  const [desktopQuery, setDesktopQuery] = useState("");
+  const [desktopSearch, setDesktopSearch] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     setMenu(false);
     setSearch(false);
+    setDesktopSearch(false);
   }, [path]);
   useEffect(() => {
     const dialog = menuRef.current;
@@ -139,12 +149,28 @@ export function SiteShell({
           >
             <Wordmark />
           </Link>
-          <form className="header-search" action={`/${locale}/shop`}>
-            <Search size={18} />
+          <form
+            role="search"
+            className="header-search"
+            action={`/${locale}/shop`}
+            onFocus={() => setDesktopSearch(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setDesktopSearch(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setDesktopSearch(false);
+            }}
+          >
             <input
               type="search"
               maxLength={searchQueryMaxLength}
               name="q"
+              value={desktopQuery}
+              onChange={(event) => {
+                setDesktopQuery(event.target.value);
+                setDesktopSearch(true);
+              }}
               aria-label={text(
                 locale,
                 "Search products and gift guides",
@@ -152,11 +178,20 @@ export function SiteShell({
               )}
               placeholder={text(
                 locale,
-                "Search products or gift ideas…",
-                "ابحث عن منتج أو فكرة هدية…",
+                "Search perfumes, oud, fashion, jewellery…",
+                "ابحث عن العطور والعود والأزياء والمجوهرات…",
               )}
             />
-            <kbd>⌕</kbd>
+            <button type="submit" aria-label={text(locale, "Search", "بحث")}>
+              <Search size={18} />
+            </button>
+            {desktopSearch && (
+              <ProductSearchPreview
+                query={desktopQuery}
+                locale={locale}
+                onNavigate={() => setDesktopSearch(false)}
+              />
+            )}
           </form>
           <div className="header-actions">
             <a
@@ -230,6 +265,51 @@ export function SiteShell({
             </span>
           </nav>
         </div>
+        <details className="container retail-departments">
+          <summary>
+            {text(locale, "Shop by department", "تسوّق حسب القسم")}
+          </summary>
+          <div className="retail-department-grid">
+            {categories.map((category) => (
+              <div className="retail-department" key={category.id}>
+                <Link
+                  className="retail-department-title"
+                  href={`/${locale}/collections/${category.id}`}
+                  onClick={(event) => {
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open");
+                  }}
+                >
+                  {localize(category.name, locale)}
+                </Link>
+                {giftProductTypes
+                  .filter((type) => giftTypeCategory[type] === category.id)
+                  .map((type) => (
+                    <Link
+                      key={type}
+                      href={`/${locale}/collections/${category.id}?type=${type}`}
+                      onClick={(event) => {
+                        event.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open");
+                      }}
+                    >
+                      {giftProductTypeLabels[type][locale]}
+                    </Link>
+                  ))}
+              </div>
+            ))}
+            <Link
+              href={`/${locale}/brands`}
+              onClick={(event) => {
+                event.currentTarget.closest("details")?.removeAttribute("open");
+              }}
+            >
+              {text(locale, "Shop by brand", "تسوّق حسب العلامة")}
+            </Link>
+          </div>
+        </details>
       </header>
       <dialog
         ref={menuRef}
@@ -316,8 +396,15 @@ export function SiteShell({
             {text(locale, "Search", "بحث")}
           </button>
         </form>
+        {search && (
+          <ProductSearchPreview
+            query={query}
+            locale={locale}
+            onNavigate={() => setSearch(false)}
+          />
+        )}
         <p className="eyebrow">
-          {text(locale, "A little inspiration", "بعض الإلهام")}
+          {text(locale, "Shop by department", "تسوّق حسب القسم")}
         </p>
         <div className="search-suggestions">
           {nav
@@ -357,7 +444,7 @@ export function SiteShell({
           </Link>
           <Link href={`/${locale}/cart`}>
             <ShoppingBag />
-            {text(locale, "Bag", "الحقيبة")}
+            {text(locale, "Cart", "السلة")}
           </Link>
         </nav>
       )}
@@ -387,8 +474,8 @@ export function SiteShell({
             </p>
           </div>
           <div className="newsletter-action">
-            <Link className="button outline" href={`/${locale}/journal`}>
-              {text(locale, "Explore the journal", "تصفّح المجلّة")}
+            <Link className="button outline" href={`/${locale}/shop`}>
+              {text(locale, "Shop collections", "تسوّق المجموعات")}
             </Link>
             {preview ? (
               <span>
@@ -475,14 +562,12 @@ export function SiteShell({
         <div className="container footer-bottom">
           <span>© {new Date().getUTCFullYear()} Arabian SouQ</span>
           <div>
+            <Measurement />
             <Link href={`/${locale}/privacy`}>
               {text(locale, "Privacy", "الخصوصية")}
             </Link>
             <Link href={`/${locale}/terms`}>
               {text(locale, "Terms", "الشروط")}
-            </Link>
-            <Link href={`/${locale}/admin`}>
-              {text(locale, "Studio", "الإدارة")}
             </Link>
           </div>
           <span>

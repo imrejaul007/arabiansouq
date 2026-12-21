@@ -12,6 +12,8 @@ import {
   uaeDate,
 } from "@/lib/destination-coverage";
 import { cities } from "@/lib/shopping";
+import { getCommerceStatus } from "@/lib/commerce";
+import { launchChecks } from "@/lib/admin/launch-checks";
 import { checkoutDetails } from "@/lib/commerce/settings";
 import { merchantFeedBlockers } from "@/lib/google-feed";
 import Link from "next/link";
@@ -73,6 +75,13 @@ export default async function SeoReadinessPage({
     empty: t("No eligible variants", "لا توجد خيارات مؤهلة"),
   };
   const { configuration, settings } = await checkoutDetails();
+  const checks = launchChecks({
+    provider: getCommerceStatus().checkoutEnabled,
+    settings,
+    policyCount: report.missingPolicies.length,
+    stock: report.counts?.availableVariants ?? 0,
+    checkout: configuration.checkoutEnabled,
+  });
   const blockers = merchantFeedBlockers({
     indexable: report.commercialIndexReady,
     checkoutEnabled: configuration.checkoutEnabled,
@@ -199,6 +208,26 @@ export default async function SeoReadinessPage({
                   "صفحات البيع محمية من الفهرسة إلى حين استيفاء متطلبات الإطلاق.",
                 )}
           </p>
+          <h3>{t("Order readiness", "جاهزية الطلبات")}</h3>
+          <ul>
+            {checks.map((check) => (
+              <li key={check.en}>
+                <strong>
+                  {check.ok ? t("Ready", "جاهز") : t("Pending", "قيد المراجعة")}
+                </strong>
+                {" · "}
+                {check[locale]}
+              </li>
+            ))}
+          </ul>
+          {!checks.every((c) => c.ok) && (
+            <p>
+              {t(
+                "An indexed item may still be unavailable. Complete the pending steps before advertising sales.",
+                "قد يظهر منتج غير متوفر في نتائج البحث. أكمل الخطوات المعلّقة قبل الإعلان عن البيع.",
+              )}
+            </p>
+          )}
           <p>
             {report.eligibleProduct
               ? t(

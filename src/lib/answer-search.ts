@@ -1,4 +1,6 @@
+import type { GiftProductInterest } from "./gift-product-interests";
 import { publicAnswers } from "./public-answers";
+import { countryShoppingPhrases } from "./country-shopping";
 import { normalizeGiftText } from "./gift-search";
 import { terms } from "./gift-question-search";
 import { searchQueryMaxLength } from "./browse";
@@ -42,6 +44,31 @@ function tokens(input: string) {
   return new Set([...terms(input)].map((term) => aliases.get(term) ?? term));
 }
 const phrases: Record<string, string[]> = {
+  ...countryShoppingPhrases,
+  "/answers#abaya-fit-and-length-guide": [
+    "abaya",
+    "abayas",
+    "عباية",
+    "عبايات",
+    "عباءة",
+    "عباءات",
+  ],
+  "/answers#how-to-read-fragrance-notes": [
+    "perfume",
+    "perfumes",
+    "fragrance",
+    "عطر",
+    "عطور",
+  ],
+  "/answers#beginner-oud-buying": [
+    "oud wood",
+    "oud chips",
+    "agarwood chips",
+    "خشب العود",
+    "عود بخور",
+  ],
+  "/collections/oud/bakhoor": ["bakhoor", "bukhoor", "بخور", "دخون"],
+  "/collections/fragrance/attar": ["attar", "عطر زيتي", "عطور زيتية"],
   "/research/oud-packs-12g-60g-250g": [
     "how much oud should I buy",
     "how much oud do I need",
@@ -59,6 +86,11 @@ const phrases: Record<string, string[]> = {
     "تصنيف العود",
   ],
   "/answers#what-is-dehnal-oud": [
+    "oud oil",
+    "oudh oil",
+    "agarwood oil",
+    "دهن عود",
+    "زيت العود",
     "dehn al oud",
     "dehnal oud",
     "دهن العود",
@@ -67,6 +99,25 @@ const phrases: Record<string, string[]> = {
   "/ramadan-gifts/guidebook/abu-dhabi#sending-a-ramadan-gift-to-someone-staying-at-a-hotel":
     ["hotel reception", "توصيل هدية لفندق"],
 };
+// Only explicit category aliases may prefill an enquiry. Loose matches and
+// country guidance must never infer a product preference from prose.
+const categoryAliases = new Map<string, GiftProductInterest>();
+for (const [path, interest] of [
+  ["/answers#abaya-fit-and-length-guide", "abaya"],
+  ["/answers#how-to-read-fragrance-notes", "perfume"],
+  ["/answers#beginner-oud-buying", "oud"],
+  ["/collections/oud/bakhoor", "bakhoor"],
+  ["/collections/fragrance/attar", "attar"],
+  ["/answers#what-is-dehnal-oud", "dehn-al-oud"],
+] as const) {
+  for (const alias of phrases[path])
+    categoryAliases.set(normalizeGiftText(alias), interest);
+}
+
+export function categoryEnquiryInterest(query: string) {
+  return categoryAliases.get(normalizeGiftText(query));
+}
+
 const index = publicAnswers.map((item) => {
   const names = [
     item.question.en,
@@ -84,8 +135,14 @@ const index = publicAnswers.map((item) => {
 export function searchAnswers(query: string) {
   const key = normalizeGiftText(query.slice(0, searchQueryMaxLength));
   if (!key || /(?:^| )(sku|demo|concept ram27)(?: |$)/.test(key)) return [];
-  const exact = index.find((x) => x.names.includes(key));
-  if (exact) return [exact.item];
+  // A country term may be a generic product alias too. Preserve full questions
+  // and prefer the general product answer unless the shopper specifies a market.
+  const exact = index.filter((x) => x.names.includes(key));
+  const match =
+    exact.find((x) => x.names.slice(0, 2).includes(key)) ??
+    exact.find((x) => !x.item.path.startsWith("/international#")) ??
+    exact[0];
+  if (match) return [match.item];
   const words = tokens(key);
   if (words.size < 2) return [];
   return index

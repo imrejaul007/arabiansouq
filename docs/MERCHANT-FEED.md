@@ -12,7 +12,7 @@ The route returns HTTP 503 with `Retry-After: 300` and `Cache-Control: no-store`
 - The catalogue and checkout use the same tax-inclusive product and shipping amounts. A positive tax rate requires the explicit `pricesIncludeTax: true` setting. Historical tax-exclusive pricing stays blocked. A zero tax rate is accepted only as the merchant's actual configuration; do not change tax treatment to activate the feed.
 - At least one eligible real SKU has a localized product name and description, a genuine catalogue photo, a positive price, and an actual SKU.
 
-Configured database errors, invalid/repeated pagination, a duplicate product/variant identity, an export above 2,000 products, or a document above 4 MB also return 503. The route builds the complete export before responding, so a mid-export failure cannot publish a partial success. Invalid locales return 404. Success responses are XML, remain uncached, and carry `X-Robots-Tag: noindex, nofollow`.
+Configured database errors, invalid/repeated pagination, a duplicate product/variant identity, product slug or nonblank merchant SKU (including across pages), an export above 2,000 products, or a document above 4 MB also return 503. The route builds the complete export before responding, so a mid-export failure cannot publish a partial success. Invalid locales return 404. Success responses are XML, remain uncached, and carry `X-Robots-Tag: noindex, nofollow`.
 
 ## Item mapping
 

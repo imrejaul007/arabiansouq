@@ -1,4 +1,12 @@
-# Arabian Souq — editorial image assets
+# Arabian SouQ image assets
+
+## Current storefront, 17 December 2026
+
+The 1536 × 1024 hero now shows a gift composition with perfume, earrings and oud. The earlier courtyard photograph remains at `/images/architecture.webp`. Six new 412 × 621 department and directory tiles live under `/images/departments/`. Larger original portraits still serve collection banners and long-form features. All 20 Ramadan illustrations now use individual overhead presentations at 619 × 619 with no embedded brand claims. Sixteen 307 × 307 product illustrations replace category placeholders on named demonstration records only. They depict one possible design per sample and do not verify the selected colour, count or size. Source-specific demos without matching photos retain category imagery. The original logo remains unchanged.
+
+These are generated editorial images. The two WebP files in `/images/products/` are exact copies from the existing catalogue uploads listed in the merchant manifest. The client uses them only as backups for those specific URLs. A shared oud photo shows the wood and does not represent a measured pack. See [the release review](STOREFRONT-2026-12-17.md).
+
+## Original editorial set, 1 December 2026
 
 Generated on 1 December 2026 using the built-in image generation tool. These are original, unbranded editorial concepts for the website design. They depict collection themes and are not documentary photographs of the brands' actual stocked products.
 
