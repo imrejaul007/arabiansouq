@@ -72,6 +72,9 @@ jobs:
       - name: Build production application
         run: npm run build
 
+      - name: Check bilingual navigation, canonicals and answer feeds on loopback
+        run: npm run seo:release
+
       - name: Compute pinned source archive SHA-256 for release
         run: |
           curl --fail --location --silent --show-error --retry 3 "https://codeload.github.com/imrejaul007/arabiansouq/tar.gz/${GITHUB_SHA}" --output /tmp/arabiansouq-release.tar.gz

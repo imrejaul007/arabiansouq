@@ -7,7 +7,7 @@
     "build": "node scripts/generate-gift-concepts.mjs && next build --webpack",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/answer-visibility.test.mjs && node scripts/test.mjs",
+    "test": "node --test scripts/answer-visibility.test.mjs scripts/search-links.test.mjs && node scripts/test.mjs",
     "seo:answers": "node scripts/answer-visibility.mjs",
     "seo:release": "node scripts/check-search-release.mjs",
     "seo:commercial": "node scripts/audit-public-seo.mjs --commercial",
