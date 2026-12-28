@@ -1,3 +1,4 @@
+import { CatalogueInterruption, catalogueUnavailable } from "@/components/catalogue-interruption";
 import { CatalogueReferences } from "@/components/catalogue-references";
 import { ShoppingLinks } from "@/components/shopping";
 import Link from "next/link";
@@ -44,7 +45,7 @@ export default async function Home({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [selection, brands, departments] = await Promise.all([
+  const contents = await Promise.all([
     (async () => {
       // Shopping readiness is independent of the search indexing flag.
       const canShop =
@@ -74,7 +75,9 @@ export default async function Home({
         return { category, products };
       }),
     ),
-  ]);
+  ]).catch(catalogueUnavailable);
+  if (!contents) return <CatalogueInterruption locale={locale} />;
+  const [selection, brands, departments] = contents;
   const products = selection.available;
   const featuredIds = new Set(
     [...products, ...selection.references].map((product) => product.id),
@@ -491,3 +494,4 @@ export default async function Home({
     </>
   );
 }
+

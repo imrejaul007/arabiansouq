@@ -1,3 +1,4 @@
+import { CatalogueInterruption, catalogueUnavailable } from "@/components/catalogue-interruption";
 import { categoryEnquiryInterest, searchAnswers } from "@/lib/answer-search";
 import { GuideLinks } from "@/components/collection-guide-links";
 import { OrderingHelp } from "@/components/ordering-help";
@@ -44,7 +45,8 @@ export async function generateMetadata({
       twitter: null,
       robots: { index: false, follow: launchReady() },
     };
-  const page = await getBrowsePage(locale, search);
+  const page = await getBrowsePage(locale, search).catch(catalogueUnavailable);
+  if (!page) return { robots: { index: false, follow: false } };
   return catalogueMetadata(
     locale,
     text(
@@ -85,8 +87,12 @@ export default async function Shop({
         />
       </div>
     );
-  const { options, result, resetCursor } = await getBrowsePage(locale, search);
+  const browse = await getBrowsePage(locale, search).catch(catalogueUnavailable);
+  if (!browse) return <CatalogueInterruption locale={locale} />;
+  const { options, result, resetCursor } = browse;
   if (resetCursor) redirect(browseHref(`/${locale}/shop`, options));
+  const storeBrands = await getStoreBrands().catch(catalogueUnavailable);
+  if (!storeBrands) return <CatalogueInterruption locale={locale} />;
   const { q } = options;
   const showGuides =
     Boolean(q) &&
@@ -194,7 +200,7 @@ export default async function Shop({
         }
         key={JSON.stringify(options)}
         locale={locale}
-        brands={await getStoreBrands()}
+        brands={storeBrands}
         products={result.products}
         options={options}
         pageInfo={result.pageInfo}
@@ -331,3 +337,4 @@ export default async function Shop({
     </section>
   );
 }
+
