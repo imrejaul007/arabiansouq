@@ -57,7 +57,7 @@ function connectFilters() {
         : "No matches. Try clearing a filter.";
   }
   form.addEventListener("input", update);
-  form.addEventListener("reset", () => queueMicrotask(update));
+  form.addEventListener("reset", () => setTimeout(update, 0));
   form.addEventListener("submit", (event) => event.preventDefault());
   window.addEventListener("pageshow", update);
   update();
