@@ -1,3 +1,8 @@
+import {
+  CatalogueInterruption,
+  catalogueUnavailable,
+  unavailableMetadata,
+} from "@/components/catalogue-interruption";
 import Image from "next/image";
 import { CatalogueReferences } from "@/components/catalogue-references";
 import { DiscoverySchema } from "@/components/discovery-schema";
@@ -33,7 +38,10 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, category } = await params;
   const c = categories.find((c) => c.id === category);
   if (!isLocale(locale) || !c) return {};
-  const page = await getBrowsePage(locale, await searchParams, { category });
+  const page = await getBrowsePage(locale, await searchParams, {
+    category,
+  }).catch(catalogueUnavailable);
+  if (!page) return unavailableMetadata;
   return catalogueMetadata(
     locale,
     collectionGiftCopy[c.id].title[locale],
@@ -53,14 +61,18 @@ export default async function Collection({ params, searchParams }: Props) {
   const fixed = { category };
   if (search.apply === "filters")
     redirect(scopedBrowseHref(path, browseOptions(search, fixed), fixed));
-  const { options, result, resetCursor } = await getBrowsePage(
-    locale,
-    search,
-    fixed,
+  const browse = await getBrowsePage(locale, search, fixed).catch(
+    catalogueUnavailable,
   );
+  if (!browse) return <CatalogueInterruption locale={locale} />;
+  const { options, result, resetCursor } = browse;
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const landing = !options.after && isIndexableBrowse(options, fixed);
   const displayCatalogue = !landing || result.products.length > 0;
+  const brands = displayCatalogue
+    ? await getStoreBrands().catch(catalogueUnavailable)
+    : [];
+  if (!brands) return <CatalogueInterruption locale={locale} />;
   const copy = collectionGiftCopy[c.id];
   const guidebookChapter = giftBuyingChapters.find(
     (chapter) =>
@@ -136,7 +148,7 @@ export default async function Collection({ params, searchParams }: Props) {
         <Catalogue
           key={JSON.stringify(options)}
           locale={locale}
-          brands={await getStoreBrands()}
+          brands={brands}
           products={result.products}
           options={options}
           pageInfo={result.pageInfo}

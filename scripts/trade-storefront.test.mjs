@@ -1,0 +1,85 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  mkdtempSync,
+  copyFileSync,
+  readFileSync,
+  rmSync,
+  existsSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+test("trade storefront has reciprocal bilingual enquiry routes and keeps previews private", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "souq-trade-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const file of ["build.mjs", "discovery.mjs"])
+    copyFileSync(
+      new URL("../trade-storefront/" + file, import.meta.url),
+      join(dir, file),
+    );
+  const origin = "https://shop.example.org";
+  const read = (name) => readFileSync(join(dir, "dist", name), "utf8");
+  for (const live of [true, false]) {
+    execFileSync(process.execPath, ["build.mjs"], {
+      cwd: dir,
+      env: live
+        ? { TRADE_PUBLIC_ORIGIN: origin, TRADE_APPROVED_DESK: "arabiansouq" }
+        : {},
+    });
+    const { pages, products, payments } = JSON.parse(read("catalogue.json"));
+    assert.equal(payments, false);
+    assert.ok(products.length > 0);
+    assert.deepEqual(
+      pages.map((x) => x.lang),
+      ["en", "ar"],
+    );
+    const paths = new Set();
+    for (const { lang, home, services, destinations } of pages) {
+      assert.equal(new Set(destinations).size, 196);
+      const html = read(home);
+      assert.ok(html.includes('id="scent-filter"'));
+      const targets = [
+        home,
+        ...services.map((s) => s.path),
+        ...products.map((p) => p[lang]),
+      ];
+      for (const path of targets) {
+        assert.ok(!paths.has(path), path);
+        paths.add(path);
+        const page = read(path);
+        assert.ok(page.includes('lang="' + lang + '"'));
+        assert.ok(
+          page.includes(live ? 'content="index,follow"' : "noindex"),
+          path,
+        );
+        if (live) {
+          assert.ok(
+            page.includes(
+              'rel="canonical" href="' +
+                origin +
+                "/" +
+                (path === "index.html" ? "" : path) +
+                '"',
+            ),
+            path,
+          );
+          for (const l of ["en", "ar"])
+            assert.ok(page.includes('hreflang="' + l + '"'));
+        }
+        if (path !== home) {
+          assert.ok(html.includes('href="' + path + '"'), path);
+          assert.ok(page.includes("/" + lang + "/arabiansouq#prepare"), path);
+          assert.equal(
+            (page.match(/<option value="[A-Z]{2}">/g) || []).length,
+            196,
+          );
+        }
+      }
+    }
+    assert.equal(existsSync(join(dir, "dist", "sitemap.xml")), live);
+    if (live)
+      assert.equal(read("sitemap.xml").match(/<loc>/g).length, paths.size);
+  }
+});

@@ -66,3 +66,19 @@ test("country shopping entries have distinct codes and bilingual guidance", () =
     assert.ok(Intl.DisplayNames.supportedLocalesOf([entry.language]).length);
   }
 });
+
+import { spawnSync } from "node:child_process";
+test("report CLI accepts a stream and pinpoints malformed JSON without echoing the row", () => {
+  const run = (input) =>
+    spawnSync(process.execPath, ["scripts/answer-visibility.mjs", "-"], {
+      input,
+      encoding: "utf8",
+    });
+  const good = run(JSON.stringify(sample));
+  assert.equal(good.status, 0);
+  assert.deepEqual(JSON.parse(good.stdout), summarize([sample]));
+  const bad = run("\nprivate-text");
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /line 2/);
+  assert.doesNotMatch(bad.stderr, /private-text/);
+});

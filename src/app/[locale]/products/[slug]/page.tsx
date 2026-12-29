@@ -1,3 +1,9 @@
+import {
+  CatalogueInterruption,
+  catalogueUnavailable,
+  unavailableMetadata,
+  failedLookup,
+} from "@/components/catalogue-interruption";
 import { photoLabel } from "@/lib/supplier-photos";
 import { PackComparison } from "@/components/pack-comparison";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
@@ -87,7 +93,8 @@ export async function generateMetadata({
 }: Props): Promise<Metadata> {
   const [{ locale, slug }, search] = await Promise.all([params, searchParams]);
   if (!isLocale(locale)) return {};
-  const product = await loadProduct(slug, locale);
+  const product = await loadProduct(slug, locale).catch(failedLookup);
+  if (product === undefined) return unavailableMetadata;
   if (!product) return {};
 
   const canonical = productUrl(product, locale);
@@ -153,7 +160,8 @@ export async function generateMetadata({
 export default async function ProductPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const product = await loadProduct(slug, locale);
+  const product = await loadProduct(slug, locale).catch(failedLookup);
+  if (product === undefined) return <CatalogueInterruption locale={locale} />;
   if (!product) notFound();
   if (slug !== product.slug && slug !== publicProductSlug(product))
     permanentRedirect(`/${locale}${productPath(product)}`);
@@ -188,7 +196,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   )
     ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
     : undefined;
-  const [brand, candidates, checkout] = await Promise.all([
+  const details = await Promise.all([
     getStoreBrand(product.brand),
     getCatalogPage({
       locale,
@@ -199,7 +207,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
       .then((page) => page.products)
       .catch(() => []),
     product.sample ? null : checkoutDetails(),
-  ]);
+  ]).catch(catalogueUnavailable);
+  if (!details) return <CatalogueInterruption locale={locale} />;
+  const [brand, candidates, checkout] = details;
   const category = categories.find((item) => item.id === product.category)!;
   const canonical = productUrl(product, locale);
   const related = candidates
@@ -262,7 +272,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     checkout.settings &&
     (checkout.settings.taxRateBps === 0 ||
       checkout.settings.pricesIncludeTax === true) &&
-    (await isStoreIndexable());
+    (await isStoreIndexable().catch(() => false));
   const answers = hasPublicProductDetails(product)
     ? productAnswers(
         product,

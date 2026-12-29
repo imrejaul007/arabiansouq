@@ -12,3 +12,4 @@ playwright-report/
 public/qa-responsive.html
 # Generated local conceptual gift artwork; recreate with npm run images:gift-concepts
 public/images/gift-concepts/
+trade-storefront/dist/

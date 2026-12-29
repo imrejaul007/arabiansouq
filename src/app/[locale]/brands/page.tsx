@@ -1,3 +1,8 @@
+import {
+  CatalogueInterruption,
+  catalogueUnavailable,
+  unavailableMetadata,
+} from "@/components/catalogue-interruption";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,12 +19,13 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const brands = await getStoreBrands();
+  const brands = await getStoreBrands().catch(catalogueUnavailable);
+  if (!brands) return unavailableMetadata;
   const indexable =
     launchReady() &&
     (editorialHousePaths(brands).length > 0 ||
       (brands.some((b) => b.id !== "arabian-souq") &&
-        (await isStoreIndexable())));
+        (await isStoreIndexable().catch(catalogueUnavailable))));
   return {
     ...pageMetadata(
       locale,
@@ -45,7 +51,8 @@ export default async function Brands({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const brands = await getStoreBrands();
+  const brands = await getStoreBrands().catch(catalogueUnavailable);
+  if (!brands) return <CatalogueInterruption locale={locale} />;
   return (
     <section className="container page-section">
       <div className="collection-intro">
