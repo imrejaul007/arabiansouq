@@ -6,7 +6,7 @@ root=Path(sys.argv[1])
 urls=[n.text for n in ET.parse(root/'sitemap.xml').iter() if n.tag.endswith('loc')]
 assert len(urls)==len(set(urls))
 pages=[p for p in root.glob('*.html') if p.name not in ('qa8.html','mob8.html')]
-assert len(pages)==228
+assert len(pages)==234
 for f in pages:
  s=Soup(f.read_text(),'html.parser')
  assert len(s.select('h1'))==1 and s.header and s.footer,f

@@ -24,10 +24,17 @@ for name in ['hero','architecture','fashion','jewellery','oud','fragrance','gift
 shutil.copyfile(old/'hero.webp',out/'perfume.webp')
 for f in ['theme.css','boutique.js']:shutil.copyfile(here/f,out/f)
 tiles={a['href']:a.span['style'] for a in parse('index.html').select('#scents a')}
+# Storefront reference amounts only. Never reserve stock or take payment.
+estimates={'RASM AL RIH':49900,'The Atom':11014,'Whiff Theory':6900,'NAYELOR':4900}
 for p in items:
  if p['en'] in tiles:p['tile']=tiles[p['en']]
  if 'house' in p:
   p['options']=[dict(label=dict(en=p['size'],ar=p['size']),sku=p['id'],image='perfume.webp')]
+  if p['house'] in estimates:
+   file=p['id']+'.webp'
+   shutil.copyfile(here/'images'/file,out/file)
+   p.pop('tile',None)
+   p['options'][0].update(image=file,priceFils=9900 if p['id']=='whiff-theory-whiff-couple' else estimates[p['house']])
   p['category']='perfume'
   p['name']=dict(en=p['name'],ar=p['name'])
   p['caption']=dict(en='Fragrance illustration',ar='صورة تعبيرية للعطر')
@@ -41,6 +48,11 @@ for p in items:
  for l in ['en','ar']:
   s=parse(p[l])
   p['info'][l]=s.article.p.text if 'house' not in p else s.title.text.split(' | ')[0].split(' · ')[-1]+' · '+s.h1.find_next('p').text
+feed=read(old/'catalogue.json')
+for item,p in zip(feed['products'],items[-22:],strict=True):
+ assert item['id']==p['id']
+ if 'priceFils' in p['options'][0]:item.update(p['options'][0],imageKind='brand illustration',priceStatus='estimate')
+put('catalogue.json',json.dumps(feed,ensure_ascii=False))
 put('items.js','const items='+json.dumps(items,ensure_ascii=False)+';\nconst support='+json.dumps(support,ensure_ascii=False)+';')
 routes=[]
 def path(k,l):
@@ -48,7 +60,7 @@ def path(k,l):
  return ('shop' if k=='all' else k.removeprefix('p/'))+('-ar' if l=='ar' else '')+'.html'
 def url(f):return base+('' if f=='index.html' else f[:-5])
 for lang in ['en','ar']:
- for key in ['home','all','buyers','perfume','oud','fragrance','fashion','jewellery','gifts',*support,*['service-'+str(i) for i in range(6)],*['p/'+p['id'] for p in items]]:
+ for key in ['home','all','cart','search','saved','buyers','perfume','oud','fragrance','fashion','jewellery','gifts',*support,*['service-'+str(i) for i in range(6)],*['p/'+p['id'] for p in items]]:
   routes.append([path(key,lang),key,lang])
 assert len(set(r[0] for r in routes))==len(routes)
 rendered=json.loads(subprocess.check_output(['node',here/'render.cjs',out],input=json.dumps(routes).encode()))
@@ -62,6 +74,14 @@ for file,key,l in routes:
  if (old/file).exists():
   s=parse(file)
   for n in s.head.select('style,link[rel=stylesheet],script[src]'):n.decompose()
+  if key.startswith('p/'):
+   product=next(p for p in items if p[l]==file)
+   opt=product['options'][0]
+   if 'house' in product and opt.get('priceFils'):
+    description=s.head.select_one('meta[name=description]')
+    if description:description['content']=product['name'][l]+' · '+product['size']+' · '+tr('Estimate','سعر تقديري')+f" AED {opt['priceFils']/100:,.2f}. "+tr('Confirm availability via WhatsApp.','تأكد من التوفر عبر واتساب.')
+    for oldtag in s.head.select('meta[property="og:image"]'):oldtag.decompose()
+    s.head.append(Soup(f'<meta property="og:image" content="{base}{opt["image"]}">','html.parser'))
   head=s.head.decode_contents()
   if key.startswith('p/'):
    answers=[]
@@ -69,14 +89,16 @@ for file,key,l in routes:
     if h.find_next_sibling() and h.find_next_sibling().name=='p':answers.append((h.text,h.find_next_sibling().text))
    body+='<section class="answers">'+''.join('<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>' for q,a in answers)+'</section>'
  else:
-  title=support[key][l][0] if key in support else cat or tr('Trade enquiries & gift planning','طلبات التجارة وتخطيط الهدايا')
+  utility={'cart':tr('Shopping cart','سلة التسوق'),'search':tr('Search','بحث'),'saved':tr('Favourites','المفضلة')}
+  title=utility.get(key) or (support[key][l][0] if key in support else cat or tr('Trade enquiries & gift planning','طلبات التجارة وتخطيط الهدايا'))
   desc=support[key][l][1] if key in support else title+tr(' at Arabian SouQ Dubai. Compare options and request a WhatsApp quotation.',' من السوق العربي دبي. قارن الخيارات واطلب عرض سعر عبر واتساب.')
   head=f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | Arabian SouQ</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url(file)}">'+''.join(f'<link rel="alternate" hreflang="{v}" href="{url(path(key,v))}">' for v in ['en','ar'])
-  xml=xml.replace('</urlset>',f'<url><loc>{url(file)}</loc></url></urlset>')
+  if key in utility:head+='<meta name="robots" content="noindex,follow">'
+  else:xml=xml.replace('</urlset>',f'<url><loc>{url(file)}</loc></url></urlset>')
   if key in support:
    title,*ps=support[key][l]
    pic=dict(delivery='architecture',returns='gifting',privacy='oud',terms='fragrance',contact='architecture')[key]
-   body=f'<div class="support"><img alt="" src="{pic}.webp"><article><h1>{title}</h1>'+''.join('<p>'+e(x)+'</p>' for x in ps)+'<a class="btn" href="https://wa.me/971503764345">WhatsApp</a></article></div>'
+   body=f'<div class="support"><article><h1>{title}</h1>'+''.join('<p>'+e(x)+'</p>' for x in ps)+'<a class="btn" href="https://wa.me/971503764345">WhatsApp</a></article></div>'
  if legacy:
   s=parse(path('home',l) if key=='buyers' else file)
   styles=' '.join(a.text for a in s.head.select('style'))+' '+(old/'collection.css').read_text()

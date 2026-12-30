@@ -818,3 +818,680 @@ dialog .scent#product {
   margin: auto;
   height: auto;
 }
+/* Boutique layout. Match the observed 1170px desktop content area and 10px phone gutters. */
+body {
+  --page: min(1170px, calc(100% - 40px));
+  color: #242424;
+  font:
+    14px/1.55 Arial,
+    sans-serif;
+}
+header .bar {
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  letter-spacing: 0.35px;
+  background: linear-gradient(#4b5f43, #696868);
+}
+header .mast,
+header > nav,
+main > .hero,
+main > .wrap,
+main > .pair,
+.support,
+.footgrid,
+.copyline,
+.legacy main {
+  width: var(--page);
+  margin-inline: auto;
+}
+header .mast {
+  height: 96px;
+  padding: 0;
+  border: none;
+}
+header .mast .logo {
+  position: static;
+  transform: none;
+  font:
+    32px/1.1 Georgia,
+    serif;
+  letter-spacing: 1px;
+  color: #16372c;
+}
+.logo svg {
+  display: none;
+}
+.logo small {
+  display: block;
+  font:
+    9px/1.6 Arial,
+    sans-serif;
+  letter-spacing: 2px;
+}
+header > nav {
+  height: 41px;
+  padding: 0;
+  gap: 38px;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+}
+header > nav a:hover {
+  padding: 0;
+  color: #886142;
+}
+.utility .toptools,
+.actions,
+.toptools form,
+.actions > * {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.utility {
+  font-size: 12px;
+}
+.utility svg {
+  width: 19px;
+  height: 19px;
+}
+.actions {
+  justify-content: end;
+  margin-top: 8px;
+}
+.actions > * {
+  gap: 7px;
+}
+.actions sup {
+  background: #eee;
+  border-radius: 50%;
+  min-width: 18px;
+  padding: 2px 5px;
+}
+.toptools form {
+  gap: 0;
+  border-bottom: 1px solid #eee;
+}
+.toptools input {
+  font-size: 13px;
+  margin: 0;
+  border: none;
+  padding: 6px;
+  width: 125px;
+}
+.toptools form button {
+  padding: 5px;
+}
+main > .hero {
+  aspect-ratio: 2075/758;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #f5ebdd;
+  color: #593d19;
+}
+main > .hero img {
+  width: 70%;
+  height: 100%;
+  object-position: center 59%;
+}
+main > .hero:before {
+  background: linear-gradient(90deg, #efe1cd, #f6ecdc 30%, transparent 55%);
+}
+main > .hero .copy {
+  width: 36%;
+  margin-left: 3%;
+  text-align: center;
+}
+.hero .copy .kicker {
+  display: none;
+}
+.hero .copy h1 {
+  font:
+    clamp(24px, 2.7vw, 41px)/1.2 Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin: 0;
+}
+.hero .copy em {
+  font-style: normal;
+  color: inherit;
+}
+.hero .copy br {
+  display: none;
+}
+.hero .copy .btn {
+  position: absolute;
+  inset: 0;
+  font-size: 0;
+  color: transparent;
+  border: none;
+  background: transparent;
+}
+.hero .dots {
+  bottom: 6px;
+}
+.hero .dots button {
+  padding: 8px;
+}
+.hero .dots i {
+  width: 7px;
+  height: 7px;
+}
+main > .wrap {
+  margin-block: 0 35px;
+}
+main > .carousel {
+  margin-block: 25px;
+  position: relative;
+}
+main > .carousel > .line h2,
+main > .carousel > .line .under,
+.listing > h1:not(body[data-route="search"] h1) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.carousel > .line {
+  display: block;
+}
+.controls button {
+  position: absolute;
+  z-index: 2;
+  background: #fff9;
+  top: 36%;
+  transform: translateY(-50%);
+  left: 0;
+  opacity: 0;
+}
+.carousel:focus-within .controls button,
+.carousel:hover .controls button {
+  opacity: 1;
+}
+.controls button + button {
+  left: auto;
+  right: 0;
+}
+[dir="rtl"] .controls button {
+  transform: translateY(-50%) rotate(180deg);
+  left: auto;
+  right: 0;
+}
+[dir="rtl"] .controls button + button {
+  left: 0;
+  right: auto;
+}
+main .grid {
+  gap: 30px;
+  margin-top: 0;
+}
+.carousel .card {
+  flex-basis: calc((100% - 90px) / 4);
+}
+.hero + .carousel .card {
+  flex-basis: calc((100% - 120px) / 5);
+}
+.card .pic {
+  aspect-ratio: 3/4;
+  background: #fafafa;
+  display: grid;
+  align-items: center;
+}
+.card .pic img,
+.card .pic .scent {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background-color: #fafafa;
+}
+.card .pic .scent {
+  height: auto;
+  aspect-ratio: 1;
+}
+.card .pic small {
+  font-size: 11px;
+  color: #555;
+  bottom: 3px;
+  left: 3px;
+}
+.card .kicker {
+  margin-top: 13px;
+  font-size: 12px;
+  color: #737373;
+  letter-spacing: 0.2px;
+}
+.card h3 {
+  font:
+    500 14px/1.55 Arial,
+    sans-serif;
+  margin: 5px 0 10px;
+}
+.card p {
+  color: #87502e;
+  font-size: 15px;
+}
+.card button.quick {
+  width: 100%;
+  border: 1px solid #252525;
+  font-weight: 600;
+  height: 38px;
+  background: #fff;
+  color: #242424;
+}
+.carousel .card .quick {
+  position: absolute;
+  inset: auto 5% 110px;
+  width: 90%;
+  opacity: 0;
+  margin: 0;
+}
+.card:hover .quick,
+.card:focus-within .quick {
+  opacity: 1;
+}
+.carousel .card .quick:hover,
+.card .quick:hover {
+  color: white;
+  background: #203526;
+}
+.pair a {
+  height: clamp(260px, 37vw, 510px);
+}
+.crumb {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #6c6c6c;
+  padding: 12px 0;
+  min-height: 42px;
+  flex-wrap: wrap;
+}
+.crumb a {
+  color: #262626;
+}
+.detail {
+  grid-template-columns: minmax(0, 1fr) 37.6%;
+  gap: 4%;
+  margin-top: 33px;
+}
+.detail #product {
+  object-fit: contain;
+  max-height: 680px;
+  background: #fafafa;
+}
+.detail h1,
+.shopping h1,
+.listing h1 {
+  font:
+    600 24px/30px Arial,
+    sans-serif;
+  margin: 0;
+}
+.detail p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 9px 0;
+}
+.detail label {
+  margin: 14px 0 5px;
+}
+.stepper {
+  display: flex;
+  width: 112px;
+  border: 1px solid #d6d6d6;
+  align-items: center;
+  height: 42px;
+  direction: ltr;
+}
+.stepper button {
+  flex: 1;
+  font-size: 20px;
+}
+.stepper input {
+  width: 38px;
+  padding: 0;
+  appearance: textfield;
+  border: 0;
+  margin: 0;
+  text-align: center;
+}
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.detail .btn {
+  background: #1c2c20;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+}
+.detail .ghost {
+  background: white;
+}
+.terms,
+.description a,
+.cartlink {
+  text-decoration: underline;
+  display: block;
+  margin-top: 12px;
+}
+.description {
+  margin: 35px 0;
+}
+.description h2 {
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+  padding: 18px;
+  font: 600 19px Arial;
+}
+.description p {
+  margin: 20px 0;
+}
+.listing .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.listing .filter {
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.listing .filter > * {
+  margin: 0;
+  padding: 6px 10px;
+  height: 38px;
+  font-size: 14px;
+}
+.listing output {
+  display: block;
+  text-align: end;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.listing .card {
+  display: flex;
+  flex-direction: column;
+}
+.listing .card > a {
+  display: contents;
+}
+.listing .pic {
+  order: -2;
+}
+.listing .quick {
+  order: -1;
+}
+.support {
+  display: block;
+  margin-block: 0 50px;
+  min-height: 340px;
+}
+.support h1 {
+  font: 600 25px/45px Arial;
+}
+.support p {
+  line-height: 1.65;
+  max-width: 85ch;
+}
+.shopping {
+  min-height: 390px;
+}
+.shopping h1 {
+  margin-bottom: 25px;
+}
+#basket > .row {
+  margin-top: 18px;
+}
+#basket > .line {
+  justify-content: start;
+  border-bottom: 1px solid #ddd;
+  padding: 8px 0;
+}
+#basket > .line button {
+  padding: 8px;
+}
+#basket > .row img {
+  width: 90px;
+  height: 100px;
+  object-fit: contain;
+}
+#basket small {
+  display: block;
+}
+#basket input {
+  max-width: 460px;
+}
+#basket p,
+#basket .btn {
+  margin: 12px 0;
+}
+footer {
+  background: #f7f7f7;
+  color: #252525;
+  padding: 50px 0 20px;
+}
+footer .copyline {
+  border-top: 1px solid #ddd;
+}
+footer .footgrid h3 {
+  font: 600 16px Arial;
+}
+footer .footgrid .logo {
+  font-family: Georgia;
+}
+@media (max-width: 950px) {
+  header > nav {
+    gap: 16px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 850px) {
+  body {
+    --page: calc(100% - 20px);
+  }
+  header .mast {
+    height: 50px;
+  }
+  header .mast .logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 18px;
+    letter-spacing: 0.3px;
+  }
+  header .mast small {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+  header .mobile,
+  .utility .actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0;
+  }
+  header .mobile > * {
+    display: flex;
+    height: 42px;
+    align-items: center;
+  }
+  header .toptools,
+  header .actions .desktop {
+    display: none;
+  }
+  header .actions {
+    flex-direction: row-reverse;
+  }
+  header .actions button {
+    position: relative;
+    height: 42px;
+    padding-inline-end: 6px;
+  }
+  header .actions sup {
+    position: absolute;
+    right: -6px;
+    top: 1px;
+    background: #212121;
+    color: white;
+  }
+  header .actions svg {
+    width: 22px;
+    height: 22px;
+  }
+  header {
+    box-shadow: 0 2px 4px #0001;
+  }
+  main > .hero {
+    aspect-ratio: 4/5;
+  }
+  main > .hero img {
+    height: 80%;
+    width: 100%;
+    top: auto;
+    bottom: 0;
+    object-position: 50% 55%;
+  }
+  main > .hero:before {
+    background: linear-gradient(#f7f0e4, #f3e7d5 20%, transparent 43%);
+  }
+  main > .hero .copy,
+  [dir="rtl"] main > .hero .copy {
+    width: 100%;
+    margin: 0;
+    position: static;
+    align-self: start;
+    padding-top: 13%;
+  }
+  .hero .copy h1 {
+    font-size: clamp(20px, 6vw, 34px);
+    letter-spacing: 1.6px;
+  }
+  main .grid {
+    gap: 24px 10px;
+  }
+  .listing .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 15px;
+  }
+  .hero + .carousel .card,
+  .carousel .card {
+    flex-basis: calc((100% - 10px) / 2);
+  }
+  .carousel .quick {
+    display: none;
+  }
+  .carousel .controls button {
+    opacity: 0.8;
+    width: 23px;
+    height: 32px;
+    font-size: 24px;
+  }
+  .card h3 {
+    font-size: 13px;
+  }
+  .card p {
+    font-size: 14px;
+  }
+  .card button.quick {
+    font-size: 12px;
+  }
+  .detail {
+    display: block;
+    margin-top: 10px;
+  }
+  .detail h1 {
+    font-size: 21px;
+  }
+  .listing .filter {
+    gap: 6px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .listing .filter > * {
+    font-size: 14px;
+  }
+  .listing .filter input {
+    grid-column: 1/-1;
+  }
+  .support h1 {
+    font-size: 22px;
+  }
+  .support p {
+    font-size: 15px;
+  }
+  .shopping {
+    min-height: 290px;
+  }
+}
+@media (max-width: 850px) {
+  header .utility .toptools {
+    display: none;
+  }
+  header .mast .mobile {
+    gap: 20px;
+  }
+  header .mast .actions {
+    gap: 23px;
+  }
+  header .mast .logo {
+    font-size: 19px;
+  }
+  header .mast .logo small {
+    letter-spacing: 1px;
+  }
+  .detail input,
+  .detail select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 350px) {
+  header .mast .mobile,
+  header .mast .actions {
+    gap: 10px;
+  }
+  header .mast .logo {
+    font-size: 16px;
+  }
+}
+body:not([data-route="all"]):not([data-route="search"]) .listing .filter {
+  display: none;
+}
+body:not([data-route="all"]):not([data-route="search"]) .listing output {
+  height: 0;
+  overflow: hidden;
+  margin: 0;
+}
+body:not([data-route="all"]):not([data-route="search"]) .listing .crumb {
+  min-height: 79px;
+}
+@media (min-width: 851px) {
+  .listing .card button.quick {
+    position: absolute;
+    top: auto;
+    bottom: 110px;
+    width: 86%;
+    left: 7%;
+    opacity: 0;
+  }
+  .listing .card:hover .quick,
+  .listing .card:focus-within .quick {
+    opacity: 1;
+  }
+}
+@media (max-width: 850px) {
+  body:not([data-route="all"]):not([data-route="search"]) .listing .crumb {
+    min-height: 42px;
+  }
+  .listing .card button.quick {
+    margin-top: 12px;
+  }
+}
+.crumb .toggle {
+  margin-inline-start: auto;
+  text-decoration: underline;
+  min-height: 30px;
+}
+.listing .crumb {
+  padding-block: 6px;
+}

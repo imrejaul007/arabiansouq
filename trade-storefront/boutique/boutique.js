@@ -44,7 +44,7 @@ const logo =
     path("home") +
     '">' +
     icon("logo") +
-    "ARABIAN SOUQ</a>",
+    "Arabian SouQ<small>DUBAI · FRAGRANCE &amp; GIFTS</small></a>",
   wa = "https://wa.me/971503764345",
   aed = (n) =>
     "AED " +
@@ -68,8 +68,17 @@ function head() {
   const nav = Object.keys(cats)
     .map((k) => '<a href="' + path(k) + '">' + cats[k] + "</a>")
     .join("");
+  const count = bag.reduce((n, v) => n + v.q, 0);
+  const language = `<a class="language" href="${path(route, !ar)}">${t("العربية", "English")}</a>`;
+  const search = `<a aria-label="Search" href="${path("search")}">${icon("search")}</a>`;
+  const cart = `<button aria-label="Bag" onclick="drawer('bag')">${icon("bag")}<span class="desktop">${t("Shopping Cart", "سلة التسوق")}</span><sup>${count}</sup></button>`;
+  const saved = `<a aria-label="Favourites" href="${path("saved")}">${icon("heart")}<span class="desktop">${t("Favourites", "المفضلة")}</span></a>`;
   $("header").innerHTML =
-    `<div class="bar">${t("Order via WhatsApp  ·  Based in Dubai", "اطلب عبر واتساب  ·  دبي")}</div><div class="mast"><div class="tools"><button class="mobile" aria-label="Menu" onclick="drawer('menu')">${icon("menu")}</button><a href="${path(route, !ar)}">${t("العربية", "English")}</a><a class="wa" href="${wa}">${icon("chat")}WhatsApp</a></div>${logo}<div class="tools"><button aria-label="Search" onclick="drawer('search')">${icon("search")}</button><button class="desktop" aria-label="Favourites" onclick="drawer('heart')">${icon("heart")}${favorites.length ? "<sup>" + favorites.length + "</sup>" : ""}</button><button aria-label="Bag" onclick="drawer('bag')">${icon("bag")}<sup>${bag.reduce((s, b) => s + b.q, 0)}</sup></button></div></div><nav>${nav}</nav>`;
+    `<div class="bar">${t("Order via WhatsApp · Dubai", "اطلب عبر واتساب · دبي")}</div>
+  <div class="mast"><div class="mobile"><button aria-label="Menu" onclick="drawer('menu')">${icon("menu")}</button>${search}</div>
+  ${logo}
+  <div class="utility"><div class="toptools"><a href="${wa}">${t("Reach us on WhatsApp", "تواصل عبر واتساب")}</a>${language}<span>AED</span><form action="${path("search")}"><input name="q" aria-label="Search" placeholder="${t("Search", "بحث")}"><button aria-label="Submit search">${icon("search")}</button></form></div>
+  <div class="actions">${cart}${saved}</div></div></div><nav>${nav}</nav>`;
   $("footer").innerHTML = footerHTML(nav);
 }
 function footerHTML(nav) {
@@ -86,7 +95,7 @@ function footerHTML(nav) {
     )
     .join(
       "",
-    )}</div></div><div class="copyline">© Arabian SouQ · Dubai · AED</div>`;
+    )}</div></div><div class="copyline"><a href="${path(route, !ar)}">${t("العربية", "English")}</a> · © Arabian SouQ · Dubai · AED</div>`;
 }
 function badge(p, o) {
   return o.art || p.photoRole === "AI concept" || p.house
@@ -114,7 +123,7 @@ function grid(list) {
         const i = items.indexOf(p),
           o = p.options[0],
           b = badge(p, o);
-        return `<div class="card"><a href="${p[lang]}"><div class="pic">${photo(p, o)}${b ? "<small>" + b + "</small>" : ""}</div><span class="kicker">${p.house || cats[p.category]}</span><h3>${esc(p.name[lang])}</h3><p>${p.options.length > 1 ? t("From ", "ابتداءً من ") : ""}${price(o)}</p></a><button class="quick" onclick="quick(${i})">${t("Quick shop", "تسوق سريع")}</button><button aria-label="Save" aria-pressed="${favorites.includes(i)}" class="${favorites.includes(i) ? "liked" : ""}" onclick="love(${i},this)">${icon("heart")}</button></div>`;
+        return `<div class="card"><a href="${p[lang]}"><div class="pic">${photo(p, o)}${b ? "<small>" + b + "</small>" : ""}</div><span class="kicker">${p.house || cats[p.category]}</span><h3>${esc(p.name[lang])}</h3><p>${p.options.length > 1 ? t("From ", "ابتداءً من ") : ""}${price(o)}</p></a><button class="quick" onclick="${p.options.length > 1 ? "quick" : "single"}(${i})">${p.options.length > 1 ? t("Choose options", "اختر الخيارات") : t("Add to cart", "أضف للسلة")}</button><button aria-label="Save" aria-pressed="${favorites.includes(i)}" class="${favorites.includes(i) ? "liked" : ""}" onclick="love(${i},this)">${icon("heart")}</button></div>`;
       })
       .join("") +
     "</div>"
@@ -127,6 +136,7 @@ function love(i, b) {
   set("favorites", favorites);
   b.classList.toggle("liked");
   b.setAttribute("aria-pressed", String(favorites.includes(i)));
+  if (route === "saved") render();
   head();
 }
 function campaign(n) {
@@ -162,8 +172,21 @@ function render() {
   const main = $("main");
   if (route.startsWith("p/"))
     detail(items.findIndex((p) => p.id === route.slice(2)));
-  else if (Object.hasOwn(cats, route)) {
-    main.innerHTML = `<section class="wrap"><h1>${cats[route]}</h1><div class="filter"><input type="search" placeholder="${t("Search products or SKU", "ابحث بالاسم أو الرمز")}" aria-label="Search products"><select aria-label="Category">${Object.keys(
+  else if (route === "cart" || route === "saved") {
+    const title =
+      route === "cart"
+        ? t("Your cart", "سلة التسوق")
+        : t("Favourites", "المفضلة");
+    main.innerHTML = `<section class="wrap shopping">${crumb(title)}<h1>${title}</h1><div id="basket"></div></section>`;
+    if (typeof window !== "undefined") {
+      if (route === "cart") drawer("bag", true);
+      else
+        $("#basket").innerHTML = favorites.length
+          ? grid(favorites.map((i) => items[i]))
+          : `<p>${t("Save a product using its heart icon.", "احفظ المنتج باستخدام رمز القلب.")}</p><a class="btn" href="${path("all")}">${cats.all}</a>`;
+    }
+  } else if (Object.hasOwn(cats, route) || route === "search") {
+    main.innerHTML = `<section class="wrap listing">${crumb(cats[route] || t("Search", "بحث"))}<h1>${cats[route] || t("Search", "بحث")}</h1><div class="filter"><input type="search" placeholder="${t("Search products or SKU", "ابحث بالاسم أو الرمز")}" aria-label="Search products"><select aria-label="Category">${Object.keys(
       cats,
     )
       .map(
@@ -212,9 +235,13 @@ function render() {
             : (x - y) * (sort.selectedIndex === 1 ? 1 : -1);
         });
       $("output").textContent = list.length + t(" products", " منتج");
-      $("#results").innerHTML = grid(list);
+      $("#results").innerHTML = list.length
+        ? grid(list)
+        : `<p>${t("No matches. Try another product name or category.", "لا توجد نتائج. جرّب اسماً أو فئة أخرى.")}</p>`;
     }
-    cat.value = route;
+    cat.value = route === "search" ? "all" : route;
+    if (route === "search" && typeof window !== "undefined")
+      field.value = new URLSearchParams(location.search).get("q") || "";
     field.oninput = sort.onchange = cat.onchange = filter;
     filter();
   } else if (route === "home") {
@@ -223,7 +250,7 @@ function render() {
       section(
         t("The SouQ Edit", "مختارات السوق"),
         "all",
-        [20, 40, 61, 26, 48, 18, 42, 28, 47, 36],
+        [20, 72, 61, 86, 78, 18, 88, 28, 47, 89],
       ) +
       `<div class="pair">${["fashion", "jewellery"].map((k) => '<a href="' + path(k) + '" style="background-image:linear-gradient(transparent,#0007),url(' + k + '.webp)"><h2>' + cats[k] + "</h2></a>").join("")}</div>` +
       section(
@@ -239,7 +266,7 @@ function detail(i) {
     o = p.options[0];
 
   $("main").innerHTML =
-    `<section class="wrap"><a class="under" href="${path(p.category)}">${cats[p.category]}</a><div class="detail"><div>${photo(p, o, true)}<small>${o.art ? t("AI illustration", "تصور بالذكاء الاصطناعي") : p.caption[lang]}</small>${o.art && o.art !== o.image ? "<details><summary>" + p.caption[lang] + '</summary><img src="' + o.image + '" alt=""></details>' : ""}</div><article><span class="kicker">${p.house || cats[p.category]}</span><h1>${esc(p.name[lang])}</h1><p>${esc(p.info[lang])}</p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input required id="qty" type="number" value="1" min="1" max="9999"></label><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to bag", "أضف إلى الحقيبة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small></article></div></section>${section(
+    `<section class="wrap pdp">${crumb(esc(p.name[lang]), p.category)}<div class="detail"><div>${photo(p, o, true)}<small>${o.art ? t("AI illustration", "تصور بالذكاء الاصطناعي") : p.caption[lang]}</small>${o.art && o.art !== o.image ? "<details><summary>" + p.caption[lang] + '</summary><img src="' + o.image + '" alt=""></details>' : ""}</div><article><h1>${esc(p.name[lang])}</h1><p><strong>${t("Product details", "تفاصيل المنتج")}</strong></p><p>${esc(p.info[lang])}</p><p>${p.house ? t("Brand", "العلامة") : t("Collection", "المجموعة")} · <a href="${path(p.category)}">${p.house || cats[p.category]}</a></p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}</label><div class="stepper"><button aria-label="Decrease" onclick="step(-1)">−</button><input aria-label="${t("Quantity", "الكمية")}" required id="qty" type="number" value="1" min="1" max="9999"><button aria-label="Increase" onclick="step(1)">+</button></div><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small><a class="terms" href="${path("terms")}">${t("Terms & conditions", "شروط الطلب")}</a></article></div><section class="description"><h2>${t("Description", "الوصف")}</h2><p>${esc(p.info[lang])}</p><p>${p.options.map((v) => esc(v.label[lang]) + " · " + price(v)).join(" &nbsp; / &nbsp; ")}</p><a href="${path("delivery")}">${t("Shipping & delivery", "الشحن والتوصيل")}</a></section></section>${section(
       t("You may also like", "قد يعجبك أيضاً"),
       p.category,
       items
@@ -313,9 +340,10 @@ function order(lines, city = "") {
 function saveBag() {
   set("bag", bag);
   head();
-  drawer("bag");
+  if (route === "cart") dlg.close();
+  drawer("bag", route === "cart");
 }
-function drawer(k) {
+function drawer(k, inline = false) {
   const titles = {
     heart: t("Favourites", "المفضلة"),
     menu: t("Menu", "القائمة"),
@@ -323,8 +351,9 @@ function drawer(k) {
     bag: t("Shopping bag", "حقيبة التسوق"),
     help: t("Ordering & delivery", "الطلب والتوصيل"),
   };
-  dlg.innerHTML = `<div class="line"><h2>${titles[k]}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div><div id="content"></div>`;
-  const c = $("#content");
+  if (!inline)
+    dlg.innerHTML = `<div class="line"><h2>${titles[k]}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div><div id="content"></div>`;
+  const c = inline ? $("#basket") : $("#content");
   function row(i, j = 0) {
     const p = items[i],
       o = p.options[j];
@@ -333,6 +362,11 @@ function drawer(k) {
   if (k === "menu")
     c.innerHTML =
       $("nav").innerHTML +
+      '<a href="' +
+      path(route, !ar) +
+      '">' +
+      t("العربية", "English") +
+      "</a>" +
       "<button onclick=\"drawer('heart')\">" +
       titles.heart +
       "</button>";
@@ -404,7 +438,16 @@ function drawer(k) {
         (c.querySelector(".btn").href = order(bag, e.target.value));
     }
   }
-  if (!dlg.open) dlg.showModal();
+  if (k === "bag" && !inline)
+    c.insertAdjacentHTML(
+      "beforeend",
+      '<a class="cartlink" href="' +
+        path("cart") +
+        '">' +
+        t("View cart", "عرض السلة") +
+        "</a>",
+    );
+  if (!inline && !dlg.open) dlg.showModal();
   if (k === "search") c.querySelector("input").focus();
 }
 function change(n, d) {
@@ -436,14 +479,15 @@ function moveRow(button, direction) {
 function quick(i) {
   const p = items[i],
     o = p.options[0];
-  dlg.innerHTML = `<div class="line"><h2>${esc(p.name[lang])}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div>${photo(p, o, true)}<small>${badge(p, o)}</small><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input type="number" min="1" max="9999" value="1" id="qty" required></label><p id="amount"></p><button class="btn" id="add">${t("Add to bag", "أضف إلى الحقيبة")}</button><a id="direct" target="_blank" rel="noopener">WhatsApp</a><a href="${p[lang]}">${t("View details", "التفاصيل")}</a><small>${terms()}</small>`;
+  dlg.innerHTML = `<div class="line"><h2>${esc(p.name[lang])}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div>${photo(p, o, true)}<small>${badge(p, o)}</small><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input type="number" min="1" max="9999" value="1" id="qty" required></label><p id="amount"></p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a id="direct" target="_blank" rel="noopener">WhatsApp</a><a href="${p[lang]}">${t("View details", "التفاصيل")}</a><small>${terms()}</small>`;
   bindDetail(i, dlg);
   dlg.showModal();
 }
 
 if (typeof window !== "undefined") {
   head();
-  if (Object.hasOwn(cats, route)) render();
+  if (Object.hasOwn(cats, route) || ["cart", "saved", "search"].includes(route))
+    render();
   if (route.startsWith("p/"))
     bindDetail(items.findIndex((p) => p.id === route.slice(2)));
   document.querySelectorAll("button[aria-pressed]").forEach((b) => {
@@ -465,4 +509,27 @@ if (typeof window !== "undefined") {
     ].includes(location.hash)
   )
     location.replace(path("buyers") + location.hash);
+}
+
+function step(n) {
+  const q = $("#qty");
+  n > 0 ? q.stepUp() : q.stepDown();
+  q.dispatchEvent(new Event("input"));
+}
+function single(i) {
+  const old = bag.find((v) => v.i === i && v.j === 0);
+  if (old) old.q = Math.min(old.q + 1, 9999);
+  else bag.push({ i, j: 0, q: 1 });
+  saveBag();
+}
+function crumb(label, cat) {
+  return `<div class="crumb"><a href="${path("home")}">${t("Home", "الرئيسية")}</a> ‹ ${cat ? '<a href="' + path(cat) + '">' + cats[cat] + "</a> ‹ " : ""}<span>${label}</span>${!cat && Object.hasOwn(cats, route) && route !== "all" ? '<button class="toggle" aria-expanded="false" onclick="filters(this)">' + t("Filter & sort", "تصفية وترتيب") + "</button>" : ""}</div>`;
+}
+
+function filters(button) {
+  const visible = button.getAttribute("aria-expanded") === "true";
+  button.setAttribute("aria-expanded", String(!visible));
+  document.querySelector(".listing .filter").style.display = visible
+    ? "none"
+    : "grid";
 }
