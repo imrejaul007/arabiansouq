@@ -1,0 +1,96 @@
+"""Build from an unmodified release 7 dist plus repository product assets."""
+import json,sys,shutil,subprocess
+from pathlib import Path
+from bs4 import BeautifulSoup as Soup
+from html import escape as e
+here=Path(__file__).resolve().parent
+images=here.parents[1]/'public/images'
+old,out=map(Path,sys.argv[1:3])
+assert old.resolve()!=out.resolve()
+out.mkdir(exist_ok=True,parents=True)
+base='https://arabiansouq-sourcing.work848984.chatgpt.site/'
+def read(path):return json.loads(path.read_text())
+def parse(file):return Soup((old/file).read_text(),'html.parser')
+def put(f,s):(out/f).write_text(s)
+catalog=read(old/'catalogue.json')
+studio=read(here.parents[1]/'src/lib/studio-images.json')
+support=read(here/'support.json')
+items=catalog['requestListings']+catalog['products']
+assert len(items)==94 and not catalog['payments']
+for f in old.iterdir():
+ if f.suffix in ['.webp','.json','.txt']:shutil.copyfile(f,out/f.name)
+for name in ['hero','architecture','fashion','jewellery','oud','fragrance','gifting']:
+ shutil.copyfile(images/(name+'.webp'),out/(name+'.webp'))
+shutil.copyfile(old/'hero.webp',out/'perfume.webp')
+for f in ['theme.css','boutique.js']:shutil.copyfile(here/f,out/f)
+tiles={a['href']:a.span['style'] for a in parse('index.html').select('#scents a')}
+for p in items:
+ if p['en'] in tiles:p['tile']=tiles[p['en']]
+ if 'house' in p:
+  p['options']=[dict(label=dict(en=p['size'],ar=p['size']),sku=p['id'],image='perfume.webp')]
+  p['category']='perfume'
+  p['name']=dict(en=p['name'],ar=p['name'])
+  p['caption']=dict(en='Fragrance illustration',ar='صورة تعبيرية للعطر')
+ else:
+  k=p['id'].replace('selection-','demo2-').replace('design-','demo-')
+  for o in p['options']:
+   for v in studio.get(k,{}).get('options',{}).get(o['sku'],[]):
+    path='asq-studio-'+v+'.webp'
+    if (out/path).exists() and p['category']=='gifts' and path!=o['image']:o['art']=path
+ p['info']={}
+ for l in ['en','ar']:
+  s=parse(p[l])
+  p['info'][l]=s.article.p.text if 'house' not in p else s.title.text.split(' | ')[0].split(' · ')[-1]+' · '+s.h1.find_next('p').text
+put('items.js','const items='+json.dumps(items,ensure_ascii=False)+';\nconst support='+json.dumps(support,ensure_ascii=False)+';')
+routes=[]
+def path(k,l):
+ if k=='home':return 'index.html' if l=='en' else 'ar.html'
+ return ('shop' if k=='all' else k.removeprefix('p/'))+('-ar' if l=='ar' else '')+'.html'
+def url(f):return base+('' if f=='index.html' else f[:-5])
+for lang in ['en','ar']:
+ for key in ['home','all','buyers','perfume','oud','fragrance','fashion','jewellery','gifts',*support,*['service-'+str(i) for i in range(6)],*['p/'+p['id'] for p in items]]:
+  routes.append([path(key,lang),key,lang])
+assert len(set(r[0] for r in routes))==len(routes)
+rendered=json.loads(subprocess.check_output(['node',here/'render.cjs',out],input=json.dumps(routes).encode()))
+xml=(old/'sitemap.xml').read_text()
+for file,key,l in routes:
+ ar=l=='ar'
+ tr=lambda a,b:b if ar else a
+ header,body,footer,cat=rendered[file]
+ extra=''
+ legacy=key=='buyers' or key.startswith('service-')
+ if (old/file).exists():
+  s=parse(file)
+  for n in s.head.select('style,link[rel=stylesheet],script[src]'):n.decompose()
+  head=s.head.decode_contents()
+  if key.startswith('p/'):
+   answers=[]
+   for h in s.main.select('h2'):
+    if h.find_next_sibling() and h.find_next_sibling().name=='p':answers.append((h.text,h.find_next_sibling().text))
+   body+='<section class="answers">'+''.join('<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>' for q,a in answers)+'</section>'
+ else:
+  title=support[key][l][0] if key in support else cat or tr('Trade enquiries & gift planning','طلبات التجارة وتخطيط الهدايا')
+  desc=support[key][l][1] if key in support else title+tr(' at Arabian SouQ Dubai. Compare options and request a WhatsApp quotation.',' من السوق العربي دبي. قارن الخيارات واطلب عرض سعر عبر واتساب.')
+  head=f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | Arabian SouQ</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url(file)}">'+''.join(f'<link rel="alternate" hreflang="{v}" href="{url(path(key,v))}">' for v in ['en','ar'])
+  xml=xml.replace('</urlset>',f'<url><loc>{url(file)}</loc></url></urlset>')
+  if key in support:
+   title,*ps=support[key][l]
+   pic=dict(delivery='architecture',returns='gifting',privacy='oud',terms='fragrance',contact='architecture')[key]
+   body=f'<div class="support"><img alt="" src="{pic}.webp"><article><h1>{title}</h1>'+''.join('<p>'+e(x)+'</p>' for x in ps)+'<a class="btn" href="https://wa.me/971503764345">WhatsApp</a></article></div>'
+ if legacy:
+  s=parse(path('home',l) if key=='buyers' else file)
+  styles=' '.join(a.text for a in s.head.select('style'))+' '+(old/'collection.css').read_text()
+  head+='<style>@scope (.legacy){'+styles+'}</style>'
+  for n in s.main.select('section.hero,.asq-shop'):n.decompose()
+  if key=='buyers':
+   s.main.insert(0,Soup('<h1>'+title+'</h1>','html.parser'))
+   extra=''.join(str(a) for a in s.body.find_all('script',recursive=False))
+  for a in s.main.select('a[href]'):
+   for x in ['en','ar']:
+    if a['href'].startswith(path('home',x)+'#'):a['href']=a['href'].replace(path('home',x),path('buyers',x))
+  body='<div class="legacy collection">'+str(s.main)+'</div>'
+ else:body='<main>'+body+'</main>'
+ head+='<link rel="stylesheet" href="theme.css"><script defer src="items.js"></script><script defer src="boutique.js"></script>'
+ put(file,f'<!doctype html><html lang="{l}" dir="{tr("ltr","rtl")}"><head>{head}</head><body data-route="{key}"><header>{header}</header>{body}<footer>{footer}</footer><dialog></dialog>{extra}</body></html>')
+put('sitemap.xml',xml)
+print(len(routes),'pages')

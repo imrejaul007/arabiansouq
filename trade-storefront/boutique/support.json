@@ -1,0 +1,62 @@
+{
+  "delivery": {
+    "en": [
+      "Shipping & delivery",
+      "Send the item, quantity, destination city, country and required date. We’ll check stock and carrier acceptance for the route, including any perfume restrictions.",
+      "Ask for the shipping charge, estimated arrival and any excluded duties before accepting the quotation. A WhatsApp draft does not reserve stock."
+    ],
+    "ar": [
+      "الشحن والتوصيل",
+      "أرسل اسم المنتج والكمية والمدينة والدولة والتاريخ المطلوب. نتحقق من المخزون وإمكانية الشحن بما في ذلك قيود العطور.",
+      "اطلب تكلفة الشحن وموعد الوصول المتوقع والرسوم غير المشمولة قبل الموافقة على عرض السعر. مسودة واتساب لا تحجز المخزون."
+    ]
+  },
+  "returns": {
+    "en": [
+      "Orders & returns",
+      "To change a request or report a delivery problem, contact us with the order reference and item name. For damage, keep the packaging and photos.",
+      "Ask the team to confirm the return address, eligibility and any collection costs before sending an item back."
+    ],
+    "ar": [
+      "الطلبات والإرجاع",
+      "لتعديل طلب أو الإبلاغ عن مشكلة في التوصيل أرسل رقم الطلب واسم المنتج. عند وجود تلف احتفظ بالغلاف والصور.",
+      "تواصل معنا للتأكد من عنوان الإرجاع والشروط وتكاليف الاستلام قبل إعادة المنتج."
+    ]
+  },
+  "privacy": {
+    "en": [
+      "Privacy & saved items",
+      "Your shopping bag and favourites are stored in this browser. Remove saved products individually or clear this site’s data in your browser settings.",
+      "Opening WhatsApp passes the selected item details and any destination you enter to WhatsApp. Review the draft before sending. Trade forms use a separate enquiry service. Never include payment card details."
+    ],
+    "ar": [
+      "الخصوصية والعناصر المحفوظة",
+      "تُحفظ الحقيبة والمفضلة في هذا المتصفح. احذف العناصر منفردة أو امسح بيانات الموقع من إعدادات المتصفح.",
+      "عند فتح واتساب تنتقل تفاصيل المنتجات والوجهة التي أدخلتها إلى واتساب. راجع المسودة قبل إرسالها. تستخدم نماذج التجارة خدمة استفسارات مستقلة. لا ترسل بيانات بطاقتك."
+    ]
+  },
+  "terms": {
+    "en": [
+      "Ordering terms",
+      "Prices marked as estimates are in UAE dirhams. Confirm the exact size, batch, materials, packaging and final amount with us before ordering.",
+      "Illustrations and reference photographs show design ideas or example components. Request a current product photo. Adding to your bag or opening a message does not take payment or place a confirmed order."
+    ],
+    "ar": [
+      "شروط الطلب",
+      "الأسعار التقديرية بالدرهم الإماراتي. تأكد من المقاس والدفعة والخامات والتغليف والمبلغ النهائي معنا قبل الطلب.",
+      "الرسوم والصور المرجعية تعرض أفكاراً أو مكونات نموذجية. اطلب صورة حديثة للمنتج. إضافة المنتج للحقيبة أو فتح رسالة لا تعني الدفع أو تأكيد الطلب."
+    ]
+  },
+  "contact": {
+    "en": [
+      "Contact Arabian SouQ",
+      "Dubai, United Arab Emirates",
+      "For help choosing an oud, perfume or gift, send us the occasion, budget and delivery city. For corporate quantities use the wholesale enquiry form."
+    ],
+    "ar": [
+      "تواصل مع السوق العربي",
+      "دبي، الإمارات العربية المتحدة",
+      "لمساعدتك في اختيار العود أو العطر أو الهدية أرسل المناسبة والميزانية ومدينة التوصيل. للكميات التجارية استخدم نموذج طلب الجملة."
+    ]
+  }
+}

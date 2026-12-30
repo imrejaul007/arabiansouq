@@ -1,0 +1,468 @@
+const $ = (s) => document.querySelector(s),
+  dlg = $("dialog"),
+  get = (k) => JSON.parse(localStorage.getItem("asq-" + k) || "[]"),
+  set = (k, v) => localStorage.setItem("asq-" + k, JSON.stringify(v));
+let ar = document.documentElement.lang === "ar",
+  favorites = get("favorites"),
+  bag = get("bag"),
+  slide = 0,
+  lang,
+  cats;
+const t = (x, y) => (ar ? y : x),
+  esc = (s) =>
+    String(s)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll('"', "&quot;");
+const icons = {
+  logo: "M1 22h34M5 19Q2 9 18 1Q34 9 31 19M9 19Q6 12 18 5Q30 12 27 19M13 19Q11 14 18 9Q25 14 23 19M18 13v6",
+  heart: "M12 21 3 12C-3 3 8 0 12 7C16 0 27 3 21 12Z",
+  search: "M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0",
+  bag: "M4 7h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4",
+  menu: "M2 5h20M2 12h20M2 19h20",
+  chat: "M3 21l1-5a10 10 0 1 1 4 4zM8 8q0 6 8 8l1-2-3-1-1 1-3-3 1-1-1-3Z",
+  close: "M4 4l16 16M4 20 20 4",
+};
+function icon(k) {
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 ' +
+    (k === "logo" ? 36 : 24) +
+    ' 24"><path d="' +
+    icons[k] +
+    '"/></svg>'
+  );
+}
+const route = document.body.dataset.route;
+function path(key, arabic = ar) {
+  const suffix = arabic ? "-ar" : "";
+  if (key === "home") return arabic ? "ar.html" : "index.html";
+  if (key.startsWith("p/")) return key.slice(2) + suffix + ".html";
+  return (key === "all" ? "shop" : key) + suffix + ".html";
+}
+const logo =
+    '<a class="logo" dir="ltr" href="' +
+    path("home") +
+    '">' +
+    icon("logo") +
+    "ARABIAN SOUQ</a>",
+  wa = "https://wa.me/971503764345",
+  aed = (n) =>
+    "AED " +
+    (n / 100).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+function head() {
+  lang = ar ? "ar" : "en";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = ar ? "rtl" : "ltr";
+  cats = {
+    all: t("Shop all", "تسوق الكل"),
+    perfume: t("Perfumes", "العطور"),
+    oud: t("Oud & Incense", "العود والبخور"),
+    fragrance: t("Attars", "الدهون العطرية"),
+    gifts: t("Gifting", "الهدايا"),
+    fashion: t("Fashion", "الأزياء"),
+    jewellery: t("Jewellery", "المجوهرات"),
+  };
+  const nav = Object.keys(cats)
+    .map((k) => '<a href="' + path(k) + '">' + cats[k] + "</a>")
+    .join("");
+  $("header").innerHTML =
+    `<div class="bar">${t("Order via WhatsApp  ·  Based in Dubai", "اطلب عبر واتساب  ·  دبي")}</div><div class="mast"><div class="tools"><button class="mobile" aria-label="Menu" onclick="drawer('menu')">${icon("menu")}</button><a href="${path(route, !ar)}">${t("العربية", "English")}</a><a class="wa" href="${wa}">${icon("chat")}WhatsApp</a></div>${logo}<div class="tools"><button aria-label="Search" onclick="drawer('search')">${icon("search")}</button><button class="desktop" aria-label="Favourites" onclick="drawer('heart')">${icon("heart")}${favorites.length ? "<sup>" + favorites.length + "</sup>" : ""}</button><button aria-label="Bag" onclick="drawer('bag')">${icon("bag")}<sup>${bag.reduce((s, b) => s + b.q, 0)}</sup></button></div></div><nav>${nav}</nav>`;
+  $("footer").innerHTML = footerHTML(nav);
+}
+function footerHTML(nav) {
+  return `<div class="footgrid"><div>${logo}<p><a href="${wa}" dir="ltr">+971 50 376 4345</a></p></div><div><h3>${t("Shop", "تسوق")}</h3>${nav}</div><div><h3>${t("Customer service", "خدمة العملاء")}</h3>${["delivery", "returns", "privacy", "terms", "contact"].map((k) => '<a href="' + path(k) + '">' + support[k][lang][0] + "</a>").join("")}<a href="https://trade-enquiries.work848984.chatgpt.site/${lang}/arabiansouq#tracking">${t("Track a trade enquiry", "تتبع طلب التجارة")}</a></div><div><h3>${t("Trade & gifting", "الهدايا والتجارة")}</h3>${[
+    ["range", "Wholesale enquiries", "طلبات الجملة"],
+    ["plan", "Gift calculator", "حاسبة الهدايا"],
+    ["perfumes", "Compare fragrances", "مقارنة العطور"],
+    ["quote-list", "Request a quote", "اطلب عرض سعر"],
+    ["help", "Buyer questions", "أسئلة المشترين"],
+  ]
+    .map(
+      ([id, en, arab]) =>
+        '<a href="' + path("buyers") + "#" + id + '">' + t(en, arab) + "</a>",
+    )
+    .join(
+      "",
+    )}</div></div><div class="copyline">© Arabian SouQ · Dubai · AED</div>`;
+}
+function badge(p, o) {
+  return o.art || p.photoRole === "AI concept" || p.house
+    ? t("Illustration", "صورة توضيحية")
+    : p.photoRole === "Supplier product photo"
+      ? ""
+      : t("Reference", "صورة مرجعية");
+}
+function price(o) {
+  return o.priceFils
+    ? t("Est. ", "تقديري ") + aed(o.priceFils)
+    : t("Price on request", "السعر عند الطلب");
+}
+function photo(p, o, large = false) {
+  const id = large ? 'id="product"' : 'loading="lazy"';
+  if (p.tile)
+    return `<span ${id} class="scent" style="${p.tile}" role="img" aria-label="${esc(p.name[lang])}"></span>`;
+  return `<img ${id} src="${o.art || o.image}" alt="${esc(p.name[lang])}">`;
+}
+function grid(list) {
+  return (
+    '<div class="grid">' +
+    list
+      .map((p) => {
+        const i = items.indexOf(p),
+          o = p.options[0],
+          b = badge(p, o);
+        return `<div class="card"><a href="${p[lang]}"><div class="pic">${photo(p, o)}${b ? "<small>" + b + "</small>" : ""}</div><span class="kicker">${p.house || cats[p.category]}</span><h3>${esc(p.name[lang])}</h3><p>${p.options.length > 1 ? t("From ", "ابتداءً من ") : ""}${price(o)}</p></a><button class="quick" onclick="quick(${i})">${t("Quick shop", "تسوق سريع")}</button><button aria-label="Save" aria-pressed="${favorites.includes(i)}" class="${favorites.includes(i) ? "liked" : ""}" onclick="love(${i},this)">${icon("heart")}</button></div>`;
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function love(i, b) {
+  favorites = favorites.includes(i)
+    ? favorites.filter((n) => n !== i)
+    : [...favorites, i];
+  set("favorites", favorites);
+  b.classList.toggle("liked");
+  b.setAttribute("aria-pressed", String(favorites.includes(i)));
+  head();
+}
+function campaign(n) {
+  slide = n;
+  let [image, k, title, cat] = [
+    [
+      "hero",
+      t("Arabian SouQ • Gift collection", "مجموعة الهدايا"),
+      t("The Art <br><em>of Gifting</em>", "فنّ الإهداء"),
+      "gifts",
+    ],
+    [
+      "perfume",
+      t("The fragrance collection", "مجموعة العطور"),
+      t("A Signature <br><em>Scent</em>", "عطرك المميز"),
+      "perfume",
+    ],
+    [
+      "architecture",
+      t("Oud & incense", "العود والبخور"),
+      t("A Warm <br><em>Welcome</em>", "أصالة الضيافة"),
+      "oud",
+    ],
+  ][n];
+  $(".hero").innerHTML =
+    `<img src="${image}.webp" alt="" fetchpriority="high"><div class="copy"><span class="kicker">${k}</span><h1>${title}</h1><a class="btn" href="${path(cat)}">${t("Shop the collection", "تسوق المجموعة")}</a></div><div class="dots">${[0, 1, 2].map((i) => '<button class="' + (i === n ? "on" : "") + '" aria-label="Campaign ' + (i + 1) + '" onclick="campaign(' + i + ')"><i></i></button>').join("")}</div>`;
+}
+function section(title, k, ids) {
+  return `<section class="wrap carousel"><div class="line"><h2>${title}</h2><div class="controls"><button aria-label="Previous" onclick="moveRow(this,-1)">‹</button><button aria-label="Next" onclick="moveRow(this,1)">›</button><a class="under" href="${path(k)}">${t("View all", "عرض الكل")}</a></div></div>${grid(ids.map((i) => items[i]))}</section>`;
+}
+function render() {
+  head();
+  const main = $("main");
+  if (route.startsWith("p/"))
+    detail(items.findIndex((p) => p.id === route.slice(2)));
+  else if (Object.hasOwn(cats, route)) {
+    main.innerHTML = `<section class="wrap"><h1>${cats[route]}</h1><div class="filter"><input type="search" placeholder="${t("Search products or SKU", "ابحث بالاسم أو الرمز")}" aria-label="Search products"><select aria-label="Category">${Object.keys(
+      cats,
+    )
+      .map(
+        (k) =>
+          '<option value="' +
+          k +
+          '" ' +
+          (k === route ? "selected" : "") +
+          ">" +
+          cats[k] +
+          "</option>",
+      )
+      .join(
+        "",
+      )}</select><select aria-label="Sort">${[t("Featured", "مختارات"), t("Price low to high", "الأقل سعراً"), t("Price high to low", "الأعلى سعراً"), t("Name", "الاسم")].map((x) => "<option>" + x + "</option>").join("")}</select></div><output aria-live="polite"></output><div id="results"></div></section>`;
+    const field = $(".filter input"),
+      cat = $(".filter select"),
+      sort = $(".filter select:last-child");
+    function filter() {
+      const norm = (x) =>
+        x
+          .normalize("NFKD")
+          .toLowerCase()
+          .replace(/[\p{M}ـ]/gu, "")
+          .replace(/oudh/g, "oud");
+      const list = items.filter(
+        (p) =>
+          (cat.value === "all" || p.category === cat.value) &&
+          norm(
+            [
+              p.name.en,
+              p.name.ar,
+              p.house,
+              ...p.options.map((o) => o.sku),
+            ].join(" "),
+          ).includes(norm(field.value.trim())),
+      );
+      if (sort.selectedIndex === 3)
+        list.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+      else if (sort.selectedIndex)
+        list.sort((a, b) => {
+          let x = a.options[0].priceFils,
+            y = b.options[0].priceFils;
+          return !x || !y
+            ? Number(!x) - Number(!y)
+            : (x - y) * (sort.selectedIndex === 1 ? 1 : -1);
+        });
+      $("output").textContent = list.length + t(" products", " منتج");
+      $("#results").innerHTML = grid(list);
+    }
+    cat.value = route;
+    field.oninput = sort.onchange = cat.onchange = filter;
+    filter();
+  } else if (route === "home") {
+    main.innerHTML =
+      '<section class="hero"></section>' +
+      section(
+        t("The SouQ Edit", "مختارات السوق"),
+        "all",
+        [20, 40, 61, 26, 48, 18, 42, 28, 47, 36],
+      ) +
+      `<div class="pair">${["fashion", "jewellery"].map((k) => '<a href="' + path(k) + '" style="background-image:linear-gradient(transparent,#0007),url(' + k + '.webp)"><h2>' + cats[k] + "</h2></a>").join("")}</div>` +
+      section(
+        t("Oud & Attars", "العود والدهون العطرية"),
+        "fragrance",
+        [42, 68, 44, 41, 55, 40, 52, 54],
+      );
+    campaign(slide);
+  }
+}
+function detail(i) {
+  const p = items[i],
+    o = p.options[0];
+
+  $("main").innerHTML =
+    `<section class="wrap"><a class="under" href="${path(p.category)}">${cats[p.category]}</a><div class="detail"><div>${photo(p, o, true)}<small>${o.art ? t("AI illustration", "تصور بالذكاء الاصطناعي") : p.caption[lang]}</small>${o.art && o.art !== o.image ? "<details><summary>" + p.caption[lang] + '</summary><img src="' + o.image + '" alt=""></details>' : ""}</div><article><span class="kicker">${p.house || cats[p.category]}</span><h1>${esc(p.name[lang])}</h1><p>${esc(p.info[lang])}</p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input required id="qty" type="number" value="1" min="1" max="9999"></label><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to bag", "أضف إلى الحقيبة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small></article></div></section>${section(
+      t("You may also like", "قد يعجبك أيضاً"),
+      p.category,
+      items
+        .map((v, n) => n)
+        .filter((n) => n !== i && items[n].category === p.category)
+        .slice(0, 4),
+    )}`;
+  if (typeof window !== "undefined") bindDetail(i);
+}
+function bindDetail(i, root = document) {
+  const $ = (s) => root.querySelector(s);
+  const p = items[i];
+  const q = $("#qty"),
+    sel = $("#choice"),
+    line = () => ({ i, j: +sel.value, q: q.valueAsNumber });
+  function update() {
+    const v = p.options[sel.value];
+    if (!p.tile) $("#product").src = v.art || v.image;
+    $("#amount").textContent = q.checkValidity()
+      ? price({ ...v, priceFils: v.priceFils * line().q })
+      : "";
+    if (q.checkValidity()) $("#direct").href = order([line()]);
+    else $("#direct").removeAttribute("href");
+  }
+  sel.onchange = q.oninput = update;
+  update();
+  $("#add").onclick = () => {
+    if (!q.reportValidity()) return;
+    let b = bag.find((v) => v.i === i && v.j === line().j);
+    if (b) b.q = Math.min(9999, b.q + line().q);
+    else bag.push(line());
+    saveBag();
+  };
+}
+function terms() {
+  return t(
+    "We confirm the exact item, stock, price and delivery on WhatsApp before accepting your order.",
+    "نؤكد المنتج والتوفر والسعر والتوصيل عبر واتساب قبل قبول طلبك.",
+  );
+}
+function order(lines, city = "") {
+  return (
+    wa +
+    "?text=" +
+    encodeURIComponent(
+      [
+        t(
+          "Arabian SouQ — Please confirm my order",
+          "السوق العربي — يرجى تأكيد طلبي",
+        ),
+        ...lines.map(({ i, j, q }) => {
+          let p = items[i],
+            o = p.options[j];
+          return (
+            q +
+            " × " +
+            p.name[lang] +
+            " · " +
+            o.label[lang] +
+            " · " +
+            o.sku +
+            " · " +
+            price({ ...o, priceFils: o.priceFils * q })
+          );
+        }),
+        city,
+      ].join("\n"),
+    )
+  );
+}
+function saveBag() {
+  set("bag", bag);
+  head();
+  drawer("bag");
+}
+function drawer(k) {
+  const titles = {
+    heart: t("Favourites", "المفضلة"),
+    menu: t("Menu", "القائمة"),
+    search: t("Search", "بحث"),
+    bag: t("Shopping bag", "حقيبة التسوق"),
+    help: t("Ordering & delivery", "الطلب والتوصيل"),
+  };
+  dlg.innerHTML = `<div class="line"><h2>${titles[k]}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div><div id="content"></div>`;
+  const c = $("#content");
+  function row(i, j = 0) {
+    const p = items[i],
+      o = p.options[j];
+    return `<a class="row" href="${p[lang]}">${photo(p, o)}<span>${esc(p.name[lang])}<small>${o.label[lang]} · ${price(o)}</small></span></a>`;
+  }
+  if (k === "menu")
+    c.innerHTML =
+      $("nav").innerHTML +
+      "<button onclick=\"drawer('heart')\">" +
+      titles.heart +
+      "</button>";
+  if (k === "help")
+    c.innerHTML = "<p>" + terms() + '</p><a href="' + wa + '">WhatsApp</a>';
+  if (k === "heart")
+    c.innerHTML =
+      favorites.map((i) => row(i)).join("") ||
+      "<p>" +
+        t(
+          "Use the heart to save your favourites.",
+          "اضغط على القلب لحفظ المفضلة.",
+        ) +
+        "</p>";
+  if (k === "search") {
+    c.innerHTML =
+      '<input autofocus type="search" placeholder="' +
+      t("Product, brand or SKU", "المنتج أو العلامة أو الرمز") +
+      '"><div></div>';
+    const field = c.querySelector("input");
+    field.oninput = () => {
+      const query = field.value.trim().toLowerCase();
+      c.querySelector("div").innerHTML =
+        items
+          .map((p, i) =>
+            [
+              p.name.en,
+              p.name.ar,
+              p.house,
+              cats[p.category],
+              ...p.options.map((o) => o.sku),
+            ]
+              .join(" ")
+              .toLowerCase()
+              .includes(query)
+              ? row(i)
+              : "",
+          )
+          .join("") || t("No results", "لا توجد نتائج");
+    };
+    field.oninput();
+  }
+  if (k === "bag") {
+    let total = 0,
+      unknown = false;
+    c.innerHTML = bag
+      .map(({ i, j, q }, n) => {
+        let value = items[i].options[j].priceFils;
+        if (value) total += value * q;
+        else unknown = true;
+        return (
+          row(i, j) +
+          `<div class="line"><button aria-label="Decrease" onclick="change(${n},-1)">−</button>${q}<button aria-label="Increase" onclick="change(${n},1)">+</button><button onclick="change(${n},-${q})">${t("Remove", "حذف")}</button></div>`
+        );
+      })
+      .join("");
+    if (!bag.length)
+      c.innerHTML =
+        "<p>" +
+        t("Your bag is empty", "حقيبتك فارغة") +
+        '</p><a href="' +
+        path("all") +
+        '">' +
+        cats.all +
+        "</a>";
+    else {
+      c.innerHTML += `<p>${unknown ? t("Total on request", "المجموع عند الطلب") : t("Estimated subtotal ", "المجموع التقديري ") + aed(total)}</p><label>${t("Delivery city & country", "مدينة ودولة التوصيل")}<input maxlength="100"></label><a target="_blank" rel="noopener" class="btn" href="${order(bag)}">WhatsApp</a><small>${terms()}</small>`;
+      c.querySelector("input").oninput = (e) =>
+        (c.querySelector(".btn").href = order(bag, e.target.value));
+    }
+  }
+  if (!dlg.open) dlg.showModal();
+  if (k === "search") c.querySelector("input").focus();
+}
+function change(n, d) {
+  bag[n].q = Math.min(9999, bag[n].q + d);
+  if (!bag[n].q) bag.splice(n, 1);
+  saveBag();
+}
+dlg.onclick = (e) => {
+  if (e.target.closest("a")) dlg.close();
+};
+function moveRow(button, direction) {
+  const row = button.closest("section").querySelector(".grid");
+  let delta = (ar ? -1 : 1) * direction;
+  if (
+    delta * row.scrollLeft >= 0 &&
+    Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 2
+  )
+    row.scrollTo({ left: 0 });
+  else if (!row.scrollLeft && direction < 0)
+    row.scrollTo({ left: (ar ? -1 : 1) * row.scrollWidth });
+  else
+    row.scrollBy({
+      left:
+        delta *
+        (row.firstElementChild.offsetWidth +
+          parseFloat(getComputedStyle(row).columnGap)),
+    });
+}
+function quick(i) {
+  const p = items[i],
+    o = p.options[0];
+  dlg.innerHTML = `<div class="line"><h2>${esc(p.name[lang])}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div>${photo(p, o, true)}<small>${badge(p, o)}</small><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input type="number" min="1" max="9999" value="1" id="qty" required></label><p id="amount"></p><button class="btn" id="add">${t("Add to bag", "أضف إلى الحقيبة")}</button><a id="direct" target="_blank" rel="noopener">WhatsApp</a><a href="${p[lang]}">${t("View details", "التفاصيل")}</a><small>${terms()}</small>`;
+  bindDetail(i, dlg);
+  dlg.showModal();
+}
+
+if (typeof window !== "undefined") {
+  head();
+  if (Object.hasOwn(cats, route)) render();
+  if (route.startsWith("p/"))
+    bindDetail(items.findIndex((p) => p.id === route.slice(2)));
+  document.querySelectorAll("button[aria-pressed]").forEach((b) => {
+    const index = items.findIndex(
+      (p) => p[lang] === b.parentNode.querySelector("a").getAttribute("href"),
+    );
+    b.classList.toggle("liked", favorites.includes(index));
+    b.setAttribute("aria-pressed", String(favorites.includes(index)));
+  });
+  if (
+    route === "home" &&
+    [
+      "#perfumes",
+      "#range",
+      "#plan",
+      "#help",
+      "#buying",
+      "#quote-list",
+    ].includes(location.hash)
+  )
+    location.replace(path("buyers") + location.hash);
+}
