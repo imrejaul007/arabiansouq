@@ -1,3 +1,4 @@
+import { quotePanel } from "./quote.mjs";
 import { fragranceDiscovery, familyLabel } from "./discovery.mjs";
 // Run with Node 20+ to build this independent bilingual storefront. No dependencies.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -337,6 +338,17 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
         description: desc,
         publisher: { "@type": "Organization", name: brand },
       };
+      if (!key && live)
+        schema.mainEntity = {
+          "@type": "ItemList",
+          numberOfItems: items.length,
+          itemListElement: items.map(([id, b, n, size], i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: [b, n, size].join(" · "),
+            url: link(url(id)),
+          })),
+        };
       if (!key)
         schema.hasPart = {
           "@type": "FAQPage",
@@ -431,11 +443,13 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
         ? '<h2 id="perfumes">' +
           catalog +
           "</h2>" +
+          quotePanel(items, live ? phone : null, t, esc) +
           fragranceDiscovery({ items, ar, esc, t, url })
         : "") +
       "</div>";
     const header = head("", brand, brand + " · " + guide, "CollectionPage");
     let html = raw
+      .replaceAll("form.dest", "form.elements.namedItem('dest')")
       .replace("</head>", () => header + "</head>")
       .replace("</main>", () => block + "</main>")
       .replace(
@@ -510,6 +524,33 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
       ),
     );
     for (const [id, b, n, size, family, description] of items) {
+      const similar = items
+        .filter(([key]) => key !== id)
+        .sort(
+          (a, c) =>
+            Number(c[1] === b) - Number(a[1] === b) ||
+            Number(c[3] === size) - Number(a[3] === size),
+        )
+        .slice(0, 3);
+      const related =
+        "<h2>" +
+        t("Compare other fragrances", "قارن مع عطور أخرى") +
+        '</h2><div class="tiles">' +
+        similar
+          .map(
+            ([key, house, name, pack, group]) =>
+              '<a href="' +
+              url(key) +
+              '"><small>' +
+              esc(house) +
+              "</small><bdi>" +
+              esc(name + " · " + pack) +
+              "</bdi><small>" +
+              esc(familyLabel(group, ar)) +
+              "</small></a>",
+          )
+          .join("") +
+        "</div>";
       const detail = t(
         description,
         b +
@@ -551,6 +592,8 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
               ) +
               "</a></p>"
             : "") +
+          quotePanel(items, live ? phone : null, t, esc, id) +
+          related +
           faq +
           '<a href="' +
           home +
