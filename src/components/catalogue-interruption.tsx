@@ -21,6 +21,18 @@ export function CatalogueInterruption({ locale }: { locale: "en" | "ar" }) {
           {ar ? "إعادة تحميل المتجر" : "Reload the shop"}
         </a>
       </p>
+      <p>
+        <a
+          className="button outline"
+          href={
+            ar
+              ? "https://arabiansouq-sourcing.work848984.chatgpt.site/shop-ar"
+              : "https://arabiansouq-sourcing.work848984.chatgpt.site/shop"
+          }
+        >
+          {ar ? "تصفّح واطلب عبر واتساب" : "Browse and order via WhatsApp"}
+        </a>
+      </p>
       <a href={`/${locale}/answers`}>
         {ar ? "دليل الشراء" : "Buying questions"}
       </a>

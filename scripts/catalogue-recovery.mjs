@@ -89,6 +89,11 @@ function build() {
       '<nav class="sq-links">' +
       [
         link(home, "Arabian SouQ"),
+        link(
+          "https://arabiansouq-sourcing.work848984.chatgpt.site/" +
+            t("shop", "shop-ar"),
+          t("All WhatsApp orders", "كل طلبات واتساب"),
+        ),
         link(answers, t("Buying questions", "أسئلة الشراء")),
         ...services.map((s) => link(routes.get(s.path), s.name)),
       ].join(" ") +

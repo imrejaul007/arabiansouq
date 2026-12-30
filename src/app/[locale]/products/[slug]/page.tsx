@@ -192,9 +192,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
     (!product.sample || product.enquiryListing),
   );
   const whatsapp = /^\+[1-9]\d{7,14}$/.test(
-    process.env.PUBLIC_WHATSAPP_NUMBER ?? "",
+    process.env.PUBLIC_WHATSAPP_NUMBER ?? "+971503764345",
   )
-    ? process.env.PUBLIC_WHATSAPP_NUMBER?.slice(1)
+    ? (process.env.PUBLIC_WHATSAPP_NUMBER ?? "+971503764345").slice(1)
     : undefined;
   const details = await Promise.all([
     getStoreBrand(product.brand),
