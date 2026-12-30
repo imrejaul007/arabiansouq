@@ -2618,3 +2618,25 @@ body[data-route^="p/"] .detail article > p:first-of-type strong { font-weight: 7
  .detail .gallery .zoom #product[src="visa-muri-1.jpg"] { transform:scale(1.11) }
  .detail .gallery .zoom #product[src="manipur-zura-triple-super-1.jpg"] { transform:scale(1.03) }
 }
+
+:root { --asq-release:24 }
+header .bar { background:linear-gradient(180.8deg,#4b5f43,#686868) }
+@media(min-width:851px){
+ header .mast .logo { translate:0 8px }
+ header .mast .logo small { letter-spacing:1.9px;font-size:8px }
+ header .utility .toptools { gap:clamp(22px,2.9vw,42px) }
+ header .utility .actions { margin-top:13px }
+ header .utility .actions sup { min-width:22px;line-height:18px;text-align:center }
+ body[data-route^="p/"] .crumb { translate:0 8px; color:#737373 }
+}
+@media(max-width:850px){
+ header { box-shadow:0 1px 0 #0001,0 2px 5px #0000000a }
+ header .mast .logo { letter-spacing:.55px }
+ header .mast .logo small { font-size:5.5px;letter-spacing:1px }
+ header .mast .mobile > button svg { transform:scale(1.12) }
+ header .utility .actions { gap:25px }
+ header .utility .actions sup { min-width:20px;line-height:16px;top:2px;text-align:center }
+ body[data-route^="p/"] main { background:linear-gradient(#f6f6f6 45px,#fff 45px) }
+ body[data-route^="p/"] .crumb > span { color:#707070 }
+}
+@media(max-width:369px){ header .utility .actions { gap:9px } }
