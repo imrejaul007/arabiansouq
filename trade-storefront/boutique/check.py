@@ -49,7 +49,7 @@ print(len(options),'options checked against register')
 
 import PIL.Image
 references=list(csv.DictReader((Path(__file__).parent/'price-sources.csv').open()))
-assert len(references)==len({r['Product'] for r in references})==21
+assert len(references)==len({r['Product'] for r in references})==22
 for r in references:
  item=next(p for p in items if p['id']==r['Product'])
  assert item['options'][0]['priceFils']==Decimal(r['AED reference on 2026-12-30'])*100

@@ -1,3 +1,7 @@
+@font-face { font-family:Poppins; font-weight:400; font-display:swap; src:url('poppins-400.woff2') format('woff2'); }
+@font-face { font-family:Poppins; font-weight:500; font-display:swap; src:url('poppins-500.woff2') format('woff2'); }
+@font-face { font-family:Poppins; font-weight:600; font-display:swap; src:url('poppins-600.woff2') format('woff2'); }
+@font-face { font-family:Poppins; font-weight:700; font-display:swap; src:url('poppins-700.woff2') format('woff2'); }
 * {
   box-sizing: border-box;
 }
@@ -6,7 +10,7 @@ body {
   color: #162f27;
   background: #fff;
   font:
-    16px/1.5 Arial,
+    16px/1.5 Poppins, Arial,
     sans-serif;
 }
 a,
@@ -823,7 +827,7 @@ body {
   --page: min(1170px, calc(100% - 40px));
   color: #242424;
   font:
-    14px/1.55 Arial,
+    14px/1.55 Poppins, Arial,
     sans-serif;
 }
 header .bar {
@@ -866,7 +870,7 @@ header .mast .logo {
 .logo small {
   display: block;
   font:
-    9px/1.6 Arial,
+    9px/1.6 Poppins, Arial,
     sans-serif;
   letter-spacing: 2px;
 }
@@ -1067,7 +1071,7 @@ main .grid {
 }
 .card h3 {
   font:
-    500 14px/1.55 Arial,
+    500 14px/1.55 Poppins, Arial,
     sans-serif;
   margin: 5px 0 10px;
 }
@@ -1129,7 +1133,7 @@ main .grid {
 .shopping h1,
 .listing h1 {
   font:
-    600 24px/30px Arial,
+    600 24px/30px Poppins, Arial,
     sans-serif;
   margin: 0;
 }
@@ -1186,7 +1190,7 @@ main .grid {
   text-align: center;
   border-bottom: 1px solid #ddd;
   padding: 18px;
-  font: 600 19px Arial;
+  font: 600 19px Poppins, Arial;
 }
 .description p {
   margin: 20px 0;
@@ -1229,7 +1233,7 @@ main .grid {
   min-height: 340px;
 }
 .support h1 {
-  font: 600 25px/45px Arial;
+  font: 600 25px/45px Poppins, Arial;
 }
 .support p {
   line-height: 1.65;
@@ -1276,7 +1280,7 @@ footer .copyline {
   border-top: 1px solid #ddd;
 }
 footer .footgrid h3 {
-  font: 600 16px Arial;
+  font: 600 16px Poppins, Arial;
 }
 footer .footgrid .logo {
   font-family: Georgia;
@@ -1543,7 +1547,7 @@ dialog .largePhoto {
 }
 body[data-route="search"] .listing .filter h2 {
   display: block;
-  font: 600 16px Arial;
+  font: 600 16px Poppins, Arial;
 }
 body[data-route="search"] .listing .filter .range {
   display: flex;
@@ -1670,7 +1674,7 @@ footer .footgrid h3 button[aria-expanded="true"]:after {
 }
 .shopping h1,
 body[data-route="search"] .listing h1 {
-  font: 600 19px/30px Arial;
+  font: 600 19px/30px Poppins, Arial;
   letter-spacing: 1px;
   text-transform: uppercase;
   padding-top: 6px;
@@ -1793,7 +1797,7 @@ body[data-route="cart"]
 .support h1, .shopping h1, body[data-route="search"] .listing h1 {
   margin: 0;
   padding: 37px 0 25px;
-  font: 700 20px/20px Arial, sans-serif;
+  font: 700 20px/20px Poppins, Arial, sans-serif;
   letter-spacing: .05em;
   text-transform: uppercase;
 }
@@ -1816,4 +1820,10 @@ body[data-route="cart"]
   .footgrid h3 button:disabled { cursor: default; opacity:1; color:inherit; }
   footer .footgrid h3 button:after { display:none; }
   footer .footgrid > div:has([aria-expanded="false"]) > a { display:block; }
+}
+
+.card h3:lang(en) { font:500 12px/22px Poppins, Arial, sans-serif; letter-spacing:.02em; margin-bottom:10px }
+@media(max-width:850px) {
+  .listing .grid { column-gap:16px; margin-top:10px }
+  .detail #add { min-height:50px; padding-block:12px }
 }

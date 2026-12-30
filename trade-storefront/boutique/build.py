@@ -23,7 +23,7 @@ for f in old.iterdir():
 for name in ['hero','architecture','fashion','jewellery','oud','fragrance','gifting']:
  shutil.copyfile(images/(name+'.webp'),out/(name+'.webp'))
 shutil.copyfile(old/'hero.webp',out/'perfume.webp')
-for f in ['theme.css','boutique.js']:shutil.copyfile(here/f,out/f)
+for f in ['theme.css','boutique.js','Poppins-OFL.txt',*[p.name for p in here.glob('poppins-*.woff2')]]:shutil.copyfile(here/f,out/f)
 tiles={a['href']:a.span['style'] for a in parse('index.html').select('#scents a')}
 # Storefront reference amounts only. Never reserve stock or take payment.
 estimates={'RASM AL RIH':49900,'The Atom':11014,'Whiff Theory':6900,'NAYELOR':4900}

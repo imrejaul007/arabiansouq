@@ -1,0 +1,61 @@
+"""Offline Git build screenshot export. Pass a static directory and an empty result directory."""
+import sys,json,os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from PIL import Image,ImageStat
+root,out=map(lambda x:Path(x).resolve(),sys.argv[1:3])
+ref='--reference' in sys.argv
+paths=sorted(root.glob('*.html'),key=lambda x:(x.stat().st_size,x.name))
+if '--sample' in sys.argv:
+ paths=[p for p in paths if p.stem in ['index','ar','just-us-couples-gift-box','returns','cart','fashion','search','buyers','privacy','service-0','gifts-ar','rasm-al-rih-majlis-ar']]
+out.mkdir(parents=True,exist_ok=True)
+def render(page,path,width,dest):
+ errors=[]
+ handler=lambda err:errors.append(str(err)[:150])
+ page.on('pageerror',handler)
+ page.goto(path.as_uri(),wait_until='load',timeout=30000)
+ data=page.evaluate("""async ()=>{
+ const all=[...document.images];
+ if(!document.querySelector('meta[http-equiv="Content-Security-Policy"]')) for(let k=0;k<all.length;k+=5) await Promise.all(all.slice(k,k+5).map(async x=>{x.loading='eager';await x.decode().catch(()=>null)}))
+ await document.fonts.ready
+ const box=s=>{let a=document.querySelector(s)?.getBoundingClientRect();return a?[a.x,a.y,a.width,a.height].map(Math.round):null}
+ const d=document.documentElement
+ return {route:document.body.dataset.route||'',lang:d.lang,height:d.scrollHeight,overflow:d.scrollWidth-innerWidth,images:all.length,broken:all.filter(x=>!x.naturalWidth&&x.getBoundingClientRect().width).length,main:box('main'),title:box('main h1'),card:box('.listing .grid .card,main .card'),footer:box('footer'),hero:box('main .hero,main .sections-slide-show'),product:box('.detail #product,main .halo-productView-left'),buy:box('main #add,main .product-form__submit')};
+ }""")
+ page.remove_listener("pageerror",handler)
+ data.update(file=path.name,width=width,errors=errors)
+ page.screenshot(path=str(dest),full_page=True,type='jpeg',quality=84,animations='disabled',timeout=60000)
+ with Image.open(dest) as im:
+  im.load()
+  assert im.width==width and abs(im.height-data['height'])<=1,(dest,im.size,data['height'])
+  assert ImageStat.Stat(im.resize((40,80))).stddev[0]>3,dest
+  if not ref:
+   assert data['footer'] and sum(data['footer'][1::2])<=im.height+2,data
+   assert not data['broken'] and not errors,data
+ return data
+def open_page(p,w,h):
+ b=p.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=['--disable-gpu','--disable-software-rasterizer','--single-process','--no-zygote','--disable-dev-shm-usage','--disable-extensions','--disable-background-networking','--disable-accelerated-2d-canvas','--js-flags=--max-old-space-size=96','--disable-features=BackForwardCache','--renderer-process-limit=1'],timeout=180000)
+ return b,b.new_page(viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='reduce')
+
+with sync_playwright() as p:
+ for w,h in [(390,844),(1440,900)]:
+  if os.getenv('WIDTH') and w!=int(os.environ['WIDTH']):continue
+  folder=out/str(w);folder.mkdir(exist_ok=True)
+  pending=[f for f in paths if not all((folder/(f.stem+s)).exists() for s in ('.jpg','.json'))]
+  for start in range(0,len(pending),5):
+   b=None
+   for path in pending[start:start+5]:
+    dest=folder/(path.stem+'.jpg');record=dest.with_suffix('.json')
+    if record.exists() and dest.exists():continue
+    print('render',w,path.name,flush=True)
+    try:
+     if not b or not b.is_connected() or page.is_closed():
+      b,page=open_page(p,w,h)
+     data=render(page,path,w,dest);record.write_text(json.dumps(data))
+    except Exception as e:
+     print('ERROR',w,path.name,str(e)[:410],flush=True)
+     if b and b.is_connected():b.close()
+     b=None
+   if b and b.is_connected():b.close()
+   print(w,len(list(folder.glob('*.json'))),flush=True)
+  if len(list(folder.glob('*.json')))!=len(paths):print('Incomplete',w,flush=True)

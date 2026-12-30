@@ -71,7 +71,7 @@ function head() {
     .join("");
   const count = bag.reduce((n, v) => n + v.q, 0);
   const otherLocale = path(route, !ar) + (typeof window !== "undefined" && (route.startsWith("p/") || route === "search") ? location.search : "");
-  const language = `<a class="language" href="${esc(otherLocale)}">${t("العربية", "English")}</a>`;
+  const language = `<a class="language" hreflang="${ar?"en":"ar"}" data-file="${esc(path(route,!ar))}" href="${esc(otherLocale)}">${t("العربية", "English")}</a>`;
   const search = `<a aria-label="${t("Search", "بحث")}" href="${path("search")}">${icon("search")}</a>`;
   const cart = `<button aria-label="${t("Bag", "السلة")}" onclick="drawer('bag')">${icon("bag")}<span class="desktop">${t("Shopping Cart", "سلة التسوق")}</span><sup>${count}</sup></button>`;
   const saved = `<a aria-label="${t("Favourites", "المفضلة")}" href="${path("saved")}">${icon("heart")}<span class="desktop">${t("Favourites", "المفضلة")}</span></a>`;
