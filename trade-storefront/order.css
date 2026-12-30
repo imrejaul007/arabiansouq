@@ -141,3 +141,18 @@ body a.asq-send:not([href]) {
     flex-direction: column;
   }
 }
+.asq-order output {
+  font-weight: bold;
+  color: #18533f;
+}
+.asq-order label {
+  min-width: 0;
+}
+.asq-grid small {
+  overflow-wrap: anywhere;
+}
+.asq-page summary {
+  cursor: pointer;
+  padding: 10px 0 18px;
+  font-weight: 600;
+}

@@ -49,6 +49,8 @@ with sync_playwright() as pw:
     assert len(result)==len(opts)
     for url,opt in zip(result,opts):
      assert url.startswith('https://wa.me/971503764345?text=') and all(x in unquote(url) for x in [opt['sku'],'Dubai',': 3']),path
+     if 'priceFils' in opt:
+      assert f"AED {opt['priceFils']*3/100:,.2f}" in unquote(url),path
      count+=1
    print(width,lang,count,len(errors),errors[:2],flush=True)
   p.close()

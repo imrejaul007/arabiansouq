@@ -8,6 +8,8 @@ for (const box of document.querySelectorAll(".asq-order")) {
   function refresh() {
     const photo = option.selectedOptions[0].dataset.photo;
     if (photo) document.querySelector(".asq-feature img").src = photo;
+    const total = box.querySelector("[data-estimate]");
+    if (total) total.textContent = "";
     if (!qty.validity.valid) {
       link.removeAttribute("href");
       status.textContent =
@@ -17,6 +19,17 @@ for (const box of document.querySelectorAll(".asq-order")) {
       return;
     }
     status.textContent = note;
+    if (total) {
+      const amount =
+        Number(option.selectedOptions[0].dataset.fils) * qty.valueAsNumber;
+      total.textContent =
+        total.dataset.estimate +
+        " · AED " +
+        (amount / 100).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+    }
     const message =
       box.dataset.msg +
       option.value +
@@ -25,6 +38,7 @@ for (const box of document.querySelectorAll(".asq-order")) {
       ": " +
       qty.value +
       "\n" +
+      (total ? total.textContent + "\n" : "") +
       box.dataset.city +
       ": " +
       (city.value.trim() || "…");
@@ -50,7 +64,9 @@ if (search) {
       let visible = 0;
       for (const a of section.querySelectorAll("a")) {
         a.hidden = !norm(
-          a.innerText +
+          (a.dataset.skus || "") +
+            " " +
+            a.innerText +
             " " +
             a.textContent +
             " " +
