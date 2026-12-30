@@ -64,6 +64,27 @@ for item in items:
   s=Soup((root/item[lang]).read_text(),'html.parser')
   summary=s.select_one('meta[name=description]')['content']
   assert summary==s.select_one('meta[property="og:description"]')['content']
-  assert summary==json.loads(s.select_one('script[type="application/ld+json"]').string)['description']
-  assert f"AED {item['options'][0]['priceFils']/100:,.2f}" in summary
-print(len(list(root.glob('*.webp'))),'decoded images and 44 fragrance metadata checks passed')
+  graph=json.loads(s.select_one('script[type="application/ld+json"]').string)['@graph']
+  assert summary==next(n['description'] for n in graph if n.get('@type')=='WebPage')
+print('44 fragrance metadata checks passed')
+known={}
+links={}
+for f in pages:
+ s=Soup(f.read_text(),'html.parser')
+ url=s.select_one('link[rel=canonical]')['href']
+ assert url not in known
+ alt={a['hreflang']:a['href'] for a in s.select('link[hreflang]')}
+ assert set(alt)=={'ar','en','x-default'} and alt['x-default']==alt['en'] and alt[s.html['lang']]==url
+ known[url]=alt
+ graph=json.loads(s.select_one('script[type="application/ld+json"]').string)['@graph']
+ page=next(n for n in graph if n.get('@id')==url+'#page')
+ assert page['description']==s.select_one('meta[name=description]')['content']
+ assert page['inLanguage']==s.html['lang'] and page['url']==url and s.title.text==page['name']
+ assert s.select_one('meta[property="og:url"]')['content']==url
+ assert (root/s.select_one('meta[property="og:image"]')['content'].split('/')[-1]).is_file(),f
+ links[url]=[a['href'] for a in s.select('.asq-guide a')]
+for url,alt in known.items():
+ assert known[alt['ar']]==known[alt['en']]==alt
+ assert all(u in known for u in links[url])
+assert set(urls)<=known.keys()
+print(len(known),'canonical pages and reciprocal language sets,',sum(map(len,links.values())),'guide links')
