@@ -1,6 +1,7 @@
 """Build from an unmodified release 7 dist plus repository product assets."""
 import json,sys,shutil,subprocess
 from pathlib import Path
+import tenstone
 from bs4 import BeautifulSoup as Soup
 from html import escape as e
 here=Path(__file__).resolve().parent
@@ -146,6 +147,7 @@ for file,key,l in routes:
   body='<div class="legacy collection">'+str(s.main)+'</div>'
  else:body='<main>'+body+'</main>'
  head+='<link rel="stylesheet" href="theme.css"><script defer src="items.js"></script><script defer src="boutique.js"></script>'
+ if key=='jewellery': body=tenstone.section(out,ar,items)+body
  put(file,f'<!doctype html><html lang="{l}" dir="{tr("ltr","rtl")}"><head>{head}</head><body data-route="{key}"><header>{header}</header>{body}<footer>{footer}</footer><dialog></dialog>{extra}</body></html>')
 put('sitemap.xml',xml)
 print(len(routes),'pages')
