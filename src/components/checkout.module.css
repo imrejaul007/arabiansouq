@@ -221,3 +221,21 @@
     font-size: 16px;
   }
 }
+
+.contact {
+  margin-block: 1rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.contact textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

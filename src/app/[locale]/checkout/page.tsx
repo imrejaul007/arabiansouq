@@ -30,7 +30,12 @@ export default async function CheckoutPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const configuration = await checkoutConfiguration();
+  const configuration = await checkoutConfiguration().catch(() => {
+    console.error(
+      "Checkout configuration unavailable. Payment remains disabled.",
+    );
+    return { checkoutEnabled: false, countries: [] as string[] };
+  });
   return (
     <section className="container page-section">
       <div className="page-intro">

@@ -28,12 +28,24 @@ with sync_playwright() as pw:
         p.set_default_timeout(20000)
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+        graph={}
         for path in routes:
             p.goto(origin+path,wait_until="domcontentloaded")
             results=p.evaluate("""()=>[document.documentElement.scrollWidth>innerWidth,document.querySelectorAll('h1').length,document.querySelector('link[rel=canonical]')?.href,Array.from(document.links).filter(a=>a.href&&a.origin===location.origin).map(a=>a.pathname),Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(s=>JSON.parse(s.textContent)).length,Array.from(document.querySelectorAll('link[hreflang]')).map(a=>a.href)]""")
             overflow,h,c,links,n,alts=results
+            graph[path]=set(links)
+            assert p.locator('link[hreflang=x-default]').get_attribute("href")==base+"/ar"+path[3:]
+            if "/fragrances/" in path:
+                direct=p.locator('a[href^="https://wa.me/"]:visible').first
+                assert direct.get_attribute("href").startswith("https://wa.me/971503764345?text=")
+                assert "ml" in unquote(direct.get_attribute("href"))
             if overflow or h!=1 or c!=base+path or n<1 or set(links)-routes.keys() or set(alts)!={base+path,base+('/en' if path.startswith('/ar') else '/ar')+path[3:]}:
                 errors.append((w,path,overflow,h,c,set(links)-routes.keys(),alts))
+        for start in ['/en','/ar']:
+            seen={start}
+            for _ in range(3):
+                seen.update({v for k in seen for v in graph[k] if v.startswith(start+'/')})
+            assert seen=={k for k in routes if k.startswith(start)}
         print(w, len(errors),errors[:2],flush=True)
         for lang in ['en','ar']:
             p.goto(origin+'/'+lang)

@@ -1,6 +1,7 @@
 "use client";
+import { bagContact } from "@/lib/bag-contact";
 import { measure } from "./measurement";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LockKeyhole, ArrowRight } from "lucide-react";
 import { useCart } from "./cart-provider";
@@ -160,6 +161,15 @@ export function Checkout({
     [error, setError] = useState("");
   const [created, setCreated] = useState<CheckoutResult | null>(null);
   const attempted = useRef<CheckoutAttempt | null>(null);
+  const [unresolved, setUnresolved] = useState(true);
+  useEffect(() => {
+    try {
+      const saved = readCheckoutAttempt(sessionStorage);
+      setUnresolved(Boolean(saved && !isTerminalOrder(saved.status)));
+    } catch {
+      setUnresolved(false);
+    }
+  }, []);
   const lines = cart.items
     .map((item) => ({
       variantId: item.commerceVariantId || "",
@@ -271,6 +281,7 @@ export function Checkout({
         quoteToken: quote.quoteToken,
         idempotencyKey: await attemptKey(details),
       };
+      setUnresolved(true);
       submittedKey = input.idempotencyKey;
       const response = await fetch("/api/commerce/checkout", {
         method: "POST",
@@ -310,6 +321,7 @@ export function Checkout({
           // Also release the matching in-memory attempt below.
         }
         if (attempted.current?.key === submittedKey) attempted.current = null;
+        setUnresolved(false);
         setPriced(null);
       }
       if (code === "CART_CHANGED") {
@@ -326,6 +338,42 @@ export function Checkout({
         {text(locale, "Opening checkout…", "جارٍ فتح صفحة الدفع…")}
       </p>
     );
+  const draft = bagContact(cart.items, locale, fields.country);
+  const contact = draft && !loading && !created && !unresolved && (
+    <div className={styles.contact}>
+      <p>
+        {text(
+          locale,
+          "Review your list in WhatsApp. Send it to request confirmation of stock and delivery. No order is placed here.",
+          "راجع القائمة في واتساب وأرسلها لتأكيد التوفر والتوصيل. لا يتم تسجيل طلب هنا.",
+        )}
+      </p>
+      {draft.copy && (
+        <label>
+          {text(
+            locale,
+            "Copy your list and paste it in WhatsApp",
+            "انسخ القائمة والصقها في واتساب",
+          )}
+          <textarea
+            readOnly
+            rows={5}
+            onFocus={(e) => e.currentTarget.select()}
+            value={draft.message}
+          />
+        </label>
+      )}
+      <a
+        className="text-link"
+        href={draft.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="checkout WhatsApp"
+      >
+        {text(locale, "Review bag in WhatsApp", "مراجعة الحقيبة في واتساب")}
+      </a>
+    </div>
+  );
   if (!enabled)
     return (
       <div className="empty-state">
@@ -344,6 +392,7 @@ export function Checkout({
             "اختياراتك محفوظة. يتاح الطلب عندما تكتمل جاهزية المنتجات والدفع وتفاصيل التوصيل.",
           )}
         </p>
+        {contact}
         <Link className="button dark" href={`/${locale}/cart`}>
           {text(locale, "Return to your bag", "عُد إلى حقيبتك")}
         </Link>
@@ -630,6 +679,7 @@ export function Checkout({
             "تُكمل الدفع في صفحة دفع آمنة بعد مراجعة طلبك وحفظ رابطه.",
           )}
         </p>
+        {contact}
         <div className={styles.links}>
           <Link href={`/${locale}/delivery`}>
             {text(locale, "Delivery details", "تفاصيل التوصيل")}

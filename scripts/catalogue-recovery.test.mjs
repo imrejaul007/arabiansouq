@@ -39,6 +39,27 @@ test("database-independent catalogue has reciprocal paths and is cleared in prev
   assert.equal(Object.keys(routes).length, 60);
   assert.equal(read("sitemap.xml").match(/<loc>/g).length, 60);
   assert.ok(read("robots.txt").includes(site + "/sitemap.xml"));
+  const feed = JSON.parse(read("catalogue.json"));
+  assert.equal(feed.payments, false);
+  for (const p of feed.products) {
+    assert.equal(p.orderMode, "enquiry_only");
+    assert.ok(p.familyAr);
+    for (const l of ["ar", "en"]) {
+      assert.ok(routes[p[l]]);
+      assert.equal(p.links[l], site + p[l]);
+      assert.ok(
+        read(routes["/" + l + "/collections/fragrance"]).includes(
+          'href="' + p[l] + '"',
+        ),
+      );
+    }
+  }
+  for (const page of feed.pages) {
+    assert.ok(routes[page.answers]);
+    for (const q of page.questions.filter((q) => q.url)) {
+      assert.ok(routes[new URL(q.url).pathname]);
+    }
+  }
   for (const [path, file] of Object.entries(routes)) {
     const page = read(file);
     assert.ok(read("sitemap.xml").includes("<loc>" + site + path + "</loc>"));

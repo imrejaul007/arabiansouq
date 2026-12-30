@@ -118,6 +118,16 @@ function build() {
       "Include the city, postcode if available, quantity and required arrival date. Request written confirmation of stock, dispatch and delivery separately. Country selection alone does not guarantee shipping.",
       "أرسل المدينة والرمز البريدي إن وجد والكمية وموعد الوصول المطلوب. اطلب تأكيد المخزون وموعد الشحن وموعد التسليم كتابةً. اختيار البلد لا يضمن التوصيل.",
     );
+    page.answers = answers;
+    page.questions = [
+      ...page.questions,
+      ...topics.map(([en, arabic, a, b], index) => ({
+        question: t(en, arabic),
+        answer: t(a, b),
+        url: base + routes.get(services[index].path),
+      })),
+      { question: delivery, answer: detail, url: base + answers },
+    ];
     const hub =
       '<!doctype html><html lang="' +
       lang +
@@ -215,22 +225,63 @@ function build() {
           "<title>" + answer + " | Arabian SouQ</title>",
         );
       }
-      const crumbs = [home, ...(path === home ? [] : [path])].map(
-        (item, j) => ({
-          "@type": "ListItem",
-          position: j + 1,
-          item: base + item,
-          name:
-            j === 0
-              ? "Arabian SouQ"
+      const parent = home + "/collections/fragrance";
+      const crumbs = [
+        home,
+        ...(product ? [parent] : []),
+        ...(path === home ? [] : [path]),
+      ].map((item, j) => ({
+        "@type": "ListItem",
+        position: j + 1,
+        item: base + item,
+        name:
+          j === 0
+            ? "Arabian SouQ"
+            : product && item === parent
+              ? services[1].name
               : product?.name || services[i]?.name || title,
-        }),
-      );
+      }));
       const schema = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: crumbs,
       };
+      if (i === 1) {
+        extra +=
+          "<h2>" +
+          t("Compare fragrances by house", "قارن العطور حسب العلامة") +
+          "</h2>";
+        for (const house of new Set(catalog.products.map((p) => p.house))) {
+          extra +=
+            "<h3>" +
+            house +
+            "</h3><p>" +
+            cards(
+              catalog.products
+                .filter((p) => p.house === house)
+                .map((p) => p.id),
+            ) +
+            "</p>";
+        }
+      }
+      if (i === 0)
+        extra +=
+          "<p>" +
+          link(
+            home + "/collections/fragrance",
+            t(
+              "Compare perfume sprays and fragrance families",
+              "قارن العطور والعائلات العطرية",
+            ),
+          ) +
+          "</p>";
+      const defaultURL = base + "/ar" + path.slice(3);
+      html = html.replace(
+        "</head>",
+        '<link rel="alternate" hreflang="x-default" href="' +
+          defaultURL +
+          '"></head>',
+      );
       const tracking = `<script>if(location.pathname.includes("/fragrances/"))(window.dataLayer=window.dataLayer||[]).push({event:"view_item",locale:document.documentElement.lang,path:location.pathname});document.addEventListener("click",function(e){const a=e.target.closest("a");if(!a)return;const u=new URL(a.href,location.href);const event=u.hostname==="wa.me"?"whatsapp_click":u.origin===location.origin&&u.pathname.includes("/fragrances/")?"select_item":null;if(event)(window.dataLayer=window.dataLayer||[]).push({event,locale:document.documentElement.lang,path:location.pathname,item:u.hostname==="wa.me"?null:u.pathname})});document.addEventListener("submit",function(e){if(e.target.closest("#quote-list"))(window.dataLayer=window.dataLayer||[]).push({event:"quote_start",path:location.pathname})})</script>`;
       html = html
         .replace(
@@ -253,6 +304,11 @@ function build() {
   }
   for (const p of catalog.products)
     for (const l of ["ar", "en"]) p[l] = routes.get(p[l]);
+  for (const p of catalog.products) {
+    p.links = { en: base + p.en, ar: base + p.ar };
+    p.familyAr = familyLabel(p.family, true);
+    p.orderMode = "enquiry_only";
+  }
   put("catalogue.json", JSON.stringify(catalog));
   put("hero.webp", readFileSync(new URL("hero.webp", out)));
   put("routes.json", JSON.stringify(manifest));
