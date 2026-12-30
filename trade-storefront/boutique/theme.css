@@ -2640,3 +2640,42 @@ header .bar { background:linear-gradient(180.8deg,#4b5f43,#686868) }
  body[data-route^="p/"] .crumb > span { color:#707070 }
 }
 @media(max-width:369px){ header .utility .actions { gap:9px } }
+
+:root { --asq-release:25 }
+.detail .pack-facts { display:flex;flex-direction:column;gap:14px }
+.detail .pack-facts p { margin:0;font:400 12px/22px Poppins,Arial,sans-serif;letter-spacing:.025em }
+.detail .pack-facts p:lang(ar) { font:400 15px/1.7 Arial,sans-serif;letter-spacing:normal }
+.detail .pack-facts h1 + p { margin-top:-9px }
+.detail .pack-facts label { margin:0;font-size:13px }
+.detail .pack-facts select { margin:5px 0 0 }
+.pack-ref { color:#525252;font-size:12px;overflow-wrap:anywhere }
+.pack-unit { color:#876147;font:500 22px/30px Poppins,Arial,sans-serif;margin-top:16px }
+.detail .pack-unit small { display:inline;font-size:12px }
+.detail .pack-unit + label { font-size:12px;line-height:20px;margin:8px 0 4px }
+.detail .stepper { width:110px;height:43px }
+.pack-total { font:500 12px/22px Poppins,Arial,sans-serif;margin:10px 0 2px }
+.pack-total:lang(ar),.detail .pack-unit + label:lang(ar),.pack-ref:lang(ar) { font-size:15px }
+@media(min-width:851px){
+ .detail .pack-facts { min-height:467px;justify-content:space-between }
+}
+.detail .pack-unit + label:lang(ar) {line-height:21px}
+@media(max-width:850px){
+ .detail .pack-facts {gap:16px}
+ .detail .pack-facts p {letter-spacing:normal}
+ .detail .pack-facts h1 + p {margin-top:-11px}
+ .detail .pack-facts p:nth-of-type(3) {margin-top:-6px}
+}
+.detail .pack-facts p { color:#333 }
+@media(min-width:851px){
+ .detail:lang(ar) { direction:ltr }
+ .detail:lang(ar) > * { direction:rtl }
+ header .utility .actions { translate:0 2px }
+ header .mast .logo small { letter-spacing:2px }
+}
+@media(max-width:850px){
+ .detail .pack-facts h1 + p {margin-top:-10px}
+ .detail .pack-facts h1 + p:lang(ar) {margin-top:-12px}
+}
+header .bar {background:linear-gradient(181deg,#4b5f43,#696868);letter-spacing:.55px}
+@media(min-width:851px){ header .mast .logo:lang(en) {letter-spacing:.4px} }
+@media(max-width:850px){ header .mast .logo {letter-spacing:.6px} }
