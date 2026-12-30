@@ -151,3 +151,6 @@ for file,key,l in routes:
  put(file,f'<!doctype html><html lang="{l}" dir="{tr("ltr","rtl")}"><head>{head}</head><body data-route="{key}"><header>{header}</header>{body}<footer>{footer}</footer><dialog></dialog>{extra}</body></html>')
 put('sitemap.xml',xml)
 print(len(routes),'pages')
+
+# Use the verified supplier originals for both static and interactive listings.
+subprocess.run([sys.executable, str(here / "supplier20.py"), str(out)], check=True)
