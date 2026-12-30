@@ -23,6 +23,14 @@ async function test(width,lang){
  choice.selectedIndex=i;choice.dispatchEvent(new Event('change'))
  if(!decodeURIComponent(a.href).includes(o.sku)||!decodeURIComponent(a.href).includes('3 ×'))throw Error('variant')
  if(o.priceFils&&!decodeURIComponent(a.href).includes((3*o.priceFils/100).toLocaleString('en-US',{minimumFractionDigits:2})))throw Error('total')
+ const files=o.views||p.gallery||[]
+ const buttons=d.querySelectorAll('.thumbs button')
+ if(buttons.length!==files.length)throw Error('images')
+ buttons.forEach((b,n)=>{
+  b.click()
+  if(!d.querySelector('#product').src.endsWith(files[n])||b.getAttribute('aria-current')!=='true'||d.querySelector('.views small').textContent!==b.dataset.caption)throw Error('gallery')
+ })
+ if(o.componentFils&&o.priceFils)throw Error('unverified box')
  total++
  }
  }catch(e){issues.push(p.id+' '+e)}

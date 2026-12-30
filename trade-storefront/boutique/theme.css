@@ -1714,3 +1714,32 @@ body[data-route="cart"]
     min-height: 265px;
   }
 }
+
+.gallery .views .thumbs {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.views .thumbs button {
+  width: min(17%, 76px);
+  aspect-ratio: 1;
+  padding: 3px;
+}
+.gallery .views .thumbs img {
+  height: 100%;
+  object-fit: contain;
+}
+.views small {
+  display: block;
+  line-height: 1.45;
+  margin-block: 6px;
+}
+@media (max-width: 850px) {
+  .gallery .views .thumbs {
+    margin: 8px 0;
+    gap: 7px;
+  }
+  .gallery .views button {
+    width: min(17%, 50px);
+  }
+}

@@ -31,3 +31,11 @@ Just Us publishes a preview at https://just-us-gifts.work848984.chatgpt.site/ wi
 The follow-up reference run measured nine templates at both widths (home, product, collection, returns, cart, search, privacy, terms and delivery). Reference main content starts at 86 px on mobile and 173 px on desktop. Measured product column widths were 355 and 440 px, collection card widths 170 and 370 px and search result widths 170 and 290 px. The updated search has a 210 px desktop filter column, 30 px gap and three result cards. The footer uses collapsible groups on mobile. No external newsletter signup, store accounts or instalment promotions are simulated.
 
 The 234-page responsive check loads each page's body into the same browser frame for each width and measures header height and horizontal overflow. It is not an image comparison of every page. Use the separate option harness for the production SKU, quantity and draft checks. The two layouts retain different text, imagery, ordering terms, trade tools and branded features.
+
+## Gallery and pricing checks · 30 December 2026
+
+Thirty gift listings now use the reviewed supplier mappings for the selected SKU. The 39 component references include repeated photographs across different sets. A thumbnail changes the active photograph and its caption. Selecting another option resets the gallery, while changing quantity preserves the active view. The catalogue feed keeps component references separate from the complete item.
+
+The static checks verified all 234 generated pages, the 161 option amounts or enquiry flags against inventory.csv, and the initial galleries and order links in both languages. The register records estimates. It does not establish a current sale price. Just Us still needs a boxed quote and 89 listings need complete product photographs.
+
+The updated browser harness exercises each thumbnail as well as quantity and WhatsApp drafts. Browser disconnects prevented confirmation of the complete responsive run for this release. Exact visual parity remains open.

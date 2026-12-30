@@ -14,6 +14,7 @@ def parse(file):return Soup((old/file).read_text(),'html.parser')
 def put(f,s):(out/f).write_text(s)
 catalog=read(old/'catalogue.json')
 studio=read(here.parents[1]/'src/lib/studio-images.json')
+supplier=read(here.parents[1]/'src/lib/supplier-photos.json')
 support=read(here/'support.json')
 items=catalog['requestListings']+catalog['products']
 assert len(items)==94 and not catalog['payments']
@@ -44,6 +45,11 @@ for p in items:
    for v in studio.get(k,{}).get('options',{}).get(o['sku'],[]):
     path='asq-studio-'+v+'.webp'
     if (out/path).exists() and p['category']=='gifts' and path!=o['image']:o['art']=path
+   refs=supplier.get(k,{}).get('options',{}).get(o['sku'],[])
+   if refs and o.get('art'):
+    files=['asq-'+('products' if name in ('seyufi-salla-naqwah','zura-yaumi') else 'supplier')+'-'+name+'.webp' for name in refs]
+    assert files[0]==o['image'] and all((out/file).is_file() for file in files),o
+    o['views']=[o['art'],*files]
  p['info']={}
  for l in ['en','ar']:
   s=parse(p[l])
@@ -60,6 +66,10 @@ duo['options'][0]['componentFils']=sum(p['options'][0]['priceFils'] for p in bot
 duo['info']={'en':'Whiff Him and Whiff Her, 30 ml each, paired with a personal note. The estimate covers the two individual perfumes only. Ask for the complete gift box price, a current photograph and delivery costs.','ar':'عطر ويف هيم وعطر ويف هير، ٣٠ مل لكل منهما، مع بطاقة شخصية. التقدير للعطرين منفردين فقط. اطلب سعر العلبة الكاملة وصورة حديثة وتكلفة التوصيل.'}
 duo['caption']={'en':'Just Us gift box concept','ar':'تصور لعلبة جست أس'}
 feed=read(old/'catalogue.json')
+for item,p in zip(feed['requestListings'],items[:-22],strict=True):
+ assert item['id']==p['id']
+ for dest,src in zip(item['options'],p['options'],strict=True):
+  if 'views' in src:dest['componentReferences']=src['views'][1:]
 for item,p in zip(feed['products'],items[-22:],strict=True):
  assert item['id']==p['id']
  if 'priceFils' in p['options'][0]:item.update(p['options'][0],imageKind='brand illustration',priceStatus='estimate')

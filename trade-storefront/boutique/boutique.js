@@ -309,7 +309,7 @@ function detail(i) {
     o = p.options[0];
 
   $("main").innerHTML =
-    `<section class="wrap pdp">${crumb(esc(p.name[lang]), p.category)}<div class="detail"><div class="gallery"><button type="button" class="zoom" aria-label="${t("Enlarge image", "تكبير الصورة")}" onclick="zoomPhoto()">${photo(p, o, true)}</button>${thumbs(p)}<small>${o.art ? t("AI illustration", "تصور بالذكاء الاصطناعي") : p.caption[lang]}</small>${o.art && o.art !== o.image ? "<details><summary>" + p.caption[lang] + '</summary><img src="' + o.image + '" alt=""></details>' : ""}</div><article><h1>${esc(p.name[lang])}</h1><p><strong>${t("Product details", "تفاصيل المنتج")}</strong></p><p>${esc(p.info[lang])}</p><p>${p.house ? t("Brand", "العلامة") : t("Collection", "المجموعة")} · <a href="${path(p.category)}">${p.house || cats[p.category]}</a></p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}</label><div class="stepper"><button aria-label="Decrease" onclick="step(-1)">−</button><input aria-label="${t("Quantity", "الكمية")}" required id="qty" type="number" value="1" min="1" max="9999"><button aria-label="Increase" onclick="step(1)">+</button></div><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small><a id="proof" class="terms" rel="noopener" target="_blank" href="${proof(p, o)}">${t("Request a current photo and final price", "اطلب صورة حديثة والسعر النهائي")}</a><a class="terms" href="${path("terms")}">${t("Terms & conditions", "شروط الطلب")}</a></article></div><section class="description"><h2>${t("Description", "الوصف")}</h2><p>${esc(p.info[lang])}</p><p>${p.options.map((v) => esc(v.label[lang]) + " · " + price(v)).join(" &nbsp; / &nbsp; ")}</p><a href="${path("delivery")}">${t("Shipping & delivery", "الشحن والتوصيل")}</a></section></section>${section(
+    `<section class="wrap pdp">${crumb(esc(p.name[lang]), p.category)}<div class="detail"><div class="gallery"><button type="button" class="zoom" aria-label="${t("Enlarge image", "تكبير الصورة")}" onclick="zoomPhoto()">${photo(p, o, true)}</button><div class="views">${thumbs(p,o)}</div></div><article><h1>${esc(p.name[lang])}</h1><p><strong>${t("Product details", "تفاصيل المنتج")}</strong></p><p>${esc(p.info[lang])}</p><p>${p.house ? t("Brand", "العلامة") : t("Collection", "المجموعة")} · <a href="${path(p.category)}">${p.house || cats[p.category]}</a></p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}</label><div class="stepper"><button aria-label="Decrease" onclick="step(-1)">−</button><input aria-label="${t("Quantity", "الكمية")}" required id="qty" type="number" value="1" min="1" max="9999"><button aria-label="Increase" onclick="step(1)">+</button></div><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small><a id="proof" class="terms" rel="noopener" target="_blank" href="${proof(p, o)}">${t("Request a current photo and final price", "اطلب صورة حديثة والسعر النهائي")}</a><a class="terms" href="${path("terms")}">${t("Terms & conditions", "شروط الطلب")}</a></article></div><section class="description"><h2>${t("Description", "الوصف")}</h2><p>${esc(p.info[lang])}</p><p>${p.options.map((v) => esc(v.label[lang]) + " · " + price(v)).join(" &nbsp; / &nbsp; ")}</p><a href="${path("delivery")}">${t("Shipping & delivery", "الشحن والتوصيل")}</a></section></section>${section(
       t("You may also like", "قد يعجبك أيضاً"),
       p.category,
       items
@@ -325,9 +325,15 @@ function bindDetail(i, root = document) {
   const q = $("#qty"),
     sel = $("#choice"),
     line = () => ({ i, j: +sel.value, q: q.valueAsNumber });
+  let displayed;
   function update() {
     const v = p.options[sel.value];
-    if (!p.tile && !p.gallery) $("#product").src = v.art || v.image;
+    if (displayed !== v && !p.tile && !p.gallery) {
+      displayed = v;
+      $("#product").src = v.art || v.image;
+      $("#product").alt = p.name[lang] + " · " + v.label[lang];
+      if ($(".views")) $(".views").innerHTML = thumbs(p,v);
+    }
     if ($("#proof"))
       $("#proof").href = proof(p, v, q.checkValidity() ? line().q : 1);
     $("#amount").textContent = q.checkValidity()
@@ -592,24 +598,24 @@ function proof(p, o, q = 1) {
     )
   );
 }
-function thumbs(p) {
-  if (!p.gallery) return "";
-  return (
-    '<div class="thumbs">' +
-    p.gallery
-      .map(
-        (file, i) =>
-          `<button onclick="showPhoto(this)" aria-label="${t("View", "صورة")} ${i + 1}" aria-current="${i === 0}"><img src="${file}" alt=""></button>`,
-      )
-      .join("") +
-    "</div>"
-  );
+function thumbs(p, o) {
+  const files = o.views || p.gallery || [];
+  const concept = t("AI illustration", "تصور بالذكاء الاصطناعي");
+  const caption = i => o.art && i === 0 ? concept : p.caption[lang];
+  const buttons = files.map((file, i) =>
+    `<button type="button" onclick="showPhoto(this)" data-caption="${esc(caption(i))}" aria-label="${esc(caption(i))} · ${i+1}" aria-current="${i === 0}"><img src="${file}" alt=""></button>`
+  ).join("");
+  return (buttons ? '<div class="thumbs">'+buttons+'</div>' : '') +
+    '<small aria-live="polite">'+esc(caption(0))+'</small>';
 }
 function showPhoto(btn) {
-  document
-    .querySelectorAll(".thumbs button")
-    .forEach((b) => b.setAttribute("aria-current", String(b === btn)));
-  $("#product").src = btn.querySelector("img").src;
+  const gallery = btn.closest(".gallery");
+  gallery.querySelectorAll(".thumbs button").forEach(b =>
+    b.setAttribute("aria-current", String(b === btn)));
+  const img = gallery.querySelector("#product");
+  img.src = btn.querySelector("img").src;
+  img.alt = btn.getAttribute("aria-label");
+  gallery.querySelector(".views small").textContent = btn.dataset.caption;
 }
 function zoomPhoto() {
   const img = $("#product");

@@ -22,3 +22,28 @@ for f in pages:
   assert s.select_one('#direct')['href'].startswith('https://wa.me/971503764345?text=')
  for node in s.select('script[type="application/ld+json"]'):json.loads(node.string)
 print(len(pages),'pages',len(urls),'indexed candidates')
+
+# Treat the register as a consistency check, not external price approval.
+import csv
+from decimal import Decimal
+from urllib.parse import unquote
+register=list(csv.DictReader((Path(__file__).parent/'inventory.csv').open()))
+items=json.JSONDecoder().raw_decode((root/'items.js').read_text().removeprefix('const items='))[0]
+options=[o for p in items for o in p['options']]
+assert len(items)==94 and len(register)==len(options)==161
+for o,r in zip(options,register,strict=True):
+ assert o['sku']==r['SKU']
+ if r['AED estimate']=='Enquiry':
+  assert o['sku']=='just-us-couples-gift-box' and o['componentFils']==13800 and not o.get('priceFils')
+ else:
+  assert Decimal(r['AED estimate'])*100==o['priceFils'],o['sku']
+ for name in o.get('views',[]) or [o['image']]:
+  assert (root/name).read_bytes()[8:12]==b'WEBP',name
+for p in items:
+ first=p['options'][0]
+ for lang in ('en','ar'):
+  s=Soup((root/p[lang]).read_text(),'html.parser')
+  assert [img['src'] for img in s.select('.thumbs img')]==first.get('views',p.get('gallery',[]))
+  assert first['sku'] in unquote(s.select_one('#direct')['href'])
+  assert len(s.select('#choice option'))==len(p['options'])
+print(len(options),'options checked against register')
