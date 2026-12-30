@@ -18,6 +18,7 @@ for f in pages:
  robot=s.select_one('meta[name=robots]')
  assert (canonical in urls)==(not robot or 'noindex' not in robot['content']),f
  if s.body['data-route'].startswith('p/'):
+  assert s.select_one('#proof')['href'].startswith('https://wa.me/971503764345?text=')
   assert s.select_one('#direct')['href'].startswith('https://wa.me/971503764345?text=')
  for node in s.select('script[type="application/ld+json"]'):json.loads(node.string)
 print(len(pages),'pages',len(urls),'indexed candidates')

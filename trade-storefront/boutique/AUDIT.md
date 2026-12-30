@@ -21,3 +21,13 @@ The price register uses the existing estimates for 139 options, plus six RASM AL
 ## Verification
 
 All 161 options were exercised using the production option handler at 390 and 1440 pixels in English and Arabic. The harness replaces the main element in a shared frame for each product. It checks horizontal overflow, zero quantity rejection, quantity three, SKU, price where present and generated WhatsApp drafts. It does not send messages. Static checks cover every route, local links, image paths, canonicals, sitemap membership, JSON-LD parsing and direct order links. Search indexing remains restricted for unconfirmed designs and private browser-state pages.
+
+## Release 10 · 30 December 2026
+
+Rechecked all 94 names online. The new online-review.csv records the exact lookup, matching sources where available and unresolved commercial details. Searches alone do not authenticate a photograph. Nine Al Mutalib reference amounts were visible in indexed results. The origin storefront returned HTTP 402 during direct checks. Do not treat those figures as current stock or proof of the selected weight.
+
+Just Us publishes a preview at https://just-us-gifts.work848984.chatgpt.site/ with five concept images, Whiff Him and Whiff Her in 30 ml sizes, and a personal note. The branded images now replace the scent tile. The quote uses AED 69 per bottle for comparison. The complete box has no verified price. Keep the shopping cart total on enquiry for this line. The photo request links include quantity, option and identifier and never send a message automatically.
+
+The follow-up reference run measured nine templates at both widths (home, product, collection, returns, cart, search, privacy, terms and delivery). Reference main content starts at 86 px on mobile and 173 px on desktop. Measured product column widths were 355 and 440 px, collection card widths 170 and 370 px and search result widths 170 and 290 px. The updated search has a 210 px desktop filter column, 30 px gap and three result cards. The footer uses collapsible groups on mobile. No external newsletter signup, store accounts or instalment promotions are simulated.
+
+The 234-page responsive check loads each page's body into the same browser frame for each width and measures header height and horizontal overflow. It is not an image comparison of every page. Use the separate option harness for the production SKU, quantity and draft checks. The two layouts retain different text, imagery, ordering terms, trade tools and branded features.

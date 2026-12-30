@@ -80,9 +80,15 @@ function head() {
   <div class="utility"><div class="toptools"><a href="${wa}">${t("Reach us on WhatsApp", "تواصل عبر واتساب")}</a>${language}<span>AED</span><form action="${path("search")}"><input name="q" aria-label="Search" placeholder="${t("Search", "بحث")}"><button aria-label="Submit search">${icon("search")}</button></form></div>
   <div class="actions">${cart}${saved}</div></div></div><nav>${nav}</nav>`;
   $("footer").innerHTML = footerHTML(nav);
+  if (typeof window !== "undefined")
+    document
+      .querySelectorAll(".footgrid h3 button")
+      .forEach((b) =>
+        b.setAttribute("aria-expanded", String(window.innerWidth > 850)),
+      );
 }
 function footerHTML(nav) {
-  return `<div class="footgrid"><div>${logo}<p><a href="${wa}" dir="ltr">+971 50 376 4345</a></p></div><div><h3>${t("Shop", "تسوق")}</h3>${nav}</div><div><h3>${t("Customer service", "خدمة العملاء")}</h3>${["delivery", "returns", "privacy", "terms", "contact"].map((k) => '<a href="' + path(k) + '">' + support[k][lang][0] + "</a>").join("")}<a href="https://trade-enquiries.work848984.chatgpt.site/${lang}/arabiansouq#tracking">${t("Track a trade enquiry", "تتبع طلب التجارة")}</a></div><div><h3>${t("Trade & gifting", "الهدايا والتجارة")}</h3>${[
+  return `<div class="footgrid"><div><h3><button type="button" aria-expanded="true" onclick="toggleFooter(this)">${t("Shop", "تسوق")}</button></h3>${nav}</div><div><h3><button type="button" aria-expanded="true" onclick="toggleFooter(this)">${t("Customer service", "خدمة العملاء")}</button></h3>${["delivery", "returns", "privacy", "terms", "contact"].map((k) => '<a href="' + path(k) + '">' + support[k][lang][0] + "</a>").join("")}<a href="https://trade-enquiries.work848984.chatgpt.site/${lang}/arabiansouq#tracking">${t("Track a trade enquiry", "تتبع طلب التجارة")}</a></div><div><h3><button type="button" aria-expanded="true" onclick="toggleFooter(this)">${t("Trade & gifting", "الهدايا والتجارة")}</button></h3>${[
     ["range", "Wholesale enquiries", "طلبات الجملة"],
     ["plan", "Gift calculator", "حاسبة الهدايا"],
     ["perfumes", "Compare fragrances", "مقارنة العطور"],
@@ -95,7 +101,7 @@ function footerHTML(nav) {
     )
     .join(
       "",
-    )}</div></div><div class="copyline"><a href="${path(route, !ar)}">${t("العربية", "English")}</a> · © Arabian SouQ · Dubai · AED</div>`;
+    )}<a href="${wa}" dir="ltr">WhatsApp +971 50 376 4345</a></div></div><div class="copyline"><a href="${path(route, !ar)}">${t("العربية", "English")}</a> · © Arabian SouQ · Dubai · AED</div>`;
 }
 function badge(p, o) {
   return o.art || p.photoRole === "AI concept" || p.house
@@ -105,6 +111,13 @@ function badge(p, o) {
       : t("Reference", "صورة مرجعية");
 }
 function price(o) {
+  if (o.componentFils)
+    return (
+      t("Bottles only · ", "العطران فقط · ") +
+      aed(o.componentFils * (o.units || 1)) +
+      t(" · Box on request", " · سعر العلبة عند الطلب")
+    );
+
   return o.priceFils
     ? t("Est. ", "تقديري ") + aed(o.priceFils)
     : t("Price on request", "السعر عند الطلب");
@@ -186,7 +199,7 @@ function render() {
           : `<p>${t("Save a product using its heart icon.", "احفظ المنتج باستخدام رمز القلب.")}</p><a class="btn" href="${path("all")}">${cats.all}</a>`;
     }
   } else if (Object.hasOwn(cats, route) || route === "search") {
-    main.innerHTML = `<section class="wrap listing">${crumb(cats[route] || t("Search", "بحث"))}<h1>${cats[route] || t("Search", "بحث")}</h1><div class="filter"><input type="search" placeholder="${t("Search products or SKU", "ابحث بالاسم أو الرمز")}" aria-label="Search products"><select aria-label="Category">${Object.keys(
+    main.innerHTML = `<section class="wrap listing">${crumb(cats[route] || t("Search", "بحث"))}<h1>${cats[route] || t("Search", "بحث")}</h1><div class="filter">${route === "search" ? `<h2>${t("Refine results", "تصفية النتائج")}</h2><div class="range"><label>${t("Min AED", "أدنى سعر")}<input id="low" min="0" type="number"></label><label>${t("Max AED", "أعلى سعر")}<input id="high" min="0" type="number"></label></div><button id="reset">${t("Clear all", "مسح الكل")}</button>` : ""}<input type="search" placeholder="${t("Search products or SKU", "ابحث بالاسم أو الرمز")}" aria-label="Search products"><select aria-label="Category">${Object.keys(
       cats,
     )
       .map(
@@ -202,9 +215,20 @@ function render() {
       .join(
         "",
       )}</select><select aria-label="Sort">${[t("Featured", "مختارات"), t("Price low to high", "الأقل سعراً"), t("Price high to low", "الأعلى سعراً"), t("Name", "الاسم")].map((x) => "<option>" + x + "</option>").join("")}</select></div><output aria-live="polite"></output><div id="results"></div></section>`;
-    const field = $(".filter input"),
+    const field = $(".filter input[type=search]"),
       cat = $(".filter select"),
       sort = $(".filter select:last-child");
+    function within(p) {
+      const min = $("#low").value,
+        max = $("#high").value;
+      if (!min && !max) return true;
+      return p.options.some(
+        (o) =>
+          o.priceFils != null &&
+          o.priceFils >= Math.round(Number(min) * 100) &&
+          (!max || o.priceFils <= Math.round(Number(max) * 100)),
+      );
+    }
     function filter() {
       const norm = (x) =>
         x
@@ -215,6 +239,7 @@ function render() {
       const list = items.filter(
         (p) =>
           (cat.value === "all" || p.category === cat.value) &&
+          (route !== "search" || within(p)) &&
           norm(
             [
               p.name.en,
@@ -235,6 +260,13 @@ function render() {
             : (x - y) * (sort.selectedIndex === 1 ? 1 : -1);
         });
       $("output").textContent = list.length + t(" products", " منتج");
+      if (route === "search") {
+        const q = field.value.trim();
+        $(".listing h1").textContent =
+          list.length +
+          t(" results", " نتيجة") +
+          (q ? t(" for “", " عن «") + q + t("”", "»") : "");
+      }
       $("#results").innerHTML = list.length
         ? grid(list)
         : `<p>${t("No matches. Try another product name or category.", "لا توجد نتائج. جرّب اسماً أو فئة أخرى.")}</p>`;
@@ -243,6 +275,17 @@ function render() {
     if (route === "search" && typeof window !== "undefined")
       field.value = new URLSearchParams(location.search).get("q") || "";
     field.oninput = sort.onchange = cat.onchange = filter;
+    if (route === "search" && typeof window !== "undefined") {
+      const low = $("#low"),
+        high = $("#high");
+      low.oninput = high.oninput = filter;
+      $("#reset").onclick = () => {
+        low.value = high.value = field.value = "";
+        cat.value = "all";
+        sort.selectedIndex = 0;
+        filter();
+      };
+    }
     filter();
   } else if (route === "home") {
     main.innerHTML =
@@ -266,7 +309,7 @@ function detail(i) {
     o = p.options[0];
 
   $("main").innerHTML =
-    `<section class="wrap pdp">${crumb(esc(p.name[lang]), p.category)}<div class="detail"><div>${photo(p, o, true)}<small>${o.art ? t("AI illustration", "تصور بالذكاء الاصطناعي") : p.caption[lang]}</small>${o.art && o.art !== o.image ? "<details><summary>" + p.caption[lang] + '</summary><img src="' + o.image + '" alt=""></details>' : ""}</div><article><h1>${esc(p.name[lang])}</h1><p><strong>${t("Product details", "تفاصيل المنتج")}</strong></p><p>${esc(p.info[lang])}</p><p>${p.house ? t("Brand", "العلامة") : t("Collection", "المجموعة")} · <a href="${path(p.category)}">${p.house || cats[p.category]}</a></p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}</label><div class="stepper"><button aria-label="Decrease" onclick="step(-1)">−</button><input aria-label="${t("Quantity", "الكمية")}" required id="qty" type="number" value="1" min="1" max="9999"><button aria-label="Increase" onclick="step(1)">+</button></div><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small><a class="terms" href="${path("terms")}">${t("Terms & conditions", "شروط الطلب")}</a></article></div><section class="description"><h2>${t("Description", "الوصف")}</h2><p>${esc(p.info[lang])}</p><p>${p.options.map((v) => esc(v.label[lang]) + " · " + price(v)).join(" &nbsp; / &nbsp; ")}</p><a href="${path("delivery")}">${t("Shipping & delivery", "الشحن والتوصيل")}</a></section></section>${section(
+    `<section class="wrap pdp">${crumb(esc(p.name[lang]), p.category)}<div class="detail"><div class="gallery"><button type="button" class="zoom" aria-label="${t("Enlarge image", "تكبير الصورة")}" onclick="zoomPhoto()">${photo(p, o, true)}</button>${thumbs(p)}<small>${o.art ? t("AI illustration", "تصور بالذكاء الاصطناعي") : p.caption[lang]}</small>${o.art && o.art !== o.image ? "<details><summary>" + p.caption[lang] + '</summary><img src="' + o.image + '" alt=""></details>' : ""}</div><article><h1>${esc(p.name[lang])}</h1><p><strong>${t("Product details", "تفاصيل المنتج")}</strong></p><p>${esc(p.info[lang])}</p><p>${p.house ? t("Brand", "العلامة") : t("Collection", "المجموعة")} · <a href="${path(p.category)}">${p.house || cats[p.category]}</a></p><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}</label><div class="stepper"><button aria-label="Decrease" onclick="step(-1)">−</button><input aria-label="${t("Quantity", "الكمية")}" required id="qty" type="number" value="1" min="1" max="9999"><button aria-label="Increase" onclick="step(1)">+</button></div><p id="amount">${price(o)}</p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a class="btn ghost" id="direct" href="${order([{ i, j: 0, q: 1 }])}" target="_blank" rel="noopener">${t("Order via WhatsApp", "اطلب عبر واتساب")}</a><small>${terms()}</small><a id="proof" class="terms" rel="noopener" target="_blank" href="${proof(p, o)}">${t("Request a current photo and final price", "اطلب صورة حديثة والسعر النهائي")}</a><a class="terms" href="${path("terms")}">${t("Terms & conditions", "شروط الطلب")}</a></article></div><section class="description"><h2>${t("Description", "الوصف")}</h2><p>${esc(p.info[lang])}</p><p>${p.options.map((v) => esc(v.label[lang]) + " · " + price(v)).join(" &nbsp; / &nbsp; ")}</p><a href="${path("delivery")}">${t("Shipping & delivery", "الشحن والتوصيل")}</a></section></section>${section(
       t("You may also like", "قد يعجبك أيضاً"),
       p.category,
       items
@@ -284,9 +327,11 @@ function bindDetail(i, root = document) {
     line = () => ({ i, j: +sel.value, q: q.valueAsNumber });
   function update() {
     const v = p.options[sel.value];
-    if (!p.tile) $("#product").src = v.art || v.image;
+    if (!p.tile && !p.gallery) $("#product").src = v.art || v.image;
+    if ($("#proof"))
+      $("#proof").href = proof(p, v, q.checkValidity() ? line().q : 1);
     $("#amount").textContent = q.checkValidity()
-      ? price({ ...v, priceFils: v.priceFils * line().q })
+      ? price({ ...v, units: line().q, priceFils: v.priceFils * line().q })
       : "";
     if (q.checkValidity()) $("#direct").href = order([line()]);
     else $("#direct").removeAttribute("href");
@@ -329,7 +374,7 @@ function order(lines, city = "") {
             " · " +
             o.sku +
             " · " +
-            price({ ...o, priceFils: o.priceFils * q })
+            price({ ...o, units: q, priceFils: o.priceFils * q })
           );
         }),
         city,
@@ -426,11 +471,11 @@ function drawer(k, inline = false) {
     if (!bag.length)
       c.innerHTML =
         "<p>" +
-        t("Your bag is empty", "حقيبتك فارغة") +
+        t("Your cart is empty", "سلتك فارغة") +
         '</p><a href="' +
         path("all") +
         '">' +
-        cats.all +
+        t("Continue shopping", "متابعة التسوق") +
         "</a>";
     else {
       c.innerHTML += `<p>${unknown ? t("Total on request", "المجموع عند الطلب") : t("Estimated subtotal ", "المجموع التقديري ") + aed(total)}</p><label>${t("Delivery city & country", "مدينة ودولة التوصيل")}<input maxlength="100"></label><a target="_blank" rel="noopener" class="btn" href="${order(bag)}">WhatsApp</a><small>${terms()}</small>`;
@@ -532,4 +577,49 @@ function filters(button) {
   document.querySelector(".listing .filter").style.display = visible
     ? "none"
     : "grid";
+}
+
+function proof(p, o, q = 1) {
+  const message = t(
+    "Please send a current product and packaging photo, confirm stock, pack size and the final price.",
+    "يرجى إرسال صورة حديثة للمنتج والتغليف وتأكيد التوفر وحجم العبوة والسعر النهائي.",
+  );
+  return (
+    wa +
+    "?text=" +
+    encodeURIComponent(
+      [message, p.name[lang], q + " × " + o.label[lang], o.sku].join("\n"),
+    )
+  );
+}
+function thumbs(p) {
+  if (!p.gallery) return "";
+  return (
+    '<div class="thumbs">' +
+    p.gallery
+      .map(
+        (file, i) =>
+          `<button onclick="showPhoto(this)" aria-label="${t("View", "صورة")} ${i + 1}" aria-current="${i === 0}"><img src="${file}" alt=""></button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function showPhoto(btn) {
+  document
+    .querySelectorAll(".thumbs button")
+    .forEach((b) => b.setAttribute("aria-current", String(b === btn)));
+  $("#product").src = btn.querySelector("img").src;
+}
+function zoomPhoto() {
+  const img = $("#product");
+  dlg.innerHTML = `<div class="line"><h2>${esc(img.alt)}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div><img class="largePhoto" src="${img.src}" alt="${esc(img.alt)}">`;
+  dlg.showModal();
+}
+
+function toggleFooter(button) {
+  button.setAttribute(
+    "aria-expanded",
+    String(button.getAttribute("aria-expanded") !== "true"),
+  );
 }
