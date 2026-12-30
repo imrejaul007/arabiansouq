@@ -709,3 +709,82 @@ if (typeof window !== "undefined" && ["returns", "delivery", "terms", "privacy"]
   }
   article.append(nav);
 }
+
+if (typeof window !== "undefined" && route.startsWith("p/")) {
+  const gallery = $(".gallery");
+  const views = gallery.querySelector(".views");
+  const controls = document.createElement("div");
+  controls.className = "photo-controls";
+  controls.innerHTML = '<span dir="ltr" aria-live="polite"></span><button type="button">‹</button><button type="button">›</button>';
+  const [prev, next] = controls.querySelectorAll("button");
+  prev.setAttribute("aria-label", t("Previous photo", "الصورة السابقة"));
+  next.setAttribute("aria-label", t("Next photo", "الصورة التالية"));
+  gallery.querySelector(".zoom").after(controls);
+  function refreshPhotos(delta = 0) {
+    const photos = [...views.querySelectorAll(".thumbs button")];
+    controls.hidden = photos.length < 2;
+    if (controls.hidden) return;
+    const current = photos.findIndex(btn => btn.getAttribute("aria-current") === "true");
+    const index = (Math.max(0, current) + delta + photos.length) % photos.length;
+    const button = photos[index];
+    if (delta) showPhoto(button);
+    controls.querySelector("span").textContent = (index + 1) + " / " + photos.length;
+    const strip = button.parentElement;
+    const offset = button.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    if (offset < 0 || offset + button.offsetWidth > strip.clientWidth)
+      strip.scrollBy({left: offset - (strip.clientWidth - button.offsetWidth) / 2});
+  }
+  prev.onclick = () => refreshPhotos(-1);
+  next.onclick = () => refreshPhotos(1);
+  gallery.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      refreshPhotos((e.key === "ArrowRight") !== ar ? 1 : -1);
+    }
+  });
+  new MutationObserver(() => refreshPhotos()).observe(views, {
+    childList: true, attributes: true, subtree: true, attributeFilter: ["aria-current"]
+  });
+  refreshPhotos();
+}
+
+if (typeof window !== "undefined" && $(".care-links")) {
+  const steps = {
+    returns: [
+      ["Changing a request", "تعديل الطلب"],
+      ["Send the original order reference, the option you selected and the change you need. For a gift, include any correction to the delivery date or personal message.", "أرسل رقم الطلب الأصلي والخيار الذي اخترته والتعديل المطلوب. إذا كان الطلب هدية، اذكر أي تعديل على موعد التوصيل أو نص الإهداء."],
+      ["If an item arrived damaged or incomplete, photograph the outer parcel, the inside packaging and the affected item. Cover personal details on any label.", "إذا وصل المنتج تالفاً أو ناقصاً، صوّر الطرد من الخارج والتغليف الداخلي والمنتج المتضرر. أخفِ بياناتك الشخصية على الملصق."],
+      ["Before sending anything back, ask which items to include, how to pack them and whether collection is available in your city.", "قبل إعادة أي قطعة، اسأل عن القطع المطلوب إعادتها وطريقة تغليفها وإمكانية استلامها من مدينتك."]
+    ],
+    delivery: [
+      ["Planning a gift delivery", "ترتيب توصيل هدية"],
+      ["Tell us the city, the date of the occasion and the latest acceptable arrival date. Mention any engraving, gift wrapping or individual recipient names.", "أخبرنا بالمدينة وتاريخ المناسبة وآخر موعد مناسب للاستلام. اذكر أي نقش أو تغليف خاص أو أسماء للمستلمين."],
+      ["For multiple destinations, list the number of parcels per city. Ask for separate estimates for preparation, transit and delivery charges.", "عند الشحن لعدة وجهات، اذكر عدد الطرود لكل مدينة واطلب تقديراً منفصلاً لمدة التجهيز والنقل ورسوم التوصيل."],
+      ["For international requests, confirm that the exact perfume or oud can travel on the proposed route before finalising your selection.", "للطلبات الدولية، تحقق من إمكانية شحن العطر أو العود المحدد عبر المسار المقترح قبل اعتماد اختيارك."]
+    ],
+    terms: [
+      ["Checking a quotation", "مراجعة عرض السعر"],
+      ["Compare the product name, quantity and size with your bag. For a set, request a list of every included piece and the volume of each bottle.", "طابق اسم المنتج والكمية والمقاس مع محتويات السلة. للمجموعات، اطلب قائمة بكل قطعة وسعة كل زجاجة."],
+      ["For jewellery paired with perfume, the Indian catalogue price and the AED fragrance estimate are separate. Request a combined AED quotation with delivery.", "عند الجمع بين المجوهرات والعطر، سعر الكتالوج الهندي منفصل عن تقدير العطر بالدرهم. اطلب عرضاً شاملاً بالدرهم مع التوصيل."],
+      ["Check the quote date and ask how long the price and availability remain valid. Confirm any substitution in writing.", "تحقق من تاريخ العرض واسأل عن مدة صلاحية السعر والتوفر، وأكّد أي استبدال كتابياً."]
+    ],
+    privacy: [
+      ["Managing saved information", "إدارة البيانات المحفوظة"],
+      ["On a shared device, remove unwanted items from your bag and favourites before leaving. Check both lists separately.", "إذا كنت تستخدم جهازاً مشتركاً، احذف المنتجات من السلة والمفضلة قبل المغادرة وراجع كل قائمة على حدة."],
+      ["To clear both lists together, open the browser’s site settings for this storefront, clear its stored data and reload. This may remove other preferences for this site.", "لمسح القائمتين معاً، افتح إعدادات الموقع في المتصفح وامسح بياناته ثم أعد تحميل الصفحة. قد تُحذف تفضيلات أخرى للموقع."],
+      ["Clearing browser data does not delete messages already sent in WhatsApp. Review the recipient, item details and destination before sending a message.", "مسح بيانات المتصفح لا يحذف الرسائل التي أُرسلت عبر واتساب. راجع المستلم وتفاصيل المنتج والوجهة قبل الإرسال."]
+    ]
+  };
+  const [heading, ...points] = steps[route];
+  const h = document.createElement("h2");
+  h.textContent = t(...heading);
+  const list = document.createElement("ul");
+  points.forEach(pair => {
+    const li = document.createElement("li");
+    const p = document.createElement("p");
+    p.textContent = t(...pair);
+    li.append(p);
+    list.append(li);
+  });
+  $(".support article > ul").after(h, list);
+}
