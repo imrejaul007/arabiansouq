@@ -1,8 +1,10 @@
-"""Offline Git build screenshot export. Pass a static directory and an empty result directory."""
+"""Offline Git build screenshot export. Pass a static directory and an empty result directory. Resume with --tiles for long pages."""
 import sys,json,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageStat
+tiled='--tiles' in sys.argv
+batch=1 if tiled else 5
 root,out=map(lambda x:Path(x).resolve(),sys.argv[1:3])
 ref='--reference' in sys.argv
 paths=sorted(root.glob('*.html'),key=lambda x:(x.stat().st_size,x.name))
@@ -16,7 +18,7 @@ def render(page,path,width,dest):
  page.goto(path.as_uri(),wait_until='load',timeout=30000)
  data=page.evaluate("""async ()=>{
  const all=[...document.images];
- if(!document.querySelector('meta[http-equiv="Content-Security-Policy"]')) for(let k=0;k<all.length;k+=5) await Promise.all(all.slice(k,k+5).map(async x=>{x.loading='eager';await x.decode().catch(()=>null)}))
+ if(!document.querySelector('meta[http-equiv="Content-Security-Policy"]')) for(let k=0;k<all.length;k+=5) await Promise.all(all.slice(k,k+5).map(async x=>{x.loading='eager';if(!x.complete)await new Promise(resolve=>{x.onload=x.onerror=resolve})}))
  await document.fonts.ready
  const box=s=>{let a=document.querySelector(s)?.getBoundingClientRect();return a?[a.x,a.y,a.width,a.height].map(Math.round):null}
  const d=document.documentElement
@@ -24,7 +26,21 @@ def render(page,path,width,dest):
  }""")
  page.remove_listener("pageerror",handler)
  data.update(file=path.name,width=width,errors=errors)
- page.screenshot(path=str(dest),full_page=True,type='jpeg',quality=84,animations='disabled',timeout=60000)
+ if tiled:
+  import io
+  tiles=[]
+  for y in range(0,data["height"],2400):
+   tile=page.screenshot(full_page=True,clip={"x":0,"y":y,"width":width,"height":min(2400,data["height"]-y)},type="png",animations="disabled",timeout=60000)
+   tiles.append((tile,y))
+  frame=Image.new("RGB",(width,data["height"]))
+  for tile,y in tiles:
+   with Image.open(io.BytesIO(tile)) as part:
+    assert part.size==(width,min(2400,data['height']-y)),part.size
+    frame.paste(part,(0,y))
+  frame.save(dest,quality=84)
+  del frame,tiles
+ else:
+  page.screenshot(path=str(dest),full_page=True,type='jpeg',quality=84,animations='disabled',timeout=60000)
  with Image.open(dest) as im:
   im.load()
   assert im.width==width and abs(im.height-data['height'])<=1,(dest,im.size,data['height'])
@@ -42,9 +58,9 @@ with sync_playwright() as p:
   if os.getenv('WIDTH') and w!=int(os.environ['WIDTH']):continue
   folder=out/str(w);folder.mkdir(exist_ok=True)
   pending=[f for f in paths if not all((folder/(f.stem+s)).exists() for s in ('.jpg','.json'))]
-  for start in range(0,len(pending),5):
+  for start in range(0,len(pending),batch):
    b=None
-   for path in pending[start:start+5]:
+   for path in pending[start:start+batch]:
     dest=folder/(path.stem+'.jpg');record=dest.with_suffix('.json')
     if record.exists() and dest.exists():continue
     print('render',w,path.name,flush=True)
