@@ -1,0 +1,99 @@
+name: Arabian SouQ release 21 live verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arabian-release-21.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: trade-storefront/boutique
+      - run: python -m pip install playwright Pillow && python -m playwright install chromium
+      - name: Verify release and compare first viewports
+        working-directory: trade-storefront/boutique
+        run: |
+          python -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from PIL import Image,ImageStat,ImageChops
+          from pathlib import Path
+          import csv,io,time,re
+          out=Path('live21')
+          out.mkdir()
+          routes=list(csv.DictReader(open('pages.csv')))
+          assert len(set(r['Canonical'] for r in routes))==234
+          base='https://arabiansouq-sourcing.work848984.chatgpt.site/'
+          assert all(r['Canonical'].startswith(base) and re.fullmatch('[a-z0-9-]*',r['Canonical'][len(base):]) for r in routes)
+          refs=dict(home='/',product='/products/imperium-gold-gift-set',collection='/collections/hind-al-oud-gift-sets',returns='/pages/orders-returns',cart='/cart',search='/search?q=oud',privacy='/pages/privacy-cookie-policy',terms='/pages/terms-conditions',delivery='/pages/shipping-delivery')
+          images={}
+          done={}
+          with sync_playwright() as pw:
+            b=pw.chromium.launch()
+            ctx=b.new_context(reduced_motion='reduce')
+            for k,path in refs.items():
+              p=ctx.new_page()
+              for w,h in [(390,844),(1440,900)]:
+                try:
+                  p.set_viewport_size(dict(width=w,height=h))
+                  response=p.goto('https://www.mhgboutique.com'+path,wait_until='domcontentloaded',timeout=25000)
+                  if response.status==429:time.sleep(30)
+                  assert response.status==200 and p.locator('footer').count()
+                  p.wait_for_timeout(2500)
+                  images[k,w]=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=84,animations='disabled')))
+                except Exception as e:print('Reference unavailable',k,w,str(e)[:80])
+              p.close()
+            for attempt in range(3):
+              for j,r in enumerate(routes):
+                url=r['Canonical']
+                if all((url,w) in done for w in (390,1440)):continue
+                p=ctx.new_page()
+                errors=[]
+                p.on('pageerror',lambda e: errors.append(str(e)))
+                try:
+                  time.sleep(1)
+                  p.set_viewport_size(dict(width=390,height=844))
+                  response=p.goto(url,timeout=40000)
+                  if response.status==429:time.sleep(35)
+                  assert response.status==200 and p.url==url,response.status
+                  for w,h in [(390,844),(1440,900)]:
+                    if (url,w) in done:continue
+                    p.set_viewport_size(dict(width=w,height=h))
+                    p.wait_for_timeout(220)
+                    data=p.evaluate("""async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{})}));return [getComputedStyle(document.documentElement).getPropertyValue('--asq-release').trim(),document.documentElement.lang,document.documentElement.scrollWidth-innerWidth,[...document.images].filter(i=>!i.naturalWidth).length,document.querySelectorAll('h1').length,document.body.dataset.route,!!document.querySelector('footer'),!!document.querySelector('#direct[href^="https://wa.me/971503764345"]')]}""")
+                    assert data[:5]==['21',r['Language'],0,0,1] and data[6] and not errors,data
+                    key=data[5]
+                    if key.startswith('p/'):
+                      assert data[7]
+                      key='product'
+                    if key in ('all','gifts','perfume','jewellery','fashion','fragrance','oud'):key='collection'
+                    shot=p.screenshot(type='jpeg',quality=84,animations='disabled')
+                    im=Image.open(io.BytesIO(shot))
+                    assert im.size==(w,h)
+                    d=''
+                    if (key,w) in images:d=round(sum(ImageStat.Stat(ImageChops.difference(im,images[key,w])).mean)/3,2)
+                    done[url,w]=[url,w,*data[:5],key,d]
+                    (out/f'{j}-{w}.jpg').write_bytes(shot)
+                except Exception as e:print('Retry',url,str(e)[:130])
+                finally:p.close()
+                if j%10==0:print('Passed',len(done))
+              if len(done)==468:break
+            b.close()
+          with open(out/'report.csv','w') as f:
+            writer=csv.writer(f)
+            writer.writerow(['URL','width','release','lang','overflow','broken','h1','template','fresh RGB difference'])
+            writer.writerows(done.values())
+          print('Live passes',len(done),'comparisons',sum(v[-1]!='' for v in done.values()),'exact',sum(v[-1]==0 for v in done.values()))
+          assert len(done)==468
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Arabian-SouQ-21
+          path: trade-storefront/boutique/live21/
+          retention-days: 7
