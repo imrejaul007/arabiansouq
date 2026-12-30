@@ -2075,3 +2075,110 @@ footer .copyline {
     gap: 10px;
   }
 }
+
+/* Keep the gallery stage stable across image counts and writing directions. */
+body[data-route^="p/"] .crumb {
+  line-height: 19px;
+}
+.detail h1 {
+  line-height: 30px;
+}
+body[data-route="cart"] .shopping:has(#basket > p:only-of-type:not(.row)):not(:has(.row)) {
+  min-height: 445px;
+}
+@media (min-width: 851px) {
+  .hero + .carousel .card {
+    flex-basis: calc((100% - 90px) / 4);
+  }
+  body[data-route="search"] .listing > h1 {
+    margin-top: 20px;
+    padding-block: 15px;
+    line-height: 45px;
+  }
+  body[data-route="search"] footer {
+    min-height: 748px;
+  }
+}
+@media (max-width: 850px) {
+  .detail .gallery {
+    display: flex;
+    flex-direction: column;
+    min-height: min(601px, calc(162.43vw - 32.43px));
+  }
+  .detail .gallery .zoom {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    background: #fafafa;
+  }
+  .detail .gallery .zoom #product {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .detail article {
+    margin-top: 0;
+  }
+  body[data-route="cart"] .shopping:has(#basket > p:only-of-type:not(.row)):not(:has(.row)) {
+    min-height: 265px;
+  }
+  body[data-route="search"] .listing > h1 {
+    margin-top: 15px;
+    padding-block: 15px;
+    line-height: 45px;
+  }
+}
+body[data-route^="p/"] .detail h1 {
+  line-height: 30px;
+}
+body[data-route="cart"] .shopping .crumb {
+  line-height: 22px;
+}
+body[data-route="cart"] .shopping h1 {
+  padding-block: 30px;
+  line-height: 30px;
+}
+@media (max-width: 850px) {
+  body[data-route="cart"] .shopping .crumb {
+    line-height: 18px;
+  }
+  body[data-route="cart"] .shopping h1 {
+    padding-block: 16px 17px;
+  }
+  body[data-route="cart"] #basket:not(:has(.row, .grid)) {
+    padding-block: 30px 20px;
+  }
+  body[data-route="search"] .listing .filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 0 12px;
+    gap: 8px;
+  }
+  body[data-route="search"] .filter > input {
+    order: -1;
+    grid-column: 1/-1;
+  }
+  body[data-route="search"] .filter > h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  body[data-route="search"] .filter .range {
+    grid-column: 1/-1;
+  }
+  body[data-route="search"] .filter #reset {
+    order: 5;
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+}
+body[data-route^="p/"] .crumb {
+  flex-wrap: nowrap;
+}
+body[data-route^="p/"] .crumb > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
