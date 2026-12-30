@@ -1,3 +1,4 @@
+import decisions from "@/lib/gift-decisions.json";
 import { publicAnswers } from "@/lib/public-answers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -201,6 +202,30 @@ export default async function Answers({ params, searchParams }: Props) {
           <a href="#topics">{t("Back to topics", "العودة للمواضيع")}</a>
         </section>
       ))}
+      <section className="prose-card" id="gift-decisions">
+        <h2>
+          {t("Before requesting a gift quote", "قبل طلب عرض سعر للهدايا")}
+        </h2>
+        {decisions.map(([en, ar, answer, arabic], i) => {
+          const category = [
+            "oud",
+            "fragrance",
+            "jewellery",
+            "fashion",
+            "gifts",
+            "gifts",
+          ][i];
+          return (
+            <section key={en} id={"gift-check-" + i}>
+              <h3>{t(en, ar)}</h3>
+              <p>{t(answer, arabic)}</p>
+              <Link prefetch={false} href={home + "/collections/" + category}>
+                {t("Explore the collection", "تصفّح المجموعة")}
+              </Link>
+            </section>
+          );
+        })}
+      </section>
       <section className="prose-card" id="guide-index">
         <h2>{t("Find a question in the guides", "ابحث عن سؤال في الأدلة")}</h2>
         {directories.map(([prefix, en, ar]) => {

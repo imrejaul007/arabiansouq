@@ -32,6 +32,7 @@ function connectFilters() {
     value
       .normalize("NFKD")
       .toLowerCase()
+      .replace(/\boudh?\b|العود|عود/gu, " oud ")
       .replace(/[\p{M}ـ]/gu, "")
       .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
       .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -77,9 +78,11 @@ export function fragranceDiscovery({ items, ar, esc, t, url }) {
     "</select></label>";
   const cards = items
     .map(
-      ([id, b, n, size, family]) =>
+      ([id, b, n, size, family, rowNotes]) =>
         '<a data-key="' +
-        esc([b, n, size, family, familyLabel(family, true)].join(" ")) +
+        esc(
+          [b, n, size, family, familyLabel(family, true), rowNotes].join(" "),
+        ) +
         '" data-house="' +
         esc(b) +
         '" data-pack="' +

@@ -228,6 +228,17 @@ export default async function Collection({ params, searchParams }: Props) {
           </Link>
         </p>
       )}
+      {landing && (
+        <p className="prose-card">
+          <Link href={`/${locale}/answers#gift-decisions`}>
+            {text(
+              locale,
+              "What to check before requesting a gift quote",
+              "ما الذي تتأكد منه قبل طلب عرض سعر للهدايا؟",
+            )}
+          </Link>
+        </p>
+      )}
       <GuideLinks locale={locale} category={c.id} />
       <BuyingGuides category={c.id} locale={locale} />
     </section>

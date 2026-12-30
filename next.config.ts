@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 import { canonicalAliasRedirects } from "./src/lib/site";
 
+import { existsSync, readFileSync } from "node:fs";
+
+const routeFile = "public/souq-recovery/routes.json";
+const recovery =
+  process.env.VERCEL_ENV === "production" && existsSync(routeFile);
+const routes: Record<string, string> = recovery
+  ? JSON.parse(readFileSync(routeFile, "utf8"))
+  : {};
+
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -8,6 +17,23 @@ const config: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
+  },
+  async rewrites() {
+    const entries = recovery
+      ? {
+          ...routes,
+          "/robots.txt": "robots.txt",
+          "/sitemap.xml": "sitemap.xml",
+        }
+      : {};
+    return {
+      beforeFiles: Object.entries(entries).map(([source, file]) => ({
+        source,
+        destination: "/souq-recovery/" + file,
+      })),
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async redirects() {
     return [
@@ -56,7 +82,7 @@ const config: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.public.blob.vercel-storage.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; object-src 'none'`,
+            value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.public.blob.vercel-storage.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com${recovery ? " https://trade-enquiries.work848984.chatgpt.site" : ""}; object-src 'none'`,
           },
         ],
       },
