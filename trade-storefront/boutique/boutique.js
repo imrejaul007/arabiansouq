@@ -105,7 +105,7 @@ function footerHTML(nav) {
     )
     .join(
       "",
-    )}<a href="${wa}" dir="ltr">WhatsApp +971 50 376 4345</a></div></div><div class="copyline"><a href="${path(route, !ar)}">${t("العربية", "English")}</a> · © Arabian SouQ · Dubai · AED</div>`;
+    )}<a href="${wa}" dir="ltr">WhatsApp +971 50 376 4345</a></div></div><section class="concierge"><div><h3>${t("Gift advice", "استشارة لاختيار الهدية")}</h3><p>${t("Tell us the occasion and your budget. Ask for a current photo, price and delivery estimate before you order.", "أخبرنا بالمناسبة وميزانيتك واطلب صورة حديثة والسعر وموعد التوصيل قبل الطلب.")}</p><form action="${wa}" method="get"><input name="text" required maxlength="600" aria-label="${t("Gift enquiry","استفسار عن هدية")}" placeholder="${t("Your question","اكتب سؤالك")}"><button type="submit">${t("WhatsApp","واتساب")}</button></form></div><div class="help-links"><strong>Arabian SouQ</strong><span>${t("Dubai, United Arab Emirates","دبي، الإمارات العربية المتحدة")}</span><a href="${wa}" dir="ltr">+971 50 376 4345</a><a href="${path("delivery")}">${t("Shipping & delivery","الشحن والتوصيل")}</a><a href="${path("returns")}">${t("Orders & returns","الطلبات والإرجاع")}</a></div></section><div class="copyline"><a href="${path(route, !ar)}">${t("العربية", "English")}</a> · © Arabian SouQ · Dubai · AED</div>`;
 }
 function badge(p, o) {
   return o.art || p.photoRole === "AI concept" || p.house
@@ -297,7 +297,7 @@ function render() {
         t("Oud & Attars", "العود والدهون العطرية"),
         "fragrance",
         [42, 68, 44, 41, 55, 40, 52, 54],
-      );
+      ) + section(t("Perfume gifts", "هدايا العطور"), "perfume", [93, 88, 73, 83, 92, 76, 85, 87]);
     campaign(slide);
   }
 }

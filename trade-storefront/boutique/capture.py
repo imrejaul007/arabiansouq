@@ -1,4 +1,4 @@
-"""Offline Git build screenshot export. Pass a static directory and an empty result directory. Resume with --tiles for long pages."""
+"""Screenshot export. --live uses only the file names as the production route manifest. Pass a static directory and an empty result directory. Resume with --tiles for long pages."""
 import sys,json,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -6,6 +6,8 @@ from PIL import Image,ImageStat
 tiled='--tiles' in sys.argv
 batch=1 if tiled else 5
 root,out=map(lambda x:Path(x).resolve(),sys.argv[1:3])
+live='--live' in sys.argv
+base='https://arabiansouq-sourcing.work848984.chatgpt.site/'
 ref='--reference' in sys.argv
 paths=sorted(root.glob('*.html'),key=lambda x:(x.stat().st_size,x.name))
 if '--sample' in sys.argv:
@@ -15,7 +17,12 @@ def render(page,path,width,dest):
  errors=[]
  handler=lambda err:errors.append(str(err)[:150])
  page.on('pageerror',handler)
- page.goto(path.as_uri(),wait_until='load',timeout=30000)
+ url=base+('' if path.stem=='index' else path.stem) if live else path.as_uri()
+ response=page.goto(url,wait_until='load',timeout=60000)
+ if live:
+  assert response and response.status==200 and page.url==url,(url,response.status,page.url)
+  assert page.locator('footer .concierge').count()==1, 'Stale or missing footer'
+  assert page.evaluate("getComputedStyle(document.querySelector('.concierge')).display")=='flex','Missing stylesheet'
  data=page.evaluate("""async ()=>{
  const all=[...document.images];
  if(!document.querySelector('meta[http-equiv="Content-Security-Policy"]')) for(let k=0;k<all.length;k+=5) await Promise.all(all.slice(k,k+5).map(async x=>{x.loading='eager';if(!x.complete)await new Promise(resolve=>{x.onload=x.onerror=resolve})}))
@@ -25,8 +32,8 @@ def render(page,path,width,dest):
  return {route:document.body.dataset.route||'',lang:d.lang,height:d.scrollHeight,overflow:d.scrollWidth-innerWidth,images:all.length,broken:all.filter(x=>!x.naturalWidth&&x.getBoundingClientRect().width).length,main:box('main'),title:box('main h1'),card:box('.listing .grid .card,main .card'),footer:box('footer'),hero:box('main .hero,main .sections-slide-show'),product:box('.detail #product,main .halo-productView-left'),buy:box('main #add,main .product-form__submit')};
  }""")
  page.remove_listener("pageerror",handler)
- data.update(file=path.name,width=width,errors=errors)
- if tiled:
+ data.update(url=page.url if live else '',status=response.status if live else None,file=path.name,width=width,errors=errors)
+ if tiled or data['height']>6200:
   import io
   tiles=[]
   for y in range(0,data["height"],2400):
@@ -46,12 +53,15 @@ def render(page,path,width,dest):
   assert im.width==width and abs(im.height-data['height'])<=1,(dest,im.size,data['height'])
   assert ImageStat.Stat(im.resize((40,80))).stddev[0]>3,dest
   if not ref:
+   if live:
+    assert data['lang']==('ar' if path.stem=='ar' or path.stem.endswith('-ar') else 'en'),data
+    assert data['overflow']==0,data
    assert data['footer'] and sum(data['footer'][1::2])<=im.height+2,data
    assert not data['broken'] and not errors,data
  return data
 def open_page(p,w,h):
- b=p.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=['--disable-gpu','--disable-software-rasterizer','--single-process','--no-zygote','--disable-dev-shm-usage','--disable-extensions','--disable-background-networking','--disable-accelerated-2d-canvas','--js-flags=--max-old-space-size=96','--disable-features=BackForwardCache','--renderer-process-limit=1'],timeout=180000)
- return b,b.new_page(viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='reduce')
+ b=p.chromium.launch(proxy={'server':os.environ['HTTPS_PROXY']} if live and os.getenv('HTTPS_PROXY') else None,executable_path=os.getenv("CHROMIUM"),args=['--disable-gpu','--disable-software-rasterizer','--single-process','--no-zygote','--disable-dev-shm-usage','--disable-extensions','--disable-background-networking','--disable-accelerated-2d-canvas','--js-flags=--max-old-space-size=96','--disable-features=BackForwardCache','--renderer-process-limit=1'],timeout=180000)
+ return b,b.new_page(ignore_https_errors=live and bool(os.getenv('HTTPS_PROXY')),viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='reduce')
 
 with sync_playwright() as p:
  for w,h in [(390,844),(1440,900)]:

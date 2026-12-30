@@ -1827,3 +1827,45 @@ body[data-route="cart"]
   .listing .grid { column-gap:16px; margin-top:10px }
   .detail #add { min-height:50px; padding-block:12px }
 }
+
+/* Full-width feature and aligned catalogue columns */
+main > .hero { width:100%; aspect-ratio:1440/437 }
+main > .hero + .carousel { margin-top:16px }
+.detail #add { height:auto; min-height:50px; padding-block:12px; line-height:24px }
+.listing .card .kicker { margin-top:7px }
+.listing .card h3 { margin-block:3px 7px }
+.carousel .card .kicker { margin-top:6px }
+.carousel .card h3 { margin-block:2px 4px }
+.carousel .card p { margin-block:0 }
+@media(min-width:851px) {
+  .detail { margin-top:32px; gap:0 }
+  .detail article { padding-top:0 }
+  .detail #product { max-height:730px }
+  .gallery .zoom { padding-inline-end:30px }
+}
+footer { background:#1b2e24; color:#fff; display:flex; flex-direction:column; min-height:632px }
+footer .footgrid, footer .copyline { margin-inline:auto }
+footer a, footer button { color:inherit }
+footer .copyline { border-color:#ffffff55; color:#fff; margin-top:auto; text-align:center }
+.concierge { width:var(--page); margin:26px auto; padding:26px 0; border-block:1px solid #ffffff50; display:flex; justify-content:space-between; align-items:center; gap:30px; font-size:13px }
+.concierge h3 { margin:0; font:600 15px Poppins,Arial,sans-serif; text-transform:uppercase; letter-spacing:.04em }
+.concierge p { margin:10px 0 18px; max-width:56ch; line-height:1.65 }
+.concierge form { display:flex; gap:10px; max-width:460px }
+.concierge input,.concierge button { margin:0; height:46px; border:1px solid white; padding:0 14px; border-radius:0 }
+.concierge input { min-width:0; flex:1; background:transparent; color:white; font-size:16px }
+.concierge input::placeholder { color:#dfdfdf }
+.concierge button { background:white; color:#1b2e24; font-weight:600; width:auto }
+.help-links { display:grid; text-align:center; gap:6px; min-width:30% }
+.help-links strong { font:25px Georgia,serif; margin-bottom:4px }
+@media(max-width:850px) {
+  main > .hero { aspect-ratio:5/6 }
+  main > .hero + .carousel { margin-top:20px }
+  .detail { margin-top:2px }
+  .gallery .views .thumbs button { width:20%; max-width:86px }
+  .listing .card h3 { margin-block:4px 9px }
+  .support h1 { padding-block:12px 13px }
+  footer { min-height:682px }
+  .concierge { width:calc(100% - 40px); flex-direction:column; align-items:stretch; margin:0 auto; border-top:0; gap:34px; padding:30px 0 }
+  .concierge button { padding-inline:10px }
+  .help-links { gap:10px }
+}

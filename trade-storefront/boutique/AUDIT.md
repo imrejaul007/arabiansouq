@@ -61,3 +61,11 @@ Added Poppins Latin under the SIL OFL, adjusted mobile collection spacing and ca
 The price register now includes Majlis at AED 499. The 22 matched LULVY offers include Just Us at AED 49 for the pair. The option tests cover 161 prices in each language. A match against the internal register alone does not verify the selling price with a supplier. The image evidence is unchanged. Supplier photographs cover five listings and the other 89 still need product-specific photographs.
 
 For full-page JPEGs, install Playwright Chromium and Pillow. Run python capture.py DIST EMPTY_OUTPUT, optionally setting CHROMIUM to a browser executable. The script visits local build files in groups of five at 390 × 844 and 1440 × 900. Resume only against an identical build. Check that there are 234 JSON records per viewport. A JPEG without its validation record is incomplete. The output measures geometry and page health. Differences in gallery content, order actions, text and footer services remain when compared with MHG Boutique.
+
+## Release 15 · 30 December 2026
+
+Production now has a full-width feature, revised product columns, compact product card spacing, a perfume carousel and a bilingual gift advice form that hands off to WhatsApp. Checkout and Stripe settings are unchanged. The custom domain redirects to the public Arabic page. The English home page is the production host root.
+
+Use python capture.py DIST OUTPUT --live to load the public site directly at 390 and 1440 pixels. DIST supplies the HTML route names. Browser navigation must reach the exact production URL with status 200 and the current footer and stylesheet. No local HTML or assets are injected. Use an empty directory per deployment, and resume with the same OUTPUT only while production is unchanged. Long pages are captured in 2400-pixel slices. Only JPEGs with a corresponding validation record count. WIDTH can select a single width. The managed HTTPS proxy requires an exception for browser certificate validation in this public, read-only test.
+
+The fresh LULVY structured offers match all 22 source SKUs and amounts. NAYELOR's source describes concept artwork. Keep the current 89 non-photographic or reference-only listings marked until finished product images are available.
