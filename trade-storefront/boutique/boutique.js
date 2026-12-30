@@ -70,23 +70,26 @@ function head() {
     .map((k) => '<a href="' + path(k) + '">' + cats[k] + "</a>")
     .join("");
   const count = bag.reduce((n, v) => n + v.q, 0);
-  const language = `<a class="language" href="${path(route, !ar)}">${t("العربية", "English")}</a>`;
-  const search = `<a aria-label="Search" href="${path("search")}">${icon("search")}</a>`;
-  const cart = `<button aria-label="Bag" onclick="drawer('bag')">${icon("bag")}<span class="desktop">${t("Shopping Cart", "سلة التسوق")}</span><sup>${count}</sup></button>`;
-  const saved = `<a aria-label="Favourites" href="${path("saved")}">${icon("heart")}<span class="desktop">${t("Favourites", "المفضلة")}</span></a>`;
+  const otherLocale = path(route, !ar) + (typeof window !== "undefined" && (route.startsWith("p/") || route === "search") ? location.search : "");
+  const language = `<a class="language" href="${esc(otherLocale)}">${t("العربية", "English")}</a>`;
+  const search = `<a aria-label="${t("Search", "بحث")}" href="${path("search")}">${icon("search")}</a>`;
+  const cart = `<button aria-label="${t("Bag", "السلة")}" onclick="drawer('bag')">${icon("bag")}<span class="desktop">${t("Shopping Cart", "سلة التسوق")}</span><sup>${count}</sup></button>`;
+  const saved = `<a aria-label="${t("Favourites", "المفضلة")}" href="${path("saved")}">${icon("heart")}<span class="desktop">${t("Favourites", "المفضلة")}</span></a>`;
   $("header").innerHTML =
     `<div class="bar">${t("Order via WhatsApp · Dubai", "اطلب عبر واتساب · دبي")}</div>
-  <div class="mast"><div class="mobile"><button aria-label="Menu" onclick="drawer('menu')">${icon("menu")}</button>${search}</div>
+  <div class="mast"><div class="mobile"><button aria-label="${t("Menu", "القائمة")}" onclick="drawer('menu')">${icon("menu")}</button>${search}</div>
   ${logo}
-  <div class="utility"><div class="toptools"><a href="${wa}">${t("Reach us on WhatsApp", "تواصل عبر واتساب")}</a>${language}<span>AED</span><form action="${path("search")}"><input name="q" aria-label="Search" placeholder="${t("Search", "بحث")}"><button aria-label="Submit search">${icon("search")}</button></form></div>
+  <div class="utility"><div class="toptools"><a href="${wa}">${t("Reach us on WhatsApp", "تواصل عبر واتساب")}</a>${language}<span>AED</span><form action="${path("search")}"><input name="q" aria-label="${t("Search", "بحث")}" placeholder="${t("Search", "بحث")}"><button aria-label="Submit search">${icon("search")}</button></form></div>
   <div class="actions">${cart}${saved}</div></div></div><nav>${nav}</nav>`;
   $("footer").innerHTML = footerHTML(nav);
-  if (typeof window !== "undefined")
-    document
-      .querySelectorAll(".footgrid h3 button")
-      .forEach((b) =>
-        b.setAttribute("aria-expanded", String(window.innerWidth > 850)),
-      );
+  if (typeof window !== "undefined") updateFooter();
+}
+function updateFooter() {
+  const wide = window.matchMedia("(min-width: 851px)").matches;
+  document.querySelectorAll(".footgrid h3 button").forEach(b => {
+    b.disabled = wide;
+    b.setAttribute("aria-expanded", String(wide));
+  });
 }
 function footerHTML(nav) {
   return `<div class="footgrid"><div><h3><button type="button" aria-expanded="true" onclick="toggleFooter(this)">${t("Shop", "تسوق")}</button></h3>${nav}</div><div><h3><button type="button" aria-expanded="true" onclick="toggleFooter(this)">${t("Customer service", "خدمة العملاء")}</button></h3>${["delivery", "returns", "privacy", "terms", "contact"].map((k) => '<a href="' + path(k) + '">' + support[k][lang][0] + "</a>").join("")}<a href="https://trade-enquiries.work848984.chatgpt.site/${lang}/arabiansouq#tracking">${t("Track a trade enquiry", "تتبع طلب التجارة")}</a></div><div><h3><button type="button" aria-expanded="true" onclick="toggleFooter(this)">${t("Trade & gifting", "الهدايا والتجارة")}</button></h3>${[
@@ -112,13 +115,6 @@ function badge(p, o) {
       : t("Reference", "صورة مرجعية");
 }
 function price(o) {
-  if (o.componentFils)
-    return (
-      t("Bottles only · ", "العطران فقط · ") +
-      aed(o.componentFils * (o.units || 1)) +
-      t(" · Box on request", " · سعر العلبة عند الطلب")
-    );
-
   return o.priceFils
     ? t("Est. ", "تقديري ") + aed(o.priceFils)
     : t("Price on request", "السعر عند الطلب");
@@ -540,6 +536,7 @@ function quick(i, selected = 0) {
 
 if (typeof window !== "undefined") {
   head();
+  window.matchMedia("(min-width: 851px)").addEventListener("change", updateFooter);
   if (Object.hasOwn(cats, route) || ["cart", "saved", "search"].includes(route))
     render();
   if (route.startsWith("p/")) {

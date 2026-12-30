@@ -30,7 +30,7 @@ async function test(width,lang){
   b.click()
   if(!d.querySelector('#product').src.endsWith(files[n])||b.getAttribute('aria-current')!=='true'||d.querySelector('.views small').textContent!==b.dataset.caption)throw Error('gallery')
  })
- if(o.componentFils&&o.priceFils)throw Error('unverified box')
+ if(o.sku==='just-us-couples-gift-box'&&o.priceFils!==4900)throw Error('box estimate')
  total++
  }
  }catch(e){issues.push(p.id+' '+e)}

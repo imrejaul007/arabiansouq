@@ -1788,3 +1788,32 @@ body[data-route="cart"]
     inset-inline-end:7px;
   }
 }
+
+/* Shared page title and product column metrics from the boutique reference. */
+.support h1, .shopping h1, body[data-route="search"] .listing h1 {
+  margin: 0;
+  padding: 37px 0 25px;
+  font: 700 20px/20px Arial, sans-serif;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.support article > p:first-of-type { margin-top: 0; }
+.detail article { padding-block-start: 10px; }
+.detail h1 {
+  line-height: max(30px, 120%);
+  color: #232323;
+  letter-spacing: 0;
+}
+:lang(ar):is(h1, h2, h3, .kicker, .btn), :lang(ar) .support h1 {
+  letter-spacing: normal;
+  line-height: 1.55;
+}
+@media (max-width:850px) {
+  .detail h1 { font-size: 18px; }
+  .detail .stepper input { width: 46px; }
+}
+@media (min-width:851px) {
+  .footgrid h3 button:disabled { cursor: default; opacity:1; color:inherit; }
+  footer .footgrid h3 button:after { display:none; }
+  footer .footgrid > div:has([aria-expanded="false"]) > a { display:block; }
+}

@@ -33,10 +33,9 @@ options=[o for p in items for o in p['options']]
 assert len(items)==94 and len(register)==len(options)==161
 for o,r in zip(options,register,strict=True):
  assert o['sku']==r['SKU']
- if r['AED estimate']=='Enquiry':
-  assert o['sku']=='just-us-couples-gift-box' and o['componentFils']==13800 and not o.get('priceFils')
- else:
-  assert Decimal(r['AED estimate'])*100==o['priceFils'],o['sku']
+ assert Decimal(r['AED estimate'])*100==o['priceFils']>0,o['sku']
+ if o['sku']=='just-us-couples-gift-box':
+  assert o['priceFils']==4900 and 'componentFils' not in o
  for name in o.get('views',[]) or [o['image']]:
   assert (root/name).read_bytes()[8:12]==b'WEBP',name
 for p in items:
@@ -47,3 +46,21 @@ for p in items:
   assert first['sku'] in unquote(s.select_one('#direct')['href'])
   assert len(s.select('#choice option'))==len(p['options'])
 print(len(options),'options checked against register')
+
+import PIL.Image
+references=list(csv.DictReader((Path(__file__).parent/'price-sources.csv').open()))
+assert len(references)==len({r['Product'] for r in references})==21
+for r in references:
+ item=next(p for p in items if p['id']==r['Product'])
+ assert item['options'][0]['priceFils']==Decimal(r['AED reference on 2026-12-30'])*100
+for f in root.glob('*.webp'):
+ with PIL.Image.open(f) as im: im.load()
+for item in items:
+ if 'house' not in item:continue
+ for lang in ('en','ar'):
+  s=Soup((root/item[lang]).read_text(),'html.parser')
+  summary=s.select_one('meta[name=description]')['content']
+  assert summary==s.select_one('meta[property="og:description"]')['content']
+  assert summary==json.loads(s.select_one('script[type="application/ld+json"]').string)['description']
+  assert f"AED {item['options'][0]['priceFils']/100:,.2f}" in summary
+print(len(list(root.glob('*.webp'))),'decoded images and 44 fragrance metadata checks passed')

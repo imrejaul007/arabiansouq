@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><pre style="white-space:pre-wrap"></pre>
+<script type=module>
+const data=await(await fetch('compact.json')).json(),css=await(await fetch('../theme.css')).text()
+let key='asq-geometry13'+location.search, out=document.querySelector('pre'), rows=JSON.parse(localStorage.getItem(key)||'{}')
+for(let w of [390,1440]){
+ let f=document.createElement('iframe')
+ f.width=w;f.height=850;document.body.append(f)
+ let d=f.contentDocument
+ d.open();d.write('<!doctype html><style>'+css+'*{transition:none!important;animation:none!important}</style><body></body>');d.close()
+ for(let n=0;n<data.length;n+=5){
+ for(let [name,lang,route,markup] of data.slice(n,n+5)){
+ let id=w+'/'+name;if(rows[id])continue
+ d.documentElement.lang=lang;d.documentElement.dir=lang==='ar'?'rtl':'ltr'
+ d.body.dataset.route=route;d.body.innerHTML=markup
+ let el=s=>d.querySelector(s),r=s=>el(s).getBoundingClientRect()
+ let over=d.documentElement.scrollWidth-d.documentElement.clientWidth, h=Math.round(r('header').height)
+ let prod=el('.detail article'),col=prod||el('.listing .grid .card')
+ let actual=col?Math.round(col.getBoundingClientRect().width):0
+ let target=prod?(w===390?355:440):w===390?170:route==='search'?290:370
+ let bad=over>1||h!==(w===390?86:173)||r('footer').top<r('main').top||!!col&&Math.abs(actual-target)>1
+ rows[id]={id,h,actual,over,bad}
+ }
+ localStorage.setItem(key,JSON.stringify(rows))
+ let vals=Object.values(rows),bad=vals.filter(v=>v.bad)
+ document.title=vals.length+' layouts '+bad.length+' issues'
+ out.innerText=document.title+' '+JSON.stringify(bad.slice(0,6))
+ await new Promise(resolve=>setTimeout(resolve,10))
+ }
+ f.remove()
+}
+out.append(' done')
+</script>

@@ -54,16 +54,15 @@ for p in items:
  for l in ['en','ar']:
   s=parse(p[l])
   p['info'][l]=s.article.p.text if 'house' not in p else s.title.text.split(' | ')[0].split(' · ')[-1]+' · '+s.h1.find_next('p').text
-# Just Us publishes the composition and five concept views, but no approved boxed price.
+# LULVY-JUST-US-COUPLES-GIFT-BOX, 2 × 30 ml, AED 49.00 per set.
 duo=next(p for p in items if p['id']=='just-us-couples-gift-box')
 duo.pop('tile',None)
 duo['gallery']=[f'just-us-{n}.webp' for n in range(1,6)]
 for file in duo['gallery']:shutil.copyfile(here/'images'/file,out/file)
 duo['options'][0]['image']=duo['gallery'][0]
-bottles=[p for p in items if p['id'] in ('whiff-theory-whiff-him','whiff-theory-whiff-her')]
-assert len(bottles)==2 and all(p['size']=='30 ml' for p in bottles)
-duo['options'][0]['componentFils']=sum(p['options'][0]['priceFils'] for p in bottles)
-duo['info']={'en':'Whiff Him and Whiff Her, 30 ml each, paired with a personal note. The estimate covers the two individual perfumes only. Ask for the complete gift box price, a current photograph and delivery costs.','ar':'عطر ويف هيم وعطر ويف هير، ٣٠ مل لكل منهما، مع بطاقة شخصية. التقدير للعطرين منفردين فقط. اطلب سعر العلبة الكاملة وصورة حديثة وتكلفة التوصيل.'}
+assert duo['size']=='2 × 30 ml'
+duo['options'][0].update(priceFils=4900,reference='https://lulvy.com/products/just-us-couples-gift-box')
+duo['info']={'en':'Whiff Him and Whiff Her, 30 ml each, with a personal note. The estimate covers the complete Just Us gift box. Confirm packaging and delivery on WhatsApp.','ar':'تضم علبة جست أس عطري ويف هيم وويف هير، ٣٠ مل لكل منهما، مع بطاقة شخصية. السعر التقديري للعلبة كاملة. تأكد من التغليف والتوصيل عبر واتساب.'}
 duo['caption']={'en':'Just Us gift box concept','ar':'تصور لعلبة جست أس'}
 feed=read(old/'catalogue.json')
 for item,p in zip(feed['requestListings'],items[:-22],strict=True):
@@ -74,7 +73,7 @@ for item,p in zip(feed['products'],items[-22:],strict=True):
  assert item['id']==p['id']
  if 'priceFils' in p['options'][0]:item.update(p['options'][0],imageKind='brand illustration',priceStatus='estimate')
  next_step=p.get('gallery')
- if next_step:item.update(image=next_step[0],gallery=next_step,imageKind='brand illustration',priceStatus='boxed price on request',componentFils=p['options'][0]['componentFils'])
+ if next_step:item.update(image=next_step[0],gallery=next_step,imageKind='brand illustration',priceStatus='estimate')
 put('catalogue.json',json.dumps(feed,ensure_ascii=False))
 put('items.js','const items='+json.dumps(items,ensure_ascii=False)+';\nconst support='+json.dumps(support,ensure_ascii=False)+';')
 routes=[]
@@ -105,10 +104,17 @@ for file,key,l in routes:
     if description:description['content']=product['name'][l]+' · '+product['size']+' · '+tr('Estimate','سعر تقديري')+f" AED {opt['priceFils']/100:,.2f}. "+tr('Confirm availability via WhatsApp.','تأكد من التوفر عبر واتساب.')
     for oldtag in s.head.select('meta[property="og:image"]'):oldtag.decompose()
     s.head.append(Soup(f'<meta property="og:image" content="{base}{opt["image"]}">','html.parser'))
-   if product.get('gallery'):
-    for tag in s.head.select('meta[property="og:image"]'):tag.decompose()
-    s.head.append(Soup(f'<meta property="og:image" content="{base}{opt["image"]}">','html.parser'))
-    s.head.select_one('meta[name=description]')['content']=product['info'][l]
+    if description:
+     summary=product['house']+' · '+description['content']
+     description['content']=summary
+     for tag in s.head.select('meta[property="og:description"],meta[name="twitter:description"]'):
+      tag['content']=summary
+     for tag in s.head.select('script[type="application/ld+json"]'):
+      node=json.loads(tag.string)
+      node['description']=summary
+      if isinstance(node.get('mainEntity'),dict):
+       node['mainEntity'].update(description=summary,image=base+opt['image'])
+      tag.string=json.dumps(node,ensure_ascii=False).replace('<',r'\u003c')
   head=s.head.decode_contents()
   if key.startswith('p/'):
    answers=[]
