@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{--ink:#401921;--paper:#fffbf5;--accent:#792b39}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Arial,sans-serif}
+body.collection header{padding:22px 0}
+header b{font:700 30px Georgia}
+header svg{color:#9f6b32}
+body.collection .hero{background:#361018;color:#fff6e7;grid-template-columns:44% 56%;margin:0;border-radius:0}
+body.collection .hero h1{font:400 clamp(40px,5vw,80px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:16px 0}
+body.collection .hero p{color:#f6dfcb}
+body.collection .hero .cta{color:#401921;background:#f7dfbd;border-radius:2px}
+body.collection .hero img{max-height:495px;min-height:0;object-fit:cover}
+body.collection .tag{color:#f6ce8f}
+body .desk{padding:0;margin:42px auto;width:min(91%,1200px);border:0}
+body main .desk{width:100%;max-width:none}
+body .desk h1,body .desk h2{font:400 clamp(28px,3vw,45px)/1.2 Georgia,serif;margin:28px 0 14px}
+body .desk h1{font-size:clamp(36px,4vw,60px)}
+body .desk :is(button,input,select){font-size:16px;color:var(--ink);border:1px solid #bda998;border-radius:3px;min-height:46px}
+body .desk button,body .desk a[href*="wa.me"]{background:#521e28;color:white;border:none;padding:13px 20px;text-decoration:none}
+body .desk .caption,figcaption,#scent-count{font:14px/1.5 Arial;color:#705745}
+#scent-filter label{display:grid;gap:6px;flex:1 1 135px;font-size:14px}
+#scent-filter label:first-child{flex-grow:3}
+#scent-filter input,#scent-filter select{width:100%}
+#scents{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 22px}
+#scents a{display:block;padding:0;border:none;border-radius:0;font-size:15px;line-height:1.5}
+#scents a[hidden]{display:none!important}
+#scents a small:first-of-type{color:#865125;font-weight:700;font-size:12px;text-transform:uppercase}
+#scents a bdi:first-of-type{font:400 clamp(20px,1.9vw,30px)/1.45 Georgia}
+.open-product{display:block;font-size:14px;font-weight:bold;text-decoration:underline;margin-top:9px}
+.art{display:block;aspect-ratio:1;background:url(accords.webp) var(--x) var(--y)/306% 306%;margin-bottom:14px}
+a:hover .art{filter:brightness(1.09)}
+.browse{display:flex;gap:8px 24px;flex-wrap:wrap;padding-block:12px;border-block:1px solid #dbcdbd;margin-top:12px}
+.feature{display:grid;grid-template-columns:42% 1fr;gap:6%;align-items:center;margin:36px auto}
+figure{margin:0}
+.destination label{display:grid;gap:6px;margin-block:12px}
+.destination button,.destination select,.feature a[href*="wa.me"]{width:100%;text-align:center}
+body .desk .tiles a{border-radius:2px}
+body .desk>h2{font-size:27px}
+body .desk #quote-list{border-radius:0}
+:focus-visible{outline:3px solid #a26721;outline-offset:4px}
+html[dir=rtl] body :is(h1,h2,.tag,small){letter-spacing:normal!important;line-height:1.45!important}
+@media(max-width:900px){
+#scents{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+body.collection header{justify-content:center;padding:15px 0}
+}
+@media(max-width:760px){
+body.collection .hero h1{font-size:36px}
+body.collection .hero img{height:clamp(170px,52vw,300px)}
+body .desk{margin-block:22px}
+.feature{display:block;margin-top:18px}
+figure{max-width:360px;margin:auto}
+#scent-filter label:first-child{flex-basis:100%}
+#scent-filter label{flex-basis:40%}
+#scent-filter button{width:100%}
+#scents a bdi:first-of-type{display:block}
+}
