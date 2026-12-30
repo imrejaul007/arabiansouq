@@ -2182,3 +2182,120 @@ body[data-route^="p/"] .crumb > span {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.refine-toggle { display: none; }
+body[data-route="search"] .listing h1 {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  padding-block: 24px;
+}
+body[data-route="search"] .listing .pic,
+.hero + .carousel .card .pic {
+  aspect-ratio: 4/5;
+  margin-block: 4px 15px;
+  background: #f6f6f6;
+}
+body[data-route="search"] .listing .quick {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0 0 7px;
+}
+body[data-route="search"] .listing .grid { row-gap: 40px; }
+.support article:has(.care-links) h2,
+.support article:has(.care-links) li {
+  font: 600 12px/22px Poppins, Arial, sans-serif;
+  letter-spacing: .05em;
+}
+.support article:has(.care-links) h2 {
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+.support article:has(.care-links) ul {
+  padding-inline-start: 40px;
+  margin: 0 0 24px;
+  list-style: circle;
+}
+.support article li p {
+  font: inherit;
+  max-width: none;
+  margin: 0 0 12px;
+}
+.support article:lang(ar) :is(li,h2,p) {
+  letter-spacing: normal;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.support .care-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin-top: 32px;
+  padding-block: 18px;
+  border-top: 1px solid #ddd;
+  font-size: 13px;
+  text-decoration: underline;
+}
+@media (min-width:851px) {
+  body[data-route="search"] .listing .quick { height: 44px; }
+  .hero + .carousel .card .pic { margin-bottom: 28px; }
+}
+@media (max-width:850px) {
+  main > .hero {
+    width: calc(100% - 20px);
+    aspect-ratio: 4/5;
+  }
+  main > .hero + .carousel { margin-top: calc(25px + .13vw); }
+  main > .hero img { height: 100%; object-position: center 55%; }
+  main > .hero:before { background: linear-gradient(#f5ebdded, #f5ebddac 22%, transparent 46%); }
+  main > .hero .copy, [dir="rtl"] main > .hero .copy { padding-top: 15%; }
+  .hero .copy h1 { font-size: clamp(18px, 5.3vw, 28px); color: #765422; }
+  .hero + .carousel .card .pic { margin-bottom: 10px; }
+  body[data-route="search"] .refine-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    height: 56px;
+    line-height: 26px;
+    font-size: 12px;
+    padding: 0;
+    color: #333;
+  }
+  .refine-toggle svg { border: 1px solid #888; }
+  body[data-route="search"] .listing .refine-toggle[aria-expanded="false"] + .filter { display: none; }
+  body[data-route="search"] .listing .filter :is(input,select) { min-width: 0; max-width: 100%; }
+  body[data-route="search"] .listing .card h3 { font-size: 12px; line-height: 22px; }
+}
+@media (max-width:850px) {
+  body[data-route="search"] .refine-toggle { height: 46px; }
+  .refine-toggle svg { flex: none; width: 26px; height: 26px; }
+  .hero + .carousel .card { display: flex; flex-direction: column; }
+  .hero + .carousel .card > a { display: contents; }
+  .hero + .carousel .card .pic { order: -2; margin-bottom: 15px; }
+  .hero + .carousel .card .quick {
+    display: block;
+    order: -1;
+    position: static;
+    width: 100%;
+    opacity: 1;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .hero + .carousel .controls button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+  }
+}
+@media (min-width:851px) {
+  body[data-route="search"] .listing .card .quick,
+  .hero + .carousel .card .quick {
+    bottom: auto;
+    top: calc(125cqw - 28.5px);
+    height: 44px;
+  }
+  body[data-route="search"] .listing .card,
+  .hero + .carousel .card { container-type: inline-size; }
+}
+@media (min-width:851px) { .hero + .carousel .card .quick { top: calc(125cqw - 29.5px); } }
