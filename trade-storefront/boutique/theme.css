@@ -2299,3 +2299,51 @@ body[data-route="search"] .listing .grid { row-gap: 40px; }
   .hero + .carousel .card { container-type: inline-size; }
 }
 @media (min-width:851px) { .hero + .carousel .card .quick { top: calc(125cqw - 29.5px); } }
+
+/* Collection artwork and quick actions share the search grid's vertical rhythm. */
+:root { --asq-release: 19; }
+body:not([data-route="search"]) .listing .card .pic {
+  aspect-ratio: 4 / 5;
+  background: #f6f6f6;
+  margin-block: 4px 15px;
+}
+body:not([data-route="search"]) .listing .card button.quick {
+  margin: 0 0 7px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.listing .grid .card .kicker { line-height: 18px; }
+.listing .card .pic img { object-fit: contain; }
+.listing .grid .card h3 { overflow-wrap: anywhere; }
+@media (min-width: 851px) {
+  body:not([data-route="search"]) .listing .card { container-type: inline-size; }
+  body:not([data-route="search"]) .listing .card button.quick {
+    top: calc(125cqw - 24.5px);
+    bottom: auto;
+    height: 44px;
+  }
+}
+@media (max-width: 850px) {
+  header .mobile { gap: clamp(12px, calc(20vw - 46px), 32px); }
+  header .mobile > button svg { width: 24px; height: 24px; }
+  header .mobile > a svg { width: 22px; height: 22px; }
+  header .utility .actions { gap: 20px; padding-inline-end: 4px; }
+  header .mast .logo { font-size: clamp(15px, 4.95vw, 19.3px); }
+  header .mast small { letter-spacing: 1.15px; }
+  body:not([data-route="search"]) .listing .grid { row-gap: 43px; }
+  .listing .grid .card h3 { font-size: 12px; line-height: 22px; }
+  .listing .grid .card h3:lang(ar) { font-size: 14px; }
+  .listing .grid .card p { font-size: 14px; }
+  .listing .crumb { font-size: 11px; letter-spacing: .03em; }
+  .listing .crumb:lang(ar) { letter-spacing: normal; font-size: 13px; }
+  .listing .filter :is(input, select) { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 359px) {
+  header .utility .actions { gap: 9px; }
+  header .mast .logo small { letter-spacing: .45px; }
+}
+body:not([data-route="search"]) .listing .grid .card { min-height: 574px; }
+@media (max-width: 850px) {
+  body:not([data-route="search"]) .listing .grid .card { min-height: 391px; }
+  header .mast .mobile { gap: clamp(12px, calc(24vw - 62px), 32px); }
+}
