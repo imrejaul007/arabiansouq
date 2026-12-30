@@ -19,13 +19,22 @@ test("trade storefront has reciprocal bilingual enquiry routes and keeps preview
       new URL("../trade-storefront/" + file, import.meta.url),
       join(dir, file),
     );
-  const origin = "https://shop.example.org";
+
   const read = (name) => readFileSync(join(dir, "dist", name), "utf8");
-  for (const live of [true, false]) {
+  for (const origin of [
+    "https://shop.example.org",
+    "https://test.chatgpt.site",
+    "",
+  ]) {
+    const live = Boolean(origin);
     execFileSync(process.execPath, ["build.mjs"], {
       cwd: dir,
       env: live
-        ? { TRADE_PUBLIC_ORIGIN: origin, TRADE_APPROVED_DESK: "arabiansouq" }
+        ? {
+            PUBLIC_WHATSAPP_NUMBER: "+971500000000",
+            TRADE_PUBLIC_ORIGIN: origin,
+            TRADE_APPROVED_DESK: "arabiansouq",
+          }
         : {},
     });
     const { pages, products, payments } = JSON.parse(read("catalogue.json"));
@@ -60,7 +69,11 @@ test("trade storefront has reciprocal bilingual enquiry routes and keeps preview
               'rel="canonical" href="' +
                 origin +
                 "/" +
-                (path === "index.html" ? "" : path) +
+                (path === "index.html"
+                  ? ""
+                  : origin.endsWith(".chatgpt.site")
+                    ? path.replace(/\.html$/, "")
+                    : path) +
                 '"',
             ),
             path,
@@ -68,6 +81,8 @@ test("trade storefront has reciprocal bilingual enquiry routes and keeps preview
           for (const l of ["en", "ar"])
             assert.ok(page.includes('hreflang="' + l + '"'));
         }
+        if (products.some((p) => p[lang] === path))
+          assert.equal(page.includes("https://wa.me/971500000000?text="), live);
         if (path !== home) {
           assert.ok(html.includes('href="' + path + '"'), path);
           assert.ok(page.includes("/" + lang + "/arabiansouq#prepare"), path);

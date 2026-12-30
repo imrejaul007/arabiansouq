@@ -40,6 +40,13 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
       new URL(origin).origin !== origin)
   )
     throw Error("Expected approved HTTPS origin");
+  const publicPath = (name) =>
+    name === "index.html"
+      ? ""
+      : origin?.endsWith(".chatgpt.site")
+        ? name.replace(/\.html$/, "")
+        : name;
+  const phone = process.env.PUBLIC_WHATSAPP_NUMBER;
   const paths = [],
     pages = [];
   const root = "https://trade-enquiries.work848984.chatgpt.site/";
@@ -320,7 +327,7 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
       .join("");
     function head(key, title, desc, type) {
       const path = url(key),
-        link = (k) => origin + "/" + (k === "index.html" ? "" : k);
+        link = (k) => origin + "/" + publicPath(k);
       paths.push(path);
       const schema = {
         "@context": "https://schema.org",
@@ -527,6 +534,23 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
           ) +
           "</p>" +
           form("product", id) +
+          (live && /^\+[1-9]\d{7,14}$/.test(phone ?? "")
+            ? '<p><a rel="noreferrer" href="https://wa.me/' +
+              phone.slice(1) +
+              "?text=" +
+              encodeURIComponent(
+                t(
+                  "Please confirm price and availability for ",
+                  "يرجى تأكيد السعر والتوفر لـ ",
+                ) + [b, n, size].join(" · "),
+              ) +
+              '">' +
+              t(
+                "Ask about this product on WhatsApp",
+                "استفسر عن هذا المنتج عبر واتساب",
+              ) +
+              "</a></p>"
+            : "") +
           faq +
           '<a href="' +
           home +
@@ -578,12 +602,7 @@ function publishDesk({ desk, brand, region, code, choices, items, advice }) {
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
         paths
           .map(
-            (p) =>
-              "<url><loc>" +
-              origin +
-              "/" +
-              (p === "index.html" ? "" : p) +
-              "</loc></url>",
+            (p) => "<url><loc>" + origin + "/" + publicPath(p) + "</loc></url>",
           )
           .join("") +
         "</urlset>",
