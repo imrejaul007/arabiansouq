@@ -10,6 +10,13 @@ live='--live' in sys.argv
 base='https://arabiansouq-sourcing.work848984.chatgpt.site/'
 ref='--reference' in sys.argv
 paths=sorted(root.glob('*.html'),key=lambda x:(x.stat().st_size,x.name))
+if live and root.is_file():
+ import csv,re
+ with root.open() as stream:
+  routes=[r['Canonical'] for r in csv.DictReader(stream)]
+ assert len(routes)==len(set(routes))==234
+ assert all(u.startswith(base) and re.fullmatch(r'[a-z0-9-]*',u[len(base):]) for u in routes)
+ paths=[Path((u[len(base):] or 'index')+'.html') for u in routes]
 if '--sample' in sys.argv:
  paths=[p for p in paths if p.stem in ['index','ar','just-us-couples-gift-box','returns','cart','fashion','search','buyers','privacy','service-0','gifts-ar','rasm-al-rih-majlis-ar']]
 out.mkdir(parents=True,exist_ok=True)
@@ -21,6 +28,9 @@ def render(page,path,width,dest):
  response=page.goto(url,wait_until='load',timeout=60000)
  if live:
   assert response and response.status==200 and page.url==url,(url,response.status,page.url)
+  if path.stem in ('jewellery','jewellery-ar'):
+   assert page.locator('#tenstone article').count()==37
+   assert page.locator('#ts-scent option').count()==23
   assert page.locator('footer .concierge').count()==1, 'Stale or missing footer'
   assert page.evaluate("getComputedStyle(document.querySelector('.concierge')).display")=='flex','Missing stylesheet'
  data=page.evaluate("""async ()=>{
@@ -61,7 +71,7 @@ def render(page,path,width,dest):
  return data
 def open_page(p,w,h):
  b=p.chromium.launch(proxy={'server':os.environ['HTTPS_PROXY']} if live and os.getenv('HTTPS_PROXY') else None,executable_path=os.getenv("CHROMIUM"),args=['--disable-gpu','--disable-software-rasterizer','--single-process','--no-zygote','--disable-dev-shm-usage','--disable-extensions','--disable-background-networking','--disable-accelerated-2d-canvas','--js-flags=--max-old-space-size=96','--disable-features=BackForwardCache','--renderer-process-limit=1'],timeout=180000)
- return b,b.new_page(ignore_https_errors=live and bool(os.getenv('HTTPS_PROXY')),viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='reduce')
+ return b,b.new_page(ignore_https_errors=False,viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='reduce')
 
 with sync_playwright() as p:
  for w,h in [(390,844),(1440,900)]:
