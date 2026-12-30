@@ -34,12 +34,18 @@ for key in ("index.html", "ar.html"):
     for card in pages[key].select("#scents a"):
         catalog[card["href"]] = (card["data-house"], card.bdi.text, card["data-pack"], card.select("small")[-1].text)
 assert len(catalog)==44
+artwork=dict(zip(catalog,[0,1,2,3,4,5,6,3,1,4,5,6,7,2,4,1,8,2,3,4,7,8]*2,strict=True))
+def art(page,key):
+    n=artwork[key]
+    return page.new_tag("span",attrs={"class":"art","aria-hidden":"true","style":f"--x:{n%3*50}%;--y:{n//3*50}%"})
+assert (src/"accords.webp").exists()
 for file, page in pages.items():
     ar = page.html["lang"]=="ar"
     def tr(en,arabic):
         return arabic if ar else en
     home = tr("index.html","ar.html")
     main = page.main
+    caption=tr("Images illustrate the scent or occasion. Confirm packaging and availability by quotation.","الصور تعبّر عن الطابع العطري أو المناسبة. يُرجى تأكيد التغليف والتوافر بعرض سعر.")
     meta = page.select_one("meta[name=description]")
     script = page.select_one("script[type='application/ld+json']")
     data = json.loads(script.string)
@@ -62,7 +68,12 @@ for file, page in pages.items():
             section.append(page.select_one(selector).extract())
         section.h2.string=tr("Compare fragrances","قارن العطور")
         hero.insert_after(section)
+        notice=page.new_tag("p",attrs={"class":"caption"})
+        notice.string=caption
+        section.h2.insert_after(notice)
         for card in section.select("#scents a"):
+            card.insert(0,art(page,card["href"]))
+            card["data-key"]+=" "+read(src/card["href"].replace("-ar.html",".html")).main.p.text
             label=page.new_tag("span",attrs={"class":"open-product"})
             label.string=tr("View & enquire","التفاصيل والسعر")
             card.append(label)
@@ -81,6 +92,19 @@ for file, page in pages.items():
             page.title.string=f"{house} · {name} · {size} · {family} | Arabian SouQ"
             meta["content"]=f"{house} {name} · {size} · {family}. "+tr("Ask for a price and stock check for your destination.","اطلب تأكيد السعر والتوافر لوجهتك.")
             data["mainEntity"]={"@type":"Product","name":name,"brand":{"@type":"Brand","name":house},"size":size,"category":family,"url":url,"description":meta["content"]}
+            panel=page.new_tag("section",attrs={"class":"feature"})
+            fig=page.new_tag("figure")
+            fig.append(art(page,file))
+            note=page.new_tag("figcaption")
+            note.string=caption
+            fig.append(note)
+            panel.append(fig)
+            info=page.new_tag("div")
+            panel.append(info)
+            main.h1.insert_before(panel)
+            for child in list(panel.next_siblings):
+                if child.name in ("section","script","h2"): break
+                info.append(child.extract())
             main.select_one("form[action]")["class"]=["destination"]
         else:
             meta["content"]=main.p.string=topics[int(file[8])][ar]
