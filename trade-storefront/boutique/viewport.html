@@ -1,49 +1,83 @@
-<!doctype html><meta charset="utf-8">
+<!doctype html><meta charset="utf-8" />
 <title>Arabian SouQ layout checks</title>
-<pre style="white-space:pre-wrap"></pre>
-<script type=module>
-const out=document.querySelector('pre')
-const files=await(await fetch('files.json')).json()
-const key='asq-viewport-'+location.search
-const rows=JSON.parse(localStorage.getItem(key)||'{}')
-function report(){
- const records=Object.values(rows),bad=records.filter(x=>x.errors.length)
- document.title=records.length+' checks, '+bad.length+' exceptions'
- out.textContent=JSON.stringify({total:records.length,errors:bad.length,examples:bad.slice(0,5)})
-}
-report()
-for(const width of [390,1440]){
- for(let start=0;start<files.length;start+=5){
-  for(const file of files.slice(start,start+5)){
-   let id=width+'/'+file
-   if(rows[id])continue
-   const f=document.createElement('iframe')
-   f.width=width;f.height=850;f.style.border='none'
-   const ready=new Promise(r=>f.onload=r)
-   f.src='../'+file;document.body.append(f)
-   await ready
-   const d=f.contentDocument, get=s=>d.querySelector(s),box=s=>get(s).getBoundingClientRect()
-   let errors=[]
-   try{
-    await d.fonts.ready
-    let h=Math.round(box('header').height),over=d.documentElement.scrollWidth-d.documentElement.clientWidth
-    let mobile=width===390,product=get('.detail article'),card=get('.listing .grid .card')
-    const col=product||card
-    let actual=col?Math.round(col.getBoundingClientRect().width):0
-    let target=product?(mobile?355:440):mobile?170:d.body.dataset.route==='search'?290:370
-    if(h!==(mobile?86:173))errors.push('header')
-    if(over>1)errors.push('overflow')
-    if(col&&Math.abs(actual-target)>1)errors.push('column')
-    if(box('footer').top<box('main').top)errors.push('footer')
-    if(d.querySelectorAll('h1').length!==1)errors.push('heading')
-    if(product&&!get('#direct[href^="https://wa.me/971503764345"]'))errors.push('order link')
-    if(get('#product')?.naturalWidth===0)errors.push('image')
-    rows[id]={id,over,h,actual,target:col?target:0,height:d.documentElement.scrollHeight,errors}
-   }catch(e){rows[id]={id,errors:[String(e)]}}
-   f.remove()
+<pre style="white-space: pre-wrap"></pre>
+<script type="module">
+  const out = document.querySelector("pre");
+  const files = await (await fetch("files.json")).json();
+  const key = "asq-viewport-" + location.search;
+  const rows = JSON.parse(localStorage.getItem(key) || "{}");
+  function report() {
+    const records = Object.values(rows),
+      bad = records.filter((x) => x.errors.length);
+    document.title = records.length + " checks, " + bad.length + " exceptions";
+    out.textContent = JSON.stringify({
+      total: records.length,
+      errors: bad.length,
+      examples: bad.slice(0, 5),
+    });
   }
-  localStorage.setItem(key,JSON.stringify(rows));report()
- }
-}
-out.textContent+=' done'
+  report();
+  for (const width of [390, 1440]) {
+    for (let start = 0; start < files.length; start += 5) {
+      for (const file of files.slice(start, start + 5)) {
+        let id = width + "/" + file;
+        if (rows[id]) continue;
+        const f = document.createElement("iframe");
+        f.width = width;
+        f.height = 850;
+        f.style.border = "none";
+        const ready = new Promise((r) => (f.onload = r));
+        f.src = "../" + file;
+        document.body.append(f);
+        await ready;
+        const d = f.contentDocument,
+          get = (s) => d.querySelector(s),
+          box = (s) => get(s).getBoundingClientRect();
+        let errors = [];
+        try {
+          await d.fonts.ready;
+          let h = Math.round(box("header").height),
+            over =
+              d.documentElement.scrollWidth - d.documentElement.clientWidth;
+          let mobile = width === 390,
+            product = get(".detail article"),
+            card = get(".listing .grid .card");
+          const col = product || card;
+          let actual = col ? Math.round(col.getBoundingClientRect().width) : 0;
+          let target = product
+            ? mobile
+              ? 355
+              : 440
+            : mobile
+              ? 170
+              : d.body.dataset.route === "search"
+                ? 290
+                : 370;
+          if (h !== (mobile ? 86 : 173)) errors.push("header");
+          if (over > 1) errors.push("overflow");
+          if (col && Math.abs(actual - target) > 1) errors.push("column");
+          if (box("footer").top < box("main").top) errors.push("footer");
+          if (d.querySelectorAll("h1").length !== 1) errors.push("heading");
+          if (product && !get('#direct[href^="https://wa.me/971503764345"]'))
+            errors.push("order link");
+          if (get("#product")?.naturalWidth === 0) errors.push("image");
+          rows[id] = {
+            id,
+            over,
+            h,
+            actual,
+            target: col ? target : 0,
+            height: d.documentElement.scrollHeight,
+            errors,
+          };
+        } catch (e) {
+          rows[id] = { id, errors: [String(e)] };
+        }
+        f.remove();
+      }
+      localStorage.setItem(key, JSON.stringify(rows));
+      report();
+    }
+  }
+  out.textContent += " done";
 </script>

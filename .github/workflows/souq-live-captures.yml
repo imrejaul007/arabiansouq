@@ -1,9 +1,6 @@
 name: Arabian SouQ live screenshots
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/souq-live-captures.yml']
 permissions:
   contents: read
 jobs:

@@ -1,42 +1,96 @@
-<head><meta charset="utf-8"></head><body><pre id="state">Starting</pre><script src="items.js"></script><script>
-const state=document.querySelector('#state')
-async function test(width,lang){
- const span=document.createElement('p');state.append(span)
- const f=document.createElement('iframe');f.width=width;f.height=850;document.body.append(f)
- let total=0,issues=[]
- await new Promise(resolve=>{f.onload=resolve;f.src=items[0][lang]})
- for(const [i,p] of items.entries()){
- const markup=await (await fetch(p[lang])).text()
- const html=new DOMParser().parseFromString(markup,'text/html')
- const target=f.contentDocument.querySelector('main')
- target.innerHTML=html.querySelector('main').innerHTML
- f.contentWindow.bindDetail(i)
- 
- try{
- let d=f.contentDocument
- if(d.documentElement.scrollWidth>width)throw Error('overflow '+d.documentElement.scrollWidth)
- let q=d.querySelector('#qty'),choice=d.querySelector('#choice'),a=d.querySelector('#direct')
- q.value=0;q.dispatchEvent(new Event('input'))
- if(a.hasAttribute('href'))throw Error('qty')
- q.value=3
- for(const [i,o] of p.options.entries()){
- choice.selectedIndex=i;choice.dispatchEvent(new Event('change'))
- if(!decodeURIComponent(a.href).includes(o.sku)||!decodeURIComponent(a.href).includes('3 ×'))throw Error('variant')
- if(o.priceFils&&!decodeURIComponent(a.href).includes((3*o.priceFils/100).toLocaleString('en-US',{minimumFractionDigits:2})))throw Error('total')
- const files=o.views||p.gallery||[]
- const buttons=d.querySelectorAll('.thumbs button')
- if(buttons.length!==files.length)throw Error('images')
- buttons.forEach((b,n)=>{
-  b.click()
-  if(!d.querySelector('#product').src.endsWith(files[n])||b.getAttribute('aria-current')!=='true'||d.querySelector('.views small').textContent!==b.dataset.caption)throw Error('gallery')
- })
- if(o.sku==='just-us-couples-gift-box'&&o.priceFils!==4900)throw Error('box estimate')
- total++
- }
- }catch(e){issues.push(p.id+' '+e)}
- span.innerText=width+' '+lang+' '+total+' errors '+issues.length+' '+issues.slice(0,2)
- }
- f.remove();span.append(' done')
-}
-(async()=>{for(const l of ['en','ar'])for(const w of [390,1440])await test(w,l)})()
-</script>
+<head>
+  <meta charset="utf-8" />
+</head>
+<body>
+  <pre id="state">Starting</pre>
+  <script src="items.js"></script>
+  <script>
+    const state = document.querySelector("#state");
+    async function test(width, lang) {
+      const span = document.createElement("p");
+      state.append(span);
+      const f = document.createElement("iframe");
+      f.width = width;
+      f.height = 850;
+      document.body.append(f);
+      let total = 0,
+        issues = [];
+      await new Promise((resolve) => {
+        f.onload = resolve;
+        f.src = items[0][lang];
+      });
+      for (const [i, p] of items.entries()) {
+        const markup = await (await fetch(p[lang])).text();
+        const html = new DOMParser().parseFromString(markup, "text/html");
+        const target = f.contentDocument.querySelector("main");
+        target.innerHTML = html.querySelector("main").innerHTML;
+        f.contentWindow.bindDetail(i);
+
+        try {
+          let d = f.contentDocument;
+          if (d.documentElement.scrollWidth > width)
+            throw Error("overflow " + d.documentElement.scrollWidth);
+          let q = d.querySelector("#qty"),
+            choice = d.querySelector("#choice"),
+            a = d.querySelector("#direct");
+          q.value = 0;
+          q.dispatchEvent(new Event("input"));
+          if (a.hasAttribute("href")) throw Error("qty");
+          q.value = 3;
+          for (const [i, o] of p.options.entries()) {
+            choice.selectedIndex = i;
+            choice.dispatchEvent(new Event("change"));
+            if (
+              !decodeURIComponent(a.href).includes(o.sku) ||
+              !decodeURIComponent(a.href).includes("3 ×")
+            )
+              throw Error("variant");
+            if (
+              o.priceFils &&
+              !decodeURIComponent(a.href).includes(
+                ((3 * o.priceFils) / 100).toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                }),
+              )
+            )
+              throw Error("total");
+            const files = o.views || p.gallery || [];
+            const buttons = d.querySelectorAll(".thumbs button");
+            if (buttons.length !== files.length) throw Error("images");
+            buttons.forEach((b, n) => {
+              b.click();
+              if (
+                !d.querySelector("#product").src.endsWith(files[n]) ||
+                b.getAttribute("aria-current") !== "true" ||
+                d.querySelector(".views small").textContent !==
+                  b.dataset.caption
+              )
+                throw Error("gallery");
+            });
+            if (o.sku === "just-us-couples-gift-box" && o.priceFils !== 4900)
+              throw Error("box estimate");
+            total++;
+          }
+        } catch (e) {
+          issues.push(p.id + " " + e);
+        }
+        span.innerText =
+          width +
+          " " +
+          lang +
+          " " +
+          total +
+          " errors " +
+          issues.length +
+          " " +
+          issues.slice(0, 2);
+      }
+      f.remove();
+      span.append(" done");
+    }
+    (async () => {
+      for (const l of ["en", "ar"])
+        for (const w of [390, 1440]) await test(w, l);
+    })();
+  </script>
+</body>
