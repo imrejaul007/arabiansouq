@@ -655,3 +655,57 @@ function toggleFooter(button) {
     String(button.getAttribute("aria-expanded") !== "true"),
   );
 }
+
+// Keep search and refinement controls available without pushing mobile results down.
+if (typeof window !== "undefined" && route === "search") {
+  const panel = $(".listing .filter");
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "refine-toggle";
+  trigger.setAttribute("aria-expanded", "false");
+  panel.id = "refine-panel";
+  trigger.setAttribute("aria-controls", panel.id);
+  trigger.innerHTML = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 6h18l-7 8v6l-4 2v-8Z" fill="none" stroke="currentColor"/></svg>';
+  trigger.append(t("Search & filter", "البحث والتصفية"));
+  panel.before(trigger);
+  function expand(open) {
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) panel.querySelector("input[type=search]").focus({ preventScroll: true });
+    else trigger.focus();
+  }
+  trigger.onclick = () => expand(trigger.getAttribute("aria-expanded") !== "true");
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && trigger.offsetWidth) expand(false);
+  });
+  $(".listing h1").setAttribute("aria-live", "polite");
+}
+
+if (typeof window !== "undefined" && ["returns", "delivery", "terms", "privacy"].includes(route)) {
+  const article = $(".support article");
+  const headings = {
+    returns: t("Changes and delivery issues", "تعديل الطلب ومشكلات التوصيل"),
+    delivery: t("Before you confirm delivery", "قبل تأكيد التوصيل"),
+    terms: t("Product details and quotations", "تفاصيل المنتج وعروض الأسعار"),
+    privacy: t("Browser storage and WhatsApp", "بيانات المتصفح وواتساب"),
+  };
+  const title = document.createElement("h2");
+  title.textContent = headings[route];
+  const list = document.createElement("ul");
+  article.querySelectorAll("p").forEach((p) => {
+    const item = document.createElement("li");
+    item.append(p);
+    list.append(item);
+  });
+  article.querySelector("h1").after(title, list);
+  const nav = document.createElement("nav");
+  nav.className = "care-links";
+  nav.setAttribute("aria-label", t("Related policies", "سياسات ذات صلة"));
+  for (const key of Object.keys(headings)) {
+    if (key === route) continue;
+    const link = document.createElement("a");
+    link.href = path(key);
+    link.textContent = support[key][lang][0];
+    nav.append(link);
+  }
+  article.append(nav);
+}
