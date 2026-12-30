@@ -1,4 +1,7 @@
-import { CatalogueInterruption, catalogueUnavailable } from "@/components/catalogue-interruption";
+import {
+  CatalogueInterruption,
+  catalogueUnavailable,
+} from "@/components/catalogue-interruption";
 import { categoryEnquiryInterest, searchAnswers } from "@/lib/answer-search";
 import { GuideLinks } from "@/components/collection-guide-links";
 import { OrderingHelp } from "@/components/ordering-help";
@@ -87,7 +90,9 @@ export default async function Shop({
         />
       </div>
     );
-  const browse = await getBrowsePage(locale, search).catch(catalogueUnavailable);
+  const browse = await getBrowsePage(locale, search).catch(
+    catalogueUnavailable,
+  );
   if (!browse) return <CatalogueInterruption locale={locale} />;
   const { options, result, resetCursor } = browse;
   if (resetCursor) redirect(browseHref(`/${locale}/shop`, options));
@@ -337,4 +342,3 @@ export default async function Shop({
     </section>
   );
 }
-

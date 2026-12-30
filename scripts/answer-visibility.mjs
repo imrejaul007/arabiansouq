@@ -75,9 +75,31 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const rows = readFileSync(process.argv[2], "utf8")
-    .split(/\r?\n/)
-    .filter((s) => s.trim())
-    .map((s) => JSON.parse(s));
-  console.log(JSON.stringify(summarize(rows), null, 2));
+  const input = process.argv[2];
+  if (!input || input === "--help") {
+    console.log("Usage: npm run seo:answers -- <observations.jsonl | ->");
+    if (!input) process.exitCode = 2;
+  } else {
+    try {
+      const rows = [];
+      const lines = readFileSync(input === "-" ? 0 : input, "utf8").split(
+        /\r?\n/,
+      );
+      for (const [index, line] of lines.entries()) {
+        if (!line.trim()) continue;
+        try {
+          rows.push(JSON.parse(line));
+        } catch {
+          throw Error("Invalid JSON at line " + (index + 1));
+        }
+      }
+      console.log(JSON.stringify(summarize(rows), null, 2));
+    } catch (error) {
+      console.error(
+        "Answer visibility report failed:",
+        error.code || error.message,
+      );
+      process.exitCode = 1;
+    }
+  }
 }

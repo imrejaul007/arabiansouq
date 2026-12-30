@@ -1,3 +1,8 @@
+import {
+  CatalogueInterruption,
+  catalogueUnavailable,
+  unavailableMetadata,
+} from "@/components/catalogue-interruption";
 import { CatalogueReferences } from "@/components/catalogue-references";
 import { houseProfile } from "@/lib/house-profiles";
 import { collectionGuides, guidePath } from "@/lib/collection-guides";
@@ -33,9 +38,13 @@ type Props = {
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, brand } = await params;
   if (!isLocale(locale)) return {};
-  const b = await loadBrand(brand);
+  const b = await loadBrand(brand).catch(catalogueUnavailable);
+  if (b === null) return unavailableMetadata;
   if (!b) return {};
-  const page = await getBrowsePage(locale, await searchParams, { brand });
+  const page = await getBrowsePage(locale, await searchParams, { brand }).catch(
+    catalogueUnavailable,
+  );
+  if (!page) return unavailableMetadata;
   return catalogueMetadata(
     locale,
     localize(houseProfile(brand)?.title ?? b.name, locale),
@@ -49,18 +58,22 @@ export async function generateMetadata({ params, searchParams }: Props) {
 export default async function Brand({ params, searchParams }: Props) {
   const { locale, brand } = await params;
   if (!isLocale(locale)) notFound();
-  const [b, brands] = await Promise.all([loadBrand(brand), getStoreBrands()]);
+  const data = await Promise.all([loadBrand(brand), getStoreBrands()]).catch(
+    catalogueUnavailable,
+  );
+  if (!data) return <CatalogueInterruption locale={locale} />;
+  const [b, brands] = data;
   if (!isLocale(locale) || !b) notFound();
   const search = await searchParams;
   const path = `/${locale}/brands/${encodeURIComponent(brand)}`;
   const fixed = { brand };
   if (search.apply === "filters")
     redirect(scopedBrowseHref(path, browseOptions(search, fixed), fixed));
-  const { options, result, resetCursor } = await getBrowsePage(
-    locale,
-    search,
-    fixed,
+  const browse = await getBrowsePage(locale, search, fixed).catch(
+    catalogueUnavailable,
   );
+  if (!browse) return <CatalogueInterruption locale={locale} />;
+  const { options, result, resetCursor } = browse;
   if (resetCursor) redirect(scopedBrowseHref(path, options, fixed));
   const profile = houseProfile(brand);
   const landing = !options.after && isIndexableBrowse(options, fixed);

@@ -1,4 +1,7 @@
-import { CatalogueInterruption, catalogueUnavailable } from "@/components/catalogue-interruption";
+import {
+  CatalogueInterruption,
+  catalogueUnavailable,
+} from "@/components/catalogue-interruption";
 import { CatalogueReferences } from "@/components/catalogue-references";
 import { ShoppingLinks } from "@/components/shopping";
 import Link from "next/link";
@@ -494,4 +497,3 @@ export default async function Home({
     </>
   );
 }
-
