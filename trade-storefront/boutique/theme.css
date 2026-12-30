@@ -2602,3 +2602,19 @@ body[data-route^="p/"] .detail article > p:first-of-type strong { font-weight: 7
 .asq-guide div { display:flex; flex-wrap:wrap; gap:4px 24px; }
 .asq-guide a { padding-block:10px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
 .asq-guide:lang(ar) :is(p,a) { font-size:16px; }
+
+:root { --asq-release: 23; }
+.pack-list { width:var(--page);max-width:1170px;margin:40px auto 0;color:#1b2e24 }
+.pack-list h2 { font-size:19px;line-height:1.5 }
+.pack-list ul { list-style:none;margin:0;padding:0;max-width:850px }
+.pack-list li { display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;align-items:center;border-bottom:1px solid #ddd;font-size:14px;padding-block:8px }
+.pack-list a { text-decoration:underline;text-underline-offset:4px;padding-block:12px }
+.pack-list bdi { font:12px/1.5 monospace;overflow-wrap:anywhere;color:#48554d }
+.pack-list p { max-width:78ch;line-height:1.8;font-size:14px }
+@media(max-width:850px){
+ .pack-list li { grid-template-columns:1fr 1fr;gap:0 8px }
+ .pack-list bdi { grid-column:1/-1 }
+ .detail .gallery .zoom:has(#product:is([src="visa-muri-1.jpg"],[src="manipur-zura-triple-super-1.jpg"])) { overflow:hidden }
+ .detail .gallery .zoom #product[src="visa-muri-1.jpg"] { transform:scale(1.11) }
+ .detail .gallery .zoom #product[src="manipur-zura-triple-super-1.jpg"] { transform:scale(1.03) }
+}
