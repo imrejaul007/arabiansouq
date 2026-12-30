@@ -37,7 +37,10 @@ for o,r in zip(options,register,strict=True):
  if o['sku']=='just-us-couples-gift-box':
   assert o['priceFils']==4900 and 'componentFils' not in o
  for name in o.get('views',[]) or [o['image']]:
-  assert (root/name).read_bytes()[8:12]==b'WEBP',name
+  from PIL import Image
+  with Image.open(root/name) as image:
+   assert image.format=={'.webp':'WEBP','.jpg':'JPEG'}[Path(name).suffix],name
+   image.load()
 for p in items:
  first=p['options'][0]
  for lang in ('en','ar'):
