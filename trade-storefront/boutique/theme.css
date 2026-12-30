@@ -2594,3 +2594,11 @@ body[data-route^="p/"] .detail article > p:first-of-type strong { font-weight: 7
   body[data-route="p/zura-yaumi"] .detail .gallery .zoom #product { aspect-ratio: 100/135; padding-inline: 0; object-position: center; }
   body[data-route="p/zura-yaumi"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
 }
+
+:root { --asq-release: 22; }
+.asq-guide { width:var(--page); max-width:1170px; margin:36px auto 48px; padding:26px 0 0; border-top:1px solid #ddd; color:#1b2e24; }
+.asq-guide h2 { margin:0 0 10px; font:600 19px/1.5 Poppins,Arial,sans-serif; }
+.asq-guide p { max-width:78ch; margin:0 0 16px; font-size:14px; line-height:1.8; }
+.asq-guide div { display:flex; flex-wrap:wrap; gap:4px 24px; }
+.asq-guide a { padding-block:10px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.asq-guide:lang(ar) :is(p,a) { font-size:16px; }
