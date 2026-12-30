@@ -2392,3 +2392,205 @@ body:not([data-route="search"]) .listing .grid .card { min-height: 574px; }
   .detail .gallery .views small { overflow-wrap: anywhere; }
   .detail article > p:first-of-type { margin-top: 5px; }
 }
+
+:root { --asq-release: 21; }
+body[data-route^="p/"] .detail .gallery .zoom #product {
+  background: #f6f6f6;
+  object-fit: contain;
+  object-position: center var(--photo-axis, 50%);
+  padding-inline: var(--photo-inset, 0);
+}
+body[data-route^="p/"] .detail .gallery .zoom { background: transparent; }
+body[data-route^="p/"] .detail article > p:first-of-type { margin: 5px 0 16px; }
+body[data-route^="p/"] .detail article > p:first-of-type strong { font-weight: 700; }
+@media (max-width:850px) {
+  body[data-route^="p/"] .crumb { font-size: 10px; letter-spacing: .05em; gap: 8px; }
+  body[data-route^="p/"] .crumb:lang(ar) { font-size: 12px; letter-spacing: normal; }
+  .detail .gallery .views .thumbs button { background: #f5f5f5; }
+  .detail .gallery .views small { margin-top: 4px; line-height: 15px; }
+  .detail .gallery .views:has(.thumbs) { margin-top: 19px; }
+  .detail .gallery .views:has(.thumbs) small { font-size: 11px; }
+  .detail .gallery .views .thumbs { scroll-snap-type: x proximity; }
+  .detail .gallery .views .thumbs button { scroll-snap-align: center; }
+  .detail .gallery .views .thumbs button[aria-current="true"] { opacity: .45; }
+}
+@media (max-width:850px) {
+  :is(body[data-route="p/selection-visa-muri"], body[data-route="p/selection-zura-malaki-imphal"]) .detail .gallery .views:has(.thumbs) {
+    margin-top: 4px;
+  }
+}
+
+@media (max-width:850px) {
+  body[data-route="p/concept-ramadan-abaya-and-attar"],
+  body[data-route="p/concept-ramadan-abaya-and-perfume"],
+  body[data-route="p/concept-ramadan-abaya-and-wearable-fragrance-oil"],
+  body[data-route="p/concept-ramadan-abaya-jewellery-and-perfume"],
+  body[data-route="p/concept-ramadan-jalabiya-and-attar"],
+  body[data-route="p/concept-ramadan-jalabiya-and-necklace"],
+  body[data-route="p/concept-ramadan-mother-daughter-coordinated-garments"],
+  body[data-route="p/concept-ramadan-oud-and-bakhoor-hospitality"],
+  body[data-route="p/concept-ramadan-oud-wood-and-dehn-al-oud"],
+  body[data-route="p/ramadan-abaya-and-attar-gift-set"],
+  body[data-route="p/ramadan-abaya-and-dehnal-oud-gift-set"],
+  body[data-route="p/ramadan-abaya-and-fragrance-oil-gift-set"],
+  body[data-route="p/ramadan-abaya-and-perfume-gift-set"],
+  body[data-route="p/ramadan-abaya-jewellery-perfume-gift-set"],
+  body[data-route="p/ramadan-abaya-tasbih-attar-gift-set"],
+  body[data-route="p/ramadan-jalabiya-and-attar-gift-set"],
+  body[data-route="p/ramadan-jalabiya-and-perfume-gift-set"],
+  body[data-route="p/ramadan-jalabiya-jewellery-perfume-gift-set"],
+  body[data-route="p/ramadan-majlis-luxury-oud-gift-set"],
+  body[data-route="p/ramadan-oud-and-bakhoor-gift-set"],
+  body[data-route="p/ramadan-oud-and-dehnal-oud-gift-set"],
+  body[data-route="p/ramadan-oud-four-origins-gift-set"],
+  body[data-route="p/ramadan-ramadan-family-deluxe-gift-set"],
+  body[data-route="p/selection-arabian-souq-oud-burner-hospitality-set"],
+  body[data-route="p/selection-arabian-souq-prayer-mat-tasbih-set"] { --photo-axis: 50%; --photo-inset: 5%; }
+}
+
+@media (max-width:850px) {
+  body[data-route="p/concept-ramadan-attar-and-tasbih"],
+  body[data-route="p/concept-ramadan-corporate-mixed-appreciation"],
+  body[data-route="p/concept-ramadan-jewellery-and-attar"],
+  body[data-route="p/ramadan-four-premium-dehnal-oud-oils-gift-set"],
+  body[data-route="p/ramadan-jewellery-and-fragrance-oil-gift-set"] { --photo-axis: 40%; --photo-inset: 0%; }
+}
+
+@media (max-width:850px) {
+  body[data-route="p/concept-ramadan-bracelet-and-perfume"],
+  body[data-route="p/concept-ramadan-corporate-attar-favours"],
+  body[data-route="p/concept-ramadan-three-attar-discovery"],
+  body[data-route="p/concept-ramadan-two-perfume-pair"],
+  body[data-route="p/design-10-stone-geometric-pendant-necklace"],
+  body[data-route="p/design-10-stone-minimal-bracelet"],
+  body[data-route="p/design-al-mutalib-soft-musk-attar"],
+  body[data-route="p/design-arabian-souq-ramadan-hospitality-gift-box"],
+  body[data-route="p/ramadan-jewellery-and-attar-gift-set"],
+  body[data-route="p/selection-al-rida-emirati-kandura"],
+  body[data-route="p/selection-al-rida-festive-embroidered-kaftan"],
+  body[data-route="p/selection-arabian-souq-eid-jewellery-attar-set"] { --photo-axis: 40%; --photo-inset: 8%; }
+}
+
+@media (max-width:850px) {
+  body[data-route="p/concept-ramadan-dehn-al-oud-and-tasbih"],
+  body[data-route="p/design-al-mutalib-bol-muri-naqwah"],
+  body[data-route="p/design-al-mutalib-dehnal-oud-hindi-seyufi"],
+  body[data-route="p/design-al-mutalib-dehnal-oud-royal-trat"],
+  body[data-route="p/design-al-mutalib-dehnal-oud-seylani-qadim"],
+  body[data-route="p/design-al-mutalib-majlis-bakhoor"],
+  body[data-route="p/design-al-mutalib-muri-double-super"],
+  body[data-route="p/design-arabian-souq-everyday-tasbih"],
+  body[data-route="p/nayelor-cedar-tide"],
+  body[data-route="p/nayelor-golden-haze"],
+  body[data-route="p/nayelor-petal-rush"],
+  body[data-route="p/nayelor-velvet-ember"],
+  body[data-route="p/ramadan-tasbih-and-dehnal-oud-gift-set"],
+  body[data-route="p/rasm-al-rih-barjeel"],
+  body[data-route="p/rasm-al-rih-dhofar"],
+  body[data-route="p/rasm-al-rih-liwa"],
+  body[data-route="p/rasm-al-rih-lulua"],
+  body[data-route="p/rasm-al-rih-majlis"],
+  body[data-route="p/rasm-al-rih-taif"],
+  body[data-route="p/selection-10-stone-adjustable-statement-ring"],
+  body[data-route="p/selection-10-stone-crescent-earrings"],
+  body[data-route="p/selection-arabian-souq-corporate-ramadan-box"],
+  body[data-route="p/selection-dehen-oud-trat-elite"],
+  body[data-route="p/selection-dehn-oud-tarat-gaddim"],
+  body[data-route="p/selection-hindi-gadim"],
+  body[data-route="p/selection-hindi-khaas-al-khaas"],
+  body[data-route="p/selection-oud-vietnam-malaki"],
+  body[data-route="p/selection-trat-dugga-malaki"],
+  body[data-route="p/the-atom-dark-matter"],
+  body[data-route="p/the-atom-eclipse"],
+  body[data-route="p/the-atom-gravity"],
+  body[data-route="p/the-atom-oxygen"],
+  body[data-route="p/the-atom-pink-nebula"],
+  body[data-route="p/the-atom-solar-flare"],
+  body[data-route="p/the-atom-white-matter"],
+  body[data-route="p/the-atom-zero"],
+  body[data-route="p/whiff-theory-whiff-couple"],
+  body[data-route="p/whiff-theory-whiff-her"],
+  body[data-route="p/whiff-theory-whiff-him"] { --photo-axis: 28%; --photo-inset: 0%; }
+}
+
+@media (max-width:850px) {
+  body[data-route="p/design-al-mutalib-dehen-oud-combodi-pursat"],
+  body[data-route="p/design-al-rida-gathering-jalabiya"] { --photo-axis: 50%; --photo-inset: 12%; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/design-10-stone-minimal-bracelet"] { --photo-axis: 50%; --photo-inset: 5%; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/design-al-mutalib-dehen-oud-combodi-pursat"],
+  body[data-route="p/design-al-rida-gathering-jalabiya"] { --photo-axis: 50%; --photo-inset: 12%; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/design-al-rida-everyday-open-abaya"] { --photo-axis: 60%; --photo-inset: 10%; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/just-us-couples-gift-box"],
+  body[data-route="p/selection-hindi-gadim"],
+  body[data-route="p/whiff-theory-whiff-him"] { --photo-axis: 28%; --photo-inset: 0%; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/zura-yaumi"] { --photo-axis: 65%; --photo-inset: 0%; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/design-al-mutalib-bol-muri-naqwah"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/design-al-mutalib-bol-muri-naqwah"] .detail .gallery .zoom #product { aspect-ratio: 100/115; padding-inline: 0; object-position: center; }
+  body[data-route="p/design-al-mutalib-bol-muri-naqwah"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/design-al-mutalib-muri-double-super"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/design-al-mutalib-muri-double-super"] .detail .gallery .zoom #product { aspect-ratio: 100/105; padding-inline: 0; object-position: center; }
+  body[data-route="p/design-al-mutalib-muri-double-super"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/just-us-couples-gift-box"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/just-us-couples-gift-box"] .detail .gallery .zoom #product { aspect-ratio: 100/110; padding-inline: 0; object-position: center; }
+  body[data-route="p/just-us-couples-gift-box"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/selection-hindi-gadim"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/selection-hindi-gadim"] .detail .gallery .zoom #product { aspect-ratio: 100/100; padding-inline: 0; object-position: center; }
+  body[data-route="p/selection-hindi-gadim"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/selection-visa-muri"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/selection-visa-muri"] .detail .gallery .zoom #product { aspect-ratio: 100/135; padding-inline: 0; object-position: center; }
+  body[data-route="p/selection-visa-muri"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/selection-zura-malaki-imphal"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/selection-zura-malaki-imphal"] .detail .gallery .zoom #product { aspect-ratio: 100/135; padding-inline: 0; object-position: center; }
+  body[data-route="p/selection-zura-malaki-imphal"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/seyufi-salla-naqwah"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/seyufi-salla-naqwah"] .detail .gallery .zoom #product { aspect-ratio: 100/135; padding-inline: 0; object-position: center; }
+  body[data-route="p/seyufi-salla-naqwah"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/whiff-theory-whiff-him"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/whiff-theory-whiff-him"] .detail .gallery .zoom #product { aspect-ratio: 100/105; padding-inline: 0; object-position: center; }
+  body[data-route="p/whiff-theory-whiff-him"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
+
+@media (min-width:851px) {
+  body[data-route="p/zura-yaumi"] .detail .gallery .zoom { padding-inline-end: 30px; }
+  body[data-route="p/zura-yaumi"] .detail .gallery .zoom #product { aspect-ratio: 100/135; padding-inline: 0; object-position: center; }
+  body[data-route="p/zura-yaumi"] .detail .gallery .photo-controls { inset-inline-end: 30px; }
+}
