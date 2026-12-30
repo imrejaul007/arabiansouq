@@ -155,3 +155,4 @@ print(len(routes),'pages')
 # Use the verified supplier originals for both static and interactive listings.
 subprocess.run([sys.executable, str(here / "supplier20.py"), str(out)], check=True)
 subprocess.run([sys.executable, str(here / "discovery22.py"), str(out)], check=True)
+subprocess.run([sys.executable, str(here / "discover23.py"), str(out)], check=True)
