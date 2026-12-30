@@ -1743,3 +1743,48 @@ body[data-route="cart"]
     width: min(17%, 50px);
   }
 }
+
+.card button.preview,
+.card button[aria-pressed] {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  top: 10px;
+  right: auto;
+  inset-inline-end: 10px;
+  background: white;
+  border-radius: 50%;
+  color: #232323;
+  filter: none;
+  display: grid;
+  place-items: center;
+}
+.card button.preview {
+  inset-inline: 10px auto;
+}
+.card button.preview svg,
+.card button[aria-pressed] svg {
+  width: 19px;
+  height: 19px;
+}
+@media (hover: hover) and (min-width: 851px) {
+  .card button.preview, .card button[aria-pressed="false"] {
+    opacity: 0;
+    transition: opacity .2s, transform .2s;
+  }
+  .card button.preview { transform: translateX(-10px); }
+  .card:is(:hover, :focus-within) button:is(.preview,[aria-pressed]) {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width:850px) {
+  .card button.preview { display:none }
+  .card button[aria-pressed] {
+    width:30px;
+    height:30px;
+    padding:5px;
+    top:7px;
+    inset-inline-end:7px;
+  }
+}

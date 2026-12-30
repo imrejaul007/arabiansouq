@@ -15,6 +15,7 @@ const t = (x, y) => (ar ? y : x),
       .replaceAll("<", "&lt;")
       .replaceAll('"', "&quot;");
 const icons = {
+  eye: "M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z",
   logo: "M1 22h34M5 19Q2 9 18 1Q34 9 31 19M9 19Q6 12 18 5Q30 12 27 19M13 19Q11 14 18 9Q25 14 23 19M18 13v6",
   heart: "M12 21 3 12C-3 3 8 0 12 7C16 0 27 3 21 12Z",
   search: "M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0",
@@ -128,15 +129,15 @@ function photo(p, o, large = false) {
     return `<span ${id} class="scent" style="${p.tile}" role="img" aria-label="${esc(p.name[lang])}"></span>`;
   return `<img ${id} src="${o.art || o.image}" alt="${esc(p.name[lang])}">`;
 }
-function grid(list) {
+function grid(list, matching = () => true) {
   return (
     '<div class="grid">' +
     list
       .map((p) => {
         const i = items.indexOf(p),
-          o = p.options[0],
+          o = p.options.find(matching) || p.options[0],
           b = badge(p, o);
-        return `<div class="card"><a href="${p[lang]}"><div class="pic">${photo(p, o)}${b ? "<small>" + b + "</small>" : ""}</div><span class="kicker">${p.house || cats[p.category]}</span><h3>${esc(p.name[lang])}</h3><p>${p.options.length > 1 ? t("From ", "ابتداءً من ") : ""}${price(o)}</p></a><button class="quick" onclick="${p.options.length > 1 ? "quick" : "single"}(${i})">${p.options.length > 1 ? t("Choose options", "اختر الخيارات") : t("Add to cart", "أضف للسلة")}</button><button aria-label="Save" aria-pressed="${favorites.includes(i)}" class="${favorites.includes(i) ? "liked" : ""}" onclick="love(${i},this)">${icon("heart")}</button></div>`;
+        return `<div class="card"><a href="${p[lang]}${o === p.options[0] ? "" : "?sku=" + encodeURIComponent(o.sku)}"><div class="pic">${photo(p, o)}${b ? "<small>" + b + "</small>" : ""}</div><span class="kicker">${p.house || cats[p.category]}</span><h3>${esc(p.name[lang])}</h3><p>${p.options.length > 1 ? t("From ", "ابتداءً من ") : ""}${price(o)}</p></a><button class="quick" onclick="${p.options.length > 1 ? "quick" : "single"}(${i},${p.options.indexOf(o)})">${p.options.length > 1 ? t("Choose options", "اختر الخيارات") : t("Add to cart", "أضف للسلة")}</button><button class="preview" aria-haspopup="dialog" aria-label="${t("Quick view", "عرض سريع")} · ${esc(p.name[lang])}" onclick="quick(${i},${p.options.indexOf(o)})">${icon("eye")}</button><button aria-label="${t("Save", "حفظ")} · ${esc(p.name[lang])}" aria-pressed="${favorites.includes(i)}" class="${favorites.includes(i) ? "liked" : ""}" onclick="love(${i},this)">${icon("heart")}</button></div>`;
       })
       .join("") +
     "</div>"
@@ -218,15 +219,15 @@ function render() {
     const field = $(".filter input[type=search]"),
       cat = $(".filter select"),
       sort = $(".filter select:last-child");
-    function within(p) {
+    function within(o) {
+      if (route !== "search") return true;
       const min = $("#low").value,
         max = $("#high").value;
       if (!min && !max) return true;
-      return p.options.some(
-        (o) =>
+      return (
           o.priceFils != null &&
           o.priceFils >= Math.round(Number(min) * 100) &&
-          (!max || o.priceFils <= Math.round(Number(max) * 100)),
+          (!max || o.priceFils <= Math.round(Number(max) * 100))
       );
     }
     function filter() {
@@ -239,7 +240,7 @@ function render() {
       const list = items.filter(
         (p) =>
           (cat.value === "all" || p.category === cat.value) &&
-          (route !== "search" || within(p)) &&
+          (route !== "search" || p.options.some(within)) &&
           norm(
             [
               p.name.en,
@@ -253,8 +254,8 @@ function render() {
         list.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
       else if (sort.selectedIndex)
         list.sort((a, b) => {
-          let x = a.options[0].priceFils,
-            y = b.options[0].priceFils;
+          let x = a.options.find(within).priceFils,
+            y = b.options.find(within).priceFils;
           return !x || !y
             ? Number(!x) - Number(!y)
             : (x - y) * (sort.selectedIndex === 1 ? 1 : -1);
@@ -268,7 +269,7 @@ function render() {
           (q ? t(" for “", " عن «") + q + t("”", "»") : "");
       }
       $("#results").innerHTML = list.length
-        ? grid(list)
+        ? grid(list, within)
         : `<p>${t("No matches. Try another product name or category.", "لا توجد نتائج. جرّب اسماً أو فئة أخرى.")}</p>`;
     }
     cat.value = route === "search" ? "all" : route;
@@ -334,6 +335,7 @@ function bindDetail(i, root = document) {
       $("#product").alt = p.name[lang] + " · " + v.label[lang];
       if ($(".views")) $(".views").innerHTML = thumbs(p,v);
     }
+    if ($(".fullProduct")) $(".fullProduct").href = p[lang] + "?sku=" + encodeURIComponent(v.sku);
     if ($("#proof"))
       $("#proof").href = proof(p, v, q.checkValidity() ? line().q : 1);
     $("#amount").textContent = q.checkValidity()
@@ -403,7 +405,7 @@ function drawer(k, inline = false) {
     help: t("Ordering & delivery", "الطلب والتوصيل"),
   };
   if (!inline)
-    dlg.innerHTML = `<div class="line"><h2>${titles[k]}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div><div id="content"></div>`;
+    dlg.innerHTML = `<div class="line"><h2>${titles[k]}</h2><button aria-label="${t("Close", "إغلاق")}" onclick="dlg.close()">${icon("close")}</button></div><div id="content"></div>`;
   const c = inline ? $("#basket") : $("#content");
   function row(i, j = 0) {
     const p = items[i],
@@ -527,10 +529,11 @@ function moveRow(button, direction) {
           parseFloat(getComputedStyle(row).columnGap)),
     });
 }
-function quick(i) {
+function quick(i, selected = 0) {
   const p = items[i],
-    o = p.options[0];
-  dlg.innerHTML = `<div class="line"><h2>${esc(p.name[lang])}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div>${photo(p, o, true)}<small>${badge(p, o)}</small><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input type="number" min="1" max="9999" value="1" id="qty" required></label><p id="amount"></p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a id="direct" target="_blank" rel="noopener">WhatsApp</a><a href="${p[lang]}">${t("View details", "التفاصيل")}</a><small>${terms()}</small>`;
+    o = p.options[selected];
+  dlg.innerHTML = `<div class="line"><h2>${esc(p.name[lang])}</h2><button aria-label="${t("Close", "إغلاق")}" onclick="dlg.close()">${icon("close")}</button></div>${photo(p, o, true)}<small>${badge(p, o)}</small><label>${t("Option", "الخيار")}<select id="choice">${p.options.map((v, j) => '<option value="' + j + '">' + esc(v.label[lang]) + " · " + price(v) + "</option>").join("")}</select></label><label>${t("Quantity", "الكمية")}<input type="number" min="1" max="9999" value="1" id="qty" required></label><p id="amount"></p><button class="btn" id="add">${t("Add to cart", "أضف للسلة")}</button><a id="direct" target="_blank" rel="noopener">WhatsApp</a><a class="fullProduct" href="${p[lang]}">${t("View details", "التفاصيل")}</a><small>${terms()}</small>`;
+  dlg.querySelector("#choice").selectedIndex = selected;
   bindDetail(i, dlg);
   dlg.showModal();
 }
@@ -539,8 +542,13 @@ if (typeof window !== "undefined") {
   head();
   if (Object.hasOwn(cats, route) || ["cart", "saved", "search"].includes(route))
     render();
-  if (route.startsWith("p/"))
-    bindDetail(items.findIndex((p) => p.id === route.slice(2)));
+  if (route.startsWith("p/")) {
+    const index = items.findIndex((p) => p.id === route.slice(2));
+    const sku = new URLSearchParams(location.search).get("sku");
+    const j = items[index].options.findIndex(o => o.sku === sku);
+    if (j >= 0) $("#choice").selectedIndex = j;
+    bindDetail(index, $("main"));
+  }
   document.querySelectorAll("button[aria-pressed]").forEach((b) => {
     const index = items.findIndex(
       (p) => p[lang] === b.parentNode.querySelector("a").getAttribute("href"),
@@ -619,7 +627,7 @@ function showPhoto(btn) {
 }
 function zoomPhoto() {
   const img = $("#product");
-  dlg.innerHTML = `<div class="line"><h2>${esc(img.alt)}</h2><button aria-label="Close" onclick="dlg.close()">${icon("close")}</button></div><img class="largePhoto" src="${img.src}" alt="${esc(img.alt)}">`;
+  dlg.innerHTML = `<div class="line"><h2>${esc(img.alt)}</h2><button aria-label="${t("Close", "إغلاق")}" onclick="dlg.close()">${icon("close")}</button></div><img class="largePhoto" src="${img.src}" alt="${esc(img.alt)}">`;
   dlg.showModal();
 }
 

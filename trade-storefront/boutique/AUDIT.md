@@ -39,3 +39,11 @@ Thirty gift listings now use the reviewed supplier mappings for the selected SKU
 The static checks verified all 234 generated pages, the 161 option amounts or enquiry flags against inventory.csv, and the initial galleries and order links in both languages. The register records estimates. It does not establish a current sale price. Just Us still needs a boxed quote and 89 listings need complete product photographs.
 
 The updated browser harness exercises each thumbnail as well as quantity and WhatsApp drafts. Browser disconnects prevented confirmation of the complete responsive run for this release. Exact visual parity remains open.
+
+## Release 12 · 30 December 2026
+
+Desktop product cards now include a separate quick view at the leading edge. The reference uses 36 px round controls with a 10 px offset. The compact layout retains a 30 px save control. Search selects the first option inside the specified price band and uses its price, picture and SKU for sorting, preview and product links. Product pages accept a matching sku parameter and otherwise keep the default selection.
+
+Run node verify-options.cjs PATH_TO_DIST from this directory to exercise all 161 options in English and Arabic using a simulated document. This covers the production filter, quick view handler, quantity, amount, product links and WhatsApp drafts. No message is sent. The static checks covered all 234 routes. The browser returned ten successful mobile layout checks using lightweight placeholders before repeated session failures. Full desktop and mobile pixel comparisons are still outstanding.
+
+The 89 searches in photo-review-12.csv exclude the existing storefront to avoid circular evidence. Returned domains are unverified leads. The Just Us brand page still describes a gift box concept, with no confirmed total. The Al Mutalib retail site returned HTTP 402. The public matches did not establish additional finished-item photographs or approved pack prices.
